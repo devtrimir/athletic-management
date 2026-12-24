@@ -5,6 +5,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 
 export type FilterOption = { value: string; label: string };
 
@@ -18,21 +19,26 @@ export function FilterSelect({
     placeholder,
     allLabel,
     options,
-    className,
+    className = '',
+    compact = true,
 }: {
     value: string;
     onChange: (value: string) => void;
     placeholder: string;
     allLabel: string;
     options: FilterOption[];
-    className: string;
+    className?: string;
+    /** Small and only as wide as its text, or a full-size form field. */
+    compact?: boolean;
 }) {
     return (
         <Select
             value={value || ALL}
             onValueChange={(next) => onChange(next === ALL ? '' : next)}
         >
-            <SelectTrigger className={`h-8 w-auto ${className} gap-2 px-2.5`}>
+            <SelectTrigger
+                className={cn(compact && 'h-8 w-auto gap-2 px-2.5', className)}
+            >
                 <SelectValue placeholder={placeholder} />
             </SelectTrigger>
             <SelectContent>

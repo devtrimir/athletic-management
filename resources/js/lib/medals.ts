@@ -14,3 +14,8 @@ export function medalEmoji(medalType?: string | null): string {
             return '🏅';
     }
 }
+
+/** Best first. */
+export const MEDAL_TYPES = ['GOLD', 'SILVER', 'BRONZE', 'MERIT'] as const;
+
+export type MedalType = (typeof MEDAL_TYPES)[number];
