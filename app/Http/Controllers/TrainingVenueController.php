@@ -24,7 +24,7 @@ class TrainingVenueController extends Controller
         Gate::authorize('viewAny', TrainingVenue::class);
 
         $filters = VenueFilters::fromRequest($request);
-        $perPage = min(max((int) $request->query('per_page', 25), 10), 100);
+        $perPage = $this->perPage($request);
 
         return Inertia::render('training-venues/index', [
             'trainingVenues' => $list($filters, $perPage),

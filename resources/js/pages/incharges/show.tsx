@@ -1719,7 +1719,7 @@ export default function InchargesShow({
                                     <TableHeader>
                                         <TableRow>
                                             <TableHead className="w-16 text-center">
-                                                {t('S. No.')}
+                                                {t('S.No.')}
                                             </TableHead>
                                             <TableHead className="min-w-56">
                                                 {t('Title')}
@@ -2500,7 +2500,7 @@ export default function InchargesShow({
                                 <TableHeader>
                                     <TableRow>
                                         <TableHead className="w-16 text-center">
-                                            {t('S. No.')}
+                                            {t('S.No.')}
                                         </TableHead>
                                         <TableHead>{t('Team')}</TableHead>
                                         <TableHead>{t('Session')}</TableHead>

@@ -4,10 +4,13 @@ import { cn } from '@/lib/utils';
 
 function Table({ className, ...props }: React.ComponentProps<'table'>) {
     return (
-        <div data-slot="table-container" className="relative w-full overflow-auto">
+        <div
+            data-slot="table-container"
+            className="relative w-full overflow-auto"
+        >
             <table
                 data-slot="table"
-                className={cn('w-full caption-bottom text-sm', className)}
+                className={cn('w-full caption-bottom text-xs', className)}
                 {...props}
             />
         </div>
@@ -38,7 +41,10 @@ function TableFooter({ className, ...props }: React.ComponentProps<'tfoot'>) {
     return (
         <tfoot
             data-slot="table-footer"
-            className={cn('border-t bg-muted/50 font-medium [&>tr]:last:border-b-0', className)}
+            className={cn(
+                'border-t bg-muted/50 font-medium [&>tr]:last:border-b-0',
+                className,
+            )}
             {...props}
         />
     );
@@ -62,7 +68,7 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
         <th
             data-slot="table-head"
             className={cn(
-                'h-11 px-4 text-left align-middle text-xs font-semibold tracking-wide text-muted-foreground uppercase whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
+                'h-7 border-r border-border/45 px-1.5 text-left align-middle text-[11px] font-semibold tracking-wide whitespace-nowrap text-muted-foreground uppercase last:border-r-0 [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
                 className,
             )}
             {...props}
@@ -75,7 +81,7 @@ function TableCell({ className, ...props }: React.ComponentProps<'td'>) {
         <td
             data-slot="table-cell"
             className={cn(
-                'px-4 py-3 align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
+                'border-r border-border/45 px-1.5 py-1 align-middle last:border-r-0 [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
                 className,
             )}
             {...props}
@@ -83,7 +89,10 @@ function TableCell({ className, ...props }: React.ComponentProps<'td'>) {
     );
 }
 
-function TableCaption({ className, ...props }: React.ComponentProps<'caption'>) {
+function TableCaption({
+    className,
+    ...props
+}: React.ComponentProps<'caption'>) {
     return (
         <caption
             data-slot="table-caption"
@@ -93,4 +102,13 @@ function TableCaption({ className, ...props }: React.ComponentProps<'caption'>) 
     );
 }
 
-export { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow };
+export {
+    Table,
+    TableBody,
+    TableCaption,
+    TableCell,
+    TableFooter,
+    TableHead,
+    TableHeader,
+    TableRow,
+};

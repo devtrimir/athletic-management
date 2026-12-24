@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { show as showTeam } from '@/actions/App/Http/Controllers/TeamController';
+import { SerialCell, SerialHead } from '@/components/data-table/table-primitives';
 import { Badge } from '@/components/ui/badge';
 import {
     Table,
@@ -50,6 +51,7 @@ export function MemberTeamsTab({ teams }: Props) {
             <Table>
                 <TableHeader>
                     <TableRow>
+                        <SerialHead />
                         <TableHead>{t('Team')}</TableHead>
                         <TableHead>{t('Sport')}</TableHead>
                         <TableHead>{t('Session')}</TableHead>
@@ -63,15 +65,16 @@ export function MemberTeamsTab({ teams }: Props) {
                     {rows.length === 0 ? (
                         <TableRow>
                             <TableCell
-                                colSpan={7}
+                                colSpan={8}
                                 className="text-center text-muted-foreground"
                             >
                                 {t('No team memberships.')}
                             </TableCell>
                         </TableRow>
                     ) : (
-                        rows.map((row) => (
+                        rows.map((row, index) => (
                             <TableRow key={row.id}>
+                                <SerialCell number={index + 1} />
                                 <TableCell className="font-medium">
                                     {row.team ? (
                                         <Link

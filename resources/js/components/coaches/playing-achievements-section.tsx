@@ -920,7 +920,7 @@ function MemberPlayingAchievementsList({
         <Table>
             <TableHeader>
                 <TableRow>
-                    <TableHead className="w-12">{t('S. No.')}</TableHead>
+                    <TableHead className="w-12">{t('S.No.')}</TableHead>
                     <TableHead>{t('Medal')}</TableHead>
                     <TableHead>{t('Tournament')}</TableHead>
                     <TableHead>{t('Event')}</TableHead>
@@ -1095,7 +1095,7 @@ function LegacyPlayingAchievementsList({
                         <TableHeader>
                             <TableRow>
                                 <TableHead className="w-12">
-                                    {t('S. No.')}
+                                    {t('S.No.')}
                                 </TableHead>
                                 <TableHead>{t('Medal')}</TableHead>
                                 <TableHead>

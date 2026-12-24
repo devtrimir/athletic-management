@@ -28,7 +28,7 @@ class ExternalCoachController extends Controller
 
         $orgId = (int) $request->user()->organization_id;
         ['status' => $statusFilter, 'q' => $search, 'sport_id' => $sportId, 'training_venue_id' => $venueId] = $this->listingFilters($request);
-        $perPage = min(max((int) $request->query('per_page', 25), 10), 100);
+        $perPage = $this->perPage($request);
 
         $externalCoaches = ExternalCoach::query()
             ->where('organization_id', $orgId)

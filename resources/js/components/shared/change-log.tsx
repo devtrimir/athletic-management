@@ -8,6 +8,7 @@ import {
     X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { SerialCell, SerialHead } from '@/components/data-table/table-primitives';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import {
@@ -795,6 +796,7 @@ export function ChangeLog({
                     <Table>
                         <TableHeader>
                             <TableRow>
+                                <SerialHead />
                                 <TableHead className="w-40">
                                     {t('Date / Time')}
                                 </TableHead>
@@ -811,8 +813,9 @@ export function ChangeLog({
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {visible.map((entry) => (
+                            {visible.map((entry, index) => (
                                 <TableRow key={entry.id}>
+                                    <SerialCell number={index + 1} />
                                     <TableCell className="text-xs whitespace-nowrap text-muted-foreground">
                                         {entry.displayAt}
                                     </TableCell>

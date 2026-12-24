@@ -1,6 +1,8 @@
 import type { LucideIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
+import { TableCell, TableHead } from '@/components/ui/table';
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 
 /** Base class for a dense, fixed-layout listing table. Compose with a `min-w-[...]`. */
@@ -12,6 +14,33 @@ export const listingHeadCellClass =
 
 export const listingCellClass =
     'overflow-hidden border-r border-b border-border/45 px-1.5 py-0.5 align-middle text-xs break-words last:border-r-0';
+
+/** A body cell in the shared listing style. */
+export function ListingCell({
+    className,
+    ...props
+}: ComponentProps<typeof TableCell>) {
+    return <TableCell className={cn(listingCellClass, className)} {...props} />;
+}
+
+/** Header of the serial number column every table starts with. */
+export function SerialHead() {
+    const { t } = useTranslation();
+
+    return (
+        <TableHead className={cn(listingHeadCellClass, 'w-11 text-center')}>
+            {t('S.No.')}
+        </TableHead>
+    );
+}
+
+export function SerialCell({ number }: { number: number }) {
+    return (
+        <ListingCell className="text-center text-muted-foreground tabular-nums">
+            {number}
+        </ListingCell>
+    );
+}
 
 /** Sticky columns pinned to the left edge while scrolling horizontally. */
 export const stickyLeftHeadCellClass = 'sticky z-20 bg-card';

@@ -51,6 +51,10 @@ import {
     activate as activateTeamSessionStatus,
     close as closeTeamSessionStatus,
 } from '@/actions/App/Http/Controllers/TeamSessionStatusController';
+import {
+    SerialCell,
+    SerialHead,
+} from '@/components/data-table/table-primitives';
 import { DatePicker } from '@/components/date-picker';
 import InputError from '@/components/input-error';
 import type { MemberOption } from '@/components/member-picker';
@@ -1447,13 +1451,13 @@ export default function TeamsShow({
     );
     const shouldShowProfileColumnForMembers = true;
     const memberTableColumnCount =
-        (showLeftOnColumn ? 11 : 10) +
+        (showLeftOnColumn ? 12 : 11) +
         Number(shouldShowProfileColumnForMembers);
     const shouldShowProfileColumnForRemovedMembers = true;
     const removedProfileColumnsCount = Number(
         shouldShowProfileColumnForRemovedMembers,
     );
-    const removedMembersTableColumnCount = 8 + removedProfileColumnsCount;
+    const removedMembersTableColumnCount = 9 + removedProfileColumnsCount;
 
     const filteredCoaches = (coaches ?? []).filter((r) => {
         if (
@@ -2815,6 +2819,7 @@ export default function TeamsShow({
                                                             )}
                                                         />
                                                     </TableHead>
+                                                    <SerialHead />
                                                     <TableHead>
                                                         {t('Name')}
                                                     </TableHead>
@@ -2939,6 +2944,12 @@ export default function TeamsShow({
                                                                             }
                                                                         />
                                                                     </TableCell>
+                                                                    <SerialCell
+                                                                        number={
+                                                                            index +
+                                                                            1
+                                                                        }
+                                                                    />
                                                                     <TableCell className="font-medium">
                                                                         <div className="flex items-center gap-2">
                                                                             {row.member ? (
@@ -3219,6 +3230,7 @@ export default function TeamsShow({
                                                             )}
                                                         />
                                                     </TableHead>
+                                                    <SerialHead />
                                                     <TableHead>
                                                         {t('Name')}
                                                     </TableHead>
@@ -3266,7 +3278,7 @@ export default function TeamsShow({
                                                     </TableRow>
                                                 ) : (
                                                     filteredRemovedMembers.map(
-                                                        (row) => {
+                                                        (row, index) => {
                                                             return (
                                                                 <TableRow
                                                                     key={row.id}
@@ -3308,6 +3320,12 @@ export default function TeamsShow({
                                                                             )}
                                                                         />
                                                                     </TableCell>
+                                                                    <SerialCell
+                                                                        number={
+                                                                            index +
+                                                                            1
+                                                                        }
+                                                                    />
                                                                     <TableCell className="font-medium">
                                                                         <div className="flex items-center gap-2">
                                                                             <span>
@@ -3432,6 +3450,7 @@ export default function TeamsShow({
                                                 <Table>
                                                     <TableHeader>
                                                         <TableRow className="bg-muted">
+                                                            <SerialHead />
                                                             <TableHead>
                                                                 {t('Action')}
                                                             </TableHead>
@@ -3464,7 +3483,7 @@ export default function TeamsShow({
                                                             .length === 0 ? (
                                                             <TableRow>
                                                                 <TableCell
-                                                                    colSpan={7}
+                                                                    colSpan={8}
                                                                     className="text-center text-muted-foreground"
                                                                 >
                                                                     {t(
@@ -3477,12 +3496,21 @@ export default function TeamsShow({
                                                                 memberMovements ??
                                                                 []
                                                             ).map(
-                                                                (movement) => (
+                                                                (
+                                                                    movement,
+                                                                    index,
+                                                                ) => (
                                                                     <TableRow
                                                                         key={
                                                                             movement.id
                                                                         }
                                                                     >
+                                                                        <SerialCell
+                                                                            number={
+                                                                                index +
+                                                                                1
+                                                                            }
+                                                                        />
                                                                         <TableCell>
                                                                             <Badge
                                                                                 variant="outline"
@@ -3728,6 +3756,7 @@ export default function TeamsShow({
                                                             )}
                                                         />
                                                     </TableHead>
+                                                    <SerialHead />
                                                     <TableHead>
                                                         {t('Name')}
                                                     </TableHead>
@@ -3754,7 +3783,7 @@ export default function TeamsShow({
                                                 0 ? (
                                                     <TableRow>
                                                         <TableCell
-                                                            colSpan={8}
+                                                            colSpan={9}
                                                             className="text-center text-muted-foreground"
                                                         >
                                                             {t(
@@ -3823,6 +3852,12 @@ export default function TeamsShow({
                                                                             }
                                                                         />
                                                                     </TableCell>
+                                                                    <SerialCell
+                                                                        number={
+                                                                            index +
+                                                                            1
+                                                                        }
+                                                                    />
                                                                     <TableCell className="font-medium">
                                                                         <div className="flex items-center gap-2">
                                                                             {row.coach ? (

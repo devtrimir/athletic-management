@@ -4,27 +4,32 @@ import {
     Download,
     Eye,
     IdCard,
-    Info,
     Mail,
-    MapPin,
     Phone,
     Plus,
     Printer,
-    Search,
     ShieldCheck,
-    UserCheck,
-    Users,
-    X,
 } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { toast } from 'sonner';
 import TeamController from '@/actions/App/Http/Controllers/TeamController';
 import { index as exportTeamsUrl } from '@/actions/App/Http/Controllers/TeamExportController';
 import { Combobox } from '@/components/combobox';
-import Heading from '@/components/heading';
+import {
+    OptionFilterPill,
+    TextFilterPill,
+    namedOptions,
+} from '@/components/data-table/filter-pill';
+import { ListingLayout } from '@/components/data-table/listing-layout';
+import { ListingTabs } from '@/components/data-table/listing-tabs';
 import { ListingPagination } from '@/components/listing-pagination';
+import type {
+    PaginatedTeams,
+    Team,
+} from '@/components/teams/team-listing-types';
 import { TeamQuickView } from '@/components/teams/team-quick-view';
+import { TeamsTable } from '@/components/teams/teams-table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -36,77 +41,16 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+    appendFilters,
+    listingUrl,
+    useDebouncedSearch,
+    useListingFilters,
+} from '@/hooks/use-listing-filters';
 import { useTranslation } from '@/hooks/use-translation';
 import { playerCategoryLabel } from '@/lib/player-category';
 import { players as teamPlayersRoute } from '@/routes/teams';
-
-type PaginationLink = {
-    url: string | null;
-    label: string;
-    active: boolean;
-};
-
-type CurrentInchargeAssignment = {
-    id: number;
-    full_name: string;
-    pno: string | null;
-    rank: string | null;
-    designation: string | null;
-    mobile: string | null;
-    email: string | null;
-    assigned_at: string | null;
-    assignment_reason: string | null;
-    remarks: string | null;
-} | null;
-
-type Team = {
-    id: number;
-    name: string;
-    in_charge: string | null;
-    location_type: 'unit' | 'district';
-    location_label: string | null;
-    is_active: boolean;
-    listing_is_active: boolean;
-    session_status: 'active' | 'carried_forward' | 'inactive';
-    session_status_label: string;
-    players_count: number;
-    removed_players_count: number;
-    men_players_count: number;
-    men_gd_players_count: number;
-    men_non_gd_players_count: number;
-    women_players_count: number;
-    women_gd_players_count: number;
-    women_non_gd_players_count: number;
-    male_players_count: number;
-    female_players_count: number;
-    captains_count: number;
-    reserves_count: number;
-    coaches_count: number;
-    session: { id: number; name: string } | null;
-    district: { id: number; name: string } | null;
-    unit: { id: number; name: string } | null;
-    current_incharge_assignment?: CurrentInchargeAssignment;
-};
-
-type PaginatedTeams = {
-    data: Team[];
-    links: PaginationLink[];
-    current_page: number;
-    last_page: number;
-    total: number;
-    from: number | null;
-    to: number | null;
-};
 
 type Filters = {
     q?: string;
@@ -138,6 +82,7 @@ export default function TeamsIndex({
     sports,
     districts,
     units,
+    perPage,
 }: {
     teams: PaginatedTeams;
     filters: Filters;
@@ -146,6 +91,7 @@ export default function TeamsIndex({
     sports: RefItem[];
     districts: RefItem[];
     units: UnitItem[];
+    perPage: number;
 }) {
     const { t } = useTranslation();
 
@@ -180,109 +126,31 @@ export default function TeamsIndex({
     });
     const [printPageMode, setPrintPageMode] =
         useState<PrintPageMode>('landscape');
-    const [query, setQuery] = useState(filters.q ?? '');
-    const [pnoQuery, setPnoQuery] = useState(filters.pno ?? '');
-    const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const pnoDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-    const applyFilters = useCallback(
-        (patch: Partial<Filters>, preserveState = true) => {
-            const current: Filters = {
-                q: query || undefined,
-                pno: pnoQuery || undefined,
-                session_id: filters.session_id,
-                is_active: filters.is_active,
-                sport_id: filters.sport_id,
-                district_id: filters.district_id,
-                unit_id: filters.unit_id,
-                location_type: filters.location_type,
-            };
-            const merged: Filters = { ...current, ...patch };
-
-            const clean: Record<string, string> = {};
-
-            if (merged.q) {
-                clean['filter[q]'] = merged.q;
-            }
-
-            if (merged.pno) {
-                clean['filter[pno]'] = merged.pno;
-            }
-
-            if (merged.session_id) {
-                clean['filter[session_id]'] = merged.session_id;
-            }
-
-            if (merged.sport_id) {
-                clean['filter[sport_id]'] = merged.sport_id;
-            }
-
-            if (merged.unit_id) {
-                clean['filter[unit_id]'] = merged.unit_id;
-            }
-
-            if (merged.district_id) {
-                clean['filter[district_id]'] = merged.district_id;
-            }
-
-            if (merged.location_type) {
-                clean['filter[location_type]'] = merged.location_type;
-            }
-
-            if (merged.is_active !== undefined) {
-                clean['filter[is_active]'] = merged.is_active;
-            }
-
-            router.get(TeamController.index.url(), clean, {
-                preserveState,
-                replace: true,
-            });
-        },
-        [
-            query,
-            pnoQuery,
-            filters.session_id,
-            filters.sport_id,
-            filters.district_id,
-            filters.unit_id,
-            filters.location_type,
-            filters.is_active,
-        ],
+    const indexUrl = TeamController.index.url();
+    const pageSize = { per_page: String(perPage) };
+    const { apply, clear } = useListingFilters(indexUrl, pageSize);
+    const applyFilters = (patch: Partial<Filters>) => apply(filters, patch);
+    const [search, setSearch] = useDebouncedSearch(filters.q, (q) =>
+        applyFilters({ q }),
     );
 
-    useEffect(() => {
-        if (debounceRef.current) {
-            clearTimeout(debounceRef.current);
-        }
+    /** Another session is a different roster, so page state starts over. */
+    function changeSession(sessionId: string) {
+        router.get(
+            listingUrl(
+                indexUrl,
+                { ...filters, session_id: sessionId },
+                pageSize,
+            ),
+            {},
+            { replace: true },
+        );
+    }
 
-        debounceRef.current = setTimeout(() => {
-            applyFilters({ q: query || undefined });
-        }, 400);
-
-        return () => {
-            if (debounceRef.current) {
-                clearTimeout(debounceRef.current);
-            }
-        };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [query]);
-
-    useEffect(() => {
-        if (pnoDebounceRef.current) {
-            clearTimeout(pnoDebounceRef.current);
-        }
-
-        pnoDebounceRef.current = setTimeout(() => {
-            applyFilters({ pno: pnoQuery || undefined });
-        }, 400);
-
-        return () => {
-            if (pnoDebounceRef.current) {
-                clearTimeout(pnoDebounceRef.current);
-            }
-        };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [pnoQuery]);
+    function clearFilters() {
+        setSelectedIds(new Set());
+        clear();
+    }
 
     function toggleRow(id: number) {
         setSelectedIds((prev) => {
@@ -334,18 +202,6 @@ export default function TeamsIndex({
         );
     }
 
-    function currentIncharge(team: Team): CurrentInchargeAssignment {
-        return team.current_incharge_assignment ?? null;
-    }
-
-    function inchargeName(team: Team): string | null {
-        return currentIncharge(team)?.full_name ?? team.in_charge;
-    }
-
-    function inchargePno(team: Team): string | null {
-        return currentIncharge(team)?.pno ?? null;
-    }
-
     const selectedSession =
         sessions.find((session) => String(session.id) === filters.session_id) ??
         null;
@@ -357,67 +213,15 @@ export default function TeamsIndex({
         selectedSession !== null &&
         selectedSession.id !== selectedSessionId;
 
-    function postingPrimary(team: Team): string | null {
-        if (team.location_type === 'unit') {
-            return team.unit?.name ?? team.location_label;
-        }
-
-        return team.district?.name ?? team.location_label;
-    }
-
-    function postingSecondary(team: Team): string | null {
-        if (team.location_type === 'unit') {
-            return team.district?.name ?? null;
-        }
-
-        return null;
-    }
-
-    function dash() {
-        return <span className="text-border select-none" />;
-    }
-
     function buildExportUrl(
         report: 'roster' | 'sankhyatmak' = 'roster',
     ): string {
         const params = new URLSearchParams();
 
         if (selectedIds.size > 0) {
-            for (const id of selectedIds) {
-                params.append('ids[]', String(id));
-            }
+            selectedIds.forEach((id) => params.append('ids[]', String(id)));
         } else {
-            if (filters.q) {
-                params.append('filter[q]', filters.q);
-            }
-
-            if (filters.pno) {
-                params.append('filter[pno]', filters.pno);
-            }
-
-            if (filters.session_id) {
-                params.append('filter[session_id]', filters.session_id);
-            }
-
-            if (filters.sport_id) {
-                params.append('filter[sport_id]', filters.sport_id);
-            }
-
-            if (filters.district_id) {
-                params.append('filter[district_id]', filters.district_id);
-            }
-
-            if (filters.unit_id) {
-                params.append('filter[unit_id]', filters.unit_id);
-            }
-
-            if (filters.location_type) {
-                params.append('filter[location_type]', filters.location_type);
-            }
-
-            if (filters.is_active) {
-                params.append('filter[is_active]', filters.is_active);
-            }
+            appendFilters(params, filters);
         }
 
         params.append(
@@ -560,38 +364,7 @@ export default function TeamsIndex({
     ): string {
         const params = new URLSearchParams();
 
-        if (filters.session_id) {
-            params.append('filter[session_id]', filters.session_id);
-        }
-
-        if (filters.q) {
-            params.append('filter[q]', filters.q);
-        }
-
-        if (filters.pno) {
-            params.append('filter[pno]', filters.pno);
-        }
-
-        if (filters.sport_id) {
-            params.append('filter[sport_id]', filters.sport_id);
-        }
-
-        if (filters.district_id) {
-            params.append('filter[district_id]', filters.district_id);
-        }
-
-        if (filters.unit_id) {
-            params.append('filter[unit_id]', filters.unit_id);
-        }
-
-        if (filters.location_type) {
-            params.append('filter[location_type]', filters.location_type);
-        }
-
-        if (filters.is_active) {
-            params.append('filter[is_active]', filters.is_active);
-        }
-
+        appendFilters(params, filters);
         params.append(
             'print_sections',
             selectedPrintSections(printOptions, true),
@@ -705,49 +478,46 @@ export default function TeamsIndex({
         filters.location_type
     );
     const teamActiveTab = filters.is_active === '0' ? 'inactive' : 'active';
-    const sessionItems = sessions.map((session) => ({
-        value: String(session.id),
-        label: session.name,
-    }));
-    const sportItems = [
-        { value: 'all', label: t('All sports') },
-        ...sports.map((sport) => ({
-            value: String(sport.id),
-            label: sport.name,
-        })),
+    const sessionItems = namedOptions(sessions);
+    const statusTabs = [
+        {
+            value: 'active',
+            label: t('Active teams'),
+            href: listingUrl(
+                indexUrl,
+                { ...filters, is_active: undefined },
+                pageSize,
+            ),
+        },
+        {
+            value: 'inactive',
+            label: t('Inactive teams'),
+            href: listingUrl(
+                indexUrl,
+                { ...filters, is_active: '0' },
+                pageSize,
+            ),
+        },
     ];
-    const locationTypeItems = [
-        { value: 'all', label: t('All locations') },
+    const locationTypeOptions = [
         { value: 'unit', label: t('Unit') },
         { value: 'district', label: t('District') },
-    ];
-    const districtItems = [
-        { value: 'all', label: t('All districts') },
-        ...districts.map((district) => ({
-            value: String(district.id),
-            label: district.name,
-        })),
-    ];
-    const unitItems = [
-        { value: 'all', label: t('All units') },
-        ...units.map((unit) => ({
-            value: String(unit.id),
-            label: unit.name,
-        })),
     ];
 
     return (
         <>
             <Head title={t('Teams')} />
 
-            <div className="flex h-[calc(100svh-3rem)] flex-col gap-4 overflow-hidden">
-                <div className="flex shrink-0 items-start justify-between gap-4">
-                    <Heading
-                        variant="small"
-                        title={t('Teams')}
-                        description={t('Manage teams')}
-                    />
-                    <div className="flex flex-wrap justify-end gap-2">
+            <ListingLayout
+                title={t('Teams')}
+                description={t('Manage teams')}
+                search={{
+                    value: search,
+                    onChange: setSearch,
+                    placeholder: t('Search team or in-charge…'),
+                }}
+                actions={
+                    <>
                         <Combobox
                             value={
                                 filters.session_id ??
@@ -757,14 +527,14 @@ export default function TeamsIndex({
                             }
                             onValueChange={(value) => {
                                 if (value) {
-                                    applyFilters({ session_id: value }, false);
+                                    changeSession(value);
                                 }
                             }}
                             items={sessionItems}
                             placeholder={t('Session')}
                             searchPlaceholder={t('Search sessions…')}
                             emptyMessage={t('No sessions found.')}
-                            className="w-48"
+                            className="h-8 w-40"
                         />
                         <Button
                             variant="outline"
@@ -817,495 +587,99 @@ export default function TeamsIndex({
                                 {t('New team')}
                             </Link>
                         </Button>
-                    </div>
-                </div>
-                <div className="flex shrink-0 gap-2">
-                    <Button
-                        size="sm"
-                        variant={
-                            teamActiveTab === 'active' ? 'default' : 'outline'
-                        }
-                        onClick={() => applyFilters({ is_active: undefined })}
-                    >
-                        {t('Active teams')}
-                    </Button>
-                    <Button
-                        size="sm"
-                        variant={
-                            teamActiveTab === 'inactive' ? 'default' : 'outline'
-                        }
-                        onClick={() => applyFilters({ is_active: '0' })}
-                    >
-                        {t('Inactive teams')}
-                    </Button>
-                </div>
-                {viewingArchivedSession && currentSession && selectedSession ? (
-                    <div className="shrink-0 rounded-md border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-sm text-amber-900 dark:border-amber-400/30 dark:text-amber-200">
-                        <div className="flex items-center gap-2">
-                            <CalendarDays className="h-4 w-4 text-amber-600 dark:text-amber-300" />
-                            <span className="font-medium">
-                                {t('Archived roster view')}
-                            </span>
-                            <span>·</span>
-                            <span>{selectedSession?.name}</span>
-                            <span>·</span>
-                            <span>
-                                {t('Current session')}: {currentSession.name}
-                            </span>
-                        </div>
-                    </div>
-                ) : null}
-
-                {/* Filter bar */}
-                <div className="flex shrink-0 flex-wrap items-center gap-3 rounded-xl border bg-card p-3 shadow-sm">
-                    <div className="relative w-52">
-                        <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                        <Input
-                            placeholder={t('Search team or in-charge…')}
-                            value={query}
-                            onChange={(e) => setQuery(e.target.value)}
-                            className="pl-8"
-                        />
-                    </div>
-
-                    <div className="relative w-40">
-                        <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                        <Input
-                            placeholder={t('Search by PNO…')}
-                            value={pnoQuery}
-                            onChange={(e) => setPnoQuery(e.target.value)}
-                            className="pl-8 font-mono"
-                        />
-                    </div>
-
-                    <Combobox
-                        value={filters.sport_id ?? 'all'}
-                        onValueChange={(v) =>
-                            applyFilters({
-                                sport_id: !v || v === 'all' ? undefined : v,
-                            })
-                        }
-                        items={sportItems}
-                        placeholder={t('All sports')}
+                    </>
+                }
+                tabs={<ListingTabs value={teamActiveTab} tabs={statusTabs} />}
+                filters={[
+                    <OptionFilterPill
+                        key="sport_id"
+                        label={t('Sport')}
+                        options={namedOptions(sports)}
+                        value={filters.sport_id}
+                        onChange={(value) => applyFilters({ sport_id: value })}
                         searchPlaceholder={t('Search sports…')}
-                        emptyMessage={t('No sports found.')}
-                        className="w-44"
-                    />
-
-                    <Combobox
-                        value={filters.location_type ?? 'all'}
-                        onValueChange={(v) =>
-                            applyFilters({
-                                location_type:
-                                    !v || v === 'all' ? undefined : v,
-                            })
+                    />,
+                    <OptionFilterPill
+                        key="location_type"
+                        label={t('Location')}
+                        options={locationTypeOptions}
+                        value={filters.location_type}
+                        onChange={(value) =>
+                            applyFilters({ location_type: value })
                         }
-                        items={locationTypeItems}
-                        placeholder={t('All locations')}
-                        searchPlaceholder={t('Search locations…')}
-                        emptyMessage={t('No locations found.')}
-                        className="w-44"
-                    />
-
-                    <Combobox
-                        value={filters.district_id ?? 'all'}
-                        onValueChange={(v) =>
-                            applyFilters({
-                                district_id: !v || v === 'all' ? undefined : v,
-                            })
+                    />,
+                    <OptionFilterPill
+                        key="district_id"
+                        label={t('District')}
+                        options={namedOptions(districts)}
+                        value={filters.district_id}
+                        onChange={(value) =>
+                            applyFilters({ district_id: value })
                         }
-                        items={districtItems}
-                        placeholder={t('All districts')}
                         searchPlaceholder={t('Search districts…')}
-                        emptyMessage={t('No districts found.')}
-                        className="w-44"
-                    />
-
-                    <Combobox
-                        value={filters.unit_id ?? 'all'}
-                        onValueChange={(v) =>
-                            applyFilters({
-                                unit_id: !v || v === 'all' ? undefined : v,
-                            })
-                        }
-                        items={unitItems}
-                        placeholder={t('All units')}
+                    />,
+                    <OptionFilterPill
+                        key="unit_id"
+                        label={t('Unit')}
+                        options={namedOptions(units)}
+                        value={filters.unit_id}
+                        onChange={(value) => applyFilters({ unit_id: value })}
                         searchPlaceholder={t('Search units…')}
-                        emptyMessage={t('No units found.')}
-                        className="w-44"
+                    />,
+                    <TextFilterPill
+                        key="pno"
+                        label={t('PNO')}
+                        value={filters.pno ?? ''}
+                        placeholder={t('Search by PNO…')}
+                        onApply={(value) => applyFilters({ pno: value })}
+                    />,
+                ]}
+                hasFilters={hasActiveFilters}
+                onClearFilters={clearFilters}
+                resultCount={teams.total}
+                banner={
+                    viewingArchivedSession &&
+                    currentSession &&
+                    selectedSession ? (
+                        <div className="shrink-0 rounded-md border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-sm text-amber-900 dark:border-amber-400/30 dark:text-amber-200">
+                            <div className="flex items-center gap-2">
+                                <CalendarDays className="h-4 w-4 text-amber-600 dark:text-amber-300" />
+                                <span className="font-medium">
+                                    {t('Archived roster view')}
+                                </span>
+                                <span>·</span>
+                                <span>{selectedSession?.name}</span>
+                                <span>·</span>
+                                <span>
+                                    {t('Current session')}:{' '}
+                                    {currentSession.name}
+                                </span>
+                            </div>
+                        </div>
+                    ) : null
+                }
+                footer={
+                    <ListingPagination
+                        paginator={teams}
+                        itemLabel={t('teams')}
+                        rowsPerPage={perPage}
+                        className="shrink-0 shadow-sm"
                     />
-
-                    {hasActiveFilters && (
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                                setQuery('');
-                                setPnoQuery('');
-                                router.get(
-                                    TeamController.index.url(),
-                                    {},
-                                    {
-                                        preserveState: false,
-                                        replace: true,
-                                    },
-                                );
-                            }}
-                        >
-                            <X className="mr-1.5 h-4 w-4" />
-                            {t('Clear filters')}
-                        </Button>
-                    )}
-                </div>
-
-                {/* Table */}
-                <div className="min-h-0 flex-1 overflow-hidden rounded-xl border bg-card shadow-sm [&>[data-slot=table-container]]:h-full">
-                    <Table className="min-w-[1180px] border-separate border-spacing-0 text-sm">
-                        <TableHeader className="sticky top-0 z-10">
-                            <TableRow className="bg-muted hover:bg-muted">
-                                <TableHead className="w-0 border-r border-b px-3 py-2">
-                                    <Checkbox
-                                        checked={
-                                            teams.data.length > 0 &&
-                                            teams.data.every((t) =>
-                                                selectedIds.has(t.id),
-                                            )
-                                                ? true
-                                                : teams.data.some((t) =>
-                                                        selectedIds.has(t.id),
-                                                    )
-                                                  ? 'indeterminate'
-                                                  : false
-                                        }
-                                        onCheckedChange={togglePage}
-                                        aria-label={t('Select all on page')}
-                                    />
-                                </TableHead>
-                                <TableHead className="w-16 border-r border-b px-3 py-2 text-center font-semibold">
-                                    {t('S.No.')}
-                                </TableHead>
-                                <TableHead className="border-r border-b px-3 py-2 font-semibold">
-                                    {t('Team')}
-                                </TableHead>
-                                <TableHead className="border-r border-b px-3 py-2 font-semibold">
-                                    {t('Location')}
-                                </TableHead>
-                                <TableHead className="border-r border-b px-3 py-2 font-semibold">
-                                    {t('Team Prabhari')}
-                                </TableHead>
-                                <TableHead className="border-r border-b px-3 py-2 font-semibold">
-                                    {t('Players')}
-                                </TableHead>
-                                <TableHead className="border-r border-b px-3 py-2 font-semibold">
-                                    {t('Staff')}
-                                </TableHead>
-                                <TableHead className="sticky right-0 z-20 w-0 border-b bg-muted px-3 py-2 text-right font-semibold">
-                                    {t('Actions')}
-                                </TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {teams.data.length === 0 ? (
-                                <TableRow>
-                                    <TableCell
-                                        colSpan={8}
-                                        className="py-12 text-center text-muted-foreground"
-                                    >
-                                        {hasActiveFilters
-                                            ? t('No teams match your filters.')
-                                            : t('No teams yet.')}
-                                    </TableCell>
-                                </TableRow>
-                            ) : (
-                                teams.data.map((team, index) => {
-                                    const assignedIncharge =
-                                        currentIncharge(team);
-                                    const visibleIncharge = inchargeName(team);
-                                    const serialNumber =
-                                        (teams.from ?? 1) + index;
-
-                                    return (
-                                        <TableRow
-                                            key={team.id}
-                                            className="group cursor-pointer transition-colors odd:bg-background even:bg-muted/20 hover:bg-sky-50/70 dark:hover:bg-sky-950/20"
-                                            onClick={() =>
-                                                openQuickView(team.id)
-                                            }
-                                        >
-                                            <TableCell className="w-0 border-r border-b px-3 py-2 align-top">
-                                                <Checkbox
-                                                    checked={selectedIds.has(
-                                                        team.id,
-                                                    )}
-                                                    onCheckedChange={() =>
-                                                        toggleRow(team.id)
-                                                    }
-                                                    onClick={(event) =>
-                                                        event.stopPropagation()
-                                                    }
-                                                    aria-label={t('Select row')}
-                                                />
-                                            </TableCell>
-                                            <TableCell className="border-r border-b px-3 py-2 text-center align-top font-semibold text-muted-foreground tabular-nums">
-                                                {serialNumber}
-                                            </TableCell>
-                                            <TableCell className="border-r border-b px-3 py-2 align-top">
-                                                <div className="min-w-52">
-                                                    <div className="font-semibold text-foreground">
-                                                        {team.name}
-                                                    </div>
-                                                </div>
-                                            </TableCell>
-                                            <TableCell className="border-r border-b px-3 py-2 align-top">
-                                                <div className="min-w-44 space-y-1.5">
-                                                    <div className="flex items-start gap-2">
-                                                        <MapPin className="mt-0.5 h-4 w-4 text-emerald-600 dark:text-emerald-300" />
-                                                        <div>
-                                                            <div className="font-medium">
-                                                                {postingPrimary(
-                                                                    team,
-                                                                ) ?? dash()}
-                                                            </div>
-                                                            {postingSecondary(
-                                                                team,
-                                                            ) && (
-                                                                <div className="text-xs text-muted-foreground">
-                                                                    {t(
-                                                                        'District',
-                                                                    )}
-                                                                    :{' '}
-                                                                    {postingSecondary(
-                                                                        team,
-                                                                    )}
-                                                                </div>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                    <Badge
-                                                        variant="secondary"
-                                                        className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                                                    >
-                                                        {team.location_type ===
-                                                        'unit'
-                                                            ? t('Unit')
-                                                            : t('District')}
-                                                    </Badge>
-                                                </div>
-                                            </TableCell>
-                                            <TableCell className="border-r border-b px-3 py-2 align-top">
-                                                {visibleIncharge ? (
-                                                    <Button
-                                                        type="button"
-                                                        variant="ghost"
-                                                        className="h-auto justify-start rounded-md px-2 py-1 text-left hover:bg-indigo-500/10"
-                                                        onClick={(event) => {
-                                                            event.stopPropagation();
-                                                            setInchargeTeam(
-                                                                team,
-                                                            );
-                                                        }}
-                                                    >
-                                                        <div className="flex items-start gap-2">
-                                                            <UserCheck className="mt-0.5 h-4 w-4 text-indigo-600 dark:text-indigo-300" />
-                                                            <div>
-                                                                <div className="font-medium">
-                                                                    {
-                                                                        visibleIncharge
-                                                                    }
-                                                                </div>
-                                                                <div className="text-xs text-muted-foreground">
-                                                                    {assignedIncharge?.designation ??
-                                                                        assignedIncharge?.rank ??
-                                                                        t(
-                                                                            'View incharge details',
-                                                                        )}
-                                                                </div>
-                                                                <div className="text-xs text-muted-foreground">
-                                                                    {inchargePno(
-                                                                        team,
-                                                                    )
-                                                                        ? `${t('PNO')}: ${inchargePno(
-                                                                              team,
-                                                                          )}`
-                                                                        : ''}
-                                                                </div>
-                                                                <div className="text-xs text-muted-foreground">
-                                                                    {assignedIncharge?.email
-                                                                        ? `${t('Email')}: ${assignedIncharge.email}`
-                                                                        : ''}
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </Button>
-                                                ) : (
-                                                    <span className="inline-flex items-center rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
-                                                        {t('Unassigned')}
-                                                    </span>
-                                                )}
-                                            </TableCell>
-                                            <TableCell className="border-r border-b px-3 py-2 align-top">
-                                                <div className="min-w-64 space-y-1.5">
-                                                    <div className="flex flex-wrap gap-1">
-                                                        <span className="inline-flex items-center gap-1 rounded-sm border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700 tabular-nums dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
-                                                            <Users className="h-3.5 w-3.5" />
-                                                            {t('Total')}:{' '}
-                                                            {team.players_count}
-                                                        </span>
-                                                        {team.removed_players_count >
-                                                            0 && (
-                                                            <span className="inline-flex items-center rounded-sm border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 tabular-nums dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300">
-                                                                {t('Removed')}:{' '}
-                                                                {
-                                                                    team.removed_players_count
-                                                                }
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                    <div className="grid grid-cols-1 gap-1 text-xs sm:grid-cols-2">
-                                                        <div className="rounded-sm border border-blue-200 bg-blue-50 px-2 py-1 text-blue-800 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-200">
-                                                            <div className="font-semibold tabular-nums">
-                                                                {t('Men')}:{' '}
-                                                                {
-                                                                    team.men_players_count
-                                                                }
-                                                            </div>
-                                                            <div className="text-[11px] text-blue-700/80 tabular-nums dark:text-blue-200/80">
-                                                                {playerCategoryLabel('GD', t)}:{' '}
-                                                                {
-                                                                    team.men_gd_players_count
-                                                                }{' '}
-                                                                /{' '}
-                                                                {t(
-                                                                    'Sports Quota',
-                                                                )}
-                                                                :{' '}
-                                                                {
-                                                                    team.men_non_gd_players_count
-                                                                }
-                                                            </div>
-                                                        </div>
-                                                        <div className="rounded-sm border border-rose-200 bg-rose-50 px-2 py-1 text-rose-800 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-200">
-                                                            <div className="font-semibold tabular-nums">
-                                                                {t('Women')}:{' '}
-                                                                {
-                                                                    team.women_players_count
-                                                                }
-                                                            </div>
-                                                            <div className="text-[11px] text-rose-700/80 tabular-nums dark:text-rose-200/80">
-                                                                {playerCategoryLabel('GD', t)}:{' '}
-                                                                {
-                                                                    team.women_gd_players_count
-                                                                }{' '}
-                                                                /{' '}
-                                                                {t(
-                                                                    'Sports Quota',
-                                                                )}
-                                                                :{' '}
-                                                                {
-                                                                    team.women_non_gd_players_count
-                                                                }
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </TableCell>
-                                            <TableCell className="border-r border-b px-3 py-2 align-top">
-                                                <div className="flex min-w-40 flex-wrap gap-1">
-                                                    <span className="inline-flex items-center gap-1 rounded-sm border border-violet-200 bg-violet-50 px-2 py-0.5 text-xs font-medium text-violet-700 tabular-nums dark:border-violet-900 dark:bg-violet-950 dark:text-violet-300">
-                                                        <ShieldCheck className="h-3.5 w-3.5" />
-                                                        {t('Coaches')}:{' '}
-                                                        {team.coaches_count}
-                                                    </span>
-                                                    <span className="inline-flex items-center rounded-sm border border-orange-200 bg-orange-50 px-2 py-0.5 text-xs font-medium text-orange-700 tabular-nums dark:border-orange-900 dark:bg-orange-950 dark:text-orange-300">
-                                                        {t('Captains')}:{' '}
-                                                        {team.captains_count}
-                                                    </span>
-                                                    <span className="inline-flex items-center rounded-sm border border-teal-200 bg-teal-50 px-2 py-0.5 text-xs font-medium text-teal-700 tabular-nums dark:border-teal-900 dark:bg-teal-950 dark:text-teal-300">
-                                                        {t('Reserves')}:{' '}
-                                                        {team.reserves_count}
-                                                    </span>
-                                                </div>
-                                            </TableCell>
-                                            <TableCell className="sticky right-0 z-10 w-0 border-b bg-card px-3 py-2 align-top shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)]">
-                                                <div className="flex items-center justify-end">
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        title={t('Quick info')}
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            openQuickView(
-                                                                team.id,
-                                                            );
-                                                        }}
-                                                    >
-                                                        <Info className="h-4 w-4" />
-                                                    </Button>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        title={t('View')}
-                                                        asChild
-                                                    >
-                                                        <Link
-                                                            href={teamShowUrl(
-                                                                team,
-                                                            )}
-                                                            onClick={(event) =>
-                                                                event.stopPropagation()
-                                                            }
-                                                        >
-                                                            <Eye className="h-4 w-4" />
-                                                        </Link>
-                                                    </Button>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        title={t('Print')}
-                                                        onClick={(event) => {
-                                                            event.stopPropagation();
-                                                            openPrintOptions(
-                                                                team,
-                                                            );
-                                                        }}
-                                                    >
-                                                        <Printer className="h-4 w-4" />
-                                                    </Button>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        title={t(
-                                                            'Export Excel',
-                                                        )}
-                                                        asChild
-                                                    >
-                                                        <a
-                                                            href={teamExportUrl(
-                                                                team,
-                                                            )}
-                                                            onClick={(event) =>
-                                                                event.stopPropagation()
-                                                            }
-                                                        >
-                                                            <Download className="h-4 w-4" />
-                                                        </a>
-                                                    </Button>
-                                                </div>
-                                            </TableCell>
-                                        </TableRow>
-                                    );
-                                })
-                            )}
-                        </TableBody>
-                    </Table>
-                </div>
-
-                <ListingPagination
-                    paginator={teams}
-                    itemLabel={t('teams')}
-                    className="shrink-0 shadow-sm"
+                }
+            >
+                <TeamsTable
+                    teams={teams}
+                    hasActiveFilters={hasActiveFilters}
+                    selectedIds={selectedIds}
+                    onToggleRow={toggleRow}
+                    onTogglePage={togglePage}
+                    onQuickView={openQuickView}
+                    onOpenIncharge={setInchargeTeam}
+                    onPrint={openPrintOptions}
+                    showUrl={teamShowUrl}
+                    exportUrl={teamExportUrl}
                 />
-            </div>
+            </ListingLayout>
 
             <ExportDialog
                 open={exportOpen}
@@ -1582,7 +956,9 @@ function ExportDialog({
                                     }))
                                 }
                             />
-                            <Label htmlFor="export-section-gd">{playerCategoryLabel('GD', t)}</Label>
+                            <Label htmlFor="export-section-gd">
+                                {playerCategoryLabel('GD', t)}
+                            </Label>
                         </div>
                         <div className="flex items-center gap-2">
                             <Checkbox
@@ -1736,7 +1112,9 @@ function TeamPrintDialog({
                                     }))
                                 }
                             />
-                            <Label htmlFor="team-print-gd">{playerCategoryLabel('GD', t)}</Label>
+                            <Label htmlFor="team-print-gd">
+                                {playerCategoryLabel('GD', t)}
+                            </Label>
                         </div>
                         <div className="flex items-center gap-2">
                             <Checkbox

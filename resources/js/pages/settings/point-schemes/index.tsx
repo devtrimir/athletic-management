@@ -1,17 +1,10 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import PointSchemeController from '@/actions/App/Http/Controllers/Settings/PointSchemeController';
-import Heading from '@/components/heading';
+import { ListingCell } from '@/components/data-table/table-primitives';
+import { SettingsListing } from '@/components/settings/settings-listing';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 
 type Scheme = {
@@ -43,15 +36,12 @@ export default function Index({ schemes }: { schemes: Scheme[] }) {
 
             <h1 className="sr-only">{t('Points versions')}</h1>
 
-            <div className="space-y-4">
-                <div className="flex items-start justify-between gap-4">
-                    <Heading
-                        variant="small"
-                        title={t('Points versions')}
-                        description={t(
-                            'Each version is a full points table. A published version is locked; start a new draft to change points.',
-                        )}
-                    />
+            <SettingsListing
+                title={t('Points versions')}
+                description={t(
+                    'Each version is a full points table. A published version is locked; start a new draft to change points.',
+                )}
+                actions={
                     <Form {...PointSchemeController.store.form()}>
                         {({ processing }) => (
                             <Button size="sm" disabled={processing}>
@@ -60,64 +50,55 @@ export default function Index({ schemes }: { schemes: Scheme[] }) {
                             </Button>
                         )}
                     </Form>
-                </div>
-
-                <div className="overflow-hidden rounded-xl border">
-                    <Table>
-                        <TableHeader>
-                            <TableRow className="bg-muted/50 hover:bg-muted/50">
-                                <TableHead>{t('Version')}</TableHead>
-                                <TableHead>{t('Name')}</TableHead>
-                                <TableHead>{t('Status')}</TableHead>
-                                <TableHead>{t('Applies from')}</TableHead>
-                                <TableHead className="text-right">
-                                    {t('Results scored')}
-                                </TableHead>
-                                <TableHead className="w-0" />
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {schemes.map((scheme) => (
-                                <TableRow key={scheme.id}>
-                                    <TableCell className="font-medium">
-                                        v{scheme.version_number}
-                                    </TableCell>
-                                    <TableCell>{scheme.name}</TableCell>
-                                    <TableCell>
-                                        <StatusBadge status={scheme.status} />
-                                    </TableCell>
-                                    <TableCell>
-                                        {scheme.status === 'draft'
-                                            ? (scheme.effective_from ?? '—')
-                                            : (scheme.effective_from ??
-                                              t('Since the beginning'))}
-                                    </TableCell>
-                                    <TableCell className="text-right tabular-nums">
-                                        {scheme.results_scored}
-                                    </TableCell>
-                                    <TableCell>
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            asChild
-                                        >
-                                            <Link
-                                                href={PointSchemeController.show.url(
-                                                    scheme.id,
-                                                )}
-                                            >
-                                                {scheme.status === 'draft'
-                                                    ? t('Edit')
-                                                    : t('View')}
-                                            </Link>
-                                        </Button>
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </div>
-            </div>
+                }
+                columns={[
+                    { label: t('Version'), width: '12%' },
+                    { label: t('Name') },
+                    { label: t('Status'), width: '16%' },
+                    { label: t('Applies from'), width: '20%' },
+                    { label: t('Results scored'), width: '16%' },
+                ]}
+                emptyText={t('No points versions yet.')}
+                rows={schemes}
+                renderCells={(scheme) => (
+                    <>
+                        <ListingCell className="font-medium">
+                            v{scheme.version_number}
+                        </ListingCell>
+                        <ListingCell>{scheme.name}</ListingCell>
+                        <ListingCell>
+                            <StatusBadge status={scheme.status} />
+                        </ListingCell>
+                        <ListingCell>
+                            {scheme.status === 'draft'
+                                ? (scheme.effective_from ?? '—')
+                                : (scheme.effective_from ??
+                                  t('Since the beginning'))}
+                        </ListingCell>
+                        <ListingCell className="tabular-nums">
+                            {scheme.results_scored}
+                        </ListingCell>
+                        <ListingCell>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-7 px-2 text-xs"
+                                asChild
+                            >
+                                <Link
+                                    href={PointSchemeController.show.url(
+                                        scheme.id,
+                                    )}
+                                >
+                                    {scheme.status === 'draft'
+                                        ? t('Edit')
+                                        : t('View')}
+                                </Link>
+                            </Button>
+                        </ListingCell>
+                    </>
+                )}
+            />
         </>
     );
 }

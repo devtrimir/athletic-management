@@ -1,26 +1,20 @@
-import { Form, Head, Link } from '@inertiajs/react';
-import { Eye, Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Head, Link } from '@inertiajs/react';
+import { Eye, Plus } from 'lucide-react';
+import { useMemo } from 'react';
 import SportController from '@/actions/App/Http/Controllers/Settings/SportController';
-import Heading from '@/components/heading';
+import {
+    OptionFilterPill,
+    activeStatusOptions,
+} from '@/components/data-table/filter-pill';
+import { ListingCell } from '@/components/data-table/table-primitives';
+import {
+    ActiveBadge,
+    SettingsListing,
+    SettingsRowActions,
+} from '@/components/settings/settings-listing';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { matchesOption, useLocalFilters } from '@/hooks/use-listing-filters';
 import { useTranslation } from '@/hooks/use-translation';
 
 const CATEGORY_VARIANTS: Record<string, string> = {
@@ -49,8 +43,8 @@ const CATEGORIES = ['INDIVIDUAL', 'TEAM', 'COMBAT', 'WATER'] as const;
 
 export default function Index({ sports }: { sports: Sport[] }) {
     const { t } = useTranslation();
-    const [query, setQuery] = useState('');
-    const [categoryFilter, setCategoryFilter] = useState('all');
+    const { query, setQuery, values, setValue, clear, hasFilters } =
+        useLocalFilters();
 
     const filtered = useMemo(() => {
         const q = query.toLowerCase().trim();
@@ -63,12 +57,14 @@ export default function Index({ sports }: { sports: Sport[] }) {
                 s.slug.toLowerCase().includes(q) ||
                 (s.code?.toLowerCase().includes(q) ?? false) ||
                 (s.description?.toLowerCase().includes(q) ?? false);
-            const matchesCategory =
-                categoryFilter === 'all' || s.category === categoryFilter;
 
-            return matchesQuery && matchesCategory;
+            return (
+                matchesQuery &&
+                matchesOption(s.category, values.category) &&
+                matchesOption(s.is_active, values.status)
+            );
         });
-    }, [sports, query, categoryFilter]);
+    }, [sports, query, values]);
 
     return (
         <>
@@ -76,202 +72,117 @@ export default function Index({ sports }: { sports: Sport[] }) {
 
             <h1 className="sr-only">{t('Sports')}</h1>
 
-            <div className="space-y-4">
-                <div className="flex items-start justify-between gap-4">
-                    <Heading
-                        variant="small"
-                        title={t('Sports')}
-                        description={t('Manage reference sports disciplines')}
-                    />
+            <SettingsListing
+                title={t('Sports')}
+                description={t('Manage reference sports disciplines')}
+                actions={
                     <Button asChild size="sm">
                         <Link href={SportController.create.url()}>
                             <Plus className="mr-1.5 h-4 w-4" />
                             {t('New sport')}
                         </Link>
                     </Button>
-                </div>
-
-                <div className="flex items-center gap-3">
-                    <div className="relative max-w-xs flex-1">
-                        <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                        <Input
-                            placeholder={t('Search sports…')}
-                            value={query}
-                            onChange={(e) => setQuery(e.target.value)}
-                            className="pl-8"
-                        />
-                    </div>
-                    <Select
-                        value={categoryFilter}
-                        onValueChange={setCategoryFilter}
-                    >
-                        <SelectTrigger className="w-40">
-                            <SelectValue placeholder={t('Category')} />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">
-                                {t('All categories')}
-                            </SelectItem>
-                            {CATEGORIES.map((c) => (
-                                <SelectItem key={c} value={c}>
-                                    {c}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
-
-                <div className="overflow-hidden rounded-xl border">
-                    <Table>
-                        <TableHeader>
-                            <TableRow className="bg-muted/50 hover:bg-muted/50">
-                                <TableHead>{t('Name')}</TableHead>
-                                <TableHead>{t('Code')}</TableHead>
-                                <TableHead>{t('Category')}</TableHead>
-                                <TableHead className="text-right">
-                                    {t('Events')}
-                                </TableHead>
-                                <TableHead className="text-right">
-                                    {t('Variants')}
-                                </TableHead>
-                                <TableHead>{t('Status')}</TableHead>
-                                <TableHead className="w-0 text-right">
-                                    {t('Actions')}
-                                </TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {filtered.length === 0 ? (
-                                <TableRow>
-                                    <TableCell
-                                        colSpan={7}
-                                        className="py-12 text-center text-muted-foreground"
-                                    >
-                                        {sports.length === 0
-                                            ? t('No sports yet.')
-                                            : t(
-                                                  'No sports match your filters.',
-                                              )}
-                                    </TableCell>
-                                </TableRow>
+                }
+                search={{
+                    value: query,
+                    onChange: setQuery,
+                    placeholder: t('Search sports…'),
+                }}
+                filters={[
+                    <OptionFilterPill
+                        key="category"
+                        label={t('Category')}
+                        options={CATEGORIES.map((category) => ({
+                            value: category,
+                            label: t(category),
+                        }))}
+                        value={values.category}
+                        onChange={(value) => setValue('category', value)}
+                    />,
+                    <OptionFilterPill
+                        key="status"
+                        label={t('Status')}
+                        options={activeStatusOptions(t)}
+                        value={values.status}
+                        onChange={(value) => setValue('status', value)}
+                    />,
+                ]}
+                hasFilters={hasFilters}
+                onClearFilters={clear}
+                resultCount={filtered.length}
+                columns={[
+                    { label: t('Name') },
+                    { label: t('Code') },
+                    { label: t('Category') },
+                    { label: t('Events') },
+                    { label: t('Variants') },
+                    { label: t('Status') },
+                ]}
+                emptyText={
+                    sports.length === 0
+                        ? t('No sports yet.')
+                        : t('No sports match your filters.')
+                }
+                rows={filtered}
+                renderCells={(sport) => (
+                    <>
+                        <ListingCell>
+                            <div className="space-y-1">
+                                <div className="font-medium">{sport.name}</div>
+                                {sport.description && (
+                                    <div className="line-clamp-2 max-w-md text-xs text-muted-foreground">
+                                        {sport.description}
+                                    </div>
+                                )}
+                            </div>
+                        </ListingCell>
+                        <ListingCell>
+                            {sport.code ? (
+                                <Badge variant="outline" className="font-mono">
+                                    {sport.code}
+                                </Badge>
                             ) : (
-                                filtered.map((sport) => (
-                                    <TableRow key={sport.id}>
-                                        <TableCell className="min-w-64">
-                                            <div className="space-y-1">
-                                                <div className="font-medium">
-                                                    {sport.name}
-                                                </div>
-                                                {sport.description && (
-                                                    <div className="line-clamp-2 max-w-md text-xs text-muted-foreground">
-                                                        {sport.description}
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </TableCell>
-                                        <TableCell>
-                                            {sport.code ? (
-                                                <Badge
-                                                    variant="outline"
-                                                    className="font-mono"
-                                                >
-                                                    {sport.code}
-                                                </Badge>
-                                            ) : (
-                                                <span className="text-muted-foreground">
-                                                    -
-                                                </span>
-                                            )}
-                                        </TableCell>
-                                        <TableCell>
-                                            <Badge
-                                                variant="outline"
-                                                className={
-                                                    CATEGORY_VARIANTS[
-                                                        sport.category
-                                                    ] ?? ''
-                                                }
-                                            >
-                                                {t(sport.category)}
-                                            </Badge>
-                                        </TableCell>
-                                        <TableCell className="text-right tabular-nums">
-                                            {sport.sport_events_count}
-                                        </TableCell>
-                                        <TableCell className="text-right tabular-nums">
-                                            {sport.event_variants_count}
-                                        </TableCell>
-                                        <TableCell>
-                                            <Badge
-                                                variant={
-                                                    sport.is_active
-                                                        ? 'default'
-                                                        : 'secondary'
-                                                }
-                                            >
-                                                {sport.is_active
-                                                    ? t('Active')
-                                                    : t('Inactive')}
-                                            </Badge>
-                                        </TableCell>
-                                        <TableCell className="w-0">
-                                            <div className="flex items-center justify-end gap-1">
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    title={t('View')}
-                                                    asChild
-                                                >
-                                                    <Link
-                                                        href={SportController.show.url(
-                                                            sport.id,
-                                                        )}
-                                                    >
-                                                        <Eye className="h-4 w-4" />
-                                                    </Link>
-                                                </Button>
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    title={t('Edit')}
-                                                    asChild
-                                                >
-                                                    <Link
-                                                        href={SportController.edit.url(
-                                                            sport.id,
-                                                        )}
-                                                    >
-                                                        <Pencil className="h-4 w-4" />
-                                                    </Link>
-                                                </Button>
-                                                <Form
-                                                    {...SportController.destroy.form(
-                                                        sport.id,
-                                                    )}
-                                                >
-                                                    {({ processing }) => (
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="icon"
-                                                            title={t('Delete')}
-                                                            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                                                            disabled={
-                                                                processing
-                                                            }
-                                                        >
-                                                            <Trash2 className="h-4 w-4" />
-                                                        </Button>
-                                                    )}
-                                                </Form>
-                                            </div>
-                                        </TableCell>
-                                    </TableRow>
-                                ))
+                                <span className="text-muted-foreground">-</span>
                             )}
-                        </TableBody>
-                    </Table>
-                </div>
-            </div>
+                        </ListingCell>
+                        <ListingCell>
+                            <Badge
+                                variant="outline"
+                                className={
+                                    CATEGORY_VARIANTS[sport.category] ?? ''
+                                }
+                            >
+                                {t(sport.category)}
+                            </Badge>
+                        </ListingCell>
+                        <ListingCell className="tabular-nums">
+                            {sport.sport_events_count}
+                        </ListingCell>
+                        <ListingCell className="tabular-nums">
+                            {sport.event_variants_count}
+                        </ListingCell>
+                        <ListingCell>
+                            <ActiveBadge active={sport.is_active} />
+                        </ListingCell>
+                        <SettingsRowActions
+                            editUrl={SportController.edit.url(sport.id)}
+                            deleteForm={SportController.destroy.form(sport.id)}
+                        >
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="size-7"
+                                title={t('View')}
+                                asChild
+                            >
+                                <Link href={SportController.show.url(sport.id)}>
+                                    <Eye className="size-3.5" />
+                                </Link>
+                            </Button>
+                        </SettingsRowActions>
+                    </>
+                )}
+            />
         </>
     );
 }

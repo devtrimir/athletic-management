@@ -341,7 +341,7 @@ export default function AchievementHistory({
                     <TableHeader className="sticky top-0 z-10">
                         <TableRow className="hover:bg-transparent">
                             {[
-                                'S. No.',
+                                'S.No.',
                                 'Photo',
                                 'Member',
                                 'PNO / Rank',

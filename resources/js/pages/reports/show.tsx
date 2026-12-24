@@ -12,6 +12,8 @@ import {
     ListingTable,
 } from '@/components/data-table/listing-layout';
 import {
+    SerialCell,
+    SerialHead,
     listingCellClass,
     listingHeadCellClass,
 } from '@/components/data-table/table-primitives';
@@ -81,16 +83,9 @@ type MedalMember = {
     photo_path: string | null;
 };
 
-function MedalMemberCells({
-    index,
-    member,
-}: {
-    index: number;
-    member: MedalMember;
-}) {
+function MedalMemberCells({ member }: { member: MedalMember }) {
     return (
         <>
-            <TableCell className={listingCellClass}>{index + 1}</TableCell>
             <TableCell className={listingCellClass}>
                 <div className="flex justify-center">
                     <MemberPhotoPreview
@@ -326,16 +321,9 @@ export default function ReportShow({
                 >
                     <TableHeader className="sticky top-0 z-10">
                         <TableRow className="hover:bg-transparent">
-                            {isResignationDismissalReport && (
-                                <TableHead className={listingHeadCellClass}>
-                                    {t('S. No.')}
-                                </TableHead>
-                            )}
+                            <SerialHead />
                             {isMedalsByMember && (
                                 <>
-                                    <TableHead className={listingHeadCellClass}>
-                                        {t('S. No.')}
-                                    </TableHead>
                                     <TableHead className={listingHeadCellClass}>
                                         {t('Photo')}
                                     </TableHead>
@@ -361,7 +349,10 @@ export default function ReportShow({
                         {data.length === 0 && (
                             <TableRow>
                                 <TableCell
-                                    colSpan={Math.max(1, columns.length + 5)}
+                                    colSpan={
+                                        columns.length +
+                                        (isMedalsByMember ? 4 : 1)
+                                    }
                                     className="h-24 text-center text-sm text-muted-foreground"
                                 >
                                     {t('No data found')}
@@ -370,14 +361,9 @@ export default function ReportShow({
                         )}
                         {data.map((row, i) => (
                             <TableRow key={i}>
-                                {isResignationDismissalReport && (
-                                    <TableCell className={listingCellClass}>
-                                        {i + 1}
-                                    </TableCell>
-                                )}
+                                <SerialCell number={i + 1} />
                                 {isMedalsByMember && (
                                     <MedalMemberCells
-                                        index={i}
                                         member={row.member as MedalMember}
                                     />
                                 )}

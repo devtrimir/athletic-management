@@ -9,12 +9,79 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import Heading from '@/components/heading';
+import { PriorityFilterRow } from '@/components/priority-filter-row';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { listingTableClass } from './table-primitives';
+
+type ListingSearchProps = {
+    value: string;
+    onChange: (value: string) => void;
+    placeholder: string;
+};
+
+function ListingSearch({ value, onChange, placeholder }: ListingSearchProps) {
+    return (
+        <div className="relative w-56 shrink-0">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+                placeholder={placeholder}
+                title={placeholder}
+                value={value}
+                onChange={(event) => onChange(event.target.value)}
+                className="h-8 pl-8 text-sm"
+            />
+        </div>
+    );
+}
+
+/** One-line bar with status tabs, filter pills and "Clear". */
+function ListingFilterBar({
+    tabs,
+    filters,
+    hasFilters,
+    onClearFilters,
+}: {
+    tabs?: ReactNode;
+    filters?: ReactNode | ReactNode[];
+    hasFilters?: boolean;
+    onClearFilters?: () => void;
+}) {
+    const { t } = useTranslation();
+
+    return (
+        <div className="flex shrink-0 flex-wrap items-center gap-2 rounded-xl border bg-card p-1">
+            {tabs}
+            {tabs && filters && <div className="h-6 w-px shrink-0 bg-border" />}
+            {Array.isArray(filters) ? (
+                <PriorityFilterRow
+                    items={filters}
+                    moreLabel={t('More filters')}
+                    lessLabel={t('Less filters')}
+                    className="min-w-0 flex-1"
+                />
+            ) : (
+                <>
+                    {filters}
+                    <div className="min-w-0 flex-1" />
+                </>
+            )}
+            {hasFilters && (
+                <button
+                    type="button"
+                    className="h-8 shrink-0 px-2 text-xs text-muted-foreground hover:text-foreground"
+                    onClick={onClearFilters}
+                >
+                    <X className="mr-1 inline size-3" />
+                    {t('Clear filters')}
+                </button>
+            )}
+        </div>
+    );
+}
 
 /**
  * Full-height listing page: title + search + actions, a one-line filter bar,
@@ -25,6 +92,7 @@ export function ListingLayout({
     description,
     search,
     actions,
+    tabs,
     filters,
     hasFilters,
     onClearFilters,
@@ -32,16 +100,19 @@ export function ListingLayout({
     banner,
     children,
     footer,
+    className,
 }: {
     title: string;
     description: string;
-    search?: {
-        value: string;
-        onChange: (value: string) => void;
-        placeholder: string;
-    };
+    search?: ListingSearchProps;
     actions?: ReactNode;
-    filters?: ReactNode;
+    /** Status tabs at the start of the filter bar (see `ListingTabs`). */
+    tabs?: ReactNode;
+    /**
+     * Pass an array, most important first, to keep the bar on one line: pills
+     * that do not fit move behind a "More filters" button.
+     */
+    filters?: ReactNode | ReactNode[];
     hasFilters?: boolean;
     onClearFilters?: () => void;
     resultCount?: number;
@@ -49,50 +120,37 @@ export function ListingLayout({
     banner?: ReactNode;
     children: ReactNode;
     footer?: ReactNode;
+    /** Override the height when the page sits inside another layout. */
+    className?: string;
 }) {
     const { t } = useTranslation();
 
     return (
-        <div className="flex h-[calc(100svh-3rem)] flex-col gap-3 overflow-hidden">
+        <div
+            className={cn(
+                'flex h-[calc(100svh-3rem)] flex-col gap-3 overflow-hidden',
+                className,
+            )}
+        >
             <div className="flex shrink-0 items-start justify-between gap-4">
                 <Heading
                     variant="small"
                     title={title}
                     description={description}
                 />
-                <div className="flex shrink-0 items-center gap-2">
-                    {search && (
-                        <div className="relative w-56 shrink-0">
-                            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                            <Input
-                                placeholder={search.placeholder}
-                                value={search.value}
-                                onChange={(event) =>
-                                    search.onChange(event.target.value)
-                                }
-                                className="h-8 pl-8 text-sm"
-                            />
-                        </div>
-                    )}
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                    {search && <ListingSearch {...search} />}
                     {actions}
                 </div>
             </div>
 
-            {filters && (
-                <div className="flex shrink-0 flex-wrap items-center gap-2 rounded-xl border bg-card p-1">
-                    {filters}
-                    <div className="min-w-0 flex-1" />
-                    {hasFilters && (
-                        <button
-                            type="button"
-                            className="h-8 shrink-0 px-2 text-xs text-muted-foreground hover:text-foreground"
-                            onClick={onClearFilters}
-                        >
-                            <X className="mr-1 inline size-3" />
-                            {t('Clear filters')}
-                        </button>
-                    )}
-                </div>
+            {(tabs || filters) && (
+                <ListingFilterBar
+                    tabs={tabs}
+                    filters={filters}
+                    hasFilters={hasFilters}
+                    onClearFilters={onClearFilters}
+                />
             )}
 
             {hasFilters && resultCount !== undefined && (

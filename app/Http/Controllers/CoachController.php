@@ -306,7 +306,7 @@ class CoachController extends Controller
 
         $coaches = $this->listingQuery($statusScope)
             ->withCount(['assignmentHistory as assignments_count' => fn ($q) => $q->current()])
-            ->paginate(100)
+            ->paginate($this->perPage($request, 100))
             ->withQueryString();
 
         return Inertia::render('coaches/index', [
@@ -315,6 +315,7 @@ class CoachController extends Controller
                 'status_scope' => $statusScope,
                 ...$filters,
             ],
+            'perPage' => $coaches->perPage(),
             'sort' => is_string($request->query('sort')) ? $request->query('sort') : null,
             'activeCoachCount' => $this->coachStatusScopeQuery('active')->count(),
             'inactiveCoachCount' => $this->coachStatusScopeQuery('inactive')->count(),

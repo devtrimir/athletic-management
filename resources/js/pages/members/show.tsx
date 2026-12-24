@@ -56,6 +56,10 @@ import { show as showTournament } from '@/actions/App/Http/Controllers/Tournamen
 import AlertError from '@/components/alert-error';
 import { Combobox } from '@/components/combobox';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import {
+    SerialCell,
+    SerialHead,
+} from '@/components/data-table/table-primitives';
 import { DatePicker } from '@/components/date-picker';
 import { AliasInlineForm } from '@/components/members/alias-inline-form';
 import { ArchivedMemberActionDialog } from '@/components/members/archived-member-action-dialog';
@@ -3204,6 +3208,7 @@ export default function MembersShow({
                                             <Table>
                                                 <TableHeader>
                                                     <TableRow>
+                                                        <SerialHead />
                                                         <TableHead>
                                                             {t('Period')}
                                                         </TableHead>
@@ -3227,44 +3232,54 @@ export default function MembersShow({
                                                     {(
                                                         externalCoaching?.assignments ??
                                                         []
-                                                    ).map((assignment) => (
-                                                        <TableRow
-                                                            key={assignment.id}
-                                                        >
-                                                            <TableCell>
-                                                                {assignment.start_date ??
-                                                                    '-'}{' '}
-                                                                →{' '}
-                                                                {assignment.end_date ??
-                                                                    '-'}
-                                                            </TableCell>
-                                                            <TableCell>
-                                                                {assignment
-                                                                    .external_coach
-                                                                    ?.name ??
-                                                                    '-'}
-                                                            </TableCell>
-                                                            <TableCell>
-                                                                {assignment
-                                                                    .training_venue
-                                                                    ?.name ??
-                                                                    '-'}
-                                                            </TableCell>
-                                                            <TableCell>
-                                                                {assignment
-                                                                    .sport
-                                                                    ?.name ??
-                                                                    '-'}
-                                                            </TableCell>
-                                                            <TableCell>
-                                                                <Badge variant="outline">
-                                                                    {t(
-                                                                        assignment.status,
-                                                                    )}
-                                                                </Badge>
-                                                            </TableCell>
-                                                        </TableRow>
-                                                    ))}
+                                                    ).map(
+                                                        (assignment, index) => (
+                                                            <TableRow
+                                                                key={
+                                                                    assignment.id
+                                                                }
+                                                            >
+                                                                <SerialCell
+                                                                    number={
+                                                                        index +
+                                                                        1
+                                                                    }
+                                                                />
+                                                                <TableCell>
+                                                                    {assignment.start_date ??
+                                                                        '-'}{' '}
+                                                                    →{' '}
+                                                                    {assignment.end_date ??
+                                                                        '-'}
+                                                                </TableCell>
+                                                                <TableCell>
+                                                                    {assignment
+                                                                        .external_coach
+                                                                        ?.name ??
+                                                                        '-'}
+                                                                </TableCell>
+                                                                <TableCell>
+                                                                    {assignment
+                                                                        .training_venue
+                                                                        ?.name ??
+                                                                        '-'}
+                                                                </TableCell>
+                                                                <TableCell>
+                                                                    {assignment
+                                                                        .sport
+                                                                        ?.name ??
+                                                                        '-'}
+                                                                </TableCell>
+                                                                <TableCell>
+                                                                    <Badge variant="outline">
+                                                                        {t(
+                                                                            assignment.status,
+                                                                        )}
+                                                                    </Badge>
+                                                                </TableCell>
+                                                            </TableRow>
+                                                        ),
+                                                    )}
                                                 </TableBody>
                                             </Table>
                                         </div>
@@ -3278,6 +3293,7 @@ export default function MembersShow({
                                             <Table>
                                                 <TableHeader>
                                                     <TableRow>
+                                                        <SerialHead />
                                                         <TableHead>
                                                             {t('Date')}
                                                         </TableHead>
@@ -3299,47 +3315,57 @@ export default function MembersShow({
                                                     {(
                                                         externalCoaching?.attendances ??
                                                         []
-                                                    ).map((attendance) => (
-                                                        <TableRow
-                                                            key={attendance.id}
-                                                        >
-                                                            <TableCell>
-                                                                {attendance.attendance_date ??
-                                                                    '-'}
-                                                            </TableCell>
-                                                            <TableCell>
-                                                                {t(
-                                                                    attendance.final_attendance_status,
-                                                                )}
-                                                            </TableCell>
-                                                            <TableCell>
-                                                                <Badge
-                                                                    variant={
-                                                                        attendance.geo_status ===
-                                                                        'valid'
-                                                                            ? 'secondary'
-                                                                            : 'destructive'
+                                                    ).map(
+                                                        (attendance, index) => (
+                                                            <TableRow
+                                                                key={
+                                                                    attendance.id
+                                                                }
+                                                            >
+                                                                <SerialCell
+                                                                    number={
+                                                                        index +
+                                                                        1
                                                                     }
-                                                                >
+                                                                />
+                                                                <TableCell>
+                                                                    {attendance.attendance_date ??
+                                                                        '-'}
+                                                                </TableCell>
+                                                                <TableCell>
                                                                     {t(
-                                                                        attendance.geo_status,
+                                                                        attendance.final_attendance_status,
                                                                     )}
-                                                                </Badge>
-                                                            </TableCell>
-                                                            <TableCell>
-                                                                <Badge variant="outline">
-                                                                    {t(
-                                                                        attendance.review_status,
-                                                                    )}
-                                                                </Badge>
-                                                            </TableCell>
-                                                            <TableCell>
-                                                                {attendance.distance_from_venue_meters ??
-                                                                    '-'}{' '}
-                                                                m
-                                                            </TableCell>
-                                                        </TableRow>
-                                                    ))}
+                                                                </TableCell>
+                                                                <TableCell>
+                                                                    <Badge
+                                                                        variant={
+                                                                            attendance.geo_status ===
+                                                                            'valid'
+                                                                                ? 'secondary'
+                                                                                : 'destructive'
+                                                                        }
+                                                                    >
+                                                                        {t(
+                                                                            attendance.geo_status,
+                                                                        )}
+                                                                    </Badge>
+                                                                </TableCell>
+                                                                <TableCell>
+                                                                    <Badge variant="outline">
+                                                                        {t(
+                                                                            attendance.review_status,
+                                                                        )}
+                                                                    </Badge>
+                                                                </TableCell>
+                                                                <TableCell>
+                                                                    {attendance.distance_from_venue_meters ??
+                                                                        '-'}{' '}
+                                                                    m
+                                                                </TableCell>
+                                                            </TableRow>
+                                                        ),
+                                                    )}
                                                 </TableBody>
                                             </Table>
                                         </div>
@@ -3353,6 +3379,7 @@ export default function MembersShow({
                                             <Table>
                                                 <TableHeader>
                                                     <TableRow>
+                                                        <SerialHead />
                                                         <TableHead>
                                                             {t('Date')}
                                                         </TableHead>
@@ -3374,10 +3401,15 @@ export default function MembersShow({
                                                     {(
                                                         externalCoaching?.performanceUpdates ??
                                                         []
-                                                    ).map((update) => (
+                                                    ).map((update, index) => (
                                                         <TableRow
                                                             key={update.id}
                                                         >
+                                                            <SerialCell
+                                                                number={
+                                                                    index + 1
+                                                                }
+                                                            />
                                                             <TableCell>
                                                                 {update.update_date ??
                                                                     '-'}

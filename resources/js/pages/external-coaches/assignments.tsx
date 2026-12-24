@@ -1,6 +1,6 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { Download, List, Printer } from 'lucide-react';
-import { useCallback } from 'react';
+import {} from 'react';
 
 import { ListingPagination } from '@/components/listing-pagination';
 import type { PaginatedListing } from '@/components/listing-pagination';
@@ -49,8 +49,6 @@ type AssignmentStatusRow = {
 type PaginatedAssignments = PaginatedListing & {
     data: Assignment[];
 };
-
-const PER_PAGE_OPTIONS = [10, 25, 50, 100] as const;
 
 const MINI_TABLE_CLASS =
     'w-full text-xs border border-muted/40 border-separate border-spacing-0';
@@ -197,22 +195,6 @@ export default function ExternalCoachesAssignments({
     const activeFilter = filters.active !== '' ? filters.active : 'all';
     const statusFilter = filters.status !== '' ? filters.status : 'all';
     const searchText = filters.search ?? '';
-
-    const changeRowsPerPage = useCallback(
-        (value: number) => {
-            const params = new URLSearchParams(window.location.search);
-
-            params.set('per_page', String(value));
-            params.delete('page');
-
-            const queryString = params.toString();
-            const base = `/external-coaches/${externalCoach.id}/assignments`;
-            const target = `${base}${queryString ? `?${queryString}` : ''}`;
-
-            router.get(target, {}, { preserveState: false, replace: true });
-        },
-        [externalCoach.id],
-    );
 
     function exportAssignments() {
         const headers = [
@@ -918,11 +900,7 @@ export default function ExternalCoachesAssignments({
                             <ListingPagination
                                 paginator={assignments}
                                 itemLabel={t('assignments')}
-                                rowsPerPage={{
-                                    value: perPage,
-                                    options: [...PER_PAGE_OPTIONS],
-                                    onChange: changeRowsPerPage,
-                                }}
+                                rowsPerPage={perPage}
                             />
                         </section>
                     </TabsContent>

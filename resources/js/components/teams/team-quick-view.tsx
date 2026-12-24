@@ -5,6 +5,10 @@ import { startTransition, useEffect, useState } from 'react';
 import TeamPreviewController from '@/actions/App/Http/Controllers/Api/V1/TeamPreviewController';
 import TeamController from '@/actions/App/Http/Controllers/TeamController';
 import { index as exportTeamsUrl } from '@/actions/App/Http/Controllers/TeamExportController';
+import {
+    SerialCell,
+    SerialHead,
+} from '@/components/data-table/table-primitives';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -347,6 +351,7 @@ export function TeamQuickView({
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
+                                                <SerialHead />
                                                 <TableHead>
                                                     {t('PNO')}
                                                 </TableHead>
@@ -364,6 +369,9 @@ export function TeamQuickView({
                                         <TableBody>
                                             {data.members.map((m, i) => (
                                                 <TableRow key={i}>
+                                                    <SerialCell
+                                                        number={i + 1}
+                                                    />
                                                     <TableCell className="font-mono text-xs">
                                                         {m.pno ?? '—'}
                                                     </TableCell>
@@ -391,6 +399,7 @@ export function TeamQuickView({
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
+                                                <SerialHead />
                                                 <TableHead>
                                                     {t('Name')}
                                                 </TableHead>
@@ -408,6 +417,9 @@ export function TeamQuickView({
                                         <TableBody>
                                             {data.coaches.map((c, i) => (
                                                 <TableRow key={i}>
+                                                    <SerialCell
+                                                        number={i + 1}
+                                                    />
                                                     <TableCell className="font-medium">
                                                         {c.full_name ?? '—'}
                                                     </TableCell>
