@@ -591,6 +591,29 @@ test('historical backfill previews inactive playable member as warning', functio
         ->assertJsonPath('rows.0.member_id', $member->id);
 });
 
+test('historical backfill preview explains rejected input', function (array $input, array $fields, ?string $message): void {
+    $user = teamUser('teams.update');
+    $org = Organization::find($user->organization_id);
+    $team = teamWithOrg($org);
+    $session = SportSession::factory()->create(['organization_id' => $org->id]);
+
+    $this->actingAs($user)
+        ->postJson(route('teams.members.backfill.preview', $team), ['session_id' => $session->id, ...$input])
+        ->assertUnprocessable()
+        ->assertOnlyJsonValidationErrors($message === null ? $fields : array_fill_keys($fields, __($message)));
+})->with([
+    'no athletes' => [
+        ['member_ids' => [], 'paste' => ''],
+        ['member_ids', 'paste'],
+        'Choose at least one athlete or paste rows.',
+    ],
+    'leaving date without a reason' => [
+        ['paste' => 'P1', 'left_on' => '2024-01-01'],
+        ['reason'],
+        null,
+    ],
+]);
+
 test('historical backfill applies inactive playable member and records movement metadata', function (): void {
     $user = teamUser('teams.update');
     $org = Organization::find($user->organization_id);
