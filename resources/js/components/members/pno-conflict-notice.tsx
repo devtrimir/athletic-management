@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
-import { ArchivedMemberActionDialog } from './archived-member-action-dialog';
+import { ArchivedMemberActionDialog } from './deletion/archived-member-action-dialog';
 
 export interface PnoConflictNoticeProps {
     pno: string;

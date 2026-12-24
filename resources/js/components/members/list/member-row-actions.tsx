@@ -1,7 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { Eye, Info, Trash2 } from 'lucide-react';
-import { ArchivedMemberActionDialog } from '@/components/members/archived-member-action-dialog';
-import { DeleteMemberDialog } from '@/components/members/delete-member-dialog';
+import { ArchivedMemberActionDialog } from '@/components/members/deletion/archived-member-action-dialog';
+import { DeleteMemberDialog } from '@/components/members/deletion/delete-member-dialog';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import { RestoreMemberDialog } from './restore-member-dialog';
