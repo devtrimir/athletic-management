@@ -43,3 +43,31 @@ export type Team = {
 };
 
 export type PaginatedTeams = PaginatedListing & { data: Team[] };
+
+export type TeamFilters = {
+    q?: string;
+    pno?: string;
+    is_active?: string;
+    session_id?: string;
+    sport_id?: string;
+    district_id?: string;
+    unit_id?: string;
+    location_type?: string;
+};
+
+type NamedItem = { id: number; name: string };
+
+export type TeamFilterLists = {
+    sports: NamedItem[];
+    districts: NamedItem[];
+    units: NamedItem[];
+};
+
+export type TeamsIndexProps = {
+    teams: PaginatedTeams;
+    filters: TeamFilters;
+    /** The current session, not necessarily the one being viewed. */
+    selectedSessionId: number | null;
+    sessions: NamedItem[];
+    perPage: number;
+} & TeamFilterLists;

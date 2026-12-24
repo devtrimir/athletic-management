@@ -9,220 +9,19 @@ import {
     UserCheck,
     Users,
 } from 'lucide-react';
-import { ListingTable } from '@/components/data-table/listing-layout';
-import {
-    SelectionHeaderCheckbox,
-    SelectionRowCheckbox,
-    listingCellClass,
-    listingHeadCellClass,
-    stickyLeftBodyCellClass,
-    stickyLeftHeadCellClass,
-    stickyRightBodyCellClass,
-    stickyRightHeadCellClass,
-} from '@/components/data-table/table-primitives';
-import type {
-    PaginatedTeams,
-    Team,
-} from '@/components/teams/team-listing-types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { playerCategoryLabel } from '@/lib/player-category';
-import { cn } from '@/lib/utils';
+import type { Team } from './types';
 
-/** Left offsets (px) of the pinned select / S.No / Team columns. */
-const STICKY_LEFT = { select: 0, sno: 36, team: 80 };
-
-type RowActions = {
+export type RowActions = {
     onQuickView: (teamId: number) => void;
     onOpenIncharge: (team: Team) => void;
     onPrint: (team: Team) => void;
     showUrl: (team: Team) => string;
     exportUrl: (team: Team) => string;
 };
-
-export function TeamsTable({
-    teams,
-    hasActiveFilters,
-    selectedIds,
-    onToggleRow,
-    onTogglePage,
-    ...actions
-}: {
-    teams: PaginatedTeams;
-    hasActiveFilters: boolean;
-    selectedIds: Set<number>;
-    onToggleRow: (teamId: number) => void;
-    onTogglePage: () => void;
-} & RowActions) {
-    const { t } = useTranslation();
-    const selectedCount = teams.data.filter((team) =>
-        selectedIds.has(team.id),
-    ).length;
-    const allSelected =
-        selectedCount > 0 && selectedCount === teams.data.length;
-
-    return (
-        <ListingTable minWidth={1400}>
-            <colgroup>
-                <col className="w-9" />
-                <col className="w-11" />
-                <col />
-                <col className="w-[13%]" />
-                <col className="w-[18%]" />
-                <col className="w-[31%]" />
-                <col className="w-[130px]" />
-                <col className="w-[152px]" />
-            </colgroup>
-            <TableHeader className="sticky top-0 z-20">
-                <TableRow className="hover:bg-transparent">
-                    <TableHead
-                        style={{ left: STICKY_LEFT.select }}
-                        className={cn(
-                            listingHeadCellClass,
-                            stickyLeftHeadCellClass,
-                        )}
-                    >
-                        <SelectionHeaderCheckbox
-                            checked={allSelected}
-                            indeterminate={!allSelected && selectedCount > 0}
-                            onCheckedChange={onTogglePage}
-                            label={t('Select all on page')}
-                        />
-                    </TableHead>
-                    <TableHead
-                        style={{ left: STICKY_LEFT.sno }}
-                        className={cn(
-                            listingHeadCellClass,
-                            stickyLeftHeadCellClass,
-                            'text-center',
-                        )}
-                    >
-                        {t('S.No.')}
-                    </TableHead>
-                    <TableHead
-                        style={{ left: STICKY_LEFT.team }}
-                        className={cn(
-                            listingHeadCellClass,
-                            stickyLeftHeadCellClass,
-                        )}
-                    >
-                        {t('Team')}
-                    </TableHead>
-                    <TableHead className={listingHeadCellClass}>
-                        {t('Location')}
-                    </TableHead>
-                    <TableHead className={listingHeadCellClass}>
-                        {t('Team Prabhari')}
-                    </TableHead>
-                    <TableHead className={listingHeadCellClass}>
-                        {t('Players')}
-                    </TableHead>
-                    <TableHead className={listingHeadCellClass}>
-                        {t('Staff')}
-                    </TableHead>
-                    <TableHead
-                        className={cn(
-                            listingHeadCellClass,
-                            stickyRightHeadCellClass,
-                            'text-right',
-                        )}
-                    >
-                        {t('Actions')}
-                    </TableHead>
-                </TableRow>
-            </TableHeader>
-            <TableBody>
-                {teams.data.length === 0 && (
-                    <TableRow>
-                        <TableCell
-                            colSpan={8}
-                            className="py-12 text-center text-muted-foreground"
-                        >
-                            {hasActiveFilters
-                                ? t('No teams match your filters.')
-                                : t('No teams yet.')}
-                        </TableCell>
-                    </TableRow>
-                )}
-                {teams.data.map((team, index) => (
-                    <TableRow
-                        key={team.id}
-                        data-state={
-                            selectedIds.has(team.id) ? 'selected' : undefined
-                        }
-                        className="cursor-pointer"
-                        onClick={() => actions.onQuickView(team.id)}
-                    >
-                        <TableCell
-                            style={{ left: STICKY_LEFT.select }}
-                            className={cn(
-                                listingCellClass,
-                                stickyLeftBodyCellClass,
-                            )}
-                        >
-                            <SelectionRowCheckbox
-                                checked={selectedIds.has(team.id)}
-                                onCheckedChange={() => onToggleRow(team.id)}
-                                label={t('Select row')}
-                            />
-                        </TableCell>
-                        <TableCell
-                            style={{ left: STICKY_LEFT.sno }}
-                            className={cn(
-                                listingCellClass,
-                                stickyLeftBodyCellClass,
-                                'text-center font-mono text-muted-foreground tabular-nums',
-                            )}
-                        >
-                            {(teams.from ?? 1) + index}
-                        </TableCell>
-                        <TableCell
-                            style={{ left: STICKY_LEFT.team }}
-                            className={cn(
-                                listingCellClass,
-                                stickyLeftBodyCellClass,
-                                'font-medium',
-                            )}
-                        >
-                            {team.name}
-                        </TableCell>
-                        <TableCell className={listingCellClass}>
-                            <LocationCell team={team} />
-                        </TableCell>
-                        <TableCell className={listingCellClass}>
-                            <InchargeCell
-                                team={team}
-                                onOpen={() => actions.onOpenIncharge(team)}
-                            />
-                        </TableCell>
-                        <TableCell className={listingCellClass}>
-                            <PlayersCell team={team} />
-                        </TableCell>
-                        <TableCell className={listingCellClass}>
-                            <StaffCell team={team} />
-                        </TableCell>
-                        <TableCell
-                            className={cn(
-                                listingCellClass,
-                                stickyRightBodyCellClass,
-                            )}
-                        >
-                            <ActionsCell team={team} {...actions} />
-                        </TableCell>
-                    </TableRow>
-                ))}
-            </TableBody>
-        </ListingTable>
-    );
-}
 
 function postingPrimary(team: Team): string | null {
     const posting = team.location_type === 'unit' ? team.unit : team.district;
@@ -234,7 +33,7 @@ function postingSecondary(team: Team): string | null {
     return team.location_type === 'unit' ? (team.district?.name ?? null) : null;
 }
 
-function LocationCell({ team }: { team: Team }) {
+export function LocationCell({ team }: { team: Team }) {
     const { t } = useTranslation();
 
     return (
@@ -260,7 +59,13 @@ function LocationCell({ team }: { team: Team }) {
     );
 }
 
-function InchargeCell({ team, onOpen }: { team: Team; onOpen: () => void }) {
+export function InchargeCell({
+    team,
+    onOpen,
+}: {
+    team: Team;
+    onOpen: () => void;
+}) {
     const { t } = useTranslation();
     const assignment = team.current_incharge_assignment;
     const name = assignment?.full_name ?? team.in_charge;
@@ -304,7 +109,7 @@ function InchargeCell({ team, onOpen }: { team: Team; onOpen: () => void }) {
     );
 }
 
-function PlayersCell({ team }: { team: Team }) {
+export function PlayersCell({ team }: { team: Team }) {
     const { t } = useTranslation();
 
     return (
@@ -346,7 +151,7 @@ function PlayersCell({ team }: { team: Team }) {
     );
 }
 
-function StaffCell({ team }: { team: Team }) {
+export function StaffCell({ team }: { team: Team }) {
     const { t } = useTranslation();
 
     return (
@@ -365,7 +170,7 @@ function StaffCell({ team }: { team: Team }) {
     );
 }
 
-function ActionsCell({
+export function ActionsCell({
     team,
     onQuickView,
     onPrint,

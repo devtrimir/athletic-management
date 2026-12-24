@@ -4,6 +4,8 @@ export type IdSelection = {
     ids: Set<number>;
     toggle: (id: number) => void;
     toggleAll: (visibleIds: number[]) => void;
+    /** Like toggleAll, but keeps the ids ticked on other pages. */
+    togglePage: (visibleIds: number[]) => void;
     remove: (id: number) => void;
     replace: (ids: number[]) => void;
     clear: () => void;
@@ -31,6 +33,13 @@ export function useIdSelection(): IdSelection {
         toggleAll: (visibleIds) => {
             const allSelected = visibleIds.every((id) => ids.has(id));
             setIds(new Set(allSelected ? [] : visibleIds));
+        },
+        togglePage: (visibleIds) => {
+            const allSelected = visibleIds.every((id) => ids.has(id));
+            const otherPages = [...ids].filter(
+                (id) => !visibleIds.includes(id),
+            );
+            setIds(new Set(allSelected ? otherPages : [...ids, ...visibleIds]));
         },
         remove: (id) =>
             setIds(
