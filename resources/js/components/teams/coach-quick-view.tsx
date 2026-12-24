@@ -10,6 +10,7 @@ import {
     SerialHead,
 } from '@/components/data-table/table-primitives';
 import { InfoRow } from '@/components/shared/info-row';
+import { QuickViewSection } from '@/components/shared/quick-view-section';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -30,6 +31,7 @@ import {
 import { useTranslation } from '@/hooks/use-translation';
 import { genderLabel } from '@/lib/coach';
 import { formatDate } from '@/lib/dates';
+import { printInNewWindow, printRow } from '@/lib/print-window';
 
 type CertificationItem = {
     id: number;
@@ -138,29 +140,7 @@ type CoachPreview = {
     assignment_history: AssignmentHistoryItem[];
 };
 
-function Section({
-    title,
-    children,
-}: {
-    title: string;
-    children: React.ReactNode;
-}) {
-    return (
-        <div className="border-b py-4 last:border-0">
-            <h3 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                {title}
-            </h3>
-            {children}
-        </div>
-    );
-}
-
 function buildPrintHtml(data: CoachPreview, t: (k: string) => string): string {
-    const row = (label: string, value: string | null | undefined) =>
-        value
-            ? `<div class="row"><span class="label">${label}</span><span class="val">${value}</span></div>`
-            : '';
-
     const certificationRows = data.certifications
         .map(
             (c) =>
@@ -255,11 +235,11 @@ function buildPrintHtml(data: CoachPreview, t: (k: string) => string): string {
         ${data.email ? `<p>${t('Email')}: ${data.email}</p>` : ''}
     </div>
     <h2>${t('Contact')}</h2>
-    ${row(t('Mobile'), data.mobile)}
-    ${row(t('Date of birth'), data.date_of_birth)}
-    ${row(t('Gender'), genderLabel(data.gender, t) || null)}
-    ${row(t('Address'), data.address)}
-    ${row(t('Bio'), data.bio)}
+    ${printRow(t('Mobile'), data.mobile)}
+    ${printRow(t('Date of birth'), data.date_of_birth)}
+    ${printRow(t('Gender'), genderLabel(data.gender, t) || null)}
+    ${printRow(t('Address'), data.address)}
+    ${printRow(t('Bio'), data.bio)}
     ${
         data.certifications.length
             ? `<h2>${t('Certifications')}</h2>
@@ -343,18 +323,7 @@ export function CoachQuickView({
             return;
         }
 
-        const win = window.open('', '_blank', 'width=900,height=700');
-
-        if (!win) {
-            return;
-        }
-
-        win.document.write(buildPrintHtml(data, t));
-        win.document.close();
-        setTimeout(() => {
-            win.focus();
-            win.print();
-        }, 300);
+        printInNewWindow(buildPrintHtml(data, t));
     };
 
     const exportUrl =
@@ -437,7 +406,7 @@ export function CoachQuickView({
 
                     {data && (
                         <div className="py-2">
-                            <Section title={t('Profile')}>
+                            <QuickViewSection title={t('Profile')}>
                                 <InfoRow
                                     label={t('Display name')}
                                     value={data.display_name}
@@ -475,17 +444,17 @@ export function CoachQuickView({
                                     value={data.address}
                                 />
                                 <InfoRow label={t('Bio')} value={data.bio} />
-                            </Section>
+                            </QuickViewSection>
 
-                            <Section title={t('Contact')}>
+                            <QuickViewSection title={t('Contact')}>
                                 <InfoRow
                                     label={t('Mobile')}
                                     value={data.mobile}
                                 />
-                            </Section>
+                            </QuickViewSection>
 
                             {data.certifications.length > 0 && (
-                                <Section title={t('Certifications')}>
+                                <QuickViewSection title={t('Certifications')}>
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
@@ -534,11 +503,13 @@ export function CoachQuickView({
                                             )}
                                         </TableBody>
                                     </Table>
-                                </Section>
+                                </QuickViewSection>
                             )}
 
                             {data.sports.length > 0 && (
-                                <Section title={t('Sports specialization')}>
+                                <QuickViewSection
+                                    title={t('Sports specialization')}
+                                >
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
@@ -587,11 +558,13 @@ export function CoachQuickView({
                                             ))}
                                         </TableBody>
                                     </Table>
-                                </Section>
+                                </QuickViewSection>
                             )}
 
                             {data.special_achievements.length > 0 && (
-                                <Section title={t('Special achievements')}>
+                                <QuickViewSection
+                                    title={t('Special achievements')}
+                                >
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
@@ -646,11 +619,11 @@ export function CoachQuickView({
                                             )}
                                         </TableBody>
                                     </Table>
-                                </Section>
+                                </QuickViewSection>
                             )}
 
                             {data.playing_achievements.length > 0 && (
-                                <Section
+                                <QuickViewSection
                                     title={`${t('Playing career achievements')}${
                                         data.playing_achievements_source ===
                                         'member'
@@ -885,11 +858,13 @@ export function CoachQuickView({
                                                       ])}
                                         </TableBody>
                                     </Table>
-                                </Section>
+                                </QuickViewSection>
                             )}
 
                             {data.assignment_history.length > 0 && (
-                                <Section title={t('Assignment history')}>
+                                <QuickViewSection
+                                    title={t('Assignment history')}
+                                >
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
@@ -959,7 +934,7 @@ export function CoachQuickView({
                                             )}
                                         </TableBody>
                                     </Table>
-                                </Section>
+                                </QuickViewSection>
                             )}
                         </div>
                     )}

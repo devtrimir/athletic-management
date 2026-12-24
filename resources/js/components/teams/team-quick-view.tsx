@@ -28,6 +28,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
+import { printInNewWindow } from '@/lib/print-window';
 import { resolveRankLabel } from '@/lib/ranks';
 import type { RankOption } from '@/lib/ranks';
 
@@ -196,18 +197,7 @@ export function TeamQuickView({
             return;
         }
 
-        const win = window.open('', '_blank', 'width=900,height=700');
-
-        if (!win) {
-            return;
-        }
-
-        win.document.write(buildPrintHtml(data, t, locale));
-        win.document.close();
-        setTimeout(() => {
-            win.focus();
-            win.print();
-        }, 300);
+        printInNewWindow(buildPrintHtml(data, t, locale));
     };
 
     const exportUrl =
