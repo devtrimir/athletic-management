@@ -70,4 +70,15 @@ class Achievement extends Model
     {
         return $query->whereHas('participation', fn (Builder $q) => $q->forMember($member));
     }
+
+    /**
+     * Leave out achievements won in a tournament that was deleted.
+     *
+     * @param  Builder<Achievement>  $query
+     * @return Builder<Achievement>
+     */
+    public function scopeInExistingTournament(Builder $query): Builder
+    {
+        return $query->whereHas('participation.event.tournament');
+    }
 }

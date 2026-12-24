@@ -327,6 +327,7 @@ class CoachProfileData
         );
 
         $achievements = Achievement::query()
+            ->inExistingTournament()
             ->whereHas('participation', function ($query) use ($assignmentPairs, $coach): void {
                 $query
                     ->whereHas('team', fn ($teamQuery) => $teamQuery->where('organization_id', $coach->organization_id))
@@ -583,6 +584,7 @@ class CoachProfileData
     private function memberPlayingAchievementsPayload(Coach $coach, Member $member, Collection $sports): array
     {
         $achievements = Achievement::forMember($member)
+            ->inExistingTournament()
             ->with([
                 'participation.session:id,name',
                 'participation.event:id,tournament_id,name,event_type',
