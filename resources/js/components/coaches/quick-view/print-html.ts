@@ -56,8 +56,8 @@ function sportsTable(data: CoachPreview, t: Translate): string {
             sport.name,
             sport.level,
             sport.is_primary ? t('Primary') : t('Secondary'),
-            sport.effective_from,
-            sport.effective_to,
+            formatDate(sport.effective_from),
+            formatDate(sport.effective_to),
         ]),
     );
 
@@ -80,7 +80,7 @@ function specialAchievementsTable(data: CoachPreview, t: Translate): string {
         tableRow([
             achievement.title,
             achievement.achievement_type,
-            achievement.awarded_on,
+            formatDate(achievement.awarded_on),
             achievement.issuing_authority,
             achievement.place,
         ]),
@@ -105,13 +105,7 @@ function playingAchievementsTable(data: CoachPreview, t: Translate): string {
         ({ label, achievements }) => [
             `<tr><td colspan="${headings.length}" style="${GROUP_STYLE}">${label}</td></tr>`,
             ...achievements.map((achievement) =>
-                tableRow(
-                    legacyAchievementCells(
-                        achievement,
-                        formatDate(achievement.event_date),
-                        t,
-                    ),
-                ),
+                tableRow(legacyAchievementCells(achievement, t)),
             ),
         ],
     );
@@ -134,8 +128,8 @@ function assignmentsTable(data: CoachPreview, t: Translate): string {
             assignment.team_name,
             assignment.session_name,
             assignment.is_current ? t('Current') : t('Historical'),
-            assignment.assigned_at,
-            assignment.removed_at,
+            formatDate(assignment.assigned_at),
+            formatDate(assignment.removed_at),
         ]),
     );
 
@@ -143,16 +137,18 @@ function assignmentsTable(data: CoachPreview, t: Translate): string {
 }
 
 function printHeader(data: CoachPreview, t: Translate): string {
-    const nameInBrackets = data.full_name
-        ? ` <small>(${data.full_name})</small>`
-        : '';
+    // The server sends the full name when a coach has no display name.
+    const displayName =
+        data.display_name && data.display_name !== data.full_name
+            ? ` <small>(${data.display_name})</small>`
+            : '';
     const profileStatus = data.coach_status
         ? `<p>${t('Profile status')}: ${t(data.coach_status)}</p>`
         : '';
     const email = data.email ? `<p>${t('Email')}: ${data.email}</p>` : '';
 
     return `<div class="header">
-        <h1>${data.full_name}${nameInBrackets}</h1>
+        <h1>${data.full_name}${displayName}</h1>
         <span class="meta">${data.pno ?? ''}</span>
         <p>${t('Team status')}: ${teamStatusLabel(data, t)}</p>
         ${profileStatus}
@@ -167,7 +163,7 @@ export function buildPrintHtml(data: CoachPreview, t: Translate): string {
     ${printHeader(data, t)}
     <h2>${t('Contact')}</h2>
     ${printRow(t('Mobile'), data.mobile)}
-    ${printRow(t('Date of birth'), data.date_of_birth)}
+    ${printRow(t('Date of birth'), formatDate(data.date_of_birth))}
     ${printRow(t('Gender'), genderLabel(data.gender, t))}
     ${printRow(t('Address'), data.address)}
     ${printRow(t('Bio'), data.bio)}

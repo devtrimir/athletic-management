@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/dates';
 import type {
     CoachPreview,
     LegacyPlayingAchievement,
@@ -46,7 +47,7 @@ export function memberAchievementCells(
             .join(' · '),
         achievement.event_name,
         kindLabel(achievement.event_kind, t),
-        achievement.achieved_on ?? achievement.date_from,
+        formatDate(achievement.achieved_on ?? achievement.date_from),
         achievement.venue,
     ];
 }
@@ -65,7 +66,6 @@ export function legacyAchievementHeadings(t: Translate): string[] {
 
 export function legacyAchievementCells(
     achievement: LegacyPlayingAchievement,
-    eventDate: string | null,
     t: Translate,
 ): (string | null)[] {
     return [
@@ -74,7 +74,7 @@ export function legacyAchievementCells(
         achievement.level,
         achievement.event_type ? kindLabel(achievement.event_type, t) : null,
         achievement.competition_details,
-        eventDate,
+        formatDate(achievement.event_date),
         achievement.venue,
     ];
 }

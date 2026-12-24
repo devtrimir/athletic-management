@@ -35,11 +35,7 @@ export function PlayingAchievementsSection({ data }: { data: CoachPreview }) {
             label,
             rows: achievements.map((achievement) => ({
                 id: achievement.id,
-                cells: legacyAchievementCells(
-                    achievement,
-                    achievement.event_date,
-                    t,
-                ),
+                cells: legacyAchievementCells(achievement, t),
             })),
         }),
     );

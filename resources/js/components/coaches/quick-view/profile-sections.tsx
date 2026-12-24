@@ -2,6 +2,7 @@ import { InfoRow } from '@/components/shared/info-row';
 import { QuickViewSection } from '@/components/shared/quick-view-section';
 import { useTranslation } from '@/hooks/use-translation';
 import { genderLabel } from '@/lib/coach';
+import { formatDate } from '@/lib/dates';
 import { teamStatusLabel } from './helpers';
 import type { CoachPreview } from './types';
 
@@ -19,7 +20,7 @@ export function ProfileSections({ data }: { data: CoachPreview }) {
                 />
                 <InfoRow
                     label={t('Date of birth')}
-                    value={data.date_of_birth}
+                    value={formatDate(data.date_of_birth)}
                 />
                 <InfoRow
                     label={t('Team status')}
