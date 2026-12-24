@@ -1,6 +1,6 @@
 import { X } from 'lucide-react';
 import { useState } from 'react';
-import type { MediaFile } from './participation-media-sheet';
+import type { MediaFile } from './types';
 
 export function Lightbox({
     files,

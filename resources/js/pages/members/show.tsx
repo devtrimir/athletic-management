@@ -6,7 +6,7 @@ import {
     usePage,
 } from '@inertiajs/react';
 import { AliasInlineForm } from '@/components/members/alias-inline-form';
-import { MemberMediaTab } from '@/components/members/member-media-tab';
+import { MemberMediaTab } from '@/components/members/media/member-media-tab';
 import { MemberTeamsTab } from '@/components/members/member-teams-tab';
 import { MemberPerformanceTab } from '@/components/members/performance/member-performance-tab';
 import { AchievementsTab } from '@/components/members/show/achievements/achievements-tab';

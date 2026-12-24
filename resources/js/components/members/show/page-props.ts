@@ -1,5 +1,4 @@
-import type { ComponentProps } from 'react';
-import type { MemberMediaTab } from '@/components/members/member-media-tab';
+import type { MemberMedia } from '@/components/members/media/types';
 import type { MemberTeamRow } from '@/components/members/member-teams-tab';
 import type { MemberPerformanceData } from '@/components/members/performance/types';
 import type { AuditEntry } from '@/components/shared/change-log';
@@ -35,6 +34,6 @@ export type MemberShowProps = {
     performance?: MemberPerformanceData;
     externalCoaching?: ExternalCoachingData;
     auditLog?: AuditEntry[];
-    media?: ComponentProps<typeof MemberMediaTab>['initialData'];
+    media?: MemberMedia;
     ranks?: RankOption[];
 } & Partial<QuickAddOptions>;
