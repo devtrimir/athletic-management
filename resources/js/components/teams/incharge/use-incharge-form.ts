@@ -1,4 +1,4 @@
-import { router, useForm, usePage } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from '@/hooks/use-translation';
@@ -23,11 +23,8 @@ export function useInchargeForm(
     emptyForm: InchargeFormData,
 ) {
     const { t } = useTranslation();
-    // Each dialog has its own error bag, so its errors do not show in the others.
+    // Keeps these errors apart from those of other forms on the team page.
     const errorBag = `${action}Incharge`;
-    const pageErrors = usePage().props.errors as unknown as
-        | Record<string, Errors | undefined>
-        | undefined;
     const form = useForm<InchargeFormData>(emptyForm);
     const [isOpen, setIsOpen] = useState(false);
     const [hasFailed, setHasFailed] = useState(false);
@@ -55,8 +52,9 @@ export function useInchargeForm(
     }
 
     function errorFor(field: InchargeField | 'team'): string | undefined {
-        const message =
-            (form.errors as Errors)[field] || pageErrors?.[errorBag]?.[field];
+        // Only the form's own errors: the page keeps its copy until the next
+        // visit, so an old message would still show after the field is corrected.
+        const message = (form.errors as Errors)[field];
 
         if (!message && field === 'team' && hasFailed) {
             return t('Unable to save the team prabhari record.');
