@@ -1,7 +1,7 @@
 import { Deferred } from '@inertiajs/react';
 import { ArchiveRestore, Trash2, UserPlus } from 'lucide-react';
 import { useState } from 'react';
-import { MemberQuickView } from '@/components/members/member-quick-view';
+import { MemberQuickView } from '@/components/members/quick-view/member-quick-view';
 import { TabSkeleton } from '@/components/shared/tab-skeleton';
 import { MEMBER_ROLES } from '@/components/teams/team-roles';
 import { Button } from '@/components/ui/button';

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import MemberController from '@/actions/App/Http/Controllers/MemberController';
 import { ListingLayout } from '@/components/data-table/listing-layout';
 import { ListingPagination } from '@/components/listing-pagination';
+import { MemberImportDialog } from '@/components/members/import/member-import-dialog';
 import { ExportMembersDialog } from '@/components/members/list/export-members-dialog';
 import { ListActions } from '@/components/members/list/list-actions';
 import { memberFilterPills } from '@/components/members/list/member-filter-pills';
@@ -11,8 +12,7 @@ import { MembersTable } from '@/components/members/list/members-table';
 import { StatusTabs } from '@/components/members/list/status-tabs';
 import type { MembersIndexProps } from '@/components/members/list/types';
 import { useMemberFilters } from '@/components/members/list/use-member-filters';
-import { MemberImportDialog } from '@/components/members/member-import-dialog';
-import { MemberQuickView } from '@/components/members/member-quick-view';
+import { MemberQuickView } from '@/components/members/quick-view/member-quick-view';
 import { useTranslation } from '@/hooks/use-translation';
 
 export default function MembersIndex({
