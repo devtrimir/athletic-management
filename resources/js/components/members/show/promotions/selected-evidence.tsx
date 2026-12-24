@@ -12,7 +12,7 @@ export function SelectedEvidence({
     promotionForm: PromotionForm;
 }) {
     const { t } = useTranslation();
-    const { options, selected, setEventsSelected, clearSelected } =
+    const { allOptions, selected, setEventsSelected, clearSelected } =
         promotionForm;
 
     if (selected.length === 0) {
@@ -48,8 +48,8 @@ export function SelectedEvidence({
             </div>
             <div className="flex max-h-20 flex-wrap gap-1.5 overflow-y-auto pr-1">
                 {selected.map((key) => {
-                    // An event outside the chosen session is not in the options.
-                    const option = options.find((item) => item.key === key);
+                    // A saved event may no longer be offered as an option.
+                    const option = allOptions.find((item) => item.key === key);
 
                     return (
                         <span

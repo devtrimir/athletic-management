@@ -63,18 +63,24 @@ export function usePromotionForm(
     );
     const form = useForm(initialData);
 
+    const optionFilters = {
+        mode,
+        linkedEvidenceKeys: new Set(
+            savedEvidences.map((evidence) =>
+                evidenceKey(evidence.type, evidence.evidence_id),
+            ),
+        ),
+        usedKeys: usedEventKeys(promotions, sources, mode, promotion?.id),
+    };
     const options = buildEvidenceOptions(
         sources,
-        {
-            mode,
-            sessionId,
-            linkedEvidenceKeys: new Set(
-                savedEvidences.map((evidence) =>
-                    evidenceKey(evidence.type, evidence.evidence_id),
-                ),
-            ),
-            usedKeys: usedEventKeys(promotions, sources, mode, promotion?.id),
-        },
+        { ...optionFilters, sessionId },
+        t,
+    );
+    // The selection can include events outside the session being viewed.
+    const allOptions = buildEvidenceOptions(
+        sources,
+        { ...optionFilters, sessionId: 'all' },
         t,
     );
 
@@ -121,10 +127,10 @@ export function usePromotionForm(
 
         setIsSubmitting(true);
 
-        // Evidence hidden by the session filter is still sent from the saved record.
+        // A saved event that is no longer offered keeps its recorded evidence.
         const evidences = selected.flatMap(
             (key) =>
-                options.find((option) => option.key === key)?.evidences ??
+                allOptions.find((option) => option.key === key)?.evidences ??
                 savedRefsByKey.get(key) ??
                 [],
         );
@@ -177,6 +183,7 @@ export function usePromotionForm(
         ),
         selectCreatedRank,
         options,
+        allOptions,
         tournamentGroups: searchTournamentGroups(
             groupByTournament(options),
             search,
