@@ -163,6 +163,53 @@ export function SearchableOptionList({
     );
 }
 
+/** Pill that picks a single option. Pass `searchPlaceholder` for long lists. */
+export function OptionFilterPill({
+    label,
+    options,
+    value,
+    onChange,
+    searchPlaceholder,
+}: {
+    label: string;
+    options: { value: string; label: string }[];
+    value: string | null | undefined;
+    onChange: (value: string | undefined) => void;
+    searchPlaceholder?: string;
+}) {
+    const selected = value || undefined;
+    const activeLabel =
+        options.find((option) => option.value === selected)?.label ?? selected;
+
+    return (
+        <FilterPill
+            label={label}
+            activeLabel={activeLabel}
+            onClear={() => onChange(undefined)}
+        >
+            {searchPlaceholder ? (
+                <SearchableOptionList
+                    options={options}
+                    value={selected}
+                    onSelect={onChange}
+                    searchPlaceholder={searchPlaceholder}
+                />
+            ) : (
+                <OptionList
+                    options={options}
+                    value={selected}
+                    onSelect={onChange}
+                />
+            )}
+        </FilterPill>
+    );
+}
+
+/** Turns `{ id, name }` records into filter options. */
+export function namedOptions(items: { id: number; name: string }[]) {
+    return items.map((item) => ({ value: String(item.id), label: item.name }));
+}
+
 /** Searchable list where several options can be ticked at once. */
 export function MultiOptionList({
     options,

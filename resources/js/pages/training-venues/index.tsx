@@ -235,27 +235,7 @@ export default function TrainingVenuesIndex({
                     <ListingPagination
                         paginator={trainingVenues}
                         itemLabel={t('venues')}
-                        rowsPerPage={{
-                            value: perPage,
-                            options: [10, 25, 50, 100],
-                            onChange: (value) =>
-                                router.get(
-                                    index.url(),
-                                    {
-                                        per_page: String(value),
-                                        ...(filters.q && {
-                                            'filter[q]': filters.q,
-                                        }),
-                                        ...(filters.status && {
-                                            'filter[status]': filters.status,
-                                        }),
-                                    },
-                                    {
-                                        replace: true,
-                                        preserveState: true,
-                                    },
-                                ),
-                        }}
+                        rowsPerPage={perPage}
                         className="shrink-0 shadow-sm"
                     />
                 }

@@ -858,20 +858,7 @@ export default function ExternalTrainingAttendanceIndex({
                     <ListingPagination
                         paginator={attendances}
                         itemLabel={t('attendances')}
-                        rowsPerPage={{
-                            value: perPage,
-                            options: [10, 25, 50, 100],
-                            onChange: (value) => {
-                                const params = new URLSearchParams(
-                                    window.location.search,
-                                );
-                                params.set('per_page', String(value));
-                                params.delete('page');
-                                window.location.assign(
-                                    `${PATH}?${params.toString()}`,
-                                );
-                            },
-                        }}
+                        rowsPerPage={perPage}
                         className="shrink-0 shadow-sm"
                     />
                 }

@@ -20,13 +20,28 @@ export type PaginatedListing = {
 type ListingPaginationProps = {
     paginator: PaginatedListing;
     itemLabel?: string;
-    rowsPerPage?: {
-        value: number;
-        options: number[];
-        onChange: (value: number) => void;
-    };
+    /** Current page size; shows the "Rows" buttons when given. */
+    rowsPerPage?: number;
     className?: string;
 };
+
+/** Matches the sizes accepted by `Controller::perPage()`. */
+const ROWS_PER_PAGE_OPTIONS = [10, 25, 50, 100];
+
+/** Re-visits the current page with a new size, keeping its filters and sort. */
+function changeRowsPerPage(value: number): void {
+    const { pathname, search } = window.location;
+    const params = new URLSearchParams(search);
+
+    params.set('per_page', String(value));
+    params.delete('page');
+
+    router.get(
+        `${pathname}?${params.toString()}`,
+        {},
+        { preserveState: true, replace: true },
+    );
+}
 
 function cleanPaginationLabel(label: string): string {
     return label
@@ -43,15 +58,10 @@ export function ListingPagination({
     className,
 }: ListingPaginationProps) {
     const hasMultiplePages = (paginator.last_page ?? 1) > 1;
-    const showControls = hasMultiplePages || rowsPerPage !== undefined;
     const summary =
         paginator.from !== null
             ? `Showing ${paginator.from}-${paginator.to ?? paginator.from} of ${paginator.total} ${itemLabel}`
             : `Showing 0 of ${paginator.total} ${itemLabel}`;
-
-    if (!showControls) {
-        return null;
-    }
 
     return (
         <div
@@ -67,17 +77,17 @@ export function ListingPagination({
                     <div className="flex items-center gap-2 text-xs">
                         <span>Rows</span>
                         <div className="flex items-center gap-1">
-                            {rowsPerPage.options.map((option) => (
+                            {ROWS_PER_PAGE_OPTIONS.map((option) => (
                                 <button
                                     key={option}
                                     type="button"
                                     className={cn(
                                         'inline-flex h-7 min-w-7 items-center justify-center rounded-md border px-2 text-xs font-medium transition-colors',
-                                        option === rowsPerPage.value
+                                        option === rowsPerPage
                                             ? 'border-primary bg-primary text-primary-foreground'
                                             : 'border-input bg-background hover:bg-accent hover:text-accent-foreground',
                                     )}
-                                    onClick={() => rowsPerPage.onChange(option)}
+                                    onClick={() => changeRowsPerPage(option)}
                                 >
                                     {option}
                                 </button>

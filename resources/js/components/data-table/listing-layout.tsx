@@ -9,6 +9,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import Heading from '@/components/heading';
+import { PriorityFilterRow } from '@/components/priority-filter-row';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table } from '@/components/ui/table';
@@ -25,6 +26,7 @@ export function ListingLayout({
     description,
     search,
     actions,
+    tabs,
     filters,
     hasFilters,
     onClearFilters,
@@ -41,7 +43,13 @@ export function ListingLayout({
         placeholder: string;
     };
     actions?: ReactNode;
-    filters?: ReactNode;
+    /** Status tabs at the start of the filter bar (see `ListingTabs`). */
+    tabs?: ReactNode;
+    /**
+     * Pass an array, most important first, to keep the bar on one line: pills
+     * that do not fit move behind a "More filters" button.
+     */
+    filters?: ReactNode | ReactNode[];
     hasFilters?: boolean;
     onClearFilters?: () => void;
     resultCount?: number;
@@ -60,12 +68,13 @@ export function ListingLayout({
                     title={title}
                     description={description}
                 />
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-2">
                     {search && (
                         <div className="relative w-56 shrink-0">
                             <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                             <Input
                                 placeholder={search.placeholder}
+                                title={search.placeholder}
                                 value={search.value}
                                 onChange={(event) =>
                                     search.onChange(event.target.value)
@@ -78,10 +87,25 @@ export function ListingLayout({
                 </div>
             </div>
 
-            {filters && (
+            {(tabs || filters) && (
                 <div className="flex shrink-0 flex-wrap items-center gap-2 rounded-xl border bg-card p-1">
-                    {filters}
-                    <div className="min-w-0 flex-1" />
+                    {tabs}
+                    {tabs && filters && (
+                        <div className="h-6 w-px shrink-0 bg-border" />
+                    )}
+                    {Array.isArray(filters) ? (
+                        <PriorityFilterRow
+                            items={filters}
+                            moreLabel={t('More filters')}
+                            lessLabel={t('Less filters')}
+                            className="min-w-0 flex-1"
+                        />
+                    ) : (
+                        <>
+                            {filters}
+                            <div className="min-w-0 flex-1" />
+                        </>
+                    )}
                     {hasFilters && (
                         <button
                             type="button"
