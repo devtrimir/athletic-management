@@ -1,5 +1,6 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import {
+    ArrowLeft,
     BriefcaseIcon,
     Building,
     Building2,
@@ -17,10 +18,13 @@ import {
 } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import Heading from '@/components/heading';
+import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { SETTINGS_BACK_URL_KEY } from '@/hooks/use-is-settings-page';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn, toUrl } from '@/lib/utils';
+import { dashboard } from '@/routes';
 import { edit as editAppearance } from '@/routes/appearance';
 import { index as designationsIndex } from '@/routes/designations';
 import { index as districtsIndex } from '@/routes/districts';
@@ -45,7 +49,7 @@ function NavLink({ item, isActive }: { item: NavItem; isActive: boolean }) {
         <Link
             href={item.href}
             className={cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                'flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium transition-colors',
                 isActive
                     ? 'bg-muted text-foreground'
                     : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
@@ -54,6 +58,13 @@ function NavLink({ item, isActive }: { item: NavItem; isActive: boolean }) {
             {item.icon && <item.icon className="h-4 w-4 shrink-0" />}
             {item.title}
         </Link>
+    );
+}
+
+/** Leaves Settings for the page the user came from, however many Settings tabs they opened since. */
+function leaveSettings() {
+    router.visit(
+        sessionStorage.getItem(SETTINGS_BACK_URL_KEY) ?? dashboard.url(),
     );
 }
 
@@ -108,19 +119,30 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
     ];
 
     return (
-        <div className="px-4 py-6">
+        <div className="py-6">
             <Heading
                 title={t('Settings')}
                 description={t('Manage your profile and account settings')}
             />
 
-            <div className="flex flex-col lg:flex-row lg:gap-10">
-                <aside className="w-full shrink-0 lg:sticky lg:top-6 lg:max-h-[calc(100svh-12rem)] lg:w-52 lg:self-start lg:overflow-y-auto">
+            <div className="flex flex-col lg:flex-row lg:gap-4">
+                <aside className="w-full shrink-0 lg:sticky lg:top-6 lg:flex lg:max-h-[calc(100svh-12rem)] lg:w-44 lg:flex-col lg:self-start">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="mb-3 shrink-0 self-start"
+                        onClick={leaveSettings}
+                        data-test="settings-back"
+                    >
+                        <ArrowLeft />
+                        {t('Back')}
+                    </Button>
                     <nav
-                        className="flex flex-col gap-0.5"
+                        className="flex flex-col gap-0.5 lg:min-h-0 lg:overflow-y-auto"
                         aria-label={t('Settings')}
                     >
-                        <p className="px-3 pb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                        <p className="px-2 pb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                             {t('Account')}
                         </p>
                         {accountNavItems.map((item) => (
@@ -132,7 +154,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                         ))}
                         {canManageReferenceData && (
                             <>
-                                <p className="mt-4 px-3 pb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                                <p className="mt-4 px-2 pb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                                     {t('Reference Data')}
                                 </p>
                                 {referenceDataNavItems.map((item) => (
@@ -148,7 +170,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                         )}
                         {canManageUsers && (
                             <>
-                                <p className="mt-4 px-3 pb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                                <p className="mt-4 px-2 pb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                                     {t('Administration')}
                                 </p>
                                 {adminNavItems.map((item) => (

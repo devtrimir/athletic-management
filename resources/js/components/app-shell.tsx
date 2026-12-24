@@ -1,8 +1,11 @@
 import { usePage } from '@inertiajs/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { SidebarProvider } from '@/components/ui/sidebar';
-import { useIsSettingsPage } from '@/hooks/use-is-settings-page';
+import {
+    SETTINGS_BACK_URL_KEY,
+    useIsSettingsPage,
+} from '@/hooks/use-is-settings-page';
 import type { AppVariant } from '@/types';
 
 type Props = {
@@ -11,7 +14,8 @@ type Props = {
 };
 
 export function AppShell({ children, variant = 'sidebar' }: Props) {
-    const isOpen = usePage().props.sidebarOpen;
+    const { props, url } = usePage();
+    const isOpen = props.sidebarOpen;
     const isRail = useIsSettingsPage();
     const [isRailExpanded, setIsRailExpanded] = useState(false);
 
@@ -19,6 +23,12 @@ export function AppShell({ children, variant = 'sidebar' }: Props) {
     if (!isRail && isRailExpanded) {
         setIsRailExpanded(false);
     }
+
+    useEffect(() => {
+        if (!isRail) {
+            sessionStorage.setItem(SETTINGS_BACK_URL_KEY, url);
+        }
+    }, [isRail, url]);
 
     if (variant === 'header') {
         return (
