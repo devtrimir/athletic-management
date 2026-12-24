@@ -661,7 +661,7 @@ export function TeamInchargePanel({
                         <TableHeader>
                             <TableRow className="bg-muted/40">
                                 <TableHead className="w-14 text-center">
-                                    {t('S. No.')}
+                                    {t('S.No.')}
                                 </TableHead>
                                 <TableHead>{t('Name')}</TableHead>
                                 <TableHead className="w-32">

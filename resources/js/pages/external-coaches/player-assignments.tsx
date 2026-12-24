@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight, CalendarDays, ExternalLink } from 'lucide-react';
 
+import { SerialCell, SerialHead } from '@/components/data-table/table-primitives';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -137,6 +138,7 @@ export default function ExternalCoachPlayerAssignments({
                         <Table>
                             <TableHeader>
                                 <TableRow>
+                                    <SerialHead />
                                     <TableHead>{t('Sport')}</TableHead>
                                     <TableHead>{t('Venue')}</TableHead>
                                     <TableHead>{t('Attendance mode')}</TableHead>
@@ -147,13 +149,14 @@ export default function ExternalCoachPlayerAssignments({
                             <TableBody>
                                 {assignments.length === 0 ? (
                                     <TableRow>
-                                        <TableCell colSpan={5} className="text-muted-foreground">
+                                        <TableCell colSpan={6} className="text-muted-foreground">
                                             {t('No assignments found.')}
                                         </TableCell>
                                     </TableRow>
                                 ) : (
-                                    assignments.map((assignment) => (
+                                    assignments.map((assignment, index) => (
                                         <TableRow key={assignment.id}>
+                                            <SerialCell number={index + 1} />
                                             <TableCell>{assignment.sport?.name ?? '-'}</TableCell>
                                             <TableCell>{assignment.training_venue?.name ?? '-'}</TableCell>
                                             <TableCell>{assignment.attendance_mode}</TableCell>
@@ -200,6 +203,7 @@ export default function ExternalCoachPlayerAssignments({
                         <Table>
                             <TableHeader>
                                 <TableRow>
+                                    <SerialHead />
                                     <TableHead>{t('Date')}</TableHead>
                                     <TableHead>{t('Attendance status')}</TableHead>
                                     <TableHead>{t('Review status')}</TableHead>
@@ -212,13 +216,14 @@ export default function ExternalCoachPlayerAssignments({
                             <TableBody>
                                 {attendances.length === 0 ? (
                                     <TableRow>
-                                        <TableCell colSpan={7} className="text-muted-foreground">
+                                        <TableCell colSpan={8} className="text-muted-foreground">
                                             {t('No attendance records found.')}
                                         </TableCell>
                                     </TableRow>
                                 ) : (
-                                    attendances.map((attendance) => (
+                                    attendances.map((attendance, index) => (
                                         <TableRow key={attendance.id}>
+                                            <SerialCell number={index + 1} />
                                             <TableCell>{formatDate(attendance.attendance_date)}</TableCell>
                                             <TableCell>
                                                 {t(attendance.final_attendance_status)}

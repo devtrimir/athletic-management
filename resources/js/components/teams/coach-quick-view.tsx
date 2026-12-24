@@ -5,6 +5,10 @@ import { startTransition, useEffect, useState } from 'react';
 import CoachPreviewController from '@/actions/App/Http/Controllers/Api/V1/CoachPreviewController';
 import CoachController from '@/actions/App/Http/Controllers/CoachController';
 import { index as exportCoachesUrl } from '@/actions/App/Http/Controllers/CoachExportController';
+import {
+    SerialCell,
+    SerialHead,
+} from '@/components/data-table/table-primitives';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -503,6 +507,7 @@ export function CoachQuickView({
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
+                                                <SerialHead />
                                                 <TableHead>
                                                     {t('Name')}
                                                 </TableHead>
@@ -519,10 +524,13 @@ export function CoachQuickView({
                                         </TableHeader>
                                         <TableBody>
                                             {data.certifications.map(
-                                                (certification) => (
+                                                (certification, index) => (
                                                     <TableRow
                                                         key={certification.id}
                                                     >
+                                                        <SerialCell
+                                                            number={index + 1}
+                                                        />
                                                         <TableCell>
                                                             {certification.name}
                                                         </TableCell>
@@ -552,6 +560,7 @@ export function CoachQuickView({
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
+                                                <SerialHead />
                                                 <TableHead>
                                                     {t('Sport')}
                                                 </TableHead>
@@ -568,8 +577,11 @@ export function CoachQuickView({
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {data.sports.map((sport) => (
+                                            {data.sports.map((sport, index) => (
                                                 <TableRow key={sport.id}>
+                                                    <SerialCell
+                                                        number={index + 1}
+                                                    />
                                                     <TableCell>
                                                         {sport.name}
                                                     </TableCell>
@@ -601,6 +613,7 @@ export function CoachQuickView({
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
+                                                <SerialHead />
                                                 <TableHead>
                                                     {t('Title')}
                                                 </TableHead>
@@ -620,10 +633,13 @@ export function CoachQuickView({
                                         </TableHeader>
                                         <TableBody>
                                             {data.special_achievements.map(
-                                                (achievement) => (
+                                                (achievement, index) => (
                                                     <TableRow
                                                         key={achievement.id}
                                                     >
+                                                        <SerialCell
+                                                            number={index + 1}
+                                                        />
                                                         <TableCell>
                                                             {achievement.title}
                                                         </TableCell>
@@ -663,6 +679,7 @@ export function CoachQuickView({
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
+                                                <SerialHead />
                                                 {data.playing_achievements_source ===
                                                 'member' ? (
                                                     <>
@@ -716,7 +733,7 @@ export function CoachQuickView({
                                             {data.playing_achievements_source ===
                                             'member'
                                                 ? data.playing_achievements.map(
-                                                      (achievement) => {
+                                                      (achievement, index) => {
                                                           const row =
                                                               achievement as MemberPlayingAchievementItem;
 
@@ -724,6 +741,12 @@ export function CoachQuickView({
                                                               <TableRow
                                                                   key={row.id}
                                                               >
+                                                                  <SerialCell
+                                                                      number={
+                                                                          index +
+                                                                          1
+                                                                      }
+                                                                  />
                                                                   <TableCell>
                                                                       {row.medal_type ??
                                                                           ''}
@@ -818,19 +841,25 @@ export function CoachQuickView({
                                                               key={`group-${group.key}`}
                                                           >
                                                               <TableCell
-                                                                  colSpan={7}
+                                                                  colSpan={8}
                                                                   className="text-xs font-semibold tracking-wide text-muted-foreground uppercase"
                                                               >
                                                                   {group.label}
                                                               </TableCell>
                                                           </TableRow>,
                                                           ...group.rows.map(
-                                                              (row) => (
+                                                              (row, index) => (
                                                                   <TableRow
                                                                       key={
                                                                           row.id
                                                                       }
                                                                   >
+                                                                      <SerialCell
+                                                                          number={
+                                                                              index +
+                                                                              1
+                                                                          }
+                                                                      />
                                                                       <TableCell>
                                                                           {row.medal_type ??
                                                                               ''}
@@ -882,6 +911,7 @@ export function CoachQuickView({
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
+                                                <SerialHead />
                                                 <TableHead>
                                                     {t('Role')}
                                                 </TableHead>
@@ -907,10 +937,13 @@ export function CoachQuickView({
                                         </TableHeader>
                                         <TableBody>
                                             {data.assignment_history.map(
-                                                (assignment) => (
+                                                (assignment, index) => (
                                                     <TableRow
                                                         key={assignment.id}
                                                     >
+                                                        <SerialCell
+                                                            number={index + 1}
+                                                        />
                                                         <TableCell>
                                                             {assignment.role}
                                                         </TableCell>

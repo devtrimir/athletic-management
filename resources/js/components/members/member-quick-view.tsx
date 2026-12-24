@@ -6,6 +6,10 @@ import { startTransition, useEffect, useRef, useState } from 'react';
 import MemberPreviewController from '@/actions/App/Http/Controllers/Api/V1/MemberPreviewController';
 import MemberController from '@/actions/App/Http/Controllers/MemberController';
 import { index as exportMembersUrl } from '@/actions/App/Http/Controllers/MemberExportController';
+import {
+    SerialCell,
+    SerialHead,
+} from '@/components/data-table/table-primitives';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -176,22 +180,22 @@ function buildPrintHtml(
 
     const statusRows = data.status_history
         .map(
-            (h) =>
-                `<tr><td>${formatDate(h.effective_on, '—')}</td><td>${t(h.status)}</td><td>${h.reason ?? '—'}</td></tr>`,
+            (h, index) =>
+                `<tr><td>${index + 1}</td><td>${formatDate(h.effective_on, '—')}</td><td>${t(h.status)}</td><td>${h.reason ?? '—'}</td></tr>`,
         )
         .join('');
 
     const teamRows = data.team_history
         .map(
-            (th) =>
-                `<tr><td>${th.team_name ?? '—'}</td><td>${th.session_name ?? '—'}</td><td>${t(th.role)}</td><td>${formatDate(th.joined_on, '—')}</td><td>${formatDate(th.left_on, t('Present'))}</td></tr>`,
+            (th, index) =>
+                `<tr><td>${index + 1}</td><td>${th.team_name ?? '—'}</td><td>${th.session_name ?? '—'}</td><td>${t(th.role)}</td><td>${formatDate(th.joined_on, '—')}</td><td>${formatDate(th.left_on, t('Present'))}</td></tr>`,
         )
         .join('');
 
     const achievementRows = data.achievements
         .map(
-            (a) =>
-                `<tr><td>${t(a.level)}</td><td>${a.competition_details}</td><td>${a.event ?? '—'}</td><td>${a.medal_type ? t(a.medal_type) : '—'}</td><td>${formatDate(a.event_date, '—')}</td></tr>`,
+            (a, index) =>
+                `<tr><td>${index + 1}</td><td>${t(a.level)}</td><td>${a.competition_details}</td><td>${a.event ?? '—'}</td><td>${a.medal_type ? t(a.medal_type) : '—'}</td><td>${formatDate(a.event_date, '—')}</td></tr>`,
         )
         .join('');
 
@@ -239,21 +243,21 @@ function buildPrintHtml(
     ${
         data.status_history.length
             ? `<h2>${t('Status history')}</h2>
-    <table><thead><tr><th>${t('Date')}</th><th>${t('Status')}</th><th>${t('Reason')}</th></tr></thead>
+    <table><thead><tr><th>${t('S.No.')}</th><th>${t('Date')}</th><th>${t('Status')}</th><th>${t('Reason')}</th></tr></thead>
     <tbody>${statusRows}</tbody></table>`
             : ''
     }
     ${
         data.team_history.length
             ? `<h2>${t('Team history')}</h2>
-    <table><thead><tr><th>${t('Team')}</th><th>${t('Session')}</th><th>${t('Role')}</th><th>${t('Joined')}</th><th>${t('Left')}</th></tr></thead>
+    <table><thead><tr><th>${t('S.No.')}</th><th>${t('Team')}</th><th>${t('Session')}</th><th>${t('Role')}</th><th>${t('Joined')}</th><th>${t('Left')}</th></tr></thead>
     <tbody>${teamRows}</tbody></table>`
             : ''
     }
     ${
         data.achievements.length
             ? `<h2>${t('Achievements')}</h2>
-    <table><thead><tr><th>${t('Level')}</th><th>${t('Competition')}</th><th>${t('Event')}</th><th>${t('Medal')}</th><th>${t('Date')}</th></tr></thead>
+    <table><thead><tr><th>${t('S.No.')}</th><th>${t('Level')}</th><th>${t('Competition')}</th><th>${t('Event')}</th><th>${t('Medal')}</th><th>${t('Date')}</th></tr></thead>
     <tbody>${achievementRows}</tbody></table>`
             : ''
     }
@@ -553,6 +557,7 @@ export function MemberQuickView({
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
+                                                <SerialHead />
                                                 <TableHead>
                                                     {t('Team')}
                                                 </TableHead>
@@ -573,6 +578,9 @@ export function MemberQuickView({
                                         <TableBody>
                                             {data.team_history.map((th, i) => (
                                                 <TableRow key={i}>
+                                                    <SerialCell
+                                                        number={i + 1}
+                                                    />
                                                     <TableCell className="font-medium">
                                                         {th.team_name ?? '—'}
                                                     </TableCell>
@@ -604,6 +612,7 @@ export function MemberQuickView({
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
+                                                <SerialHead />
                                                 <TableHead>
                                                     {t('Level')}
                                                 </TableHead>
@@ -624,6 +633,9 @@ export function MemberQuickView({
                                         <TableBody>
                                             {data.achievements.map((a, i) => (
                                                 <TableRow key={i}>
+                                                    <SerialCell
+                                                        number={i + 1}
+                                                    />
                                                     <TableCell className="text-xs font-medium whitespace-nowrap">
                                                         {t(a.level)}
                                                     </TableCell>

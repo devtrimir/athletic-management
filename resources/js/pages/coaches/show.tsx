@@ -71,6 +71,10 @@ import { CoachSpecialAchievementsTab } from '@/components/coaches/special-achiev
 import type { SpecialAchievementsData } from '@/components/coaches/special-achievements-tab';
 import { Combobox } from '@/components/combobox';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import {
+    SerialCell,
+    SerialHead,
+} from '@/components/data-table/table-primitives';
 import { DatePicker } from '@/components/date-picker';
 import InputError from '@/components/input-error';
 import { RemoveMemberSportDialog } from '@/components/members/remove-member-sport-dialog';
@@ -1366,6 +1370,7 @@ export default function CoachesShow({
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
+                                                <SerialHead />
                                                 <TableHead>
                                                     {t('Name')}
                                                 </TableHead>
@@ -1388,10 +1393,13 @@ export default function CoachesShow({
                                         </TableHeader>
                                         <TableBody>
                                             {(coach.certifications ?? []).map(
-                                                (certification) => (
+                                                (certification, index) => (
                                                     <TableRow
                                                         key={certification.id}
                                                     >
+                                                        <SerialCell
+                                                            number={index + 1}
+                                                        />
                                                         <TableCell className="font-medium">
                                                             {certification.name}
                                                         </TableCell>
@@ -1498,6 +1506,7 @@ export default function CoachesShow({
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
+                                                <SerialHead />
                                                 <TableHead>
                                                     {t('Sport')}
                                                 </TableHead>
@@ -1524,7 +1533,7 @@ export default function CoachesShow({
                                         </TableHeader>
                                         <TableBody>
                                             {(coach.sports ?? []).map(
-                                                (sport) => {
+                                                (sport, index) => {
                                                     const isSportActiveInTeam =
                                                         active_team_sports.some(
                                                             (team) =>
@@ -1540,6 +1549,11 @@ export default function CoachesShow({
                                                         <TableRow
                                                             key={sport.id}
                                                         >
+                                                            <SerialCell
+                                                                number={
+                                                                    index + 1
+                                                                }
+                                                            />
                                                             <TableCell className="font-medium">
                                                                 <div className="flex items-center gap-2">
                                                                     <span>
@@ -1656,6 +1670,7 @@ export default function CoachesShow({
                                 <Table>
                                     <TableHeader>
                                         <TableRow>
+                                            <SerialHead />
                                             <TableHead>{t('Team')}</TableHead>
                                             <TableHead>
                                                 {t('Session')}
@@ -1675,52 +1690,63 @@ export default function CoachesShow({
                                     </TableHeader>
                                     <TableBody>
                                         {assignmentRows.length > 0 ? (
-                                            assignmentRows.map((assignment) => (
-                                                <TableRow key={assignment.id}>
-                                                    <TableCell>
-                                                        {assignment.team_name ??
-                                                            assignment.team
-                                                                ?.name ??
-                                                            ''}
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        {assignment.session_name ??
-                                                            assignment.session
-                                                                ?.name ??
-                                                            ''}
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        {coachRoleLabel(
-                                                            assignment.role,
-                                                            t,
-                                                        )}
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        {assignment.is_current
-                                                            ? t('Current')
-                                                            : t('Historical')}
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        {formatDate(
-                                                            assignment.assigned_at,
-                                                            '—',
-                                                        )}
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        {formatDate(
-                                                            assignment.removed_at,
-                                                            '—',
-                                                        )}
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        {assignment.notes ?? ''}
-                                                    </TableCell>
-                                                </TableRow>
-                                            ))
+                                            assignmentRows.map(
+                                                (assignment, index) => (
+                                                    <TableRow
+                                                        key={assignment.id}
+                                                    >
+                                                        <SerialCell
+                                                            number={index + 1}
+                                                        />
+                                                        <TableCell>
+                                                            {assignment.team_name ??
+                                                                assignment.team
+                                                                    ?.name ??
+                                                                ''}
+                                                        </TableCell>
+                                                        <TableCell>
+                                                            {assignment.session_name ??
+                                                                assignment
+                                                                    .session
+                                                                    ?.name ??
+                                                                ''}
+                                                        </TableCell>
+                                                        <TableCell>
+                                                            {coachRoleLabel(
+                                                                assignment.role,
+                                                                t,
+                                                            )}
+                                                        </TableCell>
+                                                        <TableCell>
+                                                            {assignment.is_current
+                                                                ? t('Current')
+                                                                : t(
+                                                                      'Historical',
+                                                                  )}
+                                                        </TableCell>
+                                                        <TableCell>
+                                                            {formatDate(
+                                                                assignment.assigned_at,
+                                                                '—',
+                                                            )}
+                                                        </TableCell>
+                                                        <TableCell>
+                                                            {formatDate(
+                                                                assignment.removed_at,
+                                                                '—',
+                                                            )}
+                                                        </TableCell>
+                                                        <TableCell>
+                                                            {assignment.notes ??
+                                                                ''}
+                                                        </TableCell>
+                                                    </TableRow>
+                                                ),
+                                            )
                                         ) : (
                                             <TableRow>
                                                 <TableCell
-                                                    colSpan={7}
+                                                    colSpan={8}
                                                     className="text-center text-muted-foreground"
                                                 >
                                                     {t('No assignments yet.')}

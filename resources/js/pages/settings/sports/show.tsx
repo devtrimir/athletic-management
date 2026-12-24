@@ -11,6 +11,10 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import SportController from '@/actions/App/Http/Controllers/Settings/SportController';
+import {
+    SerialCell,
+    SerialHead,
+} from '@/components/data-table/table-primitives';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -476,6 +480,7 @@ export default function Show({
                                             <Table>
                                                 <TableHeader>
                                                     <TableRow>
+                                                        <SerialHead />
                                                         <TableHead className="min-w-56">
                                                             {t('Variant')}
                                                         </TableHead>
@@ -514,10 +519,16 @@ export default function Show({
                                                 </TableHeader>
                                                 <TableBody>
                                                     {event.variants.map(
-                                                        (variant) => (
+                                                        (variant, index) => (
                                                             <TableRow
                                                                 key={variant.id}
                                                             >
+                                                                <SerialCell
+                                                                    number={
+                                                                        index +
+                                                                        1
+                                                                    }
+                                                                />
                                                                 <TableCell>
                                                                     <div className="space-y-1">
                                                                         <div className="font-medium">
@@ -655,6 +666,7 @@ export default function Show({
                             <Table>
                                 <TableHeader>
                                     <TableRow>
+                                        <SerialHead />
                                         <TableHead>{t('Name')}</TableHead>
                                         <TableHead>{t('Code')}</TableHead>
                                         <TableHead>{t('Gender')}</TableHead>
@@ -663,40 +675,46 @@ export default function Show({
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {sport.weight_categories.map((category) => (
-                                        <TableRow key={category.id}>
-                                            <TableCell className="font-medium">
-                                                {category.name}
-                                            </TableCell>
-                                            <TableCell className="font-mono">
-                                                {category.code}
-                                            </TableCell>
-                                            <TableCell>
-                                                {fallback(
-                                                    category.gender_category,
-                                                )}
-                                            </TableCell>
-                                            <TableCell>
-                                                {category.min_weight === null &&
-                                                category.max_weight === null
-                                                    ? '-'
-                                                    : `${fallback(category.min_weight)}-${fallback(category.max_weight)} kg`}
-                                            </TableCell>
-                                            <TableCell>
-                                                <Badge
-                                                    variant={
-                                                        category.is_active
-                                                            ? 'default'
-                                                            : 'secondary'
-                                                    }
-                                                >
-                                                    {category.is_active
-                                                        ? t('Active')
-                                                        : t('Inactive')}
-                                                </Badge>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
+                                    {sport.weight_categories.map(
+                                        (category, index) => (
+                                            <TableRow key={category.id}>
+                                                <SerialCell
+                                                    number={index + 1}
+                                                />
+                                                <TableCell className="font-medium">
+                                                    {category.name}
+                                                </TableCell>
+                                                <TableCell className="font-mono">
+                                                    {category.code}
+                                                </TableCell>
+                                                <TableCell>
+                                                    {fallback(
+                                                        category.gender_category,
+                                                    )}
+                                                </TableCell>
+                                                <TableCell>
+                                                    {category.min_weight ===
+                                                        null &&
+                                                    category.max_weight === null
+                                                        ? '-'
+                                                        : `${fallback(category.min_weight)}-${fallback(category.max_weight)} kg`}
+                                                </TableCell>
+                                                <TableCell>
+                                                    <Badge
+                                                        variant={
+                                                            category.is_active
+                                                                ? 'default'
+                                                                : 'secondary'
+                                                        }
+                                                    >
+                                                        {category.is_active
+                                                            ? t('Active')
+                                                            : t('Inactive')}
+                                                    </Badge>
+                                                </TableCell>
+                                            </TableRow>
+                                        ),
+                                    )}
                                 </TableBody>
                             </Table>
                         </div>

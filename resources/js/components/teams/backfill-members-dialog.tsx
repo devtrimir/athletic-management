@@ -5,6 +5,10 @@ import {
     backfill,
     previewBackfill,
 } from '@/actions/App/Http/Controllers/TeamMemberController';
+import {
+    SerialCell,
+    SerialHead,
+} from '@/components/data-table/table-primitives';
 import InputError from '@/components/input-error';
 import { MemberPicker } from '@/components/member-picker';
 import type { MemberOption } from '@/components/member-picker';
@@ -426,6 +430,7 @@ export function BackfillMembersDialog({
                                 <Table>
                                     <TableHeader>
                                         <TableRow className="bg-muted/40">
+                                            <SerialHead />
                                             <TableHead>{t('Status')}</TableHead>
                                             <TableHead>{t('Name')}</TableHead>
                                             <TableHead>{t('PNO')}</TableHead>
@@ -440,51 +445,58 @@ export function BackfillMembersDialog({
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
-                                        {previewResult.rows.map((row) => (
-                                            <TableRow key={row.index}>
-                                                <TableCell>
-                                                    <div className="flex items-center gap-1.5">
-                                                        {row.status ===
-                                                            'ready' && (
-                                                            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                                                        )}
-                                                        {row.status ===
-                                                            'warning' && (
-                                                            <AlertTriangle className="h-4 w-4 text-amber-600" />
-                                                        )}
-                                                        {row.status ===
-                                                            'blocked' && (
-                                                            <CircleSlash className="h-4 w-4 text-destructive" />
-                                                        )}
-                                                        <span className="text-xs font-medium">
-                                                            {t(row.status)}
-                                                        </span>
-                                                    </div>
-                                                </TableCell>
-                                                <TableCell className="font-medium">
-                                                    {row.full_name ??
-                                                        row.lookup ??
-                                                        '—'}
-                                                </TableCell>
-                                                <TableCell className="font-mono text-xs">
-                                                    {row.pno ?? '—'}
-                                                </TableCell>
-                                                <TableCell>
-                                                    {t(row.role)}
-                                                </TableCell>
-                                                <TableCell>
-                                                    {row.joined_on ?? '—'}
-                                                </TableCell>
-                                                <TableCell>
-                                                    {row.left_on ?? '—'}
-                                                </TableCell>
-                                                <TableCell className="max-w-xs text-xs text-muted-foreground">
-                                                    {row.messages.length > 0
-                                                        ? row.messages.join(' ')
-                                                        : '—'}
-                                                </TableCell>
-                                            </TableRow>
-                                        ))}
+                                        {previewResult.rows.map(
+                                            (row, index) => (
+                                                <TableRow key={row.index}>
+                                                    <SerialCell
+                                                        number={index + 1}
+                                                    />
+                                                    <TableCell>
+                                                        <div className="flex items-center gap-1.5">
+                                                            {row.status ===
+                                                                'ready' && (
+                                                                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                                                            )}
+                                                            {row.status ===
+                                                                'warning' && (
+                                                                <AlertTriangle className="h-4 w-4 text-amber-600" />
+                                                            )}
+                                                            {row.status ===
+                                                                'blocked' && (
+                                                                <CircleSlash className="h-4 w-4 text-destructive" />
+                                                            )}
+                                                            <span className="text-xs font-medium">
+                                                                {t(row.status)}
+                                                            </span>
+                                                        </div>
+                                                    </TableCell>
+                                                    <TableCell className="font-medium">
+                                                        {row.full_name ??
+                                                            row.lookup ??
+                                                            '—'}
+                                                    </TableCell>
+                                                    <TableCell className="font-mono text-xs">
+                                                        {row.pno ?? '—'}
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        {t(row.role)}
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        {row.joined_on ?? '—'}
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        {row.left_on ?? '—'}
+                                                    </TableCell>
+                                                    <TableCell className="max-w-xs text-xs text-muted-foreground">
+                                                        {row.messages.length > 0
+                                                            ? row.messages.join(
+                                                                  ' ',
+                                                              )
+                                                            : '—'}
+                                                    </TableCell>
+                                                </TableRow>
+                                            ),
+                                        )}
                                     </TableBody>
                                 </Table>
                             </div>

@@ -133,7 +133,7 @@ export function MembersTable({
                 }),
                 columnHelper.display({
                     id: 'sno',
-                    header: t('Sr no'),
+                    header: t('S.No.'),
                     cell: ({ row }) => (members.from ?? 1) + row.index,
                 }),
                 columnHelper.display({

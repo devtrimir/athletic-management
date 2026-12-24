@@ -17,6 +17,8 @@ import {
 } from '@/components/data-table/filter-pill';
 import { ListingLayout } from '@/components/data-table/listing-layout';
 import {
+    SerialCell,
+    SerialHead,
     listingCellClass,
     listingHeadCellClass,
     listingTableClass,
@@ -482,6 +484,7 @@ export default function PlayerPerformanceRanking({
                     className={`${listingTableClass} min-w-[960px] [&_td]:text-center [&_th]:text-center`}
                 >
                     <colgroup>
+                        <col style={{ width: 44 }} />
                         <col style={{ width: 56 }} />
                         <col style={{ width: '20%' }} />
                         <col style={{ width: '14%' }} />
@@ -492,6 +495,7 @@ export default function PlayerPerformanceRanking({
                     </colgroup>
                     <TableHeader className="bg-muted/50">
                         <TableRow className="hover:bg-transparent">
+                            <SerialHead />
                             <TableHead className={listingHeadCellClass}>
                                 {t('Rank')}
                             </TableHead>
@@ -534,7 +538,7 @@ export default function PlayerPerformanceRanking({
                         {rows.length === 0 && (
                             <TableRow>
                                 <TableCell
-                                    colSpan={12}
+                                    colSpan={13}
                                     className="py-10 text-center text-muted-foreground"
                                 >
                                     {t('No records found')}
@@ -542,10 +546,11 @@ export default function PlayerPerformanceRanking({
                             </TableRow>
                         )}
 
-                        {rows.map((row) => (
+                        {rows.map((row, index) => (
                             <TableRow
                                 key={`${dimension}-${dimensionId}-${row.member.id}`}
                             >
+                                <SerialCell number={index + 1} />
                                 <TableCell className={listingCellClass}>
                                     {row.rank ?? '—'}
                                 </TableCell>
@@ -1156,6 +1161,7 @@ export default function PlayerPerformanceRanking({
                             <Table>
                                 <TableHeader>
                                     <TableRow>
+                                        <SerialHead />
                                         <TableHead>{t('Member')}</TableHead>
                                         <TableHead>{t('Session')}</TableHead>
                                         <TableHead>{t('Sport')}</TableHead>
@@ -1175,7 +1181,7 @@ export default function PlayerPerformanceRanking({
                                     {drilldownRows.length === 0 && (
                                         <TableRow>
                                             <TableCell
-                                                colSpan={9}
+                                                colSpan={10}
                                                 className="py-8 text-center text-muted-foreground"
                                             >
                                                 {t('No records found')}
@@ -1187,7 +1193,7 @@ export default function PlayerPerformanceRanking({
                                         <Fragment key={group.label}>
                                             <TableRow className="bg-muted/50 hover:bg-muted/50">
                                                 <TableCell
-                                                    colSpan={8}
+                                                    colSpan={9}
                                                     className="font-medium"
                                                 >
                                                     {group.label}
@@ -1196,10 +1202,13 @@ export default function PlayerPerformanceRanking({
                                                     {group.points}
                                                 </TableCell>
                                             </TableRow>
-                                            {group.rows.map((row) => (
+                                            {group.rows.map((row, index) => (
                                                 <TableRow
                                                     key={row.participation_id}
                                                 >
+                                                    <SerialCell
+                                                        number={index + 1}
+                                                    />
                                                     <TableCell>
                                                         {row.member.full_name ??
                                                             '—'}

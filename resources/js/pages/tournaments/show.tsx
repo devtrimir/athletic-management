@@ -51,6 +51,10 @@ import {
     SearchableOptionList,
     TextFilterPill,
 } from '@/components/data-table/filter-pill';
+import {
+    SerialCell,
+    SerialHead,
+} from '@/components/data-table/table-primitives';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { PointsUpdatesListener } from '@/components/points/points-updates-listener';
@@ -2001,6 +2005,7 @@ export default function TournamentsShow({
                                         <table className="min-w-full text-sm">
                                             <thead className="bg-muted/20">
                                                 <tr>
+                                                    <SerialHead />
                                                     <th className="px-2.5 py-2 text-left text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
                                                         {t('Sport')}
                                                     </th>
@@ -2016,7 +2021,7 @@ export default function TournamentsShow({
                                                 {compactSports.length === 0 ? (
                                                     <tr>
                                                         <td
-                                                            colSpan={3}
+                                                            colSpan={4}
                                                             className="px-2.5 py-3 text-sm text-muted-foreground"
                                                         >
                                                             {t(
@@ -2026,8 +2031,14 @@ export default function TournamentsShow({
                                                     </tr>
                                                 ) : (
                                                     compactSports.map(
-                                                        (sport) => (
+                                                        (sport, index) => (
                                                             <tr key={sport.id}>
+                                                                <SerialCell
+                                                                    number={
+                                                                        index +
+                                                                        1
+                                                                    }
+                                                                />
                                                                 <td className="px-2.5 py-2 font-medium">
                                                                     {sport.name}
                                                                 </td>

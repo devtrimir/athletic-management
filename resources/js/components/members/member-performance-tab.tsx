@@ -1,4 +1,8 @@
 import { useMemo, useState } from 'react';
+import {
+    SerialCell,
+    SerialHead,
+} from '@/components/data-table/table-primitives';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -724,6 +728,7 @@ export function MemberPerformanceTab({
                     <Table>
                         <TableHeader>
                             <TableRow>
+                                <SerialHead />
                                 <TableHead>{t('Session')}</TableHead>
                                 <TableHead className="text-right">
                                     {t('Participations')}
@@ -755,20 +760,21 @@ export function MemberPerformanceTab({
                             {filteredSessions.length === 0 ? (
                                 <TableRow>
                                     <TableCell
-                                        colSpan={9}
+                                        colSpan={10}
                                         className="py-6 text-center text-sm text-muted-foreground"
                                     >
                                         {t('No performance data yet.')}
                                     </TableCell>
                                 </TableRow>
                             ) : (
-                                filteredSessions.map((row) => (
+                                filteredSessions.map((row, index) => (
                                     <TableRow
                                         key={
                                             row.session.id ??
                                             `session-${row.points}`
                                         }
                                     >
+                                        <SerialCell number={index + 1} />
                                         <TableCell className="font-medium">
                                             {row.session.name ?? '—'}
                                         </TableCell>
@@ -825,6 +831,7 @@ export function MemberPerformanceTab({
                                 <Table>
                                     <TableHeader>
                                         <TableRow>
+                                            <SerialHead />
                                             <TableHead>
                                                 {t('Session')}
                                             </TableHead>
@@ -835,6 +842,9 @@ export function MemberPerformanceTab({
                                             <TableHead>{t('Event')}</TableHead>
                                             <TableHead>{t('Medal')}</TableHead>
                                             <TableHead>{t('Awards')}</TableHead>
+                                            <TableHead>
+                                                {t('Game level')}
+                                            </TableHead>
                                             <TableHead className="text-right">
                                                 {t('Version')}
                                             </TableHead>
@@ -844,10 +854,13 @@ export function MemberPerformanceTab({
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
-                                        {group.rows.map((row) => (
+                                        {group.rows.map((row, index) => (
                                             <TableRow
                                                 key={row.participation_id}
                                             >
+                                                <SerialCell
+                                                    number={index + 1}
+                                                />
                                                 <TableCell>
                                                     {row.session.name ?? '—'}
                                                 </TableCell>

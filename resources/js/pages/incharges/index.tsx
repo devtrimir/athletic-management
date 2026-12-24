@@ -128,13 +128,13 @@ export default function InchargesIndex({
     );
 
     const stickyHeads = [
-        { label: t('S. No.'), left: STICKY_LEFT.sno },
+        { label: t('S.No.'), left: STICKY_LEFT.sno },
         { label: t('PNO'), left: STICKY_LEFT.pno },
         { label: t('Rank'), left: STICKY_LEFT.rank },
         { label: t('Name'), left: STICKY_LEFT.name },
     ];
     const teamHeads = [
-        t('S. No.'),
+        t('S.No.'),
         t('Team'),
         t('Session'),
         t('Location'),
