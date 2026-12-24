@@ -7,8 +7,8 @@ import {
 } from '@inertiajs/react';
 import { AliasInlineForm } from '@/components/members/alias-inline-form';
 import { MemberMediaTab } from '@/components/members/member-media-tab';
-import { MemberPerformanceTab } from '@/components/members/member-performance-tab';
 import { MemberTeamsTab } from '@/components/members/member-teams-tab';
+import { MemberPerformanceTab } from '@/components/members/performance/member-performance-tab';
 import { AchievementsTab } from '@/components/members/show/achievements/achievements-tab';
 import { ArchivedMemberNotice } from '@/components/members/show/archived-member-notice';
 import {

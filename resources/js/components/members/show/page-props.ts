@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 import type { MemberMediaTab } from '@/components/members/member-media-tab';
-import type { MemberPerformanceData } from '@/components/members/member-performance-tab';
 import type { MemberTeamRow } from '@/components/members/member-teams-tab';
+import type { MemberPerformanceData } from '@/components/members/performance/types';
 import type { AuditEntry } from '@/components/shared/change-log';
 import type { SpecialAchievementsData } from '@/components/shared/special-achievements/types';
 import type { RankOption } from '@/lib/ranks';
