@@ -1,7 +1,7 @@
 import type { InertiaFormProps } from '@inertiajs/react';
-import { Upload } from 'lucide-react';
 import { DatePicker } from '@/components/date-picker';
 import InputError from '@/components/input-error';
+import { ConfidentialDocumentUpload } from '@/components/shared/confidential-document-upload';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -149,35 +149,20 @@ export function SpecialAchievementFormFields({
 
             <div className="grid min-w-0 gap-2">
                 <Label>{t('Order document')}</Label>
-                <label className="relative flex min-w-0 cursor-pointer items-start gap-3 overflow-hidden rounded-lg border border-dashed bg-muted/30 p-3 transition-colors hover:bg-muted/50">
-                    <span className="mt-0.5 rounded-md bg-background p-2 text-muted-foreground shadow-sm">
-                        <Upload className="size-4" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium break-words">
-                            {selectedDocumentName ??
-                                row?.order_document?.original_name ??
-                                t('Upload order document')}
-                        </span>
-                        <span className="mt-1 block text-xs break-words text-muted-foreground">
-                            {t(
-                                'PDF, JPG, PNG, or WEBP. Stored privately and available only to authorized users.',
-                            )}
-                        </span>
-                    </span>
-                    <input
-                        className="sr-only"
-                        type="file"
-                        accept="application/pdf,image/jpeg,image/png,image/webp"
-                        onChange={(event) => {
-                            form.setData(
-                                'order_document',
-                                event.target.files?.[0] ?? null,
-                            );
-                            clearFieldError('order_document');
-                        }}
-                    />
-                </label>
+                <ConfidentialDocumentUpload
+                    title={
+                        selectedDocumentName ??
+                        row?.order_document?.original_name ??
+                        t('Upload order document')
+                    }
+                    onChange={(event) => {
+                        form.setData(
+                            'order_document',
+                            event.target.files?.[0] ?? null,
+                        );
+                        clearFieldError('order_document');
+                    }}
+                />
                 {form.progress ? (
                     <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                         <div
