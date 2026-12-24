@@ -1,13 +1,9 @@
-import { Head, Link, setLayoutProps, useHttp, usePage } from '@inertiajs/react';
+import { Head, setLayoutProps, useHttp, usePage } from '@inertiajs/react';
 import {
     Check,
-    ChevronDown,
     ChevronsUpDown,
     Download,
-    ListOrdered,
     Printer,
-    Search,
-    Trophy,
     Users,
     X,
 } from 'lucide-react';
@@ -17,7 +13,20 @@ import MedalsDetailController from '@/actions/App/Http/Controllers/Api/V1/Medals
 import MedalsPivotController from '@/actions/App/Http/Controllers/Api/V1/MedalsPivotController';
 import TournamentSearchController from '@/actions/App/Http/Controllers/Api/V1/TournamentSearchController';
 import MedalsExportController from '@/actions/App/Http/Controllers/MedalsExportController';
-import Heading from '@/components/heading';
+import { FilterPill, OptionList } from '@/components/data-table/filter-pill';
+import {
+    ListingLayout,
+    ListingTable,
+} from '@/components/data-table/listing-layout';
+import { ListingTabs } from '@/components/data-table/listing-tabs';
+import {
+    ListingCell,
+    SerialCell,
+    SerialHead,
+    listingHeadCellClass,
+} from '@/components/data-table/table-primitives';
+import { ListingPagination } from '@/components/listing-pagination';
+import type { PaginationLink } from '@/components/listing-pagination';
 import { OptionMultiSelect } from '@/components/option-multi-select';
 import type { MultiSelectOption } from '@/components/option-multi-select';
 import { Badge } from '@/components/ui/badge';
@@ -56,6 +65,7 @@ import { useTranslation } from '@/hooks/use-translation';
 import { formatDate, formatDateRange } from '@/lib/dates';
 import type { RankOption } from '@/lib/ranks';
 import { resolveRankLabel } from '@/lib/ranks';
+import { cn } from '@/lib/utils';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -160,6 +170,7 @@ type DetailResponse = {
     last_page: number;
     total: number;
     per_page: number;
+    links: PaginationLink[];
     from: number | null;
     to: number | null;
     medal_counts: MedalCounts;
@@ -208,7 +219,6 @@ const GENDER_OPTIONS = [
     { value: 'F', label: 'Female' },
     { value: 'O', label: 'Other gender' },
 ] as const;
-const PER_PAGE_OPTIONS = [15, 25, 50, 100] as const;
 
 const ARRAY_FILTER_KEYS: Array<keyof Filters> = [
     'session_ids',
@@ -331,7 +341,9 @@ function emptyFilters(): Filters {
 }
 
 function queryValues(params: URLSearchParams, key: string): string[] {
-    return [...params.getAll(`${key}[]`), ...params.getAll(key)].filter(Boolean);
+    return [...params.getAll(`${key}[]`), ...params.getAll(key)].filter(
+        Boolean,
+    );
 }
 
 function readInitialReportQuery(): {
@@ -478,100 +490,11 @@ function DisplayOnlyCell({ value }: { value: number }) {
     );
 }
 
-// ── FilterPill ────────────────────────────────────────────────────────────────
-
-function FilterPill({
-    label,
-    activeLabel,
-    onClear,
-    children,
-}: {
-    label: string;
-    activeLabel?: string;
-    onClear: () => void;
-    children: React.ReactNode;
-}) {
-    const [open, setOpen] = useState(false);
-    const isActive = !!activeLabel;
-
+function TableSkeleton() {
     return (
-        <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger asChild>
-                <button
-                    type="button"
-                    className={[
-                        'inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors',
-                        isActive
-                            ? 'border-primary/40 bg-primary/8 text-primary hover:bg-primary/12'
-                            : 'border-input bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-                    ].join(' ')}
-                >
-                    <span>{label}</span>
-                    {isActive && (
-                        <>
-                            <span className="text-primary/50">·</span>
-                            <span className="max-w-28 truncate font-semibold">
-                                {activeLabel}
-                            </span>
-                            <span
-                                role="button"
-                                tabIndex={0}
-                                className="ml-0.5 flex size-4 items-center justify-center rounded-sm opacity-60 hover:opacity-100"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    onClear();
-                                    setOpen(false);
-                                }}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter' || e.key === ' ') {
-                                        e.stopPropagation();
-                                        onClear();
-                                        setOpen(false);
-                                    }
-                                }}
-                            >
-                                <X className="size-3" />
-                            </span>
-                        </>
-                    )}
-                    {!isActive && <ChevronDown className="size-3 opacity-50" />}
-                </button>
-            </PopoverTrigger>
-            <PopoverContent align="start" className="w-auto p-0">
-                {children}
-            </PopoverContent>
-        </Popover>
-    );
-}
-
-function OptionList({
-    options,
-    value,
-    onSelect,
-}: {
-    options: { value: string; label: string }[];
-    value: string;
-    onSelect: (v: string) => void;
-}) {
-    return (
-        <div className="flex flex-col py-1">
-            {options.map((opt) => (
-                <button
-                    key={opt.value}
-                    type="button"
-                    className="flex items-center gap-2 px-3 py-1.5 text-sm hover:bg-accent"
-                    onClick={() =>
-                        onSelect(value === opt.value ? ALL : opt.value)
-                    }
-                >
-                    <Check
-                        className={[
-                            'size-3.5 shrink-0',
-                            value === opt.value ? 'opacity-100' : 'opacity-0',
-                        ].join(' ')}
-                    />
-                    {opt.label}
-                </button>
+        <div className="space-y-2 rounded-xl border bg-card p-4">
+            {[1, 2, 3, 4, 5].map((row) => (
+                <Skeleton key={row} className="h-10 w-full" />
             ))}
         </div>
     );
@@ -656,7 +579,10 @@ function TournamentSearchFilter({
 
     function choose(option: TournamentOption) {
         const id = String(option.id);
-        onValueChange(value.includes(id) ? [] : [id], value.includes(id) ? null : option);
+        onValueChange(
+            value.includes(id) ? [] : [id],
+            value.includes(id) ? null : option,
+        );
         setOpen(false);
     }
 
@@ -676,8 +602,7 @@ function TournamentSearchFilter({
                     disabled={disabled}
                     className={[
                         'h-8 w-64 justify-between px-3 text-xs font-normal',
-                        selectedOptions.length === 0 &&
-                            'text-muted-foreground',
+                        selectedOptions.length === 0 && 'text-muted-foreground',
                     ]
                         .filter(Boolean)
                         .join(' ')}
@@ -750,9 +675,7 @@ function TournamentSearchFilter({
                                                 {option.name}
                                             </div>
                                             <div className="text-xs text-muted-foreground">
-                                                {formatDate(
-                                                    option.date_from,
-                                                )}
+                                                {formatDate(option.date_from)}
                                             </div>
                                         </div>
                                     </CommandItem>
@@ -815,8 +738,8 @@ function EventSearchFilter({
                 {
                     onSuccess: (response) => {
                         setResults(
-                            (response as unknown as EventSearchResponse)
-                                .data ?? [],
+                            (response as unknown as EventSearchResponse).data ??
+                                [],
                         );
                     },
                     onError: () => setResults([]),
@@ -862,8 +785,7 @@ function EventSearchFilter({
                     role="combobox"
                     className={[
                         'h-8 w-56 justify-between px-3 text-xs font-normal',
-                        selectedOptions.length === 0 &&
-                            'text-muted-foreground',
+                        selectedOptions.length === 0 && 'text-muted-foreground',
                     ]
                         .filter(Boolean)
                         .join(' ')}
@@ -1181,7 +1103,6 @@ function RelatedMedalsModal({
             }),
             { onSuccess: (res) => setRelatedData(res) },
         );
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [open]);
 
     const rows = relatedData?.data ?? [];
@@ -1231,9 +1152,7 @@ function RelatedMedalsModal({
                                 <Table>
                                     <TableHeader>
                                         <TableRow>
-                                            <TableHead className="w-16 text-center">
-                                                #
-                                            </TableHead>
+                                            <SerialHead />
                                             <TableHead className="w-28">
                                                 {t('Medal')}
                                             </TableHead>
@@ -1269,9 +1188,9 @@ function RelatedMedalsModal({
                                     <TableBody>
                                         {rows.map((r, index) => (
                                             <TableRow key={r.id}>
-                                                <TableCell className="text-center text-xs text-muted-foreground">
-                                                    {index + 1}
-                                                </TableCell>
+                                                <SerialCell
+                                                    number={index + 1}
+                                                />
                                                 <TableCell>
                                                     <MedalBadge
                                                         type={r.medal_type}
@@ -1296,10 +1215,14 @@ function RelatedMedalsModal({
                                                     {r.member?.unit_name ?? '—'}
                                                 </TableCell>
                                                 <TableCell>
-                                                    <div>{r.sport?.name ?? '—'}</div>
+                                                    <div>
+                                                        {r.sport?.name ?? '—'}
+                                                    </div>
                                                 </TableCell>
                                                 <TableCell>
-                                                    <div>{r.event?.name ?? '—'}</div>
+                                                    <div>
+                                                        {r.event?.name ?? '—'}
+                                                    </div>
                                                     {r.event?.discipline && (
                                                         <div className="text-xs text-muted-foreground">
                                                             {r.event.discipline}
@@ -1308,11 +1231,13 @@ function RelatedMedalsModal({
                                                 </TableCell>
                                                 <TableCell>
                                                     <div className="truncate">
-                                                        {r.tournament?.name ?? '—'}
+                                                        {r.tournament?.name ??
+                                                            '—'}
                                                     </div>
                                                     <div className="text-xs text-muted-foreground">
                                                         {formatDate(
-                                                            r.tournament?.date_from,
+                                                            r.tournament
+                                                                ?.date_from,
                                                         )}
                                                     </div>
                                                 </TableCell>
@@ -1355,7 +1280,12 @@ function RelatedMedalsModal({
                                 onClick={() =>
                                     exportUrl
                                         ? (window.location.href = exportUrl)
-                                        : exportRelatedCsv(rows, title, ranks, locale)
+                                        : exportRelatedCsv(
+                                              rows,
+                                              title,
+                                              ranks,
+                                              locale,
+                                          )
                                 }
                             >
                                 <Download className="size-3.5" />
@@ -1365,7 +1295,9 @@ function RelatedMedalsModal({
                                 size="sm"
                                 variant="outline"
                                 className="gap-1.5"
-                                onClick={() => printRelated(rows, title, t, ranks, locale)}
+                                onClick={() =>
+                                    printRelated(rows, title, t, ranks, locale)
+                                }
                             >
                                 <Printer className="size-3.5" />
                                 {t('Print / PDF')}
@@ -1754,9 +1686,7 @@ function MedalDetailModal({
                                 />
                                 <DetailRow
                                     label={t('Benefit date')}
-                                    value={formatDate(
-                                        row.benefit.benefit_date,
-                                    )}
+                                    value={formatDate(row.benefit.benefit_date)}
                                 />
                                 <DetailRow
                                     label={t('Order reference')}
@@ -1771,7 +1701,8 @@ function MedalDetailModal({
                                     value={
                                         row.benefit.promoted_from_rank
                                             ? resolveRankLabel(
-                                                  row.benefit.promoted_from_rank,
+                                                  row.benefit
+                                                      .promoted_from_rank,
                                                   ranks,
                                                   locale,
                                               )
@@ -1868,9 +1799,7 @@ export default function ReportsMedals({
     const [advancedOpen, setAdvancedOpen] = useState(false);
 
     // Pivot (tally)
-    const [pivotRows, setPivotRows] = useState<
-        PivotRow[] | null
-    >(null);
+    const [pivotRows, setPivotRows] = useState<PivotRow[] | null>(null);
     const pivotRequestId = useRef(0);
     const { get: getPivot, processing: pivotLoading } = useHttp<
         Record<string, never>,
@@ -2235,16 +2164,39 @@ export default function ReportsMedals({
     const isTeamPivot = tab === 'tally' && pivotGrouping === 'team';
     const tierRows = (pivotRows ?? []).filter(isTierPivotRow);
     const tabQuery = buildParams();
+    const isLoading =
+        tab === 'tally'
+            ? pivotLoading || pivotRows === null
+            : detailLoading || detailData === null;
+    const isEmpty =
+        tab === 'tally'
+            ? pivotRows?.length === 0
+            : detailData?.data.length === 0;
 
     return (
         <>
             <Head title={pageTitle} />
 
-            <div id="medals-print-root" className="space-y-4">
-                {/* Header */}
-                <div className="flex items-start justify-between gap-4">
-                    <Heading title={pageTitle} />
-                    <div className="flex shrink-0 items-center gap-2">
+            <ListingLayout
+                title={pageTitle}
+                description={
+                    tab === 'detail'
+                        ? t(
+                              'Player-level medal records with tournament and event context.',
+                          )
+                        : t(
+                              tallyMode === 'team'
+                                  ? 'Only events marked as team events are shown here.'
+                                  : 'Tier totals exclude display-only medals.',
+                          )
+                }
+                search={{
+                    value: memberSearchDraft,
+                    onChange: handleMemberSearchChange,
+                    placeholder: t('Search athlete / PNO…'),
+                }}
+                actions={
+                    <>
                         <Button
                             variant="outline"
                             size="sm"
@@ -2263,26 +2215,32 @@ export default function ReportsMedals({
                             <Download className="mr-1.5 size-4" />
                             {t('Export CSV')}
                         </Button>
-                    </div>
-                </div>
-
-                {/* Filter bar */}
-                <div className="flex flex-wrap items-center gap-2">
-                    {/* Member search */}
-                    <div className="relative w-48 shrink-0">
-                        <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-                        <Input
-                            placeholder={t('Search athlete / PNO…')}
-                            value={memberSearchDraft}
-                            onChange={(e) =>
-                                handleMemberSearchChange(e.target.value)
-                            }
-                            className="h-8 pl-8 text-xs"
-                        />
-                    </div>
-
-                    {/* Year range */}
+                    </>
+                }
+                tabs={
+                    <ListingTabs
+                        value={tab}
+                        preserveState={false}
+                        tabs={[
+                            {
+                                value: 'tally',
+                                label: t('Medal Tally'),
+                                href: reportUrl('/reports/medals', tabQuery),
+                            },
+                            {
+                                value: 'detail',
+                                label: t('Medal Detail'),
+                                href: reportUrl(
+                                    '/reports/medals/detail',
+                                    tabQuery,
+                                ),
+                            },
+                        ]}
+                    />
+                }
+                filters={[
                     <FilterPill
+                        key="year"
                         label={t('Year')}
                         activeLabel={yearRangeLabel}
                         onClear={clearYearFilter}
@@ -2344,9 +2302,9 @@ export default function ReportsMedals({
                                 </Button>
                             </div>
                         </div>
-                    </FilterPill>
-
+                    </FilterPill>,
                     <OptionMultiSelect
+                        key="session"
                         value={filters.session_ids}
                         onValueChange={(value) => {
                             setSelectedTournamentOption(null);
@@ -2361,10 +2319,10 @@ export default function ReportsMedals({
                         options={sessionOptions}
                         placeholder={t('All Sessions')}
                         searchPlaceholder={t('Search sessions…')}
-                        className="w-44"
-                    />
-
+                        className="h-8 w-44 text-xs"
+                    />,
                     <OptionMultiSelect
+                        key="tier"
                         value={filters.tier_ids}
                         onValueChange={(value) =>
                             setArrayFilter('tier_ids', value)
@@ -2372,16 +2330,18 @@ export default function ReportsMedals({
                         options={tierOptions}
                         placeholder={t('All Tiers')}
                         searchPlaceholder={t('Search tiers…')}
-                        className="w-40"
-                    />
-
+                        className="h-8 w-40 text-xs"
+                    />,
                     <TournamentSearchFilter
+                        key="tournament"
                         value={filters.tournament_ids}
                         yearFrom={filters.year_from}
                         yearTo={filters.year_to}
                         sessionIds={filters.session_ids}
                         selectedOption={selectedTournamentOption}
-                        disabled={!yearRangeLabel && filters.session_ids.length === 0}
+                        disabled={
+                            !yearRangeLabel && filters.session_ids.length === 0
+                        }
                         onValueChange={(value, option) => {
                             setSelectedTournamentOption(option);
                             setSelectedEventOption(null);
@@ -2391,9 +2351,9 @@ export default function ReportsMedals({
                                 event_ids: [],
                             }));
                         }}
-                    />
-
+                    />,
                     <OptionMultiSelect
+                        key="sport"
                         value={filters.sport_ids}
                         onValueChange={(value) => {
                             setSelectedEventOption(null);
@@ -2406,410 +2366,418 @@ export default function ReportsMedals({
                         options={sportOptions}
                         placeholder={t('All Sports')}
                         searchPlaceholder={t('Search sports…')}
-                        className="w-44"
-                    />
-
-                    {(selectedTournamentId !== ALL ||
-                        filters.sport_ids.length > 0) && (
-                        <EventSearchFilter
-                            value={filters.event_ids}
-                            yearFrom={filters.year_from}
-                            yearTo={filters.year_to}
-                            sportIds={filters.sport_ids}
-                            tournamentIds={filters.tournament_ids}
-                            selectedOption={selectedEventOption}
-                            onValueChange={(value, option) => {
-                                setSelectedEventOption(option);
-                                setFilters((prev) => ({
-                                    ...prev,
-                                    event_ids: value,
-                                }));
-                            }}
-                        />
-                    )}
-
+                        className="h-8 w-44 text-xs"
+                    />,
+                    ...(selectedTournamentId !== ALL ||
+                    filters.sport_ids.length > 0
+                        ? [
+                              <EventSearchFilter
+                                  key="event"
+                                  value={filters.event_ids}
+                                  yearFrom={filters.year_from}
+                                  yearTo={filters.year_to}
+                                  sportIds={filters.sport_ids}
+                                  tournamentIds={filters.tournament_ids}
+                                  selectedOption={selectedEventOption}
+                                  onValueChange={(value, option) => {
+                                      setSelectedEventOption(option);
+                                      setFilters((prev) => ({
+                                          ...prev,
+                                          event_ids: value,
+                                      }));
+                                  }}
+                              />,
+                          ]
+                        : []),
                     <OptionMultiSelect
+                        key="medal"
                         value={filters.medal_types}
                         onValueChange={(value) =>
                             setArrayFilter('medal_types', value)
                         }
                         options={medalOptions}
                         placeholder={t('All Medals')}
-                        className="w-40"
-                    />
-
+                        className="h-8 w-40 text-xs"
+                    />,
                     <Button
+                        key="advanced"
                         type="button"
                         variant={advancedOpen ? 'secondary' : 'outline'}
                         size="sm"
                         onClick={() => setAdvancedOpen((open) => !open)}
                     >
                         {t('Advanced filters')}
-                    </Button>
-
-                    <button
-                        type="button"
-                        className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground"
-                        onClick={clearAll}
-                    >
-                        <X className="mr-1 inline size-3" />
-                        {t('Clear filters')}
-                    </button>
-                </div>
-
-                {hasAnyFilter && (
-                    <div className="flex flex-wrap gap-1.5 text-xs text-muted-foreground">
-                        {[
-                            yearRangeLabel
-                                ? translatedLabel(t, 'Year', yearRangeLabel)
-                                : null,
-                            sessionLabel
-                                ? translatedLabel(t, 'Session', sessionLabel)
-                                : null,
-                            tournamentLabel
-                                ? translatedLabel(
-                                      t,
-                                      'Tournament',
-                                      tournamentLabel,
-                                  )
-                                : null,
-                            eventLabel
-                                ? translatedLabel(t, 'Event', eventLabel)
-                                : null,
-                            sportLabel
-                                ? translatedLabel(t, 'Sport', sportLabel)
-                                : null,
-                            selectedTierLabel
-                                ? translatedLabel(t, 'Tier', selectedTierLabel)
-                                : null,
-                            unitLabel
-                                ? translatedLabel(t, 'Posting', unitLabel)
-                                : null,
-                            medalLabel
-                                ? translatedLabel(t, 'Medal', medalLabel)
-                                : null,
-                            genderLabel
-                                ? translatedLabel(t, 'Gender', genderLabel)
-                                : null,
-                            memberSearch
-                                ? translatedLabel(t, 'Athlete', memberSearch)
-                                : null,
-                        ]
-                            .filter(Boolean)
-                            .map((label) => (
-                                <span
-                                    key={label}
-                                    className="rounded-md border bg-muted/30 px-2 py-1"
-                                >
-                                    {label}
-                                </span>
-                            ))}
-                    </div>
-                )}
-
-                {advancedOpen && (
-                    <div className="grid gap-4 rounded-lg border bg-muted/20 p-4 lg:grid-cols-4">
-                        <div className="space-y-3">
-                            <h3 className="text-xs font-semibold text-muted-foreground uppercase">
-                                {t('Athlete')}
-                            </h3>
-                            <OptionMultiSelect
-                                value={filters.rank_codes}
-                                onValueChange={(value) =>
-                                    setArrayFilter('rank_codes', value)
-                                }
-                                options={rankOptions}
-                                placeholder={t('All Ranks')}
-                                searchPlaceholder={t('Search ranks…')}
-                            />
-                            <OptionMultiSelect
-                                value={filters.district_ids}
-                                onValueChange={(value) =>
-                                    setArrayFilter('district_ids', value)
-                                }
-                                options={districtOptions}
-                                placeholder={t('All Districts')}
-                                searchPlaceholder={t('Search districts…')}
-                            />
-                            <OptionMultiSelect
-                                value={filters.unit_ids}
-                                onValueChange={(value) =>
-                                    setArrayFilter('unit_ids', value)
-                                }
-                                options={unitOptions}
-                                placeholder={t('All Units')}
-                                searchPlaceholder={t('Search units…')}
-                            />
-                            <OptionMultiSelect
-                                value={filters.genders}
-                                onValueChange={(value) =>
-                                    setArrayFilter('genders', value)
-                                }
-                                options={genderOptions}
-                                placeholder={t('All Genders')}
-                            />
-                            <OptionMultiSelect
-                                value={filters.player_categories}
-                                onValueChange={(value) =>
-                                    setArrayFilter('player_categories', value)
-                                }
-                                options={playerCategoryOptions}
-                                placeholder={t('All Player Categories')}
-                            />
-                            <OptionMultiSelect
-                                value={filters.player_levels}
-                                onValueChange={(value) =>
-                                    setArrayFilter('player_levels', value)
-                                }
-                                options={playerLevelOptions}
-                                placeholder={t('All Player Levels')}
-                            />
-                            <OptionMultiSelect
-                                value={filters.statuses}
-                                onValueChange={(value) =>
-                                    setArrayFilter('statuses', value)
-                                }
-                                options={statusOptions}
-                                placeholder={t('All Statuses')}
-                            />
-                        </div>
-
-                        <div className="space-y-3">
-                            <h3 className="text-xs font-semibold text-muted-foreground uppercase">
-                                {t('Tournament')}
-                            </h3>
-                            <OptionMultiSelect
-                                value={filters.venue ? [filters.venue] : []}
-                                onValueChange={(value) =>
-                                    setFilter('venue', value.at(-1) ?? '')
-                                }
-                                options={venueOptions}
-                                placeholder={t('All Venues')}
-                                searchPlaceholder={t('Search venues…')}
-                            />
-                            <Input
-                                value={filters.tournament_name}
-                                onChange={(event) =>
-                                    setFilter(
-                                        'tournament_name',
-                                        event.target.value,
-                                    )
-                                }
-                                placeholder={t('Tournament name')}
-                                className="h-9"
-                            />
-                            <div className="grid grid-cols-2 gap-2">
-                                <Input
-                                    type="date"
-                                    value={filters.date_from}
-                                    onChange={(event) =>
-                                        setFilter(
-                                            'date_from',
-                                            event.target.value,
-                                        )
-                                    }
-                                    className="h-9"
-                                />
-                                <Input
-                                    type="date"
-                                    value={filters.date_to}
-                                    onChange={(event) =>
-                                        setFilter('date_to', event.target.value)
-                                    }
-                                    className="h-9"
-                                />
+                    </Button>,
+                ]}
+                hasFilters={hasAnyFilter}
+                onClearFilters={clearAll}
+                banner={
+                    <>
+                        {hasAnyFilter && (
+                            <div className="flex flex-wrap gap-1.5 text-xs text-muted-foreground">
+                                {[
+                                    yearRangeLabel
+                                        ? translatedLabel(
+                                              t,
+                                              'Year',
+                                              yearRangeLabel,
+                                          )
+                                        : null,
+                                    sessionLabel
+                                        ? translatedLabel(
+                                              t,
+                                              'Session',
+                                              sessionLabel,
+                                          )
+                                        : null,
+                                    tournamentLabel
+                                        ? translatedLabel(
+                                              t,
+                                              'Tournament',
+                                              tournamentLabel,
+                                          )
+                                        : null,
+                                    eventLabel
+                                        ? translatedLabel(
+                                              t,
+                                              'Event',
+                                              eventLabel,
+                                          )
+                                        : null,
+                                    sportLabel
+                                        ? translatedLabel(
+                                              t,
+                                              'Sport',
+                                              sportLabel,
+                                          )
+                                        : null,
+                                    selectedTierLabel
+                                        ? translatedLabel(
+                                              t,
+                                              'Tier',
+                                              selectedTierLabel,
+                                          )
+                                        : null,
+                                    unitLabel
+                                        ? translatedLabel(
+                                              t,
+                                              'Posting',
+                                              unitLabel,
+                                          )
+                                        : null,
+                                    medalLabel
+                                        ? translatedLabel(
+                                              t,
+                                              'Medal',
+                                              medalLabel,
+                                          )
+                                        : null,
+                                    genderLabel
+                                        ? translatedLabel(
+                                              t,
+                                              'Gender',
+                                              genderLabel,
+                                          )
+                                        : null,
+                                    memberSearch
+                                        ? translatedLabel(
+                                              t,
+                                              'Athlete',
+                                              memberSearch,
+                                          )
+                                        : null,
+                                ]
+                                    .filter(Boolean)
+                                    .map((label) => (
+                                        <span
+                                            key={label}
+                                            className="rounded-md border bg-muted/30 px-2 py-1"
+                                        >
+                                            {label}
+                                        </span>
+                                    ))}
                             </div>
-                        </div>
+                        )}
 
-                        <div className="space-y-3">
-                            <h3 className="text-xs font-semibold text-muted-foreground uppercase">
-                                {t('Event')}
-                            </h3>
-                            <OptionMultiSelect
-                                value={filters.disciplines}
-                                onValueChange={(value) =>
-                                    setArrayFilter('disciplines', value)
-                                }
-                                options={disciplineOptions}
-                                placeholder={t('All Disciplines')}
-                                searchPlaceholder={t('Search disciplines…')}
-                            />
-                            <OptionMultiSelect
-                                value={filters.weight_categories}
-                                onValueChange={(value) =>
-                                    setArrayFilter('weight_categories', value)
-                                }
-                                options={weightCategoryOptions}
-                                placeholder={t('All Weight Categories')}
-                                searchPlaceholder={t(
-                                    'Search weight categories…',
-                                )}
-                            />
-                            <OptionMultiSelect
-                                value={filters.event_gender_classes}
-                                onValueChange={(value) =>
-                                    setArrayFilter(
-                                        'event_gender_classes',
-                                        value,
-                                    )
-                                }
-                                options={eventGenderClassOptions}
-                                placeholder={t('All Event Gender Classes')}
-                            />
-                        </div>
-
-                        <div className="space-y-3">
-                            <h3 className="text-xs font-semibold text-muted-foreground uppercase">
-                                {t('Result & Benefit')}
-                            </h3>
-                            <div className="grid grid-cols-2 gap-2">
-                                <Input
-                                    type="number"
-                                    min={1}
-                                    value={filters.position_from}
-                                    onChange={(event) =>
-                                        setFilter(
-                                            'position_from',
-                                            event.target.value,
-                                        )
-                                    }
-                                    placeholder={t('Position from')}
-                                    className="h-9"
-                                />
-                                <Input
-                                    type="number"
-                                    min={1}
-                                    value={filters.position_to}
-                                    onChange={(event) =>
-                                        setFilter(
-                                            'position_to',
-                                            event.target.value,
-                                        )
-                                    }
-                                    placeholder={t('Position to')}
-                                    className="h-9"
-                                />
-                            </div>
-                            <OptionList
-                                options={[
-                                    { value: '1', label: t('With remarks') },
-                                    { value: '0', label: t('Without remarks') },
-                                ]}
-                                value={filters.has_remarks}
-                                onSelect={(value) =>
-                                    setFilter('has_remarks', value)
-                                }
-                            />
-                            <OptionMultiSelect
-                                value={filters.benefit_types}
-                                onValueChange={(value) =>
-                                    setArrayFilter('benefit_types', value)
-                                }
-                                options={benefitTypeOptions}
-                                placeholder={t('All Benefits')}
-                            />
-                            <div className="grid grid-cols-2 gap-2">
-                                <Input
-                                    type="date"
-                                    value={filters.benefit_date_from}
-                                    onChange={(event) =>
-                                        setFilter(
-                                            'benefit_date_from',
-                                            event.target.value,
-                                        )
-                                    }
-                                    className="h-9"
-                                />
-                                <Input
-                                    type="date"
-                                    value={filters.benefit_date_to}
-                                    onChange={(event) =>
-                                        setFilter(
-                                            'benefit_date_to',
-                                            event.target.value,
-                                        )
-                                    }
-                                    className="h-9"
-                                />
-                            </div>
-                            <Input
-                                value={filters.order_reference}
-                                onChange={(event) =>
-                                    setFilter(
-                                        'order_reference',
-                                        event.target.value,
-                                    )
-                                }
-                                placeholder={t('Order reference')}
-                                className="h-9"
-                            />
-                        </div>
-                    </div>
-                )}
-
-                {/* View mode */}
-                <div className="rounded-lg border bg-card/30">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-muted/40 px-4 py-3">
-                        <div
-                            className="inline-flex flex-col gap-1 sm:flex-row"
-                            role="tablist"
-                            aria-label={t('Medal report views')}
-                        >
-                            {[
-                                {
-                                    key: 'tally' as const,
-                                    label: t('Medal Tally'),
-                                    description: t('Summary and aggregates'),
-                                    icon: Trophy,
-                                    href: reportUrl('/reports/medals', tabQuery),
-                                },
-                                {
-                                    key: 'detail' as const,
-                                    label: t('Medal Detail'),
-                                    description: t('Athlete-level records'),
-                                    icon: ListOrdered,
-                                    href: reportUrl(
-                                        '/reports/medals/detail',
-                                        tabQuery,
-                                    ),
-                                },
-                            ].map((item) => {
-                                const Icon = item.icon;
-                                const isActive = tab === item.key;
-
-                                return (
-                                    <Link
-                                        key={item.key}
-                                        href={item.href}
-                                        preserveState={false}
-                                        prefetch={false}
-                                        className={[
-                                            'inline-flex min-h-10 items-center gap-2 rounded-md border px-3 py-2 text-left transition',
-                                            isActive
-                                                ? 'bg-background text-foreground shadow-sm'
-                                                : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground',
-                                        ].join(' ')}
-                                        aria-current={
-                                            isActive ? 'page' : undefined
+                        {advancedOpen && (
+                            <div className="grid max-h-[45svh] shrink-0 gap-4 overflow-y-auto rounded-xl border bg-muted/20 p-4 lg:grid-cols-4">
+                                <div className="space-y-3">
+                                    <h3 className="text-xs font-semibold text-muted-foreground uppercase">
+                                        {t('Athlete')}
+                                    </h3>
+                                    <OptionMultiSelect
+                                        value={filters.rank_codes}
+                                        onValueChange={(value) =>
+                                            setArrayFilter('rank_codes', value)
                                         }
-                                    >
-                                        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                                            <Icon className="size-4" />
-                                        </span>
-                                        <span className="leading-snug">
-                                            <span className="block text-sm font-semibold">
-                                                {item.label}
-                                            </span>
-                                            <span className="block text-[11px]">
-                                                {item.description}
-                                            </span>
-                                        </span>
-                                    </Link>
-                                );
-                            })}
-                        </div>
+                                        options={rankOptions}
+                                        placeholder={t('All Ranks')}
+                                        searchPlaceholder={t('Search ranks…')}
+                                    />
+                                    <OptionMultiSelect
+                                        value={filters.district_ids}
+                                        onValueChange={(value) =>
+                                            setArrayFilter(
+                                                'district_ids',
+                                                value,
+                                            )
+                                        }
+                                        options={districtOptions}
+                                        placeholder={t('All Districts')}
+                                        searchPlaceholder={t(
+                                            'Search districts…',
+                                        )}
+                                    />
+                                    <OptionMultiSelect
+                                        value={filters.unit_ids}
+                                        onValueChange={(value) =>
+                                            setArrayFilter('unit_ids', value)
+                                        }
+                                        options={unitOptions}
+                                        placeholder={t('All Units')}
+                                        searchPlaceholder={t('Search units…')}
+                                    />
+                                    <OptionMultiSelect
+                                        value={filters.genders}
+                                        onValueChange={(value) =>
+                                            setArrayFilter('genders', value)
+                                        }
+                                        options={genderOptions}
+                                        placeholder={t('All Genders')}
+                                    />
+                                    <OptionMultiSelect
+                                        value={filters.player_categories}
+                                        onValueChange={(value) =>
+                                            setArrayFilter(
+                                                'player_categories',
+                                                value,
+                                            )
+                                        }
+                                        options={playerCategoryOptions}
+                                        placeholder={t('All Player Categories')}
+                                    />
+                                    <OptionMultiSelect
+                                        value={filters.player_levels}
+                                        onValueChange={(value) =>
+                                            setArrayFilter(
+                                                'player_levels',
+                                                value,
+                                            )
+                                        }
+                                        options={playerLevelOptions}
+                                        placeholder={t('All Player Levels')}
+                                    />
+                                    <OptionMultiSelect
+                                        value={filters.statuses}
+                                        onValueChange={(value) =>
+                                            setArrayFilter('statuses', value)
+                                        }
+                                        options={statusOptions}
+                                        placeholder={t('All Statuses')}
+                                    />
+                                </div>
 
-                        <div className="flex flex-wrap items-center gap-2">
+                                <div className="space-y-3">
+                                    <h3 className="text-xs font-semibold text-muted-foreground uppercase">
+                                        {t('Tournament')}
+                                    </h3>
+                                    <OptionMultiSelect
+                                        value={
+                                            filters.venue ? [filters.venue] : []
+                                        }
+                                        onValueChange={(value) =>
+                                            setFilter(
+                                                'venue',
+                                                value.at(-1) ?? '',
+                                            )
+                                        }
+                                        options={venueOptions}
+                                        placeholder={t('All Venues')}
+                                        searchPlaceholder={t('Search venues…')}
+                                    />
+                                    <Input
+                                        value={filters.tournament_name}
+                                        onChange={(event) =>
+                                            setFilter(
+                                                'tournament_name',
+                                                event.target.value,
+                                            )
+                                        }
+                                        placeholder={t('Tournament name')}
+                                        className="h-9"
+                                    />
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <Input
+                                            type="date"
+                                            value={filters.date_from}
+                                            onChange={(event) =>
+                                                setFilter(
+                                                    'date_from',
+                                                    event.target.value,
+                                                )
+                                            }
+                                            className="h-9"
+                                        />
+                                        <Input
+                                            type="date"
+                                            value={filters.date_to}
+                                            onChange={(event) =>
+                                                setFilter(
+                                                    'date_to',
+                                                    event.target.value,
+                                                )
+                                            }
+                                            className="h-9"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="space-y-3">
+                                    <h3 className="text-xs font-semibold text-muted-foreground uppercase">
+                                        {t('Event')}
+                                    </h3>
+                                    <OptionMultiSelect
+                                        value={filters.disciplines}
+                                        onValueChange={(value) =>
+                                            setArrayFilter('disciplines', value)
+                                        }
+                                        options={disciplineOptions}
+                                        placeholder={t('All Disciplines')}
+                                        searchPlaceholder={t(
+                                            'Search disciplines…',
+                                        )}
+                                    />
+                                    <OptionMultiSelect
+                                        value={filters.weight_categories}
+                                        onValueChange={(value) =>
+                                            setArrayFilter(
+                                                'weight_categories',
+                                                value,
+                                            )
+                                        }
+                                        options={weightCategoryOptions}
+                                        placeholder={t('All Weight Categories')}
+                                        searchPlaceholder={t(
+                                            'Search weight categories…',
+                                        )}
+                                    />
+                                    <OptionMultiSelect
+                                        value={filters.event_gender_classes}
+                                        onValueChange={(value) =>
+                                            setArrayFilter(
+                                                'event_gender_classes',
+                                                value,
+                                            )
+                                        }
+                                        options={eventGenderClassOptions}
+                                        placeholder={t(
+                                            'All Event Gender Classes',
+                                        )}
+                                    />
+                                </div>
+
+                                <div className="space-y-3">
+                                    <h3 className="text-xs font-semibold text-muted-foreground uppercase">
+                                        {t('Result & Benefit')}
+                                    </h3>
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <Input
+                                            type="number"
+                                            min={1}
+                                            value={filters.position_from}
+                                            onChange={(event) =>
+                                                setFilter(
+                                                    'position_from',
+                                                    event.target.value,
+                                                )
+                                            }
+                                            placeholder={t('Position from')}
+                                            className="h-9"
+                                        />
+                                        <Input
+                                            type="number"
+                                            min={1}
+                                            value={filters.position_to}
+                                            onChange={(event) =>
+                                                setFilter(
+                                                    'position_to',
+                                                    event.target.value,
+                                                )
+                                            }
+                                            placeholder={t('Position to')}
+                                            className="h-9"
+                                        />
+                                    </div>
+                                    <OptionList
+                                        options={[
+                                            {
+                                                value: '1',
+                                                label: t('With remarks'),
+                                            },
+                                            {
+                                                value: '0',
+                                                label: t('Without remarks'),
+                                            },
+                                        ]}
+                                        value={filters.has_remarks}
+                                        onSelect={(value) =>
+                                            setFilter(
+                                                'has_remarks',
+                                                value ?? ALL,
+                                            )
+                                        }
+                                    />
+                                    <OptionMultiSelect
+                                        value={filters.benefit_types}
+                                        onValueChange={(value) =>
+                                            setArrayFilter(
+                                                'benefit_types',
+                                                value,
+                                            )
+                                        }
+                                        options={benefitTypeOptions}
+                                        placeholder={t('All Benefits')}
+                                    />
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <Input
+                                            type="date"
+                                            value={filters.benefit_date_from}
+                                            onChange={(event) =>
+                                                setFilter(
+                                                    'benefit_date_from',
+                                                    event.target.value,
+                                                )
+                                            }
+                                            className="h-9"
+                                        />
+                                        <Input
+                                            type="date"
+                                            value={filters.benefit_date_to}
+                                            onChange={(event) =>
+                                                setFilter(
+                                                    'benefit_date_to',
+                                                    event.target.value,
+                                                )
+                                            }
+                                            className="h-9"
+                                        />
+                                    </div>
+                                    <Input
+                                        value={filters.order_reference}
+                                        onChange={(event) =>
+                                            setFilter(
+                                                'order_reference',
+                                                event.target.value,
+                                            )
+                                        }
+                                        placeholder={t('Order reference')}
+                                        className="h-9"
+                                    />
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
                             {tab === 'tally' && (
                                 <div className="inline-flex h-9 rounded-md border bg-background p-0.5">
                                     {(
@@ -2844,7 +2812,6 @@ export default function ReportsMedals({
                                 </div>
                             )}
 
-                            {/* Medal counts shown near the switch */}
                             {tab === 'detail' &&
                                 detailData !== null &&
                                 detailData.medal_total > 0 && (
@@ -2899,750 +2866,572 @@ export default function ReportsMedals({
                                         </span>
                                     </div>
                                 )}
-                        </div>
-                    </div>
-                </div>
 
-                {tab === 'tally' && (
-                    <div className="mt-4 overflow-hidden rounded-lg border bg-card shadow-sm">
-                        <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-muted/30 px-4 py-3">
-                            <div>
-                                <div className="text-sm font-semibold">
-                                    {t(
-                                        tallyMode === 'team'
-                                            ? 'Team event medal tally'
-                                            : 'Tier medal tally',
-                                    )}
-                                </div>
-                                <div className="text-xs text-muted-foreground">
-                                    {t(
-                                        tallyMode === 'team'
-                                            ? 'Only events marked as team events are shown here.'
-                                            : 'Tier totals exclude display-only medals.',
-                                    )}
-                                </div>
-                            </div>
-                            {pivotRows !== null && pivotRows.length > 0 && (
-                                <div className="flex items-center gap-3 text-xs">
-                                    <span className="text-muted-foreground">
-                                        {t('Calculated total')}
-                                    </span>
-                                    <CountCell value={grandTotal ?? 0} strong />
-                                    {displayOnlyTotal !== null &&
-                                        displayOnlyTotal > 0 && (
-                                            <>
-                                                <span className="text-muted-foreground">
-                                                    {t('Display only')}
-                                                </span>
-                                                <DisplayOnlyCell
-                                                    value={displayOnlyTotal}
-                                                />
-                                            </>
-                                        )}
-                                </div>
-                            )}
-                        </div>
-                        {pivotLoading || pivotRows === null ? (
-                            <div className="space-y-2 p-4">
-                                {[1, 2, 3, 4].map((n) => (
-                                    <Skeleton key={n} className="h-10 w-full" />
-                                ))}
-                            </div>
-                        ) : pivotRows.length === 0 ? (
-                            <div className="p-6">
-                                <p className="text-sm text-muted-foreground">
-                                    {t('No data.')}
-                                </p>
-                            </div>
-                        ) : (
-                            <div className="overflow-x-auto">
-                                <Table>
-                                    <TableHeader className="sticky top-0 z-10 bg-muted/60">
-                                        <TableRow>
-                                            <TableHead className="w-12 text-center">
-                                                {t('Rank')}
-                                            </TableHead>
-                                            <TableHead className="min-w-56">
-                                                {t('Tier')}
-                                            </TableHead>
-                                            <TableHead className="w-24 text-center">
-                                                <span
-                                                    className={[
-                                                        'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold',
-                                                        medalColor('GOLD'),
-                                                    ].join(' ')}
-                                                >
-                                                    {t('GOLD')}
-                                                </span>
-                                            </TableHead>
-                                            <TableHead className="w-24 text-center">
-                                                <span
-                                                    className={[
-                                                        'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold',
-                                                        medalColor('SILVER'),
-                                                    ].join(' ')}
-                                                >
-                                                    {t('SILVER')}
-                                                </span>
-                                            </TableHead>
-                                            <TableHead className="w-24 text-center">
-                                                <span
-                                                    className={[
-                                                        'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold',
-                                                        medalColor('BRONZE'),
-                                                    ].join(' ')}
-                                                >
-                                                    {t('BRONZE')}
-                                                </span>
-                                            </TableHead>
-                                            <TableHead className="w-24 text-center">
-                                                <span
-                                                    className={[
-                                                        'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold',
-                                                        medalColor('MERIT'),
-                                                    ].join(' ')}
-                                                >
-                                                    {t('MERIT')}
-                                                </span>
-                                            </TableHead>
-                                            <TableHead className="w-28 text-center">
-                                                {t('Calculated')}
-                                            </TableHead>
-                                            <TableHead className="w-28 text-center">
-                                                {t('Display only')}
-                                            </TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {tierRows.map((row, index) => {
-                                            const total =
-                                                row.GOLD +
-                                                row.SILVER +
-                                                row.BRONZE +
-                                                row.MERIT;
-
-                                            return (
-                                                <TableRow
-                                                    key={row.tier.code}
-                                                    className="cursor-pointer border-b hover:bg-muted/40"
-                                                    onClick={() => {
-                                                        const tierId =
-                                                            tiers.find(
-                                                                (ti) =>
-                                                                    ti.code ===
-                                                                    row.tier
-                                                                        .code,
-                                                            )?.id;
-
-                                                        setFilters((prev) => ({
-                                                            ...prev,
-                                                            tier_ids: tierId
-                                                                ? [
-                                                                      String(
-                                                                          tierId,
-                                                                      ),
-                                                                  ]
-                                                                : [],
-                                                            event_types:
-                                                                isTeamPivot
-                                                                    ? ['team']
-                                                                    : [],
-                                                        }));
-
-                                                        setTab('detail');
-                                                    }}
-                                                >
-                                                    <TableCell className="text-center font-mono text-xs text-muted-foreground">
-                                                        {index + 1}
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <div className="font-medium">
-                                                            {row.tier.label}
-                                                        </div>
-                                                        <div className="text-xs text-muted-foreground">
-                                                            {row.tier.code}
-                                                        </div>
-                                                    </TableCell>
-                                                    <TableCell className="text-center">
-                                                        <CountCell
-                                                            value={row.GOLD}
-                                                        />
-                                                    </TableCell>
-                                                    <TableCell className="text-center">
-                                                        <CountCell
-                                                            value={row.SILVER}
-                                                        />
-                                                    </TableCell>
-                                                    <TableCell className="text-center">
-                                                        <CountCell
-                                                            value={row.BRONZE}
-                                                        />
-                                                    </TableCell>
-                                                    <TableCell className="text-center">
-                                                        <CountCell
-                                                            value={row.MERIT}
-                                                        />
-                                                    </TableCell>
-                                                    <TableCell className="text-center">
-                                                        <CountCell
-                                                            value={total}
-                                                            strong={total > 0}
-                                                        />
-                                                    </TableCell>
-                                                    <TableCell className="text-center">
-                                                        <DisplayOnlyCell
-                                                            value={
-                                                                row.display_only
-                                                            }
-                                                        />
-                                                    </TableCell>
-                                                </TableRow>
-                                            );
-                                        })}
-                                        {pivotRows.length > 1 && (
-                                            <TableRow className="border-t-2 bg-muted/40 font-bold">
-                                                <TableCell />
-                                                <TableCell>
-                                                    {t('Total')}
-                                                </TableCell>
-                                                <TableCell className="text-center">
-                                                    <CountCell
-                                                        value={pivotRows.reduce(
-                                                            (a, r) =>
-                                                                a + r.GOLD,
-                                                            0,
-                                                        )}
-                                                    />
-                                                </TableCell>
-                                                <TableCell className="text-center">
-                                                    <CountCell
-                                                        value={pivotRows.reduce(
-                                                            (a, r) =>
-                                                                a + r.SILVER,
-                                                            0,
-                                                        )}
-                                                    />
-                                                </TableCell>
-                                                <TableCell className="text-center">
-                                                    <CountCell
-                                                        value={pivotRows.reduce(
-                                                            (a, r) =>
-                                                                a + r.BRONZE,
-                                                            0,
-                                                        )}
-                                                    />
-                                                </TableCell>
-                                                <TableCell className="text-center">
-                                                    <CountCell
-                                                        value={pivotRows.reduce(
-                                                            (a, r) =>
-                                                                a + r.MERIT,
-                                                            0,
-                                                        )}
-                                                    />
-                                                </TableCell>
-                                                <TableCell className="text-center">
-                                                    <CountCell
-                                                        value={grandTotal ?? 0}
-                                                        strong
-                                                    />
-                                                </TableCell>
-                                                <TableCell className="text-center">
+                            {tab === 'tally' &&
+                                pivotRows !== null &&
+                                pivotRows.length > 0 && (
+                                    <div className="flex items-center gap-3 text-xs">
+                                        <span className="text-muted-foreground">
+                                            {t('Calculated total')}
+                                        </span>
+                                        <CountCell
+                                            value={grandTotal ?? 0}
+                                            strong
+                                        />
+                                        {displayOnlyTotal !== null &&
+                                            displayOnlyTotal > 0 && (
+                                                <>
+                                                    <span className="text-muted-foreground">
+                                                        {t('Display only')}
+                                                    </span>
                                                     <DisplayOnlyCell
-                                                        value={
-                                                            displayOnlyTotal ??
-                                                            0
-                                                        }
+                                                        value={displayOnlyTotal}
                                                     />
-                                                </TableCell>
-                                            </TableRow>
-                                        )}
-                                    </TableBody>
-                                </Table>
-                            </div>
-                        )}
-                    </div>
-                )}
-
-                {!pivotLoading &&
-                    tab === 'tally' &&
-                    pivotRows !== null &&
-                    pivotRows.length > 0 && (
-                        <p className="mt-2 text-xs text-muted-foreground">
+                                                </>
+                                            )}
+                                    </div>
+                                )}
+                        </div>
+                    </>
+                }
+                footer={
+                    tab === 'detail' ? (
+                        detailData && (
+                            <ListingPagination
+                                paginator={detailData}
+                                itemLabel="player rows"
+                                rowsPerPage={perPage}
+                                onPageChange={setPage}
+                                onRowsPerPageChange={setPerPage}
+                            />
+                        )
+                    ) : (
+                        <p className="shrink-0 text-xs text-muted-foreground">
                             {t(
                                 'Display-only medals are visible for review but excluded from calculated medal totals.',
                             )}
                         </p>
-                    )}
-
-                {tab === 'detail' && (
-                    <div className="mt-4 space-y-3">
-                        {/* Row count + per page */}
-                        <div className="flex items-center justify-between gap-4">
-                            <span className="text-xs text-muted-foreground">
-                                {detailData !== null
-                                    ? translateTemplate(
-                                          t,
-                                          ':medals medals · :rows player rows',
-                                          {
-                                              medals: detailData.medal_total,
-                                              rows: detailData.total,
-                                          },
-                                      )
-                                    : ''}
-                            </span>
-                            <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                                <span>{t('Per page:')}</span>
-                                {PER_PAGE_OPTIONS.map((n) => (
-                                    <button
-                                        key={n}
-                                        type="button"
-                                        onClick={() => setPerPage(n)}
-                                        className={[
-                                            'h-6 min-w-7 rounded border px-1.5 text-xs',
-                                            perPage === n
-                                                ? 'border-primary bg-primary text-primary-foreground'
-                                                : 'border-input bg-background hover:bg-accent',
-                                        ].join(' ')}
-                                    >
-                                        {n}
-                                    </button>
+                    )
+                }
+            >
+                {isLoading ? (
+                    <TableSkeleton />
+                ) : isEmpty ? (
+                    <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
+                        {t('No data.')}
+                    </p>
+                ) : tab === 'tally' ? (
+                    pivotRows && (
+                        <ListingTable minWidth={900}>
+                            <colgroup>
+                                <col style={{ width: 44 }} />
+                                <col />
+                                {Array.from({ length: 6 }, (_, i) => (
+                                    <col key={i} style={{ width: '11%' }} />
                                 ))}
-                            </div>
-                        </div>
+                            </colgroup>
+                            <TableHeader className="sticky top-0 z-20">
+                                <TableRow>
+                                    <SerialHead />
+                                    <TableHead className={listingHeadCellClass}>
+                                        {t('Tier')}
+                                    </TableHead>
+                                    <TableHead
+                                        className={cn(
+                                            listingHeadCellClass,
+                                            'text-center',
+                                        )}
+                                    >
+                                        <span
+                                            className={[
+                                                'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold',
+                                                medalColor('GOLD'),
+                                            ].join(' ')}
+                                        >
+                                            {t('GOLD')}
+                                        </span>
+                                    </TableHead>
+                                    <TableHead
+                                        className={cn(
+                                            listingHeadCellClass,
+                                            'text-center',
+                                        )}
+                                    >
+                                        <span
+                                            className={[
+                                                'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold',
+                                                medalColor('SILVER'),
+                                            ].join(' ')}
+                                        >
+                                            {t('SILVER')}
+                                        </span>
+                                    </TableHead>
+                                    <TableHead
+                                        className={cn(
+                                            listingHeadCellClass,
+                                            'text-center',
+                                        )}
+                                    >
+                                        <span
+                                            className={[
+                                                'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold',
+                                                medalColor('BRONZE'),
+                                            ].join(' ')}
+                                        >
+                                            {t('BRONZE')}
+                                        </span>
+                                    </TableHead>
+                                    <TableHead
+                                        className={cn(
+                                            listingHeadCellClass,
+                                            'text-center',
+                                        )}
+                                    >
+                                        <span
+                                            className={[
+                                                'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold',
+                                                medalColor('MERIT'),
+                                            ].join(' ')}
+                                        >
+                                            {t('MERIT')}
+                                        </span>
+                                    </TableHead>
+                                    <TableHead
+                                        className={cn(
+                                            listingHeadCellClass,
+                                            'text-center',
+                                        )}
+                                    >
+                                        {t('Calculated')}
+                                    </TableHead>
+                                    <TableHead
+                                        className={cn(
+                                            listingHeadCellClass,
+                                            'text-center',
+                                        )}
+                                    >
+                                        {t('Display only')}
+                                    </TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {tierRows.map((row, index) => {
+                                    const total =
+                                        row.GOLD +
+                                        row.SILVER +
+                                        row.BRONZE +
+                                        row.MERIT;
 
-                        <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
-                            <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-muted/30 px-4 py-3">
-                                <div>
-                                    <div className="text-sm font-semibold">
-                                        {t('Medal records')}
-                                    </div>
-                                    <div className="text-xs text-muted-foreground">
-                                        {t(
-                                            'Player-level medal records with tournament and event context.',
-                                        )}
-                                    </div>
-                                </div>
-                                {detailData !== null && (
-                                    <div className="text-xs text-muted-foreground">
-                                        {translateTemplate(
-                                            t,
-                                            'Showing :from–:to of :total',
-                                            {
-                                                from: detailData.from ?? 0,
-                                                to: detailData.to ?? 0,
-                                                total: detailData.total,
-                                            },
-                                        )}
-                                    </div>
+                                    return (
+                                        <TableRow
+                                            key={row.tier.code}
+                                            className="cursor-pointer border-b hover:bg-muted/40"
+                                            onClick={() => {
+                                                const tierId = tiers.find(
+                                                    (ti) =>
+                                                        ti.code ===
+                                                        row.tier.code,
+                                                )?.id;
+
+                                                setFilters((prev) => ({
+                                                    ...prev,
+                                                    tier_ids: tierId
+                                                        ? [String(tierId)]
+                                                        : [],
+                                                    event_types: isTeamPivot
+                                                        ? ['team']
+                                                        : [],
+                                                }));
+
+                                                setTab('detail');
+                                            }}
+                                        >
+                                            <SerialCell number={index + 1} />
+                                            <ListingCell>
+                                                <div className="font-medium">
+                                                    {row.tier.label}
+                                                </div>
+                                                <div className="text-xs text-muted-foreground">
+                                                    {row.tier.code}
+                                                </div>
+                                            </ListingCell>
+                                            <ListingCell className="text-center">
+                                                <CountCell value={row.GOLD} />
+                                            </ListingCell>
+                                            <ListingCell className="text-center">
+                                                <CountCell value={row.SILVER} />
+                                            </ListingCell>
+                                            <ListingCell className="text-center">
+                                                <CountCell value={row.BRONZE} />
+                                            </ListingCell>
+                                            <ListingCell className="text-center">
+                                                <CountCell value={row.MERIT} />
+                                            </ListingCell>
+                                            <ListingCell className="text-center">
+                                                <CountCell
+                                                    value={total}
+                                                    strong={total > 0}
+                                                />
+                                            </ListingCell>
+                                            <ListingCell className="text-center">
+                                                <DisplayOnlyCell
+                                                    value={row.display_only}
+                                                />
+                                            </ListingCell>
+                                        </TableRow>
+                                    );
+                                })}
+                                {pivotRows.length > 1 && (
+                                    <TableRow className="border-t-2 bg-muted/40 font-bold">
+                                        <ListingCell />
+                                        <ListingCell>{t('Total')}</ListingCell>
+                                        <ListingCell className="text-center">
+                                            <CountCell
+                                                value={pivotRows.reduce(
+                                                    (a, r) => a + r.GOLD,
+                                                    0,
+                                                )}
+                                            />
+                                        </ListingCell>
+                                        <ListingCell className="text-center">
+                                            <CountCell
+                                                value={pivotRows.reduce(
+                                                    (a, r) => a + r.SILVER,
+                                                    0,
+                                                )}
+                                            />
+                                        </ListingCell>
+                                        <ListingCell className="text-center">
+                                            <CountCell
+                                                value={pivotRows.reduce(
+                                                    (a, r) => a + r.BRONZE,
+                                                    0,
+                                                )}
+                                            />
+                                        </ListingCell>
+                                        <ListingCell className="text-center">
+                                            <CountCell
+                                                value={pivotRows.reduce(
+                                                    (a, r) => a + r.MERIT,
+                                                    0,
+                                                )}
+                                            />
+                                        </ListingCell>
+                                        <ListingCell className="text-center">
+                                            <CountCell
+                                                value={grandTotal ?? 0}
+                                                strong
+                                            />
+                                        </ListingCell>
+                                        <ListingCell className="text-center">
+                                            <DisplayOnlyCell
+                                                value={displayOnlyTotal ?? 0}
+                                            />
+                                        </ListingCell>
+                                    </TableRow>
                                 )}
-                            </div>
-                            {detailLoading || detailData === null ? (
-                                <div className="space-y-2 p-4">
-                                    {[1, 2, 3, 4, 5].map((n) => (
-                                        <Skeleton
-                                            key={n}
-                                            className="h-10 w-full"
-                                        />
-                                    ))}
-                                </div>
-                            ) : detailData.data.length === 0 ? (
-                                <div className="p-6">
-                                    <p className="text-sm text-muted-foreground">
-                                        {t('No data.')}
-                                    </p>
-                                </div>
-                            ) : (
-                                <div className="overflow-x-auto">
-                                    <Table>
-                                        <TableHeader className="sticky top-0 z-10 bg-muted/60">
-                                            <TableRow>
-                                                <TableHead className="w-12 text-center">
-                                                    {t('S No')}
-                                                </TableHead>
-                                                <TableHead className="w-28">
-                                                    {t('Medal')}
-                                                </TableHead>
-                                                <TableHead className="min-w-56">
-                                                    {t('Athlete')}
-                                                </TableHead>
-                                                <TableHead className="min-w-24">
-                                                    {t('Rank')}
-                                                </TableHead>
-                                                <TableHead className="min-w-36">
-                                                    {t('Posting')}
-                                                </TableHead>
-                                                <TableHead className="min-w-36">
-                                                    {t('Sport')}
-                                                </TableHead>
-                                                <TableHead className="min-w-56">
-                                                    {t('Event / Weight')}
-                                                </TableHead>
-                                                <TableHead className="min-w-64">
-                                                    {t('Tournament')}
-                                                </TableHead>
-                                                <TableHead className="min-w-28">
-                                                    {t('Session')}
-                                                </TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {(() => {
-                                                let medalSerial =
-                                                    (detailData.from ?? 1) - 1;
-                                                let previousMedalKey = '';
-                                                let previousTierLabel = '';
+                            </TableBody>
+                        </ListingTable>
+                    )
+                ) : (
+                    detailData && (
+                        <ListingTable minWidth={1300}>
+                            <colgroup>
+                                <col style={{ width: 44 }} />
+                                <col style={{ width: 92 }} />
+                                <col />
+                                <col style={{ width: '9%' }} />
+                                <col style={{ width: '11%' }} />
+                                <col style={{ width: '10%' }} />
+                                <col style={{ width: '17%' }} />
+                                <col style={{ width: '19%' }} />
+                                <col style={{ width: 88 }} />
+                            </colgroup>
+                            <TableHeader className="sticky top-0 z-20">
+                                <TableRow>
+                                    <SerialHead />
+                                    <TableHead className={listingHeadCellClass}>
+                                        {t('Medal')}
+                                    </TableHead>
+                                    <TableHead className={listingHeadCellClass}>
+                                        {t('Athlete')}
+                                    </TableHead>
+                                    <TableHead className={listingHeadCellClass}>
+                                        {t('Rank')}
+                                    </TableHead>
+                                    <TableHead className={listingHeadCellClass}>
+                                        {t('Posting')}
+                                    </TableHead>
+                                    <TableHead className={listingHeadCellClass}>
+                                        {t('Sport')}
+                                    </TableHead>
+                                    <TableHead className={listingHeadCellClass}>
+                                        {t('Event / Weight')}
+                                    </TableHead>
+                                    <TableHead className={listingHeadCellClass}>
+                                        {t('Tournament')}
+                                    </TableHead>
+                                    <TableHead className={listingHeadCellClass}>
+                                        {t('Session')}
+                                    </TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {(() => {
+                                    let medalSerial =
+                                        (detailData.from ?? 1) - 1;
+                                    let previousMedalKey = '';
+                                    let previousTierLabel = '';
 
-                                                return detailData.data.flatMap(
-                                                    (row, idx) => {
-                                                    const rows: React.ReactNode[] =
-                                                        [];
-                                                    const tierLabel =
-                                                        row.tournament
-                                                            .tier_label ??
-                                                        t('Other');
-                                                    const isTeam =
-                                                        isTeamEventMedal(row);
-                                                    const medalKey = isTeam
-                                                        ? `team:${teamEventGroupKey(row)}`
-                                                        : `individual:${row.id}:${row.member.id ?? idx}`;
-                                                    const startsMedal =
-                                                        medalKey !==
-                                                        previousMedalKey;
-                                                    const startsTier =
-                                                        tierLabel !==
-                                                        previousTierLabel;
+                                    return detailData.data.flatMap(
+                                        (row, idx) => {
+                                            const rows: React.ReactNode[] = [];
+                                            const tierLabel =
+                                                row.tournament.tier_label ??
+                                                t('Other');
+                                            const isTeam =
+                                                isTeamEventMedal(row);
+                                            const medalKey = isTeam
+                                                ? `team:${teamEventGroupKey(row)}`
+                                                : `individual:${row.id}:${row.member.id ?? idx}`;
+                                            const startsMedal =
+                                                medalKey !== previousMedalKey;
+                                            const startsTier =
+                                                tierLabel !== previousTierLabel;
 
-                                                    if (startsTier) {
-                                                        previousTierLabel =
-                                                            tierLabel;
-                                                        rows.push(
-                                                            <TableRow
-                                                                key={`tier-${tierLabel}-${idx}`}
-                                                                className="bg-muted/60"
-                                                            >
-                                                                <TableCell
-                                                                    colSpan={9}
-                                                                    className="py-2 text-center text-xs font-bold tracking-wide text-foreground uppercase"
-                                                                >
-                                                                    {tierLabel}
-                                                                </TableCell>
-                                                            </TableRow>,
-                                                        );
-                                                    }
-
-                                                    if (startsMedal) {
-                                                        medalSerial++;
-                                                        previousMedalKey =
-                                                            medalKey;
-                                                    }
-
-                                                    let teamRowSpan = 1;
-
-                                                    if (isTeam && startsMedal) {
-                                                        for (
-                                                            let nextIndex =
-                                                                idx + 1;
-                                                            nextIndex <
-                                                            detailData.data
-                                                                .length;
-                                                            nextIndex++
-                                                        ) {
-                                                            const nextRow =
-                                                                detailData.data[
-                                                                    nextIndex
-                                                                ];
-
-                                                            if (
-                                                                !isTeamEventMedal(
-                                                                    nextRow,
-                                                                ) ||
-                                                                `team:${teamEventGroupKey(nextRow)}` !==
-                                                                    medalKey
-                                                            ) {
-                                                                break;
-                                                            }
-
-                                                            teamRowSpan++;
-                                                        }
-                                                    }
-
-                                                    rows.push(
-                                                        <TableRow
-                                                            key={`${row.id}-${row.member.id}-${idx}`}
-                                                            className={[
-                                                                'cursor-pointer border-b hover:bg-muted/40',
-                                                                isTeam
-                                                                    ? 'bg-muted/10'
-                                                                    : '',
-                                                            ].join(' ')}
-                                                            onClick={() => {
-                                                                setSelectedRow(
-                                                                    row,
-                                                                );
-                                                                setModalOpen(
-                                                                    true,
-                                                                );
-                                                            }}
+                                            if (startsTier) {
+                                                previousTierLabel = tierLabel;
+                                                rows.push(
+                                                    <TableRow
+                                                        key={`tier-${tierLabel}-${idx}`}
+                                                        className="bg-muted/60"
+                                                    >
+                                                        <ListingCell
+                                                            colSpan={9}
+                                                            className="py-2 text-center text-xs font-bold tracking-wide text-foreground uppercase"
                                                         >
-                                                            {(!isTeam ||
-                                                                startsMedal) && (
-                                                                <TableCell
-                                                                    rowSpan={
-                                                                        isTeam
-                                                                            ? teamRowSpan
-                                                                            : undefined
+                                                            {tierLabel}
+                                                        </ListingCell>
+                                                    </TableRow>,
+                                                );
+                                            }
+
+                                            if (startsMedal) {
+                                                medalSerial++;
+                                                previousMedalKey = medalKey;
+                                            }
+
+                                            let teamRowSpan = 1;
+
+                                            if (isTeam && startsMedal) {
+                                                for (
+                                                    let nextIndex = idx + 1;
+                                                    nextIndex <
+                                                    detailData.data.length;
+                                                    nextIndex++
+                                                ) {
+                                                    const nextRow =
+                                                        detailData.data[
+                                                            nextIndex
+                                                        ];
+
+                                                    if (
+                                                        !isTeamEventMedal(
+                                                            nextRow,
+                                                        ) ||
+                                                        `team:${teamEventGroupKey(nextRow)}` !==
+                                                            medalKey
+                                                    ) {
+                                                        break;
+                                                    }
+
+                                                    teamRowSpan++;
+                                                }
+                                            }
+
+                                            rows.push(
+                                                <TableRow
+                                                    key={`${row.id}-${row.member.id}-${idx}`}
+                                                    className={[
+                                                        'cursor-pointer border-b hover:bg-muted/40',
+                                                        isTeam
+                                                            ? 'bg-muted/10'
+                                                            : '',
+                                                    ].join(' ')}
+                                                    onClick={() => {
+                                                        setSelectedRow(row);
+                                                        setModalOpen(true);
+                                                    }}
+                                                >
+                                                    {(!isTeam ||
+                                                        startsMedal) && (
+                                                        <ListingCell
+                                                            rowSpan={
+                                                                isTeam
+                                                                    ? teamRowSpan
+                                                                    : undefined
+                                                            }
+                                                            className="text-center align-middle font-mono text-xs text-muted-foreground"
+                                                        >
+                                                            {medalSerial}
+                                                        </ListingCell>
+                                                    )}
+                                                    {(!isTeam ||
+                                                        startsMedal) && (
+                                                        <ListingCell
+                                                            rowSpan={
+                                                                isTeam
+                                                                    ? teamRowSpan
+                                                                    : undefined
+                                                            }
+                                                            className="align-middle"
+                                                        >
+                                                            <div className="flex flex-wrap items-center gap-1.5">
+                                                                <MedalBadge
+                                                                    type={
+                                                                        row.medal_type
                                                                     }
-                                                                    className="text-center font-mono text-xs text-muted-foreground align-middle"
-                                                                >
-                                                                    {
-                                                                        medalSerial
-                                                                    }
-                                                                </TableCell>
-                                                            )}
-                                                            {(!isTeam ||
-                                                                startsMedal) && (
-                                                                <TableCell
-                                                                    rowSpan={
-                                                                        isTeam
-                                                                            ? teamRowSpan
-                                                                            : undefined
-                                                                    }
-                                                                    className="align-middle"
-                                                                >
-                                                                    <div className="flex flex-wrap items-center gap-1.5">
-                                                                        <MedalBadge
-                                                                            type={
-                                                                                row.medal_type
-                                                                            }
-                                                                        />
-                                                                    </div>
-                                                                </TableCell>
-                                                            )}
-                                                            <TableCell>
-                                                                <div className="max-w-56 truncate font-medium">
+                                                                />
+                                                            </div>
+                                                        </ListingCell>
+                                                    )}
+                                                    <ListingCell>
+                                                        <div className="truncate font-medium">
+                                                            {
+                                                                row.member
+                                                                    .full_name
+                                                            }
+                                                        </div>
+                                                        <div className="mt-0.5 text-xs text-muted-foreground">
+                                                            {row.member.pno ??
+                                                                '—'}
+                                                        </div>
+                                                    </ListingCell>
+                                                    <ListingCell className="text-sm">
+                                                        {row.member.rank
+                                                            ? resolveRankLabel(
+                                                                  row.member
+                                                                      .rank,
+                                                                  ranks,
+                                                                  locale,
+                                                              )
+                                                            : '—'}
+                                                    </ListingCell>
+                                                    <ListingCell className="text-sm">
+                                                        {row.member.unit_name ??
+                                                            '—'}
+                                                    </ListingCell>
+                                                    {(!isTeam ||
+                                                        startsMedal) && (
+                                                        <ListingCell
+                                                            rowSpan={
+                                                                isTeam
+                                                                    ? teamRowSpan
+                                                                    : undefined
+                                                            }
+                                                            className="align-middle"
+                                                        >
+                                                            <div className="truncate text-sm font-medium">
+                                                                {row.sport.name}
+                                                            </div>
+                                                        </ListingCell>
+                                                    )}
+                                                    {(!isTeam ||
+                                                        startsMedal) && (
+                                                        <ListingCell
+                                                            rowSpan={
+                                                                isTeam
+                                                                    ? teamRowSpan
+                                                                    : undefined
+                                                            }
+                                                            className="align-middle"
+                                                        >
+                                                            <div className="flex flex-wrap items-center gap-1.5 text-sm font-medium">
+                                                                <span className="truncate">
                                                                     {
                                                                         row
-                                                                            .member
-                                                                            .full_name
+                                                                            .event
+                                                                            .name
                                                                     }
-                                                                </div>
-                                                                <div className="mt-0.5 text-xs text-muted-foreground">
-                                                                    {row.member
-                                                                        .pno ??
-                                                                        '—'}
-                                                                </div>
-                                                            </TableCell>
-                                                            <TableCell className="text-sm">
-                                                                {row.member
-                                                                    .rank
-                                                                    ? resolveRankLabel(
-                                                                          row
-                                                                              .member
-                                                                              .rank,
-                                                                          ranks,
-                                                                          locale,
-                                                                      )
-                                                                    : '—'}
-                                                            </TableCell>
-                                                            <TableCell className="text-sm">
-                                                                {row.member
-                                                                    .unit_name ??
-                                                                    '—'}
-                                                            </TableCell>
-                                                            {(!isTeam ||
-                                                                startsMedal) && (
-                                                                <TableCell
-                                                                    rowSpan={
-                                                                        isTeam
-                                                                            ? teamRowSpan
-                                                                            : undefined
-                                                                    }
-                                                                    className="align-middle"
-                                                                >
-                                                                    <div className="max-w-36 truncate text-sm font-medium">
-                                                                        {
-                                                                            row
-                                                                                .sport
-                                                                                .name
-                                                                        }
-                                                                    </div>
-                                                                </TableCell>
-                                                            )}
-                                                            {(!isTeam ||
-                                                                startsMedal) && (
-                                                                <TableCell
-                                                                    rowSpan={
-                                                                        isTeam
-                                                                            ? teamRowSpan
-                                                                            : undefined
-                                                                    }
-                                                                    className="align-middle"
-                                                                >
-                                                                    <div className="flex max-w-52 flex-wrap items-center gap-1.5 text-sm font-medium">
-                                                                        <span className="truncate">
-                                                                            {
-                                                                                row
-                                                                                    .event
-                                                                                    .name
-                                                                            }
-                                                                        </span>
-                                                                        {isTeam && (
-                                                                            <Badge
-                                                                                variant="outline"
-                                                                                className="text-[11px]"
-                                                                            >
-                                                                                {t(
-                                                                                    'Team',
-                                                                                )}
-                                                                            </Badge>
+                                                                </span>
+                                                                {isTeam && (
+                                                                    <Badge
+                                                                        variant="outline"
+                                                                        className="text-[11px]"
+                                                                    >
+                                                                        {t(
+                                                                            'Team',
                                                                         )}
-                                                                    </div>
-                                                                    {row.event
-                                                                        .weight_category && (
-                                                                        <div className="mt-0.5 max-w-52 truncate text-xs text-muted-foreground">
-                                                                            {
-                                                                                row
-                                                                                    .event
-                                                                                    .weight_category
-                                                                            }
-                                                                        </div>
-                                                                    )}
-                                                                </TableCell>
-                                                            )}
-                                                            {(!isTeam ||
-                                                                startsMedal) && (
-                                                                <TableCell
-                                                                    rowSpan={
-                                                                        isTeam
-                                                                            ? teamRowSpan
-                                                                            : undefined
+                                                                    </Badge>
+                                                                )}
+                                                            </div>
+                                                            {row.event
+                                                                .weight_category && (
+                                                                <div className="mt-0.5 truncate text-xs text-muted-foreground">
+                                                                    {
+                                                                        row
+                                                                            .event
+                                                                            .weight_category
                                                                     }
-                                                                    className="align-middle"
-                                                                >
-                                                                    <div className="max-w-64 truncate text-sm font-medium">
-                                                                        {
-                                                                            row
-                                                                                .tournament
-                                                                                .name
-                                                                        }
-                                                                    </div>
-                                                                    {row
+                                                                </div>
+                                                            )}
+                                                        </ListingCell>
+                                                    )}
+                                                    {(!isTeam ||
+                                                        startsMedal) && (
+                                                        <ListingCell
+                                                            rowSpan={
+                                                                isTeam
+                                                                    ? teamRowSpan
+                                                                    : undefined
+                                                            }
+                                                            className="align-middle"
+                                                        >
+                                                            <div className="truncate text-sm font-medium">
+                                                                {
+                                                                    row
                                                                         .tournament
-                                                                        .date_from && (
-                                                                        <div className="text-xs text-muted-foreground">
-                                                                            {formatDate(
-                                                                                row
-                                                                                    .tournament
-                                                                                    .date_from,
-                                                                            )}
-                                                                        </div>
+                                                                        .name
+                                                                }
+                                                            </div>
+                                                            {row.tournament
+                                                                .date_from && (
+                                                                <div className="text-xs text-muted-foreground">
+                                                                    {formatDate(
+                                                                        row
+                                                                            .tournament
+                                                                            .date_from,
                                                                     )}
-                                                                </TableCell>
+                                                                </div>
                                                             )}
-                                                            {(!isTeam ||
-                                                                startsMedal) && (
-                                                                <TableCell
-                                                                    rowSpan={
-                                                                        isTeam
-                                                                            ? teamRowSpan
-                                                                            : undefined
-                                                                    }
-                                                                    className="text-sm text-muted-foreground align-middle"
-                                                                >
-                                                                    {row.session_name ??
-                                                                        '—'}
-                                                                </TableCell>
-                                                            )}
-                                                        </TableRow>,
-                                                    );
+                                                        </ListingCell>
+                                                    )}
+                                                    {(!isTeam ||
+                                                        startsMedal) && (
+                                                        <ListingCell
+                                                            rowSpan={
+                                                                isTeam
+                                                                    ? teamRowSpan
+                                                                    : undefined
+                                                            }
+                                                            className="align-middle text-sm text-muted-foreground"
+                                                        >
+                                                            {row.session_name ??
+                                                                '—'}
+                                                        </ListingCell>
+                                                    )}
+                                                </TableRow>,
+                                            );
 
-                                                    return rows;
-                                                    },
-                                                );
-                                            })()}
-                                        </TableBody>
-                                    </Table>
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Pagination */}
-                        {detailData !== null && detailData.last_page > 1 && (
-                            <div className="mt-4 flex items-center justify-between gap-2 text-sm text-muted-foreground">
-                                <span>
-                                    {translateTemplate(
-                                        t,
-                                        'Showing :from–:to of :total',
-                                        {
-                                            from: detailData.from ?? 0,
-                                            to: detailData.to ?? 0,
-                                            total: detailData.total,
+                                            return rows;
                                         },
-                                    )}
-                                </span>
-                                <div className="flex items-center gap-1">
-                                    {Array.from(
-                                        { length: detailData.last_page },
-                                        (_, i) => i + 1,
-                                    )
-                                        .filter(
-                                            (p) =>
-                                                p === 1 ||
-                                                p === detailData.last_page ||
-                                                Math.abs(p - page) <= 2,
-                                        )
-                                        .reduce<(number | '…')[]>(
-                                            (acc, p, idx, arr) => {
-                                                if (
-                                                    idx > 0 &&
-                                                    p -
-                                                        (arr[
-                                                            idx - 1
-                                                        ] as number) >
-                                                        1
-                                                ) {
-                                                    acc.push('…');
-                                                }
-
-                                                acc.push(p);
-
-                                                return acc;
-                                            },
-                                            [],
-                                        )
-                                        .map((p, idx) =>
-                                            p === '…' ? (
-                                                <span
-                                                    key={`ellipsis-${idx}`}
-                                                    className="px-1 text-muted-foreground"
-                                                >
-                                                    …
-                                                </span>
-                                            ) : (
-                                                <button
-                                                    key={p}
-                                                    type="button"
-                                                    onClick={() =>
-                                                        setPage(p as number)
-                                                    }
-                                                    className={[
-                                                        'h-8 min-w-8 rounded border px-2',
-                                                        page === p
-                                                            ? 'border-primary bg-primary text-primary-foreground'
-                                                            : 'border-input bg-background hover:bg-accent',
-                                                    ].join(' ')}
-                                                >
-                                                    {p}
-                                                </button>
-                                            ),
-                                        )}
-                                </div>
-                            </div>
-                        )}
-                    </div>
+                                    );
+                                })()}
+                            </TableBody>
+                        </ListingTable>
+                    )
                 )}
-            </div>
+            </ListingLayout>
 
             {/* Modals */}
             <MedalDetailModal

@@ -22,6 +22,9 @@ type ListingPaginationProps = {
     itemLabel?: string;
     /** Current page size; shows the "Rows" buttons when given. */
     rowsPerPage?: number;
+    /** For lists fetched as JSON: handle changes instead of re-visiting. */
+    onPageChange?: (page: number) => void;
+    onRowsPerPageChange?: (value: number) => void;
     className?: string;
 };
 
@@ -55,6 +58,8 @@ export function ListingPagination({
     paginator,
     itemLabel = 'records',
     rowsPerPage,
+    onPageChange,
+    onRowsPerPageChange = changeRowsPerPage,
     className,
 }: ListingPaginationProps) {
     const hasMultiplePages = (paginator.last_page ?? 1) > 1;
@@ -62,6 +67,20 @@ export function ListingPagination({
         paginator.from !== null
             ? `Showing ${paginator.from}-${paginator.to ?? paginator.from} of ${paginator.total} ${itemLabel}`
             : `Showing 0 of ${paginator.total} ${itemLabel}`;
+
+    function openPage(url: string | null) {
+        if (!url) {
+            return;
+        }
+
+        if (onPageChange) {
+            onPageChange(Number(new URL(url).searchParams.get('page') ?? 1));
+
+            return;
+        }
+
+        router.get(url, {}, { preserveState: true });
+    }
 
     return (
         <div
@@ -87,7 +106,7 @@ export function ListingPagination({
                                             ? 'border-primary bg-primary text-primary-foreground'
                                             : 'border-input bg-background hover:bg-accent hover:text-accent-foreground',
                                     )}
-                                    onClick={() => changeRowsPerPage(option)}
+                                    onClick={() => onRowsPerPageChange(option)}
                                 >
                                     {option}
                                 </button>
@@ -109,15 +128,7 @@ export function ListingPagination({
                             size="sm"
                             className="h-8 min-w-8 shrink-0 px-2"
                             disabled={!link.url}
-                            onClick={() => {
-                                if (link.url) {
-                                    router.get(
-                                        link.url,
-                                        {},
-                                        { preserveState: true },
-                                    );
-                                }
-                            }}
+                            onClick={() => openPage(link.url)}
                         >
                             {cleanPaginationLabel(link.label)}
                         </Button>

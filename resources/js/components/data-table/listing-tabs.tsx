@@ -5,9 +5,12 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 export function ListingTabs({
     value,
     tabs,
+    preserveState = true,
 }: {
     value: string;
     tabs: { value: string; label: string; href: string; count?: number }[];
+    /** Pass false when the page keeps its active tab in its own state. */
+    preserveState?: boolean;
 }) {
     return (
         <Tabs value={value} className="shrink-0">
@@ -19,7 +22,11 @@ export function ListingTabs({
                         asChild
                         className="group h-7 rounded-md border-b-0 px-4 text-xs font-semibold text-muted-foreground transition-colors data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
                     >
-                        <Link href={tab.href} preserveState replace>
+                        <Link
+                            href={tab.href}
+                            preserveState={preserveState}
+                            replace
+                        >
                             {tab.label}
                             {tab.count !== undefined && (
                                 <span className="rounded-full bg-background px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground group-data-[state=active]:bg-primary-foreground/20 group-data-[state=active]:text-primary-foreground">
