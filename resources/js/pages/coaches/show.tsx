@@ -17,7 +17,6 @@ import {
     Trash2,
     Upload,
     UserRound,
-    Users,
 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, Dispatch, FormEvent, SetStateAction } from 'react';
@@ -48,10 +47,6 @@ import {
     sports as coachSports,
     status as coachStatus,
 } from '@/actions/App/Http/Controllers/CoachProfileTabController';
-import {
-    destroy as destroyCoachSport,
-    store as storeCoachSport,
-} from '@/actions/App/Http/Controllers/CoachSportController';
 import { store as storeCoachStatus } from '@/actions/App/Http/Controllers/CoachStatusController';
 import { show as memberShow } from '@/actions/App/Http/Controllers/MemberController';
 import type { PlayingAchievementsData } from '@/components/coaches/playing-achievements-section';
@@ -62,8 +57,13 @@ import type {
 } from '@/components/coaches/promotions-tab';
 import { CoachAchievementsTab } from '@/components/coaches/show/achievements/achievements-tab';
 import type { CoachAchievementsData } from '@/components/coaches/show/achievements/types';
+import { CoachSportsTab } from '@/components/coaches/show/sports/sports-tab';
+import type {
+    CoachSport,
+    SportOption,
+    TierOption,
+} from '@/components/coaches/show/sports/types';
 import { CoachSpecialAchievementsTab } from '@/components/coaches/special-achievements-tab';
-import { Combobox } from '@/components/combobox';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import {
     SerialCell,
@@ -71,7 +71,6 @@ import {
 } from '@/components/data-table/table-primitives';
 import { DatePicker } from '@/components/date-picker';
 import InputError from '@/components/input-error';
-import { RemoveMemberSportDialog } from '@/components/members/remove-member-sport-dialog';
 import type { ConnectedTeamInfo } from '@/components/members/remove-member-sport-dialog';
 import PlayerCoachBadge from '@/components/player-coach-badge';
 import { ChangeLog } from '@/components/shared/change-log';
@@ -127,33 +126,6 @@ type CoachCertification = {
         mime_type: string | null;
         size_bytes: number | null;
     } | null;
-};
-
-type CoachSport = {
-    id: number;
-    coach_sport_id: number | null;
-    name: string;
-    is_primary: boolean;
-    level_master_id: number | null;
-    sport_event: string | null;
-    level: string | null;
-    effective_from: string | null;
-    effective_to: string | null;
-    notes: string | null;
-};
-
-type SportOption = {
-    id: number;
-    name: string;
-    category?: string | null;
-};
-
-type TierOption = {
-    id: number;
-    code: string;
-    label_hi: string;
-    label_en: string | null;
-    weight: number;
 };
 
 type RankOption = {
@@ -325,23 +297,11 @@ export default function CoachesShow({
         number | null
     >(null);
     const [statusOpen, setStatusOpen] = useState(false);
-    const [removingSport, setRemovingSport] = useState<CoachSport | null>(null);
-    const [sportDialogOpen, setSportDialogOpen] = useState(false);
-    const [editingSport, setEditingSport] = useState<CoachSport | null>(null);
     const [certificationDialogOpen, setCertificationDialogOpen] =
         useState(false);
     const [editingCertification, setEditingCertification] =
         useState<CoachCertification | null>(null);
 
-    const removingConnectedTeams = useMemo(() => {
-        if (!removingSport) {
-            return [];
-        }
-
-        return active_team_sports.filter(
-            (team) => String(team.sport_id) === String(removingSport.id),
-        );
-    }, [removingSport, active_team_sports]);
     const [selectedColumns, setSelectedColumns] = useState<string[]>(
         ALL_COLUMNS.map((c) => c.key),
     );
@@ -349,16 +309,6 @@ export default function CoachesShow({
         'download',
     );
     const photoInputRef = useRef<HTMLInputElement | null>(null);
-    const sportForm = useForm({
-        sport_id: '',
-        level_master_id: '',
-        level: '',
-        sport_event: '',
-        is_primary: false,
-        effective_from: '',
-        effective_to: '',
-        notes: '',
-    });
     const certificationForm = useForm({
         id: '',
         name: '',
@@ -467,15 +417,6 @@ export default function CoachesShow({
             : [];
     const statusRows = statusHistory ?? coach.status_history ?? [];
     const teamActivityStatus = coach.team_activity_status ?? 'inactive';
-    const sportItems = sports.map((sport) => ({
-        value: String(sport.id),
-        label: sport.name,
-        badge: sport.category ? t(sport.category) : undefined,
-    }));
-    const tierItems = tiers.map((tier) => ({
-        value: String(tier.id),
-        label: tier.label_hi || tier.label_en || tier.code,
-    }));
     function resetCertificationForm() {
         setEditingCertification(null);
         certificationForm.setData({
@@ -535,81 +476,6 @@ export default function CoachesShow({
             destroyCoachCertification.url({
                 coach,
                 certification: certificationId,
-            }),
-            { preserveScroll: true },
-        );
-    }
-
-    function resetSportForm() {
-        setEditingSport(null);
-        sportForm.setData({
-            sport_id: '',
-            level_master_id: '',
-            level: '',
-            sport_event: '',
-            is_primary: false,
-            effective_from: '',
-            effective_to: '',
-            notes: '',
-        });
-        sportForm.clearErrors();
-    }
-
-    function openAddSportDialog() {
-        resetSportForm();
-        setSportDialogOpen(true);
-    }
-
-    function openEditSportDialog(sport: CoachSport) {
-        setEditingSport(sport);
-        sportForm.setData({
-            sport_id: String(sport.id),
-            level_master_id: sport.level_master_id
-                ? String(sport.level_master_id)
-                : '',
-            level: sport.level ?? '',
-            sport_event: sport.sport_event ?? '',
-            is_primary: sport.is_primary,
-            effective_from: sport.effective_from ?? '',
-            effective_to: sport.effective_to ?? '',
-            notes: sport.notes ?? '',
-        });
-        sportForm.clearErrors();
-        setSportDialogOpen(true);
-    }
-
-    function submitSport(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
-
-        sportForm.transform((data) => ({
-            ...data,
-            sport_id: data.sport_id,
-            level_master_id: data.level_master_id || null,
-            level: data.level || null,
-            sport_event: data.sport_event || null,
-            effective_from: data.effective_from || null,
-            effective_to: data.effective_to || null,
-            notes: data.notes || null,
-        }));
-
-        sportForm.post(storeCoachSport.url(coach), {
-            preserveScroll: true,
-            onSuccess: () => {
-                setSportDialogOpen(false);
-                resetSportForm();
-            },
-        });
-    }
-
-    function removeSport(coachSportId: number | null) {
-        if (coachSportId === null) {
-            return;
-        }
-
-        router.delete(
-            destroyCoachSport.url({
-                coach,
-                coachSport: coachSportId,
             }),
             { preserveScroll: true },
         );
@@ -1104,181 +970,13 @@ export default function CoachesShow({
                     </TabsContent>
 
                     <TabsContent value="sports">
-                        <div className="space-y-4">
-                            <div className="flex items-center justify-between gap-3">
-                                <div>
-                                    <h2 className="text-sm font-semibold">
-                                        {t('Sports')}
-                                    </h2>
-                                    <p className="text-xs text-muted-foreground">
-                                        {t(
-                                            'Manage sport specializations without editing the full coach profile.',
-                                        )}
-                                    </p>
-                                </div>
-                                <Button
-                                    type="button"
-                                    size="sm"
-                                    onClick={openAddSportDialog}
-                                >
-                                    <Plus className="mr-1.5 h-4 w-4" />
-                                    {t('Add sport')}
-                                </Button>
-                            </div>
-
-                            <div className="rounded-xl border bg-card">
-                                {(coach.sports ?? []).length === 0 ? (
-                                    <p className="p-4 text-sm text-muted-foreground">
-                                        {t('No sports specialization yet.')}
-                                    </p>
-                                ) : (
-                                    <Table>
-                                        <TableHeader>
-                                            <TableRow>
-                                                <SerialHead />
-                                                <TableHead>
-                                                    {t('Sport')}
-                                                </TableHead>
-                                                <TableHead>
-                                                    {t('Primary')}
-                                                </TableHead>
-                                                <TableHead>
-                                                    {t('Level')}
-                                                </TableHead>
-                                                <TableHead>
-                                                    {t('Event / Weight')}
-                                                </TableHead>
-                                                <TableHead>
-                                                    {t('From')}
-                                                </TableHead>
-                                                <TableHead>{t('To')}</TableHead>
-                                                <TableHead>
-                                                    {t('Notes')}
-                                                </TableHead>
-                                                <TableHead className="text-right">
-                                                    {t('Actions')}
-                                                </TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {(coach.sports ?? []).map(
-                                                (sport, index) => {
-                                                    const isSportActiveInTeam =
-                                                        active_team_sports.some(
-                                                            (team) =>
-                                                                String(
-                                                                    team.sport_id,
-                                                                ) ===
-                                                                String(
-                                                                    sport.id,
-                                                                ),
-                                                        );
-
-                                                    return (
-                                                        <TableRow
-                                                            key={sport.id}
-                                                        >
-                                                            <SerialCell
-                                                                number={
-                                                                    index + 1
-                                                                }
-                                                            />
-                                                            <TableCell className="font-medium">
-                                                                <div className="flex items-center gap-2">
-                                                                    <span>
-                                                                        {
-                                                                            sport.name
-                                                                        }
-                                                                    </span>
-                                                                    {isSportActiveInTeam && (
-                                                                        <Badge
-                                                                            variant="outline"
-                                                                            className="border-amber-300 bg-amber-50 text-[10px] text-amber-700 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
-                                                                        >
-                                                                            <Users className="mr-1 h-3 w-3" />
-                                                                            {t(
-                                                                                'Active in team',
-                                                                            )}
-                                                                        </Badge>
-                                                                    )}
-                                                                </div>
-                                                            </TableCell>
-                                                            <TableCell>
-                                                                {sport.is_primary
-                                                                    ? t('Yes')
-                                                                    : t('No')}
-                                                            </TableCell>
-                                                            <TableCell>
-                                                                {sport.level ??
-                                                                    ''}
-                                                            </TableCell>
-                                                            <TableCell>
-                                                                {sport.sport_event ??
-                                                                    ''}
-                                                            </TableCell>
-                                                            <TableCell>
-                                                                {formatDate(
-                                                                    sport.effective_from,
-                                                                    '—',
-                                                                )}
-                                                            </TableCell>
-                                                            <TableCell>
-                                                                {formatDate(
-                                                                    sport.effective_to,
-                                                                    '—',
-                                                                )}
-                                                            </TableCell>
-                                                            <TableCell>
-                                                                {sport.notes ??
-                                                                    ''}
-                                                            </TableCell>
-                                                            <TableCell className="text-right">
-                                                                <div className="flex justify-end gap-1">
-                                                                    <Button
-                                                                        type="button"
-                                                                        variant="ghost"
-                                                                        size="sm"
-                                                                        onClick={() =>
-                                                                            openEditSportDialog(
-                                                                                sport,
-                                                                            )
-                                                                        }
-                                                                    >
-                                                                        <Pencil className="mr-1.5 h-4 w-4" />
-                                                                        {t(
-                                                                            'Edit',
-                                                                        )}
-                                                                    </Button>
-                                                                    {sport.coach_sport_id !==
-                                                                    null ? (
-                                                                        <Button
-                                                                            type="button"
-                                                                            variant="ghost"
-                                                                            size="sm"
-                                                                            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                                                                            onClick={() =>
-                                                                                setRemovingSport(
-                                                                                    sport,
-                                                                                )
-                                                                            }
-                                                                        >
-                                                                            <Trash2 className="mr-1.5 h-4 w-4" />
-                                                                            {t(
-                                                                                'Remove',
-                                                                            )}
-                                                                        </Button>
-                                                                    ) : null}
-                                                                </div>
-                                                            </TableCell>
-                                                        </TableRow>
-                                                    );
-                                                },
-                                            )}
-                                        </TableBody>
-                                    </Table>
-                                )}
-                            </div>
-                        </div>
+                        <CoachSportsTab
+                            coachId={coach.id}
+                            sports={coach.sports ?? []}
+                            sportOptions={sports}
+                            tiers={tiers}
+                            activeTeams={active_team_sports}
+                        />
                     </TabsContent>
 
                     <TabsContent value="assignments">
@@ -1720,180 +1418,6 @@ export default function CoachesShow({
                     </form>
                 </DialogContent>
             </Dialog>
-
-            <Dialog
-                open={sportDialogOpen}
-                onOpenChange={(open) => {
-                    setSportDialogOpen(open);
-
-                    if (!open) {
-                        resetSportForm();
-                    }
-                }}
-            >
-                <DialogContent className="sm:max-w-2xl">
-                    <form onSubmit={submitSport}>
-                        <DialogHeader>
-                            <DialogTitle>
-                                {editingSport
-                                    ? t('Edit sport')
-                                    : t('Add sport')}
-                            </DialogTitle>
-                            <DialogDescription>
-                                {t(
-                                    'Save one sport specialization without changing the full coach profile.',
-                                )}
-                            </DialogDescription>
-                        </DialogHeader>
-                        <div className="grid gap-4 py-4 lg:grid-cols-2">
-                            <div className="grid gap-2">
-                                <Label>{t('Sport')}</Label>
-                                <Combobox
-                                    value={sportForm.data.sport_id}
-                                    onValueChange={(value) =>
-                                        sportForm.setData('sport_id', value)
-                                    }
-                                    items={sportItems}
-                                    placeholder={t('Select sport')}
-                                    searchPlaceholder={t('Search sports…')}
-                                />
-                                {sportForm.errors.sport_id ? (
-                                    <p className="text-sm text-destructive">
-                                        {sportForm.errors.sport_id}
-                                    </p>
-                                ) : null}
-                            </div>
-                            <div className="grid gap-2">
-                                <Label>{t('Tier / level')}</Label>
-                                <Combobox
-                                    value={sportForm.data.level_master_id}
-                                    onValueChange={(value) => {
-                                        const selected = tierItems.find(
-                                            (tier) => tier.value === value,
-                                        );
-
-                                        sportForm.setData({
-                                            ...sportForm.data,
-                                            level_master_id: value,
-                                            level: selected?.label ?? '',
-                                        });
-                                    }}
-                                    items={tierItems}
-                                    placeholder={t('Select tier / level')}
-                                    searchPlaceholder={t('Search tiers…')}
-                                />
-                            </div>
-                            <div className="grid gap-2">
-                                <Label>{t('Sport event / discipline')}</Label>
-                                <Input
-                                    value={sportForm.data.sport_event}
-                                    onChange={(event) =>
-                                        sportForm.setData(
-                                            'sport_event',
-                                            event.target.value,
-                                        )
-                                    }
-                                    placeholder={t(
-                                        'e.g. 100m, freestyle, kata',
-                                    )}
-                                />
-                            </div>
-                            <div className="grid gap-2 sm:grid-cols-2">
-                                <div className="grid gap-2">
-                                    <Label>{t('From')}</Label>
-                                    <DatePicker
-                                        value={sportForm.data.effective_from}
-                                        onChange={(value) =>
-                                            sportForm.setData(
-                                                'effective_from',
-                                                value,
-                                            )
-                                        }
-                                    />
-                                </div>
-                                <div className="grid gap-2">
-                                    <Label>{t('To')}</Label>
-                                    <DatePicker
-                                        value={sportForm.data.effective_to}
-                                        onChange={(value) =>
-                                            sportForm.setData(
-                                                'effective_to',
-                                                value,
-                                            )
-                                        }
-                                    />
-                                </div>
-                            </div>
-                            <div className="grid gap-2">
-                                <Label>{t('Notes')}</Label>
-                                <Input
-                                    value={sportForm.data.notes}
-                                    onChange={(event) =>
-                                        sportForm.setData(
-                                            'notes',
-                                            event.target.value,
-                                        )
-                                    }
-                                />
-                            </div>
-                            <div className="flex items-center gap-3 pt-6">
-                                <Checkbox
-                                    checked={sportForm.data.is_primary}
-                                    onCheckedChange={(checked) =>
-                                        sportForm.setData(
-                                            'is_primary',
-                                            !!checked,
-                                        )
-                                    }
-                                />
-                                <span className="text-sm text-muted-foreground">
-                                    {t('Mark as primary')}
-                                </span>
-                            </div>
-                        </div>
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => setSportDialogOpen(false)}
-                            >
-                                {t('Cancel')}
-                            </Button>
-                            <Button
-                                type="submit"
-                                disabled={
-                                    sportForm.processing ||
-                                    sportForm.data.sport_id === ''
-                                }
-                            >
-                                {t('Save sport')}
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
-
-            <RemoveMemberSportDialog
-                open={removingSport !== null}
-                onOpenChange={(open) => {
-                    if (!open) {
-                        setRemovingSport(null);
-                    }
-                }}
-                sportName={removingSport?.name ?? ''}
-                connectedTeams={removingConnectedTeams}
-                entityType="coach"
-                onConfirm={() => {
-                    if (
-                        removingSport?.coach_sport_id !== null &&
-                        removingSport?.coach_sport_id !== undefined
-                    ) {
-                        removeSport(removingSport.coach_sport_id);
-                    }
-
-                    setRemovingSport(null);
-                }}
-            />
 
             <ExportDialog
                 open={exportOpen}
