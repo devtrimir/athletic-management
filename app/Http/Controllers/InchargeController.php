@@ -8,10 +8,13 @@ use App\Http\Requests\Incharges\StoreInchargeRequest;
 use App\Http\Requests\Incharges\UpdateInchargeRequest;
 use App\Models\Incharge;
 use App\Models\Rank;
+use App\Models\Sport;
+use App\Models\SportSession;
 use App\Models\TeamInchargeAssignment;
 use App\Support\Incharges\InchargeProfileData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -26,10 +29,25 @@ class InchargeController extends Controller
 
         $filters = $request->query('filter', []);
         $filters = is_array($filters) ? $filters : [];
+        $teamFilters = array_filter(Arr::only($filters, ['sport_id', 'session_id']), is_numeric(...));
 
-        $incharges = QueryBuilder::for(Incharge::query())
+        // Sport and session must match on the same team, so they share one whereHas.
+        $query = Incharge::query()->when(
+            $teamFilters !== [],
+            fn ($query) => $query->whereHas('currentAssignments.team', fn ($team) => $team->where($teamFilters)),
+        );
+
+        $incharges = QueryBuilder::for($query)
             ->allowedFilters([
                 AllowedFilter::exact('is_active'),
+                AllowedFilter::exact('rank'),
+                AllowedFilter::callback('sport_id', fn ($query, $value): null => null),
+                AllowedFilter::callback('session_id', fn ($query, $value): null => null),
+                AllowedFilter::callback('assignment', fn ($query, mixed $value): mixed => match ($value) {
+                    'assigned' => $query->whereHas('currentAssignments'),
+                    'unassigned' => $query->whereDoesntHave('currentAssignments'),
+                    default => $query,
+                }),
                 AllowedFilter::callback('q', function ($query, string $value): void {
                     $term = '%'.mb_strtolower($value).'%';
                     $query->where(function ($builder) use ($term): void {
@@ -85,6 +103,11 @@ class InchargeController extends Controller
             'perPage' => $incharges->perPage(),
             'filters' => $filters,
             'ranks' => Rank::active()->ordered()->get(['code', 'name', 'short_name']),
+            'usedRanks' => Incharge::query()->where('rank', '!=', '')->distinct()->orderBy('rank')->pluck('rank'),
+            'sports' => Sport::orderBy('name')->get(['id', 'name']),
+            'sessions' => SportSession::where('organization_id', $request->user()->organization_id)
+                ->orderByDesc('start_year')
+                ->get(['id', 'name']),
         ]);
     }
 

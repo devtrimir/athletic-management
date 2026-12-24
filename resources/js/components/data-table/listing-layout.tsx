@@ -17,6 +17,76 @@ import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { listingTableClass } from './table-primitives';
 
+type ListingSearchProps = {
+    value: string;
+    onChange: (value: string) => void;
+    placeholder: string;
+};
+
+function ListingSearch({ value, onChange, placeholder }: ListingSearchProps) {
+    return (
+        <div className="relative w-56 shrink-0">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+                placeholder={placeholder}
+                title={placeholder}
+                value={value}
+                onChange={(event) => onChange(event.target.value)}
+                className="h-8 pl-8 text-sm"
+            />
+        </div>
+    );
+}
+
+/** One-line bar with optional search, status tabs, filter pills and "Clear". */
+export function ListingFilterBar({
+    search,
+    tabs,
+    filters,
+    hasFilters,
+    onClearFilters,
+}: {
+    /** Only for lists without a page header search, such as Settings. */
+    search?: ListingSearchProps;
+    tabs?: ReactNode;
+    filters?: ReactNode | ReactNode[];
+    hasFilters?: boolean;
+    onClearFilters?: () => void;
+}) {
+    const { t } = useTranslation();
+
+    return (
+        <div className="flex shrink-0 flex-wrap items-center gap-2 rounded-xl border bg-card p-1">
+            {search && <ListingSearch {...search} />}
+            {tabs}
+            {tabs && filters && <div className="h-6 w-px shrink-0 bg-border" />}
+            {Array.isArray(filters) ? (
+                <PriorityFilterRow
+                    items={filters}
+                    moreLabel={t('More filters')}
+                    lessLabel={t('Less filters')}
+                    className="min-w-0 flex-1"
+                />
+            ) : (
+                <>
+                    {filters}
+                    <div className="min-w-0 flex-1" />
+                </>
+            )}
+            {hasFilters && (
+                <button
+                    type="button"
+                    className="h-8 shrink-0 px-2 text-xs text-muted-foreground hover:text-foreground"
+                    onClick={onClearFilters}
+                >
+                    <X className="mr-1 inline size-3" />
+                    {t('Clear filters')}
+                </button>
+            )}
+        </div>
+    );
+}
+
 /**
  * Full-height listing page: title + search + actions, a one-line filter bar,
  * a table that takes every remaining pixel, and a pinned footer.
@@ -37,11 +107,7 @@ export function ListingLayout({
 }: {
     title: string;
     description: string;
-    search?: {
-        value: string;
-        onChange: (value: string) => void;
-        placeholder: string;
-    };
+    search?: ListingSearchProps;
     actions?: ReactNode;
     /** Status tabs at the start of the filter bar (see `ListingTabs`). */
     tabs?: ReactNode;
@@ -69,54 +135,18 @@ export function ListingLayout({
                     description={description}
                 />
                 <div className="flex flex-wrap items-center justify-end gap-2">
-                    {search && (
-                        <div className="relative w-56 shrink-0">
-                            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                            <Input
-                                placeholder={search.placeholder}
-                                title={search.placeholder}
-                                value={search.value}
-                                onChange={(event) =>
-                                    search.onChange(event.target.value)
-                                }
-                                className="h-8 pl-8 text-sm"
-                            />
-                        </div>
-                    )}
+                    {search && <ListingSearch {...search} />}
                     {actions}
                 </div>
             </div>
 
             {(tabs || filters) && (
-                <div className="flex shrink-0 flex-wrap items-center gap-2 rounded-xl border bg-card p-1">
-                    {tabs}
-                    {tabs && filters && (
-                        <div className="h-6 w-px shrink-0 bg-border" />
-                    )}
-                    {Array.isArray(filters) ? (
-                        <PriorityFilterRow
-                            items={filters}
-                            moreLabel={t('More filters')}
-                            lessLabel={t('Less filters')}
-                            className="min-w-0 flex-1"
-                        />
-                    ) : (
-                        <>
-                            {filters}
-                            <div className="min-w-0 flex-1" />
-                        </>
-                    )}
-                    {hasFilters && (
-                        <button
-                            type="button"
-                            className="h-8 shrink-0 px-2 text-xs text-muted-foreground hover:text-foreground"
-                            onClick={onClearFilters}
-                        >
-                            <X className="mr-1 inline size-3" />
-                            {t('Clear filters')}
-                        </button>
-                    )}
-                </div>
+                <ListingFilterBar
+                    tabs={tabs}
+                    filters={filters}
+                    hasFilters={hasFilters}
+                    onClearFilters={onClearFilters}
+                />
             )}
 
             {hasFilters && resultCount !== undefined && (

@@ -115,3 +115,35 @@ export function useDebouncedSearch(
 
     return [search, setSearch] as const;
 }
+
+/**
+ * Search and filter state for short lists (Settings) that arrive complete and
+ * are filtered in the browser.
+ */
+export function useLocalFilters() {
+    const [query, setQuery] = useState('');
+    const [values, setValues] = useState<Record<string, string | undefined>>(
+        {},
+    );
+
+    return {
+        query,
+        setQuery,
+        values,
+        setValue: (key: string, value: string | undefined) =>
+            setValues((current) => ({ ...current, [key]: value })),
+        clear: () => {
+            setQuery('');
+            setValues({});
+        },
+        hasFilters: query !== '' || Object.values(values).some(Boolean),
+    };
+}
+
+/** True when no option is picked or the row's value is the picked one. */
+export function matchesOption(
+    value: string | number | boolean | null | undefined,
+    selected: string | undefined,
+): boolean {
+    return !selected || String(value ?? '') === selected;
+}

@@ -2,6 +2,10 @@ import { Head, Link } from '@inertiajs/react';
 import { Edit, Eye, Plus } from 'lucide-react';
 import InchargeController from '@/actions/App/Http/Controllers/InchargeController';
 import {
+    OptionFilterPill,
+    namedOptions,
+} from '@/components/data-table/filter-pill';
+import {
     ListingLayout,
     ListingTable,
 } from '@/components/data-table/listing-layout';
@@ -63,8 +67,14 @@ type TeamAssignment = Incharge['current_team_assignments'][number];
 
 type Filters = {
     q?: string;
+    rank?: string;
+    sport_id?: string;
+    session_id?: string;
+    assignment?: string;
     is_active?: string;
 };
+
+type NamedItem = { id: number; name: string };
 
 function rankLabel(
     rankCode: string | null | undefined,
@@ -86,19 +96,35 @@ export default function InchargesIndex({
     incharges,
     filters,
     ranks = [],
+    usedRanks,
+    sports,
+    sessions,
     perPage,
 }: {
     incharges: PaginatedIncharges;
     filters: Filters;
     ranks?: RankOption[];
+    /** Ranks held by at least one prabhari: a master code or free text. */
+    usedRanks: string[];
+    sports: NamedItem[];
+    sessions: NamedItem[];
     perPage: number;
 }) {
     const { t } = useTranslation();
     const { apply, clear } = useListingFilters(InchargeController.index.url(), {
         per_page: String(perPage),
     });
+    const applyFilters = (patch: Partial<Filters>) => apply(filters, patch);
     const [search, setSearch] = useDebouncedSearch(filters.q, (q) =>
-        apply(filters, { q }),
+        applyFilters({ q }),
+    );
+
+    const hasFilters = Boolean(
+        filters.q ||
+        filters.rank ||
+        filters.sport_id ||
+        filters.session_id ||
+        filters.assignment,
     );
 
     const stickyHeads = [
@@ -137,7 +163,48 @@ export default function InchargesIndex({
                         </Link>
                     </Button>
                 }
-                hasFilters={Boolean(filters.q)}
+                filters={[
+                    <OptionFilterPill
+                        key="rank"
+                        label={t('Rank')}
+                        options={usedRanks.map((rank) => ({
+                            value: rank,
+                            label: rankLabel(rank, ranks),
+                        }))}
+                        value={filters.rank}
+                        onChange={(value) => applyFilters({ rank: value })}
+                    />,
+                    <OptionFilterPill
+                        key="sport_id"
+                        label={t('Sport')}
+                        options={namedOptions(sports)}
+                        value={filters.sport_id}
+                        onChange={(value) => applyFilters({ sport_id: value })}
+                        searchPlaceholder={t('Search sports…')}
+                    />,
+                    <OptionFilterPill
+                        key="session_id"
+                        label={t('Session')}
+                        options={namedOptions(sessions)}
+                        value={filters.session_id}
+                        onChange={(value) =>
+                            applyFilters({ session_id: value })
+                        }
+                    />,
+                    <OptionFilterPill
+                        key="assignment"
+                        label={t('Assignment')}
+                        options={[
+                            { value: 'assigned', label: t('Assigned') },
+                            { value: 'unassigned', label: t('Not assigned') },
+                        ]}
+                        value={filters.assignment}
+                        onChange={(value) =>
+                            applyFilters({ assignment: value })
+                        }
+                    />,
+                ]}
+                hasFilters={hasFilters}
                 onClearFilters={clear}
                 resultCount={incharges.total}
                 footer={
