@@ -1,18 +1,15 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { useMemo } from 'react';
 import NisMasterController from '@/actions/App/Http/Controllers/Settings/NisMasterController';
+import {
+    OptionFilterPill,
+    activeStatusOptions,
+} from '@/components/data-table/filter-pill';
+import { ListingFilterBar } from '@/components/data-table/listing-layout';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import {
     Table,
     TableBody,
@@ -21,6 +18,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { matchesOption, useLocalFilters } from '@/hooks/use-listing-filters';
 import { useTranslation } from '@/hooks/use-translation';
 
 type NisMaster = {
@@ -37,23 +35,26 @@ const KIND_OPTIONS = ['nis', 'tier', 'level', 'rank', 'designation'] as const;
 
 export default function Index({ masters }: { masters: NisMaster[] }) {
     const { t } = useTranslation();
-    const [query, setQuery] = useState('');
-    const [kind, setKind] = useState('all');
+    const { query, setQuery, values, setValue, clear, hasFilters } =
+        useLocalFilters();
 
     const filtered = useMemo(() => {
         const q = query.toLowerCase().trim();
 
         return masters.filter((master) => {
-            const matchesKind = kind === 'all' || master.kind === kind;
             const matchesQuery =
                 !q ||
                 [master.code, master.name, master.short_name ?? ''].some(
                     (value) => value.toLowerCase().includes(q),
                 );
 
-            return matchesKind && matchesQuery;
+            return (
+                matchesQuery &&
+                matchesOption(master.kind, values.kind) &&
+                matchesOption(master.is_active, values.status)
+            );
         });
-    }, [masters, query, kind]);
+    }, [masters, query, values]);
 
     return (
         <>
@@ -75,32 +76,34 @@ export default function Index({ masters }: { masters: NisMaster[] }) {
                     </Button>
                 </div>
 
-                <div className="flex items-center gap-3">
-                    <div className="relative max-w-xs flex-1">
-                        <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                        <Input
-                            placeholder={t('Search masters…')}
-                            value={query}
-                            onChange={(e) => setQuery(e.target.value)}
-                            className="pl-8"
-                        />
-                    </div>
-                    <Select value={kind} onValueChange={setKind}>
-                        <SelectTrigger className="w-44">
-                            <SelectValue placeholder={t('Kind')} />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">
-                                {t('All kinds')}
-                            </SelectItem>
-                            {KIND_OPTIONS.map((option) => (
-                                <SelectItem key={option} value={option}>
-                                    {option}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
+                <ListingFilterBar
+                    search={{
+                        value: query,
+                        onChange: setQuery,
+                        placeholder: t('Search masters…'),
+                    }}
+                    filters={[
+                        <OptionFilterPill
+                            key="kind"
+                            label={t('Kind')}
+                            options={KIND_OPTIONS.map((kind) => ({
+                                value: kind,
+                                label: kind,
+                            }))}
+                            value={values.kind}
+                            onChange={(value) => setValue('kind', value)}
+                        />,
+                        <OptionFilterPill
+                            key="status"
+                            label={t('Status')}
+                            options={activeStatusOptions(t)}
+                            value={values.status}
+                            onChange={(value) => setValue('status', value)}
+                        />,
+                    ]}
+                    hasFilters={hasFilters}
+                    onClearFilters={clear}
+                />
 
                 <div className="overflow-hidden rounded-xl border">
                     <Table>

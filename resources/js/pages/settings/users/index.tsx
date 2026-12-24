@@ -1,11 +1,16 @@
 import { Form, Head, Link, usePage } from '@inertiajs/react';
-import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { useMemo } from 'react';
 import UserController from '@/actions/App/Http/Controllers/Settings/UserController';
+import {
+    OptionFilterPill,
+    activeStatusOptions,
+    distinctOptions,
+} from '@/components/data-table/filter-pill';
+import { ListingFilterBar } from '@/components/data-table/listing-layout';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
     Table,
     TableBody,
@@ -14,6 +19,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { matchesOption, useLocalFilters } from '@/hooks/use-listing-filters';
 import { useTranslation } from '@/hooks/use-translation';
 
 type Role = {
@@ -50,18 +56,32 @@ export default function Index({ users }: { users: User[] }) {
         string,
         unknown
     >;
-    const [query, setQuery] = useState('');
+    const { query, setQuery, values, setValue, clear, hasFilters } =
+        useLocalFilters();
 
     const filtered = useMemo(() => {
         const q = query.toLowerCase().trim();
 
         return users.filter(
             (u) =>
-                !q ||
-                u.name.toLowerCase().includes(q) ||
-                u.email.toLowerCase().includes(q),
+                (!values.role ||
+                    u.roles.some((role) => role.code === values.role)) &&
+                matchesOption(u.is_active, values.status) &&
+                (u.name.toLowerCase().includes(q) ||
+                    u.email.toLowerCase().includes(q)),
         );
-    }, [users, query]);
+    }, [users, query, values]);
+
+    const allRoles = users.flatMap((user) => user.roles);
+    const roleOptions = distinctOptions(allRoles.map((role) => role.code)).map(
+        ({ value }) => ({
+            value,
+            label: roleLabel(
+                allRoles.find((role) => role.code === value)!,
+                locale,
+            ),
+        }),
+    );
 
     return (
         <>
@@ -84,15 +104,31 @@ export default function Index({ users }: { users: User[] }) {
                     </Button>
                 </div>
 
-                <div className="relative max-w-xs">
-                    <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                        placeholder={t('Search users…')}
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        className="pl-8"
-                    />
-                </div>
+                <ListingFilterBar
+                    search={{
+                        value: query,
+                        onChange: setQuery,
+                        placeholder: t('Search users…'),
+                    }}
+                    filters={[
+                        <OptionFilterPill
+                            key="role"
+                            label={t('Role')}
+                            options={roleOptions}
+                            value={values.role}
+                            onChange={(value) => setValue('role', value)}
+                        />,
+                        <OptionFilterPill
+                            key="status"
+                            label={t('Status')}
+                            options={activeStatusOptions(t)}
+                            value={values.status}
+                            onChange={(value) => setValue('status', value)}
+                        />,
+                    ]}
+                    hasFilters={hasFilters}
+                    onClearFilters={clear}
+                />
 
                 <div className="overflow-hidden rounded-xl border">
                     <Table>

@@ -1,11 +1,16 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { useMemo } from 'react';
 import RankController from '@/actions/App/Http/Controllers/Settings/RankController';
+import {
+    OptionFilterPill,
+    activeStatusOptions,
+    distinctOptions,
+} from '@/components/data-table/filter-pill';
+import { ListingFilterBar } from '@/components/data-table/listing-layout';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
     Table,
     TableBody,
@@ -14,6 +19,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { matchesOption, useLocalFilters } from '@/hooks/use-listing-filters';
 import { useTranslation } from '@/hooks/use-translation';
 
 type Rank = {
@@ -30,14 +36,18 @@ type Rank = {
 
 export default function Index({ ranks }: { ranks: Rank[] }) {
     const { t } = useTranslation();
-    const [query, setQuery] = useState('');
+    const { query, setQuery, values, setValue, clear, hasFilters } =
+        useLocalFilters();
 
     const filtered = useMemo(() => {
         const q = query.toLowerCase().trim();
 
         return ranks.filter((rank) => {
-            if (!q) {
-                return true;
+            if (
+                !matchesOption(rank.cadre_type, values.cadre) ||
+                !matchesOption(rank.is_active, values.status)
+            ) {
+                return false;
             }
 
             return [
@@ -47,7 +57,7 @@ export default function Index({ ranks }: { ranks: Rank[] }) {
                 rank.cadre_type ?? '',
             ].some((value) => value.toLowerCase().includes(q));
         });
-    }, [ranks, query]);
+    }, [ranks, query, values]);
 
     return (
         <>
@@ -70,15 +80,33 @@ export default function Index({ ranks }: { ranks: Rank[] }) {
                     </Button>
                 </div>
 
-                <div className="relative max-w-xs">
-                    <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                        placeholder={t('Search ranks…')}
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        className="pl-8"
-                    />
-                </div>
+                <ListingFilterBar
+                    search={{
+                        value: query,
+                        onChange: setQuery,
+                        placeholder: t('Search ranks…'),
+                    }}
+                    filters={[
+                        <OptionFilterPill
+                            key="cadre"
+                            label={t('Cadre')}
+                            options={distinctOptions(
+                                ranks.map((rank) => rank.cadre_type),
+                            )}
+                            value={values.cadre}
+                            onChange={(value) => setValue('cadre', value)}
+                        />,
+                        <OptionFilterPill
+                            key="status"
+                            label={t('Status')}
+                            options={activeStatusOptions(t)}
+                            value={values.status}
+                            onChange={(value) => setValue('status', value)}
+                        />,
+                    ]}
+                    hasFilters={hasFilters}
+                    onClearFilters={clear}
+                />
 
                 <div className="overflow-hidden rounded-xl border">
                     <Table>

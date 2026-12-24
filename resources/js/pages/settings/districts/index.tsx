@@ -1,18 +1,15 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { useMemo } from 'react';
 import DistrictController from '@/actions/App/Http/Controllers/Settings/DistrictController';
+import {
+    OptionFilterPill,
+    distinctOptions,
+} from '@/components/data-table/filter-pill';
+import { ListingFilterBar } from '@/components/data-table/listing-layout';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import {
     Table,
     TableBody,
@@ -21,6 +18,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { matchesOption, useLocalFilters } from '@/hooks/use-listing-filters';
 import { useTranslation } from '@/hooks/use-translation';
 
 type District = {
@@ -32,13 +30,8 @@ type District = {
 
 export default function Index({ districts }: { districts: District[] }) {
     const { t } = useTranslation();
-    const [query, setQuery] = useState('');
-    const [stateFilter, setStateFilter] = useState('all');
-
-    const states = useMemo(
-        () => Array.from(new Set(districts.map((d) => d.state))).sort(),
-        [districts],
-    );
+    const { query, setQuery, values, setValue, clear, hasFilters } =
+        useLocalFilters();
 
     const filtered = useMemo(() => {
         const q = query.toLowerCase().trim();
@@ -48,12 +41,10 @@ export default function Index({ districts }: { districts: District[] }) {
                 !q ||
                 d.name.toLowerCase().includes(q) ||
                 d.code.toLowerCase().includes(q);
-            const matchesState =
-                stateFilter === 'all' || d.state === stateFilter;
 
-            return matchesQuery && matchesState;
+            return matchesQuery && matchesOption(d.state, values.state);
         });
-    }, [districts, query, stateFilter]);
+    }, [districts, query, values]);
 
     return (
         <>
@@ -76,37 +67,26 @@ export default function Index({ districts }: { districts: District[] }) {
                     </Button>
                 </div>
 
-                <div className="flex items-center gap-3">
-                    <div className="relative max-w-xs flex-1">
-                        <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                        <Input
-                            placeholder={t('Search districts…')}
-                            value={query}
-                            onChange={(e) => setQuery(e.target.value)}
-                            className="pl-8"
-                        />
-                    </div>
-                    {states.length > 1 && (
-                        <Select
-                            value={stateFilter}
-                            onValueChange={setStateFilter}
-                        >
-                            <SelectTrigger className="w-44">
-                                <SelectValue placeholder={t('State')} />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">
-                                    {t('All states')}
-                                </SelectItem>
-                                {states.map((s) => (
-                                    <SelectItem key={s} value={s}>
-                                        {s}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    )}
-                </div>
+                <ListingFilterBar
+                    search={{
+                        value: query,
+                        onChange: setQuery,
+                        placeholder: t('Search districts…'),
+                    }}
+                    filters={[
+                        <OptionFilterPill
+                            key="state"
+                            label={t('State')}
+                            options={distinctOptions(
+                                districts.map((district) => district.state),
+                            )}
+                            value={values.state}
+                            onChange={(value) => setValue('state', value)}
+                        />,
+                    ]}
+                    hasFilters={hasFilters}
+                    onClearFilters={clear}
+                />
 
                 <div className="overflow-hidden rounded-xl border">
                     <Table>

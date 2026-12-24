@@ -1,11 +1,15 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { useMemo } from 'react';
 import UnitTypeController from '@/actions/App/Http/Controllers/Settings/UnitTypeController';
+import {
+    OptionFilterPill,
+    activeStatusOptions,
+} from '@/components/data-table/filter-pill';
+import { ListingFilterBar } from '@/components/data-table/listing-layout';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
     Table,
     TableBody,
@@ -14,6 +18,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { matchesOption, useLocalFilters } from '@/hooks/use-listing-filters';
 import { useTranslation } from '@/hooks/use-translation';
 
 type UnitType = {
@@ -28,22 +33,20 @@ type UnitType = {
 
 export default function Index({ unitTypes }: { unitTypes: UnitType[] }) {
     const { t } = useTranslation();
-    const [query, setQuery] = useState('');
+    const { query, setQuery, values, setValue, clear, hasFilters } =
+        useLocalFilters();
 
     const filtered = useMemo(() => {
         const q = query.toLowerCase().trim();
 
-        if (!q) {
-            return unitTypes;
-        }
-
         return unitTypes.filter(
             (u) =>
-                u.name.toLowerCase().includes(q) ||
-                (u.name_en ?? '').toLowerCase().includes(q) ||
-                u.code.toLowerCase().includes(q),
+                matchesOption(u.is_active, values.status) &&
+                (u.name.toLowerCase().includes(q) ||
+                    (u.name_en ?? '').toLowerCase().includes(q) ||
+                    u.code.toLowerCase().includes(q)),
         );
-    }, [unitTypes, query]);
+    }, [unitTypes, query, values]);
 
     return (
         <>
@@ -68,15 +71,24 @@ export default function Index({ unitTypes }: { unitTypes: UnitType[] }) {
                     </Button>
                 </div>
 
-                <div className="relative max-w-xs">
-                    <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                        placeholder={t('Search unit types…')}
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        className="pl-8"
-                    />
-                </div>
+                <ListingFilterBar
+                    search={{
+                        value: query,
+                        onChange: setQuery,
+                        placeholder: t('Search unit types…'),
+                    }}
+                    filters={[
+                        <OptionFilterPill
+                            key="status"
+                            label={t('Status')}
+                            options={activeStatusOptions(t)}
+                            value={values.status}
+                            onChange={(value) => setValue('status', value)}
+                        />,
+                    ]}
+                    hasFilters={hasFilters}
+                    onClearFilters={clear}
+                />
 
                 <div className="overflow-hidden rounded-xl border">
                     <Table>

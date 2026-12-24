@@ -1,11 +1,16 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { useMemo } from 'react';
 import DesignationController from '@/actions/App/Http/Controllers/Settings/DesignationController';
+import {
+    OptionFilterPill,
+    activeStatusOptions,
+    distinctOptions,
+} from '@/components/data-table/filter-pill';
+import { ListingFilterBar } from '@/components/data-table/listing-layout';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
     Table,
     TableBody,
@@ -14,6 +19,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { matchesOption, useLocalFilters } from '@/hooks/use-listing-filters';
 import { useTranslation } from '@/hooks/use-translation';
 
 type Rank = { code: string; name: string };
@@ -35,14 +41,17 @@ export default function Index({
     designations: Designation[];
 }) {
     const { t } = useTranslation();
-    const [query, setQuery] = useState('');
+    const { query, setQuery, values, setValue, clear, hasFilters } =
+        useLocalFilters();
 
     const filtered = useMemo(() => {
         const q = query.toLowerCase().trim();
 
         return designations.filter(
             (designation) =>
-                !q ||
+                matchesOption(designation.designation_type, values.type) &&
+                matchesOption(designation.mapped_rank_code, values.rank) &&
+                matchesOption(designation.is_active, values.status) &&
                 [
                     designation.code,
                     designation.name,
@@ -51,7 +60,16 @@ export default function Index({
                     designation.rank?.name ?? '',
                 ].some((v) => v.toLowerCase().includes(q)),
         );
-    }, [designations, query]);
+    }, [designations, query, values]);
+
+    const rankOptions = distinctOptions(
+        designations.map((designation) => designation.mapped_rank_code),
+    ).map(({ value }) => ({
+        value,
+        label:
+            designations.find((row) => row.rank?.code === value)?.rank?.name ??
+            value,
+    }));
 
     return (
         <>
@@ -71,15 +89,42 @@ export default function Index({
                         </Link>
                     </Button>
                 </div>
-                <div className="relative max-w-xs">
-                    <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                        placeholder={t('Search designations…')}
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        className="pl-8"
-                    />
-                </div>
+                <ListingFilterBar
+                    search={{
+                        value: query,
+                        onChange: setQuery,
+                        placeholder: t('Search designations…'),
+                    }}
+                    filters={[
+                        <OptionFilterPill
+                            key="type"
+                            label={t('Type')}
+                            options={distinctOptions(
+                                designations.map((row) => row.designation_type),
+                            )}
+                            value={values.type}
+                            onChange={(value) => setValue('type', value)}
+                        />,
+                        <OptionFilterPill
+                            key="rank"
+                            label={t('Rank')}
+                            options={rankOptions}
+                            value={values.rank}
+                            onChange={(value) => setValue('rank', value)}
+                            searchPlaceholder={t('Search ranks…')}
+                        />,
+                        <OptionFilterPill
+                            key="status"
+                            label={t('Status')}
+                            options={activeStatusOptions(t)}
+                            value={values.status}
+                            onChange={(value) => setValue('status', value)}
+                        />,
+                    ]}
+                    hasFilters={hasFilters}
+                    onClearFilters={clear}
+                />
+
                 <div className="overflow-hidden rounded-xl border">
                     <Table>
                         <TableHeader>

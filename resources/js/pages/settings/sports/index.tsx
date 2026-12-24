@@ -1,18 +1,15 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import { Eye, Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Eye, Pencil, Plus, Trash2 } from 'lucide-react';
+import { useMemo } from 'react';
 import SportController from '@/actions/App/Http/Controllers/Settings/SportController';
+import {
+    OptionFilterPill,
+    activeStatusOptions,
+} from '@/components/data-table/filter-pill';
+import { ListingFilterBar } from '@/components/data-table/listing-layout';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import {
     Table,
     TableBody,
@@ -21,6 +18,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { matchesOption, useLocalFilters } from '@/hooks/use-listing-filters';
 import { useTranslation } from '@/hooks/use-translation';
 
 const CATEGORY_VARIANTS: Record<string, string> = {
@@ -49,8 +47,8 @@ const CATEGORIES = ['INDIVIDUAL', 'TEAM', 'COMBAT', 'WATER'] as const;
 
 export default function Index({ sports }: { sports: Sport[] }) {
     const { t } = useTranslation();
-    const [query, setQuery] = useState('');
-    const [categoryFilter, setCategoryFilter] = useState('all');
+    const { query, setQuery, values, setValue, clear, hasFilters } =
+        useLocalFilters();
 
     const filtered = useMemo(() => {
         const q = query.toLowerCase().trim();
@@ -63,12 +61,14 @@ export default function Index({ sports }: { sports: Sport[] }) {
                 s.slug.toLowerCase().includes(q) ||
                 (s.code?.toLowerCase().includes(q) ?? false) ||
                 (s.description?.toLowerCase().includes(q) ?? false);
-            const matchesCategory =
-                categoryFilter === 'all' || s.category === categoryFilter;
 
-            return matchesQuery && matchesCategory;
+            return (
+                matchesQuery &&
+                matchesOption(s.category, values.category) &&
+                matchesOption(s.is_active, values.status)
+            );
         });
-    }, [sports, query, categoryFilter]);
+    }, [sports, query, values]);
 
     return (
         <>
@@ -91,35 +91,34 @@ export default function Index({ sports }: { sports: Sport[] }) {
                     </Button>
                 </div>
 
-                <div className="flex items-center gap-3">
-                    <div className="relative max-w-xs flex-1">
-                        <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                        <Input
-                            placeholder={t('Search sports…')}
-                            value={query}
-                            onChange={(e) => setQuery(e.target.value)}
-                            className="pl-8"
-                        />
-                    </div>
-                    <Select
-                        value={categoryFilter}
-                        onValueChange={setCategoryFilter}
-                    >
-                        <SelectTrigger className="w-40">
-                            <SelectValue placeholder={t('Category')} />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">
-                                {t('All categories')}
-                            </SelectItem>
-                            {CATEGORIES.map((c) => (
-                                <SelectItem key={c} value={c}>
-                                    {c}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
+                <ListingFilterBar
+                    search={{
+                        value: query,
+                        onChange: setQuery,
+                        placeholder: t('Search sports…'),
+                    }}
+                    filters={[
+                        <OptionFilterPill
+                            key="category"
+                            label={t('Category')}
+                            options={CATEGORIES.map((category) => ({
+                                value: category,
+                                label: t(category),
+                            }))}
+                            value={values.category}
+                            onChange={(value) => setValue('category', value)}
+                        />,
+                        <OptionFilterPill
+                            key="status"
+                            label={t('Status')}
+                            options={activeStatusOptions(t)}
+                            value={values.status}
+                            onChange={(value) => setValue('status', value)}
+                        />,
+                    ]}
+                    hasFilters={hasFilters}
+                    onClearFilters={clear}
+                />
 
                 <div className="overflow-hidden rounded-xl border">
                     <Table>
