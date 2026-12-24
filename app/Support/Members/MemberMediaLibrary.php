@@ -10,7 +10,6 @@ use App\Models\Member;
 use App\Models\Participation;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Collection;
 
 /**
@@ -46,15 +45,13 @@ class MemberMediaLibrary
     public function forMember(Member $member, array $filters = []): array
     {
         $files = $this->query($member)
-            ->with([
-                'uploader:id,name',
-                'mediable' => fn (MorphTo $mediable) => $mediable->morphWith([
-                    Participation::class => ['event.tournament.tier', 'event.sport', 'session', 'achievement'],
-                ]),
-            ])
+            ->with(['uploader:id,name', 'mediable'])
             ->latest()
             ->latest('id')
-            ->get();
+            ->get()
+            ->loadMorph('mediable', [
+                Participation::class => ['event.tournament.tier', 'event.sport', 'session', 'achievement'],
+            ]);
 
         $matching = $files->filter(fn (MediaFile $file): bool => $this->matches($file, array_filter($filters)));
         [$direct, $fromEvents] = $matching->partition(fn (MediaFile $file): bool => $file->participation() === null);
@@ -97,16 +94,16 @@ class MemberMediaLibrary
     private function byTournament(Collection $files): array
     {
         return $files
-            ->groupBy(fn (MediaFile $file): int => $file->participation()->event?->tournament_id ?? 0)
+            ->groupBy(fn (MediaFile $file): int => $file->participation()->event->tournament_id)
             ->map(function (Collection $tournamentFiles): array {
-                $tournament = $tournamentFiles->first()->participation()->event?->tournament;
+                $tournament = $tournamentFiles->first()->participation()->event->tournament;
 
                 return [
                     'tournament' => $tournament ? [
                         'id' => $tournament->id,
                         'name' => $tournament->name,
                         'date_from' => $tournament->date_from?->toDateString(),
-                        'tier' => $tournament->tier ? ['code' => $tournament->tier->code, 'name' => $tournament->tier->label] : null,
+                        'tier' => ['code' => $tournament->tier->code, 'name' => $tournament->tier->label],
                     ] : null,
                     'events' => $this->byEvent($tournamentFiles),
                     'total' => $tournamentFiles->count(),
@@ -128,11 +125,11 @@ class MemberMediaLibrary
                 $event = $eventFiles->first()->participation()->event;
 
                 return [
-                    'event' => $event ? [
+                    'event' => [
                         'id' => $event->id,
                         'name' => $event->name,
                         'sport' => $this->option($event->sport),
-                    ] : null,
+                    ],
                     'media' => $this->resources($eventFiles),
                     'count' => $eventFiles->count(),
                 ];
@@ -167,15 +164,17 @@ class MemberMediaLibrary
         $participations = $files->map(fn (MediaFile $file): ?Participation => $file->participation())->filter();
 
         return [
-            'tournaments' => $this->uniqueOptions($participations->map(fn (Participation $participation) => $participation->event?->tournament)),
-            'sports' => $this->uniqueOptions($participations->map(fn (Participation $participation) => $participation->event?->sport)),
+            'tournaments' => $this->uniqueOptions($participations->map(fn (Participation $participation) => $participation->event->tournament)),
+            'sports' => $this->uniqueOptions($participations->map(fn (Participation $participation) => $participation->event->sport)),
             'sessions' => $this->uniqueOptions($participations->map(fn (Participation $participation) => $participation->session)),
             'tags' => $files->pluck('tag')->filter()->unique()->sort()->values()->all(),
         ];
     }
 
     /**
-     * @param  Collection<int, Model|null>  $models
+     * @template TModel of Model
+     *
+     * @param  Collection<int, covariant TModel|null>  $models
      * @return list<array{id: int, name: string}>
      */
     private function uniqueOptions(Collection $models): array
