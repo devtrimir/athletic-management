@@ -48,7 +48,7 @@ class InchargeController extends Controller
                 'currentAssignments.team.district:id,name',
                 'currentAssignments.team.unit:id,name',
             ])
-            ->paginate(25)
+            ->paginate($this->perPage($request))
             ->withQueryString();
 
         $incharges->getCollection()->transform(function (Incharge $incharge): Incharge {
@@ -82,6 +82,7 @@ class InchargeController extends Controller
 
         return Inertia::render('incharges/index', [
             'incharges' => $incharges,
+            'perPage' => $incharges->perPage(),
             'filters' => $filters,
             'ranks' => Rank::active()->ordered()->get(['code', 'name', 'short_name']),
         ]);
