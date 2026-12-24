@@ -22,6 +22,7 @@ import {
     SheetTitle,
 } from '@/components/ui/sheet';
 import { useTranslation } from '@/hooks/use-translation';
+import { getCsrfToken } from '@/lib/utils';
 import { Lightbox } from './media-lightbox';
 
 // ---------------------------------------------------------------------------
@@ -47,17 +48,6 @@ type Props = {
     canUpload: boolean;
     canDelete: boolean;
 };
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
-function getCsrfToken(): string {
-    return (
-        (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)
-            ?.content ?? ''
-    );
-}
 
 // ---------------------------------------------------------------------------
 // Upload Queue

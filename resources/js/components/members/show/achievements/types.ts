@@ -3,6 +3,7 @@ import type { ConfidentialDocument } from '@/components/shared/confidential-docu
 export type ParticipationEntry = {
     id: number;
     position: number | null;
+    remarks?: string | null;
     media_files_count: number;
     tournament: {
         id: number;
@@ -102,7 +103,13 @@ export type AchievementsData = {
             date_to: string | null;
             sport: { id: number; name: string } | null;
         };
-        event: { id: number; name: string };
+        event: {
+            id: number;
+            name: string;
+            event_type?: string | null;
+            gender_class?: string | null;
+            discipline?: string | null;
+        };
         benefits: AchievementBenefitRow[];
     }>;
 };
