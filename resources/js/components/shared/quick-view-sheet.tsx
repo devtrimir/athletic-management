@@ -11,8 +11,17 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from '@/hooks/use-translation';
 
-function HeaderSkeleton() {
+/** Shown in place of the name while loading, or when loading failed. */
+export function QuickViewHeaderPlaceholder({ error }: { error: boolean }) {
     const { t } = useTranslation();
+
+    if (error) {
+        return (
+            <SheetTitle className="sr-only">
+                {t('Could not load details.')}
+            </SheetTitle>
+        );
+    }
 
     return (
         <div className="space-y-2">
@@ -65,7 +74,11 @@ export function QuickViewSheet({
                 className="flex w-full flex-col sm:max-w-2xl"
             >
                 <SheetHeader className="border-b pb-4">
-                    {loading || !header ? <HeaderSkeleton /> : header}
+                    {loading || !header ? (
+                        <QuickViewHeaderPlaceholder error={error} />
+                    ) : (
+                        header
+                    )}
                 </SheetHeader>
 
                 <div className="flex-1 overflow-y-auto px-1">
