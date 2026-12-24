@@ -191,7 +191,7 @@ test('the library groups tagged and tournament photos, and filters keep every op
     $all = $this->getJson($url)->assertOk();
     expect($all->json('total'))->toBe(4)
         ->and($all->json('data.0.events.0.count'))->toBe(2)
-        ->and($all->json('data.0.tournament.tier.name'))->toBe($participation->event->tournament->tier?->label)
+        ->and($all->json('data.0.tournament.tier.name'))->toBe($participation->event->tournament->tier->label)
         ->and($all->json('tagged.*.count'))->toBe([1, 1])
         ->and($all->json('options.tags'))->toBe(['Award', 'Camp'])
         ->and($all->json('options.sessions.0.id'))->toBe($participation->session_id);
@@ -204,6 +204,21 @@ test('the library groups tagged and tournament photos, and filters keep every op
     expect($this->getJson("{$url}?filter[sport_id]={$participation->event->sport_id}")->json('total'))->toBe(2)
         ->and($this->getJson("{$url}?filter[session_id]={$participation->session_id}")->json('tagged'))->toBe([])
         ->and($this->getJson("{$url}?filter[medal_type]=GOLD")->json('total'))->toBe(0);
+});
+
+test('photos stay visible after their tournament is deleted', function (): void {
+    $user = libraryUser('members.view');
+    $member = libraryMember($user);
+    $this->actingAs($user);
+    $participation = libraryParticipation($member);
+    MediaFile::factory()->forParticipation($participation)->create(['uploaded_by' => $user->id]);
+    $participation->event->tournament->delete();
+
+    $library = $this->getJson(route('v1.members.media.index', $member))->assertOk();
+
+    expect($library->json('data.0.tournament'))->toBeNull()
+        ->and($library->json('data.0.events.0.count'))->toBe(1)
+        ->and($library->json('options.tournaments'))->toBe([]);
 });
 
 test('the member change log shows uploads, downloads and deletions of photos', function (): void {
