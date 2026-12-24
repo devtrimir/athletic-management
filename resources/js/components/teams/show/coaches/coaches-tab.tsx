@@ -1,8 +1,8 @@
 import { Deferred } from '@inertiajs/react';
 import { Trash2, Users } from 'lucide-react';
 import { useState } from 'react';
+import { CoachQuickView } from '@/components/coaches/quick-view/coach-quick-view';
 import { TabSkeleton } from '@/components/shared/tab-skeleton';
-import { CoachQuickView } from '@/components/teams/coach-quick-view';
 import { COACH_ROLES } from '@/components/teams/team-roles';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
