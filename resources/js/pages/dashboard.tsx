@@ -420,7 +420,7 @@ export default function Dashboard({
     return (
         <>
             <Head title={t('Dashboard')} />
-            <div className="flex flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-col gap-6 py-4 md:py-6">
                 {/* Header */}
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0">

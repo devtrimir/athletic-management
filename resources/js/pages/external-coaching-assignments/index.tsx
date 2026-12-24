@@ -313,7 +313,7 @@ export default function ExternalCoachingAssignmentsIndex({
                             assignments.data.map((assignment, position) => (
                                 <TableRow
                                     key={assignment.id}
-                                    className="cursor-pointer hover:bg-muted/30"
+                                    className="cursor-pointer"
                                     onClick={() => setViewing(assignment)}
                                 >
                                     <TableCell

@@ -117,7 +117,7 @@ export function NavReports() {
                         <SidebarMenuButton
                             asChild
                             isActive={isCurrentUrl(item.href)}
-                            tooltip={{ children: item.title }}
+                            tooltip={item.title}
                         >
                             <Link href={item.href} prefetch>
                                 <item.icon />

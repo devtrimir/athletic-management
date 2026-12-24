@@ -114,7 +114,7 @@ export default function ExternalTrainingAttendanceShow({
         <>
             <Head title={t('Review attendance')} />
 
-            <div className="space-y-5 p-4 sm:p-6">
+            <div className="space-y-5 py-4 sm:py-6">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
                         <div className="flex items-center gap-2 text-xs font-medium tracking-normal text-muted-foreground uppercase">

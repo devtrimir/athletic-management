@@ -374,7 +374,7 @@ export default function AchievementHistory({
                             rows.map((row, idx) => (
                                 <TableRow
                                     key={`${row.member.id}-${row.tournament.id}-${row.event.id}-${idx}`}
-                                    className="cursor-pointer hover:bg-muted/30"
+                                    className="cursor-pointer"
                                     onClick={() => setSelectedRow(row)}
                                 >
                                     <TableCell className={listingCellClass}>

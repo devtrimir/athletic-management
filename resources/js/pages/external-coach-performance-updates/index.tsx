@@ -247,7 +247,7 @@ export default function ExternalCoachPerformanceUpdatesIndex({
                             updates.data.map((update, position) => (
                                 <TableRow
                                     key={update.id}
-                                    className="cursor-pointer hover:bg-muted/30"
+                                    className="cursor-pointer"
                                     onClick={() =>
                                         router.visit(`${PATH}/${update.id}`)
                                     }

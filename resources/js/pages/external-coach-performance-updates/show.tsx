@@ -55,7 +55,7 @@ export default function ExternalCoachPerformanceUpdatesShow({
         <>
             <Head title={t('Review performance update')} />
 
-            <div className="grid gap-5 p-4 sm:p-6 lg:grid-cols-[1fr_340px]">
+            <div className="grid gap-5 py-4 sm:py-6 lg:grid-cols-[1fr_340px]">
                 <section className="space-y-4 rounded-lg border p-4">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div>

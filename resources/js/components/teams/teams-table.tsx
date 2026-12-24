@@ -158,7 +158,7 @@ export function TeamsTable({
                         data-state={
                             selectedIds.has(team.id) ? 'selected' : undefined
                         }
-                        className="cursor-pointer hover:bg-muted/30 data-[state=selected]:bg-primary/5"
+                        className="cursor-pointer"
                         onClick={() => actions.onQuickView(team.id)}
                     >
                         <TableCell

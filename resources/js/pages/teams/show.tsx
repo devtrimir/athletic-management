@@ -2910,8 +2910,8 @@ export default function TeamsShow({
                                                                     }
                                                                     className={
                                                                         isHighlighted
-                                                                            ? 'animate-in bg-emerald-50 ring-1 ring-emerald-300 transition-all duration-200 fade-in-0 ring-inset hover:-translate-y-0.5 hover:bg-muted/30 dark:bg-emerald-950/30 dark:ring-emerald-800'
-                                                                            : 'animate-in transition-all duration-200 fade-in-0 hover:-translate-y-0.5 hover:bg-muted/30'
+                                                                            ? 'animate-in bg-emerald-50 ring-1 ring-emerald-300 transition-all duration-200 fade-in-0 ring-inset hover:-translate-y-0.5 dark:bg-emerald-950/30 dark:ring-emerald-800'
+                                                                            : 'animate-in transition-all duration-200 fade-in-0 hover:-translate-y-0.5'
                                                                     }
                                                                 >
                                                                     <TableCell>
@@ -3810,7 +3810,7 @@ export default function TeamsShow({
                                                                     style={{
                                                                         animationDelay: `${index * 20}ms`,
                                                                     }}
-                                                                    className="animate-in transition-all duration-200 fade-in-0 hover:-translate-y-0.5 hover:bg-muted/30"
+                                                                    className="animate-in transition-all duration-200 fade-in-0 hover:-translate-y-0.5"
                                                                     data-state={
                                                                         row.coach &&
                                                                         selectedCoachIds.has(

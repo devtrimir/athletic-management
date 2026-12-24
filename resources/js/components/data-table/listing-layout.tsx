@@ -348,7 +348,7 @@ export function ListingTable({
     return (
         <div
             ref={frameRef}
-            className="group/table relative h-full min-h-0 max-w-full min-w-0 overflow-hidden rounded-xl border bg-card [&>[data-slot=table-container]]:h-full"
+            className="group/table relative h-full min-h-0 max-w-full min-w-0 overflow-hidden rounded-xl border border-table-border bg-card [&>[data-slot=table-container]]:h-full"
         >
             <Table
                 className={cn(

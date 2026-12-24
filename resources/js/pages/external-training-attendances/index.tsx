@@ -997,7 +997,6 @@ export default function ExternalTrainingAttendanceIndex({
                                                     ? 'selected'
                                                     : undefined
                                             }
-                                            className="hover:bg-muted/30 data-[state=selected]:bg-primary/5"
                                         >
                                             <TableCell
                                                 style={PIN_SELECT}

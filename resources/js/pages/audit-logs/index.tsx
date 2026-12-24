@@ -251,7 +251,7 @@ export default function AuditLogsIndex({
                                     logs.data.map((log, index) => (
                                         <Fragment key={log.id}>
                                             <TableRow
-                                                className="cursor-pointer hover:bg-muted/30"
+                                                className="cursor-pointer"
                                                 onClick={() =>
                                                     setExpanded(
                                                         expanded === log.id

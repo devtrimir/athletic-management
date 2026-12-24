@@ -31,8 +31,10 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
     SidebarRail,
+    SidebarTrigger,
     useSidebar,
 } from '@/components/ui/sidebar';
+import { useIsSettingsPage } from '@/hooks/use-is-settings-page';
 import { useTranslation } from '@/hooks/use-translation';
 import { dashboard } from '@/routes';
 import { edit as editProfile } from '@/routes/profile';
@@ -40,7 +42,8 @@ import type { Auth, NavItem } from '@/types';
 
 export function AppSidebar() {
     const { t } = useTranslation();
-    const { state } = useSidebar();
+    const { isMobile, state } = useSidebar();
+    const isRail = useIsSettingsPage();
     const { auth } = usePage().props as { auth?: Partial<Auth> };
     const permissions = new Set(auth?.permissions ?? []);
 
@@ -100,8 +103,8 @@ export function AppSidebar() {
     ].filter((item) => can(item.permission));
 
     return (
-        <Sidebar collapsible="offcanvas" variant="inset">
-            <SidebarHeader className="flex-row items-center gap-2">
+        <Sidebar collapsible={isRail ? 'icon' : 'offcanvas'} variant="inset">
+            <SidebarHeader className="flex-row items-center gap-2 group-data-[collapsible=icon]:flex-col">
                 <SidebarMenu className="flex-1">
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
@@ -111,10 +114,11 @@ export function AppSidebar() {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
+                <SidebarTrigger className="shrink-0" />
             </SidebarHeader>
             <SidebarRail />
 
-            <SidebarContent>
+            <SidebarContent className="[scrollbar-width:none] group-data-[collapsible=icon]:overflow-x-hidden group-data-[collapsible=icon]:overflow-y-auto [&>[data-slot=sidebar-group]+[data-slot=sidebar-group]]:border-t [&>[data-slot=sidebar-group]+[data-slot=sidebar-group]]:border-sidebar-foreground/20 [&>[data-slot=sidebar-group]+[data-slot=sidebar-group]]:pt-2">
                 <NavMain items={mainNavItems} groupLabel={t('Main')} />
                 <NavExternalCoaching />
                 <NavReports />
@@ -123,10 +127,10 @@ export function AppSidebar() {
 
             <SidebarFooter>
                 <div
-                    className="flex items-center justify-between gap-3 px-2 pb-2"
+                    className="flex items-center justify-between gap-2 pb-2 pl-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:pl-0"
                     data-test="sidebar-locale-switcher"
                 >
-                    {state === 'expanded' ? (
+                    {isMobile || state === 'expanded' ? (
                         <>
                             <span className="text-xs font-medium tracking-wide text-sidebar-foreground/60 uppercase">
                                 Language
