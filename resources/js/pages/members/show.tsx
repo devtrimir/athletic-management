@@ -31,7 +31,6 @@ import type { QuickAddOptions } from '@/components/members/show/quick-add/types'
 import { StatusHistoryTab } from '@/components/members/show/status-history-tab';
 import { MEMBER_SHOW_TABS } from '@/components/members/show/tab-links';
 import type { MemberShowTab } from '@/components/members/show/tab-links';
-import { TabSkeleton } from '@/components/members/show/tab-skeleton';
 import type {
     Alias,
     ExternalCoachingData,
@@ -43,6 +42,7 @@ import { SpecialAchievementsTab } from '@/components/members/special-achievement
 import { ChangeLog } from '@/components/shared/change-log';
 import type { AuditEntry } from '@/components/shared/change-log';
 import type { SpecialAchievementsData } from '@/components/shared/special-achievements/types';
+import { TabSkeleton } from '@/components/shared/tab-skeleton';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { useTranslation } from '@/hooks/use-translation';
 import type { RankOption } from '@/lib/ranks';

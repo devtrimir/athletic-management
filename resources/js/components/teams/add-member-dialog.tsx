@@ -8,6 +8,7 @@ import {
 import InputError from '@/components/input-error';
 import { MemberPicker } from '@/components/member-picker';
 import type { MemberOption } from '@/components/member-picker';
+import { MEMBER_ROLES } from '@/components/teams/team-roles';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -48,8 +49,6 @@ interface Props {
     selectedSessionId: number | null;
     onAdded?: (members: MemberOption[]) => void;
 }
-
-const MEMBER_ROLES = ['PLAYER', 'CAPTAIN', 'RESERVE'] as const;
 
 const CATEGORIES = [
     { value: 'GD', label: 'GD' },

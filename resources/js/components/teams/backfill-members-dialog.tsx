@@ -12,6 +12,7 @@ import {
 import InputError from '@/components/input-error';
 import { MemberPicker } from '@/components/member-picker';
 import type { MemberOption } from '@/components/member-picker';
+import { MEMBER_ROLES } from '@/components/teams/team-roles';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -91,8 +92,6 @@ interface Props {
     sessions: Session[];
     selectedSessionId: number | null;
 }
-
-const MEMBER_ROLES = ['PLAYER', 'CAPTAIN', 'RESERVE'] as const;
 
 export function BackfillMembersDialog({
     open,
