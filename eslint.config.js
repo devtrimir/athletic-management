@@ -79,7 +79,6 @@ const filesStillToSplit = [
     'resources/js/pages/members/edit.tsx',
     'resources/js/pages/members/index.tsx',
     'resources/js/pages/members/print-preview.tsx',
-    'resources/js/pages/members/show.tsx',
     'resources/js/pages/reports/achievement-history.tsx',
     'resources/js/pages/reports/medals.tsx',
     'resources/js/pages/reports/medals/print.tsx',
