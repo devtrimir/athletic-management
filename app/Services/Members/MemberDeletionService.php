@@ -6,12 +6,14 @@ namespace App\Services\Members;
 
 use App\Models\Achievement;
 use App\Models\Coach;
+use App\Models\MediaFile;
 use App\Models\Member;
 use App\Models\MemberPromotion;
 use App\Models\Participation;
 use App\Models\TeamMember;
 use App\Models\TeamMemberMovement;
 use App\Models\User;
+use App\Services\MediaStorageService;
 use App\Services\PromotionSyncService;
 use App\Support\Teams\TeamSessionStatusManager;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +23,7 @@ class MemberDeletionService
 {
     public function __construct(
         private readonly TeamSessionStatusManager $teamSessionStatusManager,
+        private readonly MediaStorageService $mediaStorage,
     ) {}
 
     /**
@@ -355,6 +358,7 @@ class MemberDeletionService
             ]);
         }
 
+        $member->media->each(fn (MediaFile $photo) => $this->mediaStorage->delete($photo));
         $member->forceDelete();
     }
 }
