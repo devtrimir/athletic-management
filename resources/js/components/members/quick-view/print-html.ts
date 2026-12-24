@@ -1,6 +1,6 @@
 import { genderLabel } from '@/lib/coach';
 import { formatDate } from '@/lib/dates';
-import { printRow } from '@/lib/print-window';
+import { printRow, printTable } from '@/lib/print-window';
 import type { RankOption } from '@/lib/ranks';
 import { resolveRankLabel } from '@/lib/ranks';
 import { playableSportDetails, postingLocation } from './helpers';
@@ -19,23 +19,6 @@ const PRINT_STYLES = `        body{font-family:Arial,sans-serif;padding:16px;fon
         th{background:#f0f0f0;text-align:left;padding:3px 6px;font-size:10px;border:1px solid #ccc}
         td{padding:3px 6px;border:1px solid #ccc;font-size:10px;vertical-align:top}
         @media print{@page{margin:1cm}}`;
-
-/** A numbered table with its heading; prints nothing when there are no rows. */
-function historyTable(
-    title: string,
-    headings: string[],
-    rows: string[],
-): string {
-    if (rows.length === 0) {
-        return '';
-    }
-
-    const headingCells = headings.map((h) => `<th>${h}</th>`).join('');
-
-    return `<h2>${title}</h2>
-    <table><thead><tr>${headingCells}</tr></thead>
-    <tbody>${rows.join('')}</tbody></table>`;
-}
 
 function playableSportsHtml(data: MemberPreview, t: Translate): string {
     if (data.playable_sports.length === 0) {
@@ -101,8 +84,8 @@ ${PRINT_STYLES}
     ${printRow(t('Player level'), data.player_level ? t(data.player_level) : null)}
     ${printRow(t('Player category'), data.player_category ? t(data.player_category) : null)}
     ${printRow(t('Team since'), data.team_since)}
-    ${historyTable(t('Status history'), [t('S.No.'), t('Date'), t('Status'), t('Reason')], statusRows)}
-    ${historyTable(t('Team history'), [t('S.No.'), t('Team'), t('Session'), t('Role'), t('Joined'), t('Left')], teamRows)}
-    ${historyTable(t('Achievements'), [t('S.No.'), t('Level'), t('Competition'), t('Event'), t('Medal'), t('Date')], achievementRows)}
+    ${printTable(t('Status history'), [t('S.No.'), t('Date'), t('Status'), t('Reason')], statusRows)}
+    ${printTable(t('Team history'), [t('S.No.'), t('Team'), t('Session'), t('Role'), t('Joined'), t('Left')], teamRows)}
+    ${printTable(t('Achievements'), [t('S.No.'), t('Level'), t('Competition'), t('Event'), t('Medal'), t('Date')], achievementRows)}
     </body></html>`;
 }

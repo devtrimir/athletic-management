@@ -24,3 +24,20 @@ export function printRow(
         ? `<div class="row"><span class="label">${label}</span><span class="val">${value}</span></div>`
         : '';
 }
+
+/** A table with its heading; prints nothing when there are no rows. */
+export function printTable(
+    title: string,
+    headings: string[],
+    rows: string[],
+): string {
+    if (rows.length === 0) {
+        return '';
+    }
+
+    const headingCells = headings.map((h) => `<th>${h}</th>`).join('');
+
+    return `<h2>${title}</h2>
+    <table><thead><tr>${headingCells}</tr></thead>
+    <tbody>${rows.join('')}</tbody></table>`;
+}
