@@ -89,6 +89,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate, formatDateRange } from '@/lib/dates';
+import { participantRange } from '@/lib/events';
 import type { RankOption } from '@/lib/ranks';
 import { resolveRankLabel } from '@/lib/ranks';
 
@@ -322,18 +323,6 @@ function eventBadgeClass(kind: 'sport' | 'class' | 'count' | 'detail'): string {
         case 'detail':
             return `${base} border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300`;
     }
-}
-
-function participantRange(min: number | null, max: number | null): string {
-    if (min === null && max === null) {
-        return '—';
-    }
-
-    if (min !== null && max !== null && min === max) {
-        return String(min);
-    }
-
-    return `${min ?? '—'}-${max ?? '—'}`;
 }
 
 function eventVariantOption(variant: EventVariant, t: (key: string) => string) {
@@ -1234,37 +1223,6 @@ function EditEventDialog({
 // ---------------------------------------------------------------------------
 // Confirm Delete Dialog (generic)
 // ---------------------------------------------------------------------------
-function ConfirmDeleteDialog({
-    open,
-    onOpenChange,
-    title,
-    description,
-    confirmLabel,
-    onConfirm,
-    processing,
-}: {
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
-    title: string;
-    description: string;
-    confirmLabel: string;
-    onConfirm: () => void;
-    processing?: boolean;
-}) {
-    return (
-        <ConfirmationDialog
-            open={open}
-            onOpenChange={onOpenChange}
-            variant="destructive"
-            title={title}
-            description={description}
-            confirmLabel={confirmLabel}
-            onConfirm={onConfirm}
-            processing={processing}
-        />
-    );
-}
-
 // ---------------------------------------------------------------------------
 // Page
 // ---------------------------------------------------------------------------
@@ -3038,7 +2996,8 @@ export default function TournamentsShow({
                 eventVariants={eventVariants}
                 onClose={() => setEditingEvent(null)}
             />
-            <ConfirmDeleteDialog
+            <ConfirmationDialog
+                variant="destructive"
                 open={deletingEvent !== null}
                 onOpenChange={(open) => {
                     if (!open) {
@@ -3053,7 +3012,8 @@ export default function TournamentsShow({
                 onConfirm={handleDeleteEvent}
                 processing={deletingEventProcessing}
             />
-            <ConfirmDeleteDialog
+            <ConfirmationDialog
+                variant="destructive"
                 open={deleteTournamentOpen}
                 onOpenChange={setDeleteTournamentOpen}
                 title={t('Delete tournament')}

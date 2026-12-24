@@ -68,7 +68,6 @@ import type {
     CoachedSessionOption,
 } from '@/components/coaches/promotions-tab';
 import { CoachSpecialAchievementsTab } from '@/components/coaches/special-achievements-tab';
-import type { SpecialAchievementsData } from '@/components/coaches/special-achievements-tab';
 import { Combobox } from '@/components/combobox';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import {
@@ -84,6 +83,7 @@ import { ChangeLog } from '@/components/shared/change-log';
 import type { AuditEntry } from '@/components/shared/change-log';
 import { ConfidentialDocumentPreview } from '@/components/shared/confidential-document-preview';
 import { ProfilePhotoLightbox } from '@/components/shared/profile-photo-lightbox';
+import type { SpecialAchievementsData } from '@/components/shared/special-achievements/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';

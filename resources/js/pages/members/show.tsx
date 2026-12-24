@@ -72,12 +72,12 @@ import type { MemberTeamRow } from '@/components/members/member-teams-tab';
 import { ParticipationMediaSheet } from '@/components/members/participation-media-sheet';
 import { PromotionsTab } from '@/components/members/promotions-tab';
 import { SpecialAchievementsTab } from '@/components/members/special-achievements-tab';
-import type { SpecialAchievementsData } from '@/components/members/special-achievements-tab';
 import { StatusChangeModal } from '@/components/members/status-change-modal';
 import { ChangeLog } from '@/components/shared/change-log';
 import type { AuditEntry } from '@/components/shared/change-log';
 import type { ConfidentialDocument } from '@/components/shared/confidential-document-preview';
 import { ProfilePhotoLightbox } from '@/components/shared/profile-photo-lightbox';
+import type { SpecialAchievementsData } from '@/components/shared/special-achievements/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -108,7 +108,7 @@ import {
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTranslation } from '@/hooks/use-translation';
-import { formatDate, formatDateRange } from '@/lib/dates';
+import { formatDate, formatDateRange, parseDateValue } from '@/lib/dates';
 import { playerCategoryLabel } from '@/lib/player-category';
 import { resolveRankLabel } from '@/lib/ranks';
 
@@ -272,19 +272,6 @@ function isEventGenderCompatible(
 
 function isOtherTierOrLevel(value: string | null | undefined): boolean {
     return value?.toUpperCase() === 'OTHER';
-}
-
-function parseDateValue(value: string): Date | null {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-        const [year, month, day] = value.split('-').map(Number);
-        const date = new Date(year, month - 1, day);
-
-        return Number.isNaN(date.getTime()) ? null : date;
-    }
-
-    const date = new Date(value);
-
-    return Number.isNaN(date.getTime()) ? null : date;
 }
 
 type ParticipationEntry = {

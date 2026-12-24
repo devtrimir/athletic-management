@@ -8,10 +8,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useOrganisationName } from '@/hooks/use-organisation-name';
 import { useTranslation } from '@/hooks/use-translation';
 import { genderLabel } from '@/lib/coach';
-import { formatDate, formatDateRange } from '@/lib/dates';
-import { useOrganisationName } from '@/hooks/use-organisation-name';
+import { formatDate, formatDateRange, parseDateValue } from '@/lib/dates';
+import { humanizeCode, printValue } from '@/lib/print-values';
 import type { RankOption } from '@/lib/ranks';
 import { resolveRankLabel } from '@/lib/ranks';
 import type { BreadcrumbItem } from '@/types';
@@ -492,19 +493,6 @@ function uiText(label: string, locale: string): string {
     return locale === 'en' ? entry.en : entry.hi;
 }
 
-function parseDateValue(value: string): Date | null {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-        const [year, month, day] = value.split('-').map(Number);
-        const date = new Date(year, month - 1, day);
-
-        return Number.isNaN(date.getTime()) ? null : date;
-    }
-
-    const date = new Date(value);
-
-    return Number.isNaN(date.getTime()) ? null : date;
-}
-
 function formatTimelineTime(value: string, locale: string): string {
     // Dates are always displayed in plain DD/MM/YYYY, regardless of locale.
     void locale;
@@ -705,32 +693,6 @@ function storyField(
     }
 
     return locale === 'en' ? translated.toLowerCase() : translated;
-}
-
-function humanizeCode(value: string): string {
-    return value
-        .replace(/[_-]+/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim()
-        .toLowerCase()
-        .replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
-
-function printValue(
-    value: string | number | null | undefined,
-    t: (key: string) => string,
-): string | number | null {
-    if (value === null || value === undefined || value === '') {
-        return null;
-    }
-
-    if (typeof value === 'number') {
-        return value;
-    }
-
-    const translated = t(value);
-
-    return translated === value ? humanizeCode(value) : translated;
 }
 
 /**

@@ -142,3 +142,66 @@ export function formatTimeRange(
 
     return from && to ? `${from}${separator}${to}` : fallback;
 }
+
+/** True only for a real calendar day in YYYY-MM-DD, so 2026-02-31 is rejected. */
+export function isValidIsoDate(value: string): boolean {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+
+    if (!match) {
+        return false;
+    }
+
+    const [, year, month, day] = match;
+    const yearNumber = Number(year);
+    const monthNumber = Number(month);
+    const dayNumber = Number(day);
+    const date = new Date(yearNumber, monthNumber - 1, dayNumber);
+
+    if (Number.isNaN(date.getTime())) {
+        return false;
+    }
+
+    return (
+        date.getFullYear() === yearNumber &&
+        date.getMonth() === monthNumber - 1 &&
+        date.getDate() === dayNumber
+    );
+}
+
+/** Typed date as YYYY-MM-DD, an empty string when blank, or null when invalid. */
+export function normalizeDateInput(value: string): string | null {
+    const trimmed = value.trim();
+
+    if (!trimmed) {
+        return '';
+    }
+
+    if (isValidIsoDate(trimmed)) {
+        return trimmed;
+    }
+
+    const match = /^(\d{2})[/-](\d{2})[/-](\d{4})$/.exec(trimmed);
+
+    if (!match) {
+        return null;
+    }
+
+    const [, day, month, year] = match;
+    const normalized = `${year}-${month}-${day}`;
+
+    return isValidIsoDate(normalized) ? normalized : null;
+}
+
+/** Date-only values are read as local time, since new Date() would read them as UTC. */
+export function parseDateValue(value: string): Date | null {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        const [year, month, day] = value.split('-').map(Number);
+        const date = new Date(year, month - 1, day);
+
+        return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime()) ? null : date;
+}

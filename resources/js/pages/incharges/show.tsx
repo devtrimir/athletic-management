@@ -68,13 +68,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
+import type { RankOption } from '@/lib/ranks';
+import { rankLabel } from '@/lib/ranks';
 import { cn } from '@/lib/utils';
-
-type RankOption = {
-    code: string;
-    name: string;
-    short_name: string | null;
-};
 
 type Incharge = {
     id: number;
@@ -359,19 +355,6 @@ function detail(label: string, value: ReactNode) {
             <dd className="text-sm font-medium text-foreground">{value}</dd>
         </div>
     );
-}
-
-function rankLabel(
-    rankCode: string | null | undefined,
-    ranks: RankOption[],
-): string {
-    if (!rankCode) {
-        return '';
-    }
-
-    const rank = ranks.find((option) => option.code === rankCode);
-
-    return rank?.name ?? rankCode;
 }
 
 export default function InchargesShow({

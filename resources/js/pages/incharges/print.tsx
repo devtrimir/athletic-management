@@ -7,16 +7,13 @@ import { LocaleSwitcher } from '@/components/locale-switcher';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useOrganisationName } from '@/hooks/use-organisation-name';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
-import { useOrganisationName } from '@/hooks/use-organisation-name';
+import { printValue } from '@/lib/print-values';
+import type { RankOption } from '@/lib/ranks';
+import { rankLabel } from '@/lib/ranks';
 import { specialAchievementTypeLabel } from '@/pages/incharges/show';
-
-type RankOption = {
-    code: string;
-    name: string;
-    short_name: string | null;
-};
 
 type Incharge = {
     id: number;
@@ -148,32 +145,6 @@ function hasAnyPrintableValue<T>(
     return rows.some((row) => hasPrintableValue(getter(row)));
 }
 
-function humanizeCode(value: string): string {
-    return value
-        .replace(/[_-]+/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim()
-        .toLowerCase()
-        .replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
-
-function printValue(
-    value: string | number | null | undefined,
-    t: (key: string) => string,
-): string | number | null {
-    if (value === null || value === undefined || value === '') {
-        return null;
-    }
-
-    if (typeof value === 'number') {
-        return value;
-    }
-
-    const translated = t(value);
-
-    return translated === value ? humanizeCode(value) : translated;
-}
-
 function Section({
     title,
     children,
@@ -222,19 +193,6 @@ function DetailsTable({
             </table>
         </div>
     );
-}
-
-function rankLabel(
-    rankCode: string | null | undefined,
-    ranks: RankOption[],
-): string {
-    if (!rankCode) {
-        return '';
-    }
-
-    const rank = ranks.find((option) => option.code === rankCode);
-
-    return rank?.name ?? rankCode;
 }
 
 export default function InchargePrintPreview({

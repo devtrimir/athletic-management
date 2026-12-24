@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDateRange, formatTimeRange } from '@/lib/dates';
 import { attendanceModeLabel, translateValue } from '@/lib/external-coaching';
+import { fileSizeLabel } from '@/lib/utils';
 
 type Assignment = {
     id: number;
@@ -223,16 +224,4 @@ function Detail({ label, value }: { label: string; value: React.ReactNode }) {
             <div className="text-sm">{value}</div>
         </div>
     );
-}
-
-function fileSizeLabel(value: number | null): string | null {
-    if (!value) {
-        return null;
-    }
-
-    if (value < 1024 * 1024) {
-        return `${Math.max(1, Math.round(value / 1024))} KB`;
-    }
-
-    return `${(value / 1024 / 1024).toFixed(1)} MB`;
 }

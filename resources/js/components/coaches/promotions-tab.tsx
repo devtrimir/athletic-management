@@ -61,6 +61,7 @@ import {
 } from '@/components/ui/tooltip';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
+import { medalEmoji } from '@/lib/medals';
 import { resolveRankLabel as resolveRankLabelShared } from '@/lib/ranks';
 
 export type RankOption = {
@@ -241,23 +242,6 @@ function resolveRankOrder(
     }
 
     return rankOrderLookup.get(rankValue) ?? null;
-}
-
-function medalEmoji(medalType?: string | null): string {
-    if (!medalType) {
-        return '🏅';
-    }
-
-    switch (medalType.toUpperCase()) {
-        case 'GOLD':
-            return '🥇';
-        case 'SILVER':
-            return '🥈';
-        case 'BRONZE':
-            return '🥉';
-        default:
-            return '🏅';
-    }
 }
 
 function medalCountsList(

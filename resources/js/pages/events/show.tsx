@@ -71,6 +71,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
+import { participantRange } from '@/lib/events';
 import { playerCategoryLabel } from '@/lib/player-category';
 import { cn } from '@/lib/utils';
 
@@ -215,18 +216,6 @@ const MEDAL_CLASSES: Record<string, string> = {
     BRONZE: 'bg-orange-100 text-orange-700 border-orange-200',
     MERIT: 'bg-blue-100 text-blue-700 border-blue-200',
 };
-
-function participantRange(min: number | null, max: number | null): string {
-    if (min === null && max === null) {
-        return '—';
-    }
-
-    if (min !== null && max !== null && min === max) {
-        return String(min);
-    }
-
-    return `${min ?? '—'}-${max ?? '—'}`;
-}
 
 function eventVariantOption(variant: EventVariant, t: (key: string) => string) {
     const participantText = participantRange(
@@ -731,37 +720,6 @@ function EditEventDialog({
 // ---------------------------------------------------------------------------
 // Generic Confirm Delete Dialog
 // ---------------------------------------------------------------------------
-
-function ConfirmDeleteDialog({
-    open,
-    onOpenChange,
-    title,
-    description,
-    confirmLabel,
-    onConfirm,
-    processing,
-}: {
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
-    title: string;
-    description: string;
-    confirmLabel: string;
-    onConfirm: () => void;
-    processing?: boolean;
-}) {
-    return (
-        <ConfirmationDialog
-            open={open}
-            onOpenChange={onOpenChange}
-            variant="destructive"
-            title={title}
-            description={description}
-            confirmLabel={confirmLabel}
-            onConfirm={onConfirm}
-            processing={processing}
-        />
-    );
-}
 
 // ---------------------------------------------------------------------------
 // Participant form fields (shared between Add and Edit dialogs)
@@ -2532,7 +2490,8 @@ function ParticipantsList({
                 event={event}
                 onClose={() => setEditingParticipation(null)}
             />
-            <ConfirmDeleteDialog
+            <ConfirmationDialog
+                variant="destructive"
                 open={deletingParticipation !== null}
                 onOpenChange={(o) => {
                     if (!o) {
@@ -2802,7 +2761,8 @@ export default function EventsShow({
                 sports={sports}
                 eventVariants={eventVariants}
             />
-            <ConfirmDeleteDialog
+            <ConfirmationDialog
+                variant="destructive"
                 open={deleteEventOpen}
                 onOpenChange={setDeleteEventOpen}
                 title={t('Delete event')}

@@ -37,7 +37,7 @@ import {
 } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from '@/hooks/use-translation';
-import { formatDate, formatDateRange } from '@/lib/dates';
+import { formatDate, formatDateRange, normalizeDateInput } from '@/lib/dates';
 
 const PLAYING_PERIODS = ['PRE_RECRUITMENT', 'POST_RECRUITMENT'] as const;
 
@@ -197,53 +197,6 @@ function medalBadgeClass(medal: string | null): string {
         default:
             return 'border-border bg-muted/40 text-muted-foreground';
     }
-}
-
-function isValidIsoDate(value: string): boolean {
-    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-
-    if (!match) {
-        return false;
-    }
-
-    const [, year, month, day] = match;
-    const yearNumber = Number(year);
-    const monthNumber = Number(month);
-    const dayNumber = Number(day);
-    const date = new Date(yearNumber, monthNumber - 1, dayNumber);
-
-    if (Number.isNaN(date.getTime())) {
-        return false;
-    }
-
-    return (
-        date.getFullYear() === yearNumber &&
-        date.getMonth() === monthNumber - 1 &&
-        date.getDate() === dayNumber
-    );
-}
-
-function normalizeDateInput(value: string): string | null {
-    const trimmed = value.trim();
-
-    if (!trimmed) {
-        return '';
-    }
-
-    if (isValidIsoDate(trimmed)) {
-        return trimmed;
-    }
-
-    const match = /^(\d{2})[/-](\d{2})[/-](\d{4})$/.exec(trimmed);
-
-    if (!match) {
-        return null;
-    }
-
-    const [, day, month, year] = match;
-    const normalized = `${year}-${month}-${day}`;
-
-    return isValidIsoDate(normalized) ? normalized : null;
 }
 
 function PlayingAchievementDialog({

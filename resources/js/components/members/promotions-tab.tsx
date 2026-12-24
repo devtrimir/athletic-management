@@ -53,6 +53,7 @@ import {
 } from '@/components/ui/tooltip';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate, formatDateRange } from '@/lib/dates';
+import { medalEmoji } from '@/lib/medals';
 import { resolveRankLabel as resolveRankLabelShared } from '@/lib/ranks';
 
 type LiveAchievement = {
@@ -271,28 +272,6 @@ function evidenceSelectionKey(evidence: PromotionEvidence): string {
     }
 
     return evidenceKey(evidence.type, evidence.evidence_id);
-}
-
-function medalEmoji(medalType?: string | null): string {
-    if (!medalType) {
-        return '🏅';
-    }
-
-    const upper = medalType.toUpperCase();
-
-    if (upper === 'GOLD') {
-        return '🥇';
-    }
-
-    if (upper === 'SILVER') {
-        return '🥈';
-    }
-
-    if (upper === 'BRONZE') {
-        return '🥉';
-    }
-
-    return '🏅';
 }
 
 function renderMedalBadge(

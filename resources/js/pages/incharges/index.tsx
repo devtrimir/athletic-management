@@ -33,13 +33,9 @@ import {
 } from '@/hooks/use-listing-filters';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
+import type { RankOption } from '@/lib/ranks';
+import { rankLabel } from '@/lib/ranks';
 import { cn } from '@/lib/utils';
-
-type RankOption = {
-    code: string;
-    name: string;
-    short_name: string | null;
-};
 
 type Incharge = {
     id: number;
@@ -75,19 +71,6 @@ type Filters = {
 };
 
 type NamedItem = { id: number; name: string };
-
-function rankLabel(
-    rankCode: string | null | undefined,
-    ranks: RankOption[],
-): string {
-    if (!rankCode) {
-        return '';
-    }
-
-    const rank = ranks.find((option) => option.code === rankCode);
-
-    return rank?.name ?? rankCode;
-}
 
 /** Left offsets (px) of the pinned S.No / PNO / Rank / Name columns. */
 const STICKY_LEFT = { sno: 0, pno: 44, rank: 154, name: 274 };

@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from '@/hooks/use-translation';
+import { fileSizeLabel } from '@/lib/utils';
 
 type Document = {
     name: string | null;
@@ -66,18 +67,6 @@ type Props = {
     years: (string | number)[];
     calendar?: SportsCalendar;
 };
-
-function fileSizeLabel(value: number | null): string | null {
-    if (!value) {
-        return null;
-    }
-
-    if (value < 1024 * 1024) {
-        return `${Math.max(1, Math.round(value / 1024))} KB`;
-    }
-
-    return `${(value / 1024 / 1024).toFixed(1)} MB`;
-}
 
 export function SportsCalendarForm({
     title,

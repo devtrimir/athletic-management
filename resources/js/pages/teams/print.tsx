@@ -1,9 +1,11 @@
 import { Head } from '@inertiajs/react';
 import { useEffect } from 'react';
+import { useOrganisationName } from '@/hooks/use-organisation-name';
 import { useTranslation } from '@/hooks/use-translation';
 import { coachRoleLabel } from '@/lib/coach';
 import { formatDate } from '@/lib/dates';
-import { useOrganisationName } from '@/hooks/use-organisation-name';
+import type { RankOption } from '@/lib/ranks';
+import { rankLabel } from '@/lib/ranks';
 
 type Team = {
     id: number;
@@ -37,12 +39,6 @@ type Team = {
 type Session = {
     id: number;
     name: string;
-};
-
-type RankOption = {
-    code: string;
-    name: string;
-    short_name: string | null;
 };
 
 type TeamMemberRow = {
@@ -145,19 +141,6 @@ function slugifyFileName(value: string): string {
 }
 
 const LETTERHEAD_LOGO_SRC = '/logo.jpg';
-
-function rankLabel(
-    rankCode: string | null | undefined,
-    ranks: RankOption[],
-): string {
-    if (!rankCode) {
-        return '';
-    }
-
-    const rank = ranks.find((option) => option.code === rankCode);
-
-    return rank?.name ?? rankCode;
-}
 
 export default function TeamsPrint({
     team,

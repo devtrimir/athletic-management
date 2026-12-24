@@ -23,6 +23,11 @@ import {
 } from '@/components/ui/select';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
+import {
+    attendanceStatusBadgeClass,
+    performanceScoreBadgeClass,
+    reviewStatusBadgeClass,
+} from '@/lib/external-coaching';
 import { playerCategoryLabel } from '@/lib/player-category';
 
 type Athlete = {
@@ -821,23 +826,6 @@ function athleteStatusBadgeClass(status: string): string {
     }
 }
 
-function attendanceStatusBadgeClass(status: string): string {
-    switch (status) {
-        case 'present':
-            return 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-700/70 dark:bg-emerald-900/20 dark:text-emerald-200';
-        case 'late':
-            return 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700/70 dark:bg-amber-900/20 dark:text-amber-200';
-        case 'absent':
-            return 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-700/70 dark:bg-rose-900/20 dark:text-rose-200';
-        case 'excused':
-            return 'border-sky-300 bg-sky-50 text-sky-900 dark:border-sky-700/70 dark:bg-sky-900/20 dark:text-sky-200';
-        case 'not_marked':
-            return 'border-slate-300 bg-slate-50 text-slate-900 dark:border-slate-700/70 dark:bg-slate-900/20 dark:text-slate-200';
-        default:
-            return 'border-muted bg-muted text-muted-foreground';
-    }
-}
-
 function reviewStatusLabel(status: string, t: (key: string) => string): string {
     const labels: Record<string, string> = {
         pending: t('Under review'),
@@ -849,25 +837,6 @@ function reviewStatusLabel(status: string, t: (key: string) => string): string {
     };
 
     return labels[status] ?? t(status);
-}
-
-function reviewStatusBadgeClass(reviewStatus: string): string {
-    switch (reviewStatus) {
-        case 'pending':
-            return 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700/70 dark:bg-amber-900/20 dark:text-amber-200';
-        case 'accepted':
-            return 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-700/70 dark:bg-emerald-900/20 dark:text-emerald-200';
-        case 'rejected':
-            return 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-700/70 dark:bg-rose-900/20 dark:text-rose-200';
-        case 'corrected':
-            return 'border-sky-300 bg-sky-50 text-sky-900 dark:border-sky-700/70 dark:bg-sky-900/20 dark:text-sky-200';
-        case 'needs_correction':
-            return 'border-blue-300 bg-blue-50 text-blue-900 dark:border-blue-700/70 dark:bg-blue-900/20 dark:text-blue-200';
-        case 'locked':
-            return 'border-slate-300 bg-slate-50 text-slate-900 dark:border-slate-700/70 dark:bg-slate-900/20 dark:text-slate-200';
-        default:
-            return 'border-muted bg-muted text-muted-foreground';
-    }
 }
 
 function geoStatusLabel(status: string, t: (key: string) => string): string {
@@ -916,26 +885,6 @@ function performanceLevelBadgeClass(level: string): string {
         default:
             return 'border-muted bg-muted text-muted-foreground';
     }
-}
-
-function performanceScoreBadgeClass(score: number | null): string {
-    if (score === null) {
-        return 'border-muted bg-muted text-muted-foreground';
-    }
-
-    if (score >= 9) {
-        return 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-700/70 dark:bg-emerald-900/20 dark:text-emerald-200';
-    }
-
-    if (score >= 7) {
-        return 'border-blue-300 bg-blue-50 text-blue-900 dark:border-blue-700/70 dark:bg-blue-900/20 dark:text-blue-200';
-    }
-
-    if (score >= 5) {
-        return 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700/70 dark:bg-amber-900/20 dark:text-amber-200';
-    }
-
-    return 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-700/70 dark:bg-rose-900/20 dark:text-rose-200';
 }
 
 function MonthControls({

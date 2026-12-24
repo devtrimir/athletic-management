@@ -42,7 +42,7 @@ import {
     attendanceModeLabel,
     translateValue,
 } from '@/lib/external-coaching';
-import { cn } from '@/lib/utils';
+import { cn, fileSizeLabel } from '@/lib/utils';
 
 type Option = { id: number; name: string };
 type CoachOption = {
@@ -123,18 +123,6 @@ const DAYS = [
     'saturday',
     'sunday',
 ];
-
-function fileSizeLabel(value: number | null): string | null {
-    if (!value) {
-        return null;
-    }
-
-    if (value < 1024 * 1024) {
-        return `${Math.max(1, Math.round(value / 1024))} KB`;
-    }
-
-    return `${(value / 1024 / 1024).toFixed(1)} MB`;
-}
 
 function fieldError(
     errors: Partial<Record<keyof AssignmentFormData | string, string>>,
