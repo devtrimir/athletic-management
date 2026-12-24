@@ -249,7 +249,7 @@ See [phases/P02-members.md](phases/P02-members.md) for the full breakdown.
 
 ## Phase 5M — Participation & Member Media
 
-> Parallel sprint with P2B. Polymorphic `media_files` table attaches photos to `Participation` and `Achievement`. All member media traces back to a participation or achievement — no free-floating galleries. Storage paths are deterministically structured: `org_{id}/tournaments/{tid}/events/{eid}/members/{mid}/` so every file is unique by player × event × tournament.
+> Parallel sprint with P2B. Polymorphic `media_files` table attaches photos to `Participation` and `Achievement`. Photos belong to a participation, or directly to a member with a required tag (P5M-T06). Files are private: `members/{member_code}/{uuid}.{ext}` on the `local` disk, shown and downloaded only through `MediaFileController`, which logs every download.
 
 ### PR 1 — Schema + Model `feat/p5m-t01-schema`
 - [ ] **P5M-T01** Migration `media_files` (org-scoped, polymorphic `mediable_type/id`, `disk`, `path` unique, `original_name`, `mime_type`, `size_bytes`, `caption_hi`, `uploaded_by` FK) + `MediaFile` model + `HasMedia` trait (added to `Participation` and `Achievement`) + `MediaFileFactory` + RBAC permissions `media:upload` + `media:delete` in `config/rbac.php` (assigned to `admin` + `data_entry`)
@@ -262,6 +262,9 @@ See [phases/P02-members.md](phases/P02-members.md) for the full breakdown.
 
 ### PR 4 — Frontend: Member Media tab `feat/p5m-t04-member-media-tab`
 - [ ] **P5M-T04** New **"मीडिया"** tab in `Members/Show.tsx` — lazy-loaded via `useHttp`; accordion grouped by tournament → event; thumbnail grid per event; lightbox on click; download + delete actions; animated skeleton empty-state while loading — all strings via `t()`
+
+### Member media library `feat/member-media-library`
+- [~] **P5M-T06** Upload photos straight to a member with a required tag; private storage for all member photos; select and download several photos as a ZIP; uploads, downloads and deletions in the member change log; gallery modal. After deploying, run `php artisan media:move-to-private` once (try `--dry-run` first) to move older photos off the public disk
 
 ---
 
