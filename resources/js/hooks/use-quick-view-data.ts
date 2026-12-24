@@ -12,14 +12,29 @@ export function useQuickViewData<T>(url: string | null, open: boolean) {
             return;
         }
 
+        // Another record may be opened before this one answers.
+        let isCurrent = true;
+
         startTransition(() => {
             setData(null);
             setError(false);
         });
-        get(url, {
-            onSuccess: (response) => setData(response as unknown as T),
-            onError: () => setError(true),
-        });
+        get(url)
+            .then((response) => {
+                if (isCurrent) {
+                    setData(response);
+                }
+            })
+            .catch(() => {
+                // Every failure lands here; onError covers validation errors only.
+                if (isCurrent) {
+                    setError(true);
+                }
+            });
+
+        return () => {
+            isCurrent = false;
+        };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [open, url]);
 

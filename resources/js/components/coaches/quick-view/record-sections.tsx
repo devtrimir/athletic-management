@@ -32,8 +32,8 @@ export function SportsSection({ data }: { data: CoachPreview }) {
             sport.name,
             sport.is_primary ? t('Yes') : t('No'),
             sport.level,
-            sport.effective_from,
-            sport.effective_to,
+            formatDate(sport.effective_from),
+            formatDate(sport.effective_to),
         ],
     }));
 
@@ -59,7 +59,7 @@ export function SpecialAchievementsSection({ data }: { data: CoachPreview }) {
         cells: [
             achievement.title,
             achievement.achievement_type,
-            achievement.awarded_on,
+            formatDate(achievement.awarded_on),
             achievement.issuing_authority,
             achievement.place,
         ],
@@ -89,8 +89,8 @@ export function AssignmentHistorySection({ data }: { data: CoachPreview }) {
             assignment.team_name,
             assignment.session_name,
             assignment.is_current ? t('Yes') : t('No'),
-            assignment.assigned_at,
-            assignment.removed_at,
+            formatDate(assignment.assigned_at),
+            formatDate(assignment.removed_at),
             assignment.notes,
         ],
     }));

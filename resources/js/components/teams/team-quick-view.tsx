@@ -1,7 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { useHttp } from '@inertiajs/react';
 import { CalendarDays, ExternalLink, Printer } from 'lucide-react';
-import { startTransition, useEffect, useState } from 'react';
 import TeamPreviewController from '@/actions/App/Http/Controllers/Api/V1/TeamPreviewController';
 import TeamController from '@/actions/App/Http/Controllers/TeamController';
 import { index as exportTeamsUrl } from '@/actions/App/Http/Controllers/TeamExportController';
@@ -10,6 +8,7 @@ import {
     SerialHead,
 } from '@/components/data-table/table-primitives';
 import { InfoRow } from '@/components/shared/info-row';
+import { QuickViewHeaderPlaceholder } from '@/components/shared/quick-view-sheet';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -27,6 +26,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { useQuickViewData } from '@/hooks/use-quick-view-data';
 import { useTranslation } from '@/hooks/use-translation';
 import { printInNewWindow } from '@/lib/print-window';
 import { resolveRankLabel } from '@/lib/ranks';
@@ -151,8 +151,14 @@ export function TeamQuickView({
 }) {
     const { t } = useTranslation();
     const { locale } = usePage().props as { locale: string };
-    const [data, setData] = useState<TeamPreview | null>(null);
-    const [error, setError] = useState(false);
+    const { data, error, loading } = useQuickViewData<TeamPreview>(
+        teamId !== null
+            ? TeamPreviewController.url(teamId, {
+                  query: sessionId ? { 'filter[session_id]': sessionId } : {},
+              })
+            : null,
+        open,
+    );
 
     function memberNameWithRank(member: TeamMemberRow): string {
         const rankLabel = member.rank
@@ -163,34 +169,8 @@ export function TeamQuickView({
             ? `${rankLabel} ${member.full_name ?? ''}`
             : (member.full_name ?? '');
     }
-    const { get, processing } = useHttp<Record<string, never>, TeamPreview>({});
     const selectedSessionName = sessionName ?? data?.session?.name ?? null;
     const hasHistoricalSession = historical;
-
-    useEffect(() => {
-        if (!open || teamId === null) {
-            return;
-        }
-
-        startTransition(() => {
-            setData(null);
-            setError(false);
-        });
-        get(
-            TeamPreviewController.url(teamId, {
-                query: sessionId
-                    ? {
-                          'filter[session_id]': sessionId,
-                      }
-                    : undefined,
-            }),
-            {
-                onSuccess: (res) => setData(res as unknown as TeamPreview),
-                onError: () => setError(true),
-            },
-        );
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [open, teamId, sessionId]);
 
     const handlePrint = () => {
         if (!data) {
@@ -223,14 +203,8 @@ export function TeamQuickView({
                 className="flex w-full flex-col sm:max-w-2xl"
             >
                 <SheetHeader className="border-b pb-4">
-                    {processing || !data ? (
-                        <div className="space-y-2">
-                            <SheetTitle className="sr-only">
-                                {t('Loading…')}
-                            </SheetTitle>
-                            <Skeleton className="h-6 w-48" />
-                            <Skeleton className="h-4 w-32" />
-                        </div>
+                    {loading || !data ? (
+                        <QuickViewHeaderPlaceholder error={error} />
                     ) : (
                         <>
                             <SheetTitle className="text-lg">
@@ -277,7 +251,7 @@ export function TeamQuickView({
                 </SheetHeader>
 
                 <div className="flex-1 overflow-y-auto px-1">
-                    {processing && (
+                    {loading && (
                         <div className="space-y-3 py-4">
                             {[1, 2, 3, 4, 5].map((i) => (
                                 <Skeleton key={i} className="h-4 w-full" />
