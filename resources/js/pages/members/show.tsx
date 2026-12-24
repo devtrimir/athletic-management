@@ -5,65 +5,30 @@ import {
     setLayoutProps,
     usePage,
 } from '@inertiajs/react';
-import { RotateCcw } from 'lucide-react';
-import { useMemo } from 'react';
-import type { ComponentProps } from 'react';
-import { index as membersIndex } from '@/actions/App/Http/Controllers/MemberController';
 import { AliasInlineForm } from '@/components/members/alias-inline-form';
 import { MemberMediaTab } from '@/components/members/member-media-tab';
 import { MemberPerformanceTab } from '@/components/members/member-performance-tab';
-import type { MemberPerformanceData } from '@/components/members/member-performance-tab';
 import { MemberTeamsTab } from '@/components/members/member-teams-tab';
-import type { MemberTeamRow } from '@/components/members/member-teams-tab';
 import { AchievementsTab } from '@/components/members/show/achievements/achievements-tab';
-import type {
-    AchievementsData,
-    ParticipationGroup,
-    PromotionRow,
-} from '@/components/members/show/achievements/types';
+import { ArchivedMemberNotice } from '@/components/members/show/archived-member-notice';
+import {
+    memberStatusScope,
+    membersBackLink,
+} from '@/components/members/show/back-link';
 import { ExternalCoachingTab } from '@/components/members/show/external-coaching-tab';
 import { MemberIdentityCard } from '@/components/members/show/member-identity-card';
 import { MemberProfileHeader } from '@/components/members/show/member-profile-header';
 import { MemberTabList } from '@/components/members/show/member-tab-list';
 import { OverviewTab } from '@/components/members/show/overview-tab';
+import type { MemberShowProps } from '@/components/members/show/page-props';
 import { PromotionsTab } from '@/components/members/show/promotions/promotions-tab';
-import type { QuickAddOptions } from '@/components/members/show/quick-add/types';
 import { StatusHistoryTab } from '@/components/members/show/status-history-tab';
 import { MEMBER_SHOW_TABS } from '@/components/members/show/tab-links';
-import type { MemberShowTab } from '@/components/members/show/tab-links';
-import type {
-    Alias,
-    ExternalCoachingData,
-    LinkedCoach,
-    Member,
-    StatusEntry,
-} from '@/components/members/show/types';
 import { SpecialAchievementsTab } from '@/components/members/special-achievements-tab';
 import { ChangeLog } from '@/components/shared/change-log';
-import type { AuditEntry } from '@/components/shared/change-log';
-import type { SpecialAchievementsData } from '@/components/shared/special-achievements/types';
 import { TabSkeleton } from '@/components/shared/tab-skeleton';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { useTranslation } from '@/hooks/use-translation';
-import type { RankOption } from '@/lib/ranks';
-
-type Props = {
-    member: Member;
-    linkedCoach?: LinkedCoach | null;
-    activeTab?: MemberShowTab;
-    statusHistory?: StatusEntry[];
-    aliases?: Alias[];
-    memberTeams?: MemberTeamRow[];
-    participations?: ParticipationGroup[];
-    achievementsData?: AchievementsData;
-    promotions?: PromotionRow[];
-    specialAchievements?: SpecialAchievementsData;
-    performance?: MemberPerformanceData;
-    externalCoaching?: ExternalCoachingData;
-    auditLog?: AuditEntry[];
-    media?: ComponentProps<typeof MemberMediaTab>['initialData'];
-    ranks?: RankOption[];
-} & Partial<QuickAddOptions>;
 
 export default function MembersShow({
     member,
@@ -88,7 +53,7 @@ export default function MembersShow({
     events = [],
     eventTeams,
     ranks = [],
-}: Props) {
+}: MemberShowProps) {
     const { t } = useTranslation();
     const page = usePage();
     const permissions = page.props.auth.permissions;
@@ -96,46 +61,10 @@ export default function MembersShow({
         ? activeTabProp
         : 'overview';
     const isArchived = Boolean(member.deleted_at);
-    const fromScope = useMemo(() => {
-        const query = page.url.split('?')[1]?.split('#')[0] ?? '';
-        const params = new URLSearchParams(query);
+    const statusScope = memberStatusScope(page.url, isArchived);
+    const backLink = membersBackLink(statusScope, isArchived, t);
 
-        return (
-            params.get('status_scope') ||
-            params.get('filter[status_scope]') ||
-            params.get('from') ||
-            (isArchived ? 'archived' : null)
-        );
-    }, [page.url, isArchived]);
-
-    const backUrl = useMemo(() => {
-        if (fromScope === 'archived' || isArchived) {
-            return membersIndex.url({
-                query: { 'filter[status_scope]': 'archived' },
-            });
-        }
-
-        if (fromScope === 'inactive') {
-            return membersIndex.url({
-                query: { 'filter[status_scope]': 'inactive' },
-            });
-        }
-
-        return membersIndex.url();
-    }, [fromScope, isArchived]);
-
-    setLayoutProps({
-        breadcrumbs: [
-            {
-                title:
-                    isArchived || fromScope === 'archived'
-                        ? t('Archived members')
-                        : t('Members'),
-                href: backUrl,
-            },
-            { title: member.full_name },
-        ],
-    });
+    setLayoutProps({ breadcrumbs: [backLink, { title: member.full_name }] });
 
     return (
         <>
@@ -146,7 +75,7 @@ export default function MembersShow({
                     member={member}
                     linkedCoach={linkedCoach}
                     ranks={ranks}
-                    backUrl={backUrl}
+                    backUrl={backLink.href}
                     canDeleteMember={permissions.includes('members.delete')}
                     canRestoreMember={[
                         'members.restore',
@@ -157,24 +86,10 @@ export default function MembersShow({
 
                 <MemberIdentityCard member={member} linkedCoach={linkedCoach} />
 
-                {member.deleted_at && (
-                    <div className="flex items-center gap-2.5 rounded-lg border border-amber-300 bg-amber-50/90 p-3.5 text-sm text-amber-950 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200">
-                        <RotateCcw className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
-                        <div>
-                            <span className="font-semibold">
-                                {t('Archived Member Record')}:
-                            </span>{' '}
-                            <span>
-                                {t(
-                                    'This member is archived (deleted) and has been decoupled from active rosters.',
-                                )}
-                            </span>
-                        </div>
-                    </div>
-                )}
+                {member.deleted_at && <ArchivedMemberNotice />}
 
                 <Tabs value={activeTab}>
-                    <MemberTabList member={member} statusScope={fromScope} />
+                    <MemberTabList member={member} statusScope={statusScope} />
 
                     <TabsContent value="overview">
                         <OverviewTab member={member} ranks={ranks} />

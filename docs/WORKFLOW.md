@@ -107,7 +107,8 @@ CI must be **fully green** for merge.
 
 No file in `resources/js` may be longer than **350 lines**. ESLint enforces this (`max-lines`). Files that were already longer are listed in `filesStillToSplit` in `eslint.config.js`: remove a file from the list once it is split, and never add one. Generated files and `components/ui` are not checked.
 
-- A page file holds only props, layout and tab switching.
+- A page file holds only the page component: layout and tab switching. Props types, constants, options and form state live in `components/<area>/<page>/`, not in the page.
+- Pages with the same form share it: one form component and one hook, as in `components/members/form/`.
 - Tabs, dialogs and tables get one file each in `components/<area>/<page>/`.
 - State and submit logic goes in a hook beside the component that uses it.
 - Types and helpers go in `types.ts` and `helpers.ts` in the same folder, or in `lib/` when several areas use them.
