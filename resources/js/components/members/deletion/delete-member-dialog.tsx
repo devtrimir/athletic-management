@@ -40,7 +40,10 @@ export function DeleteMemberDialog(props: DeletionDialogProps) {
         confirmFieldName,
     } = useDeletionDialog(props);
     const [isDeleting, setIsDeleting] = useState(false);
-    const isConfirmValid = !impact?.has_connections || confirmMatches;
+    // Never delete on a failed check: the member may have connected records.
+    const impactLoaded = impact !== null && fetchError === null;
+    const isConfirmValid =
+        impactLoaded && (!impact.has_connections || confirmMatches);
 
     const handleDelete = () => {
         if (!isConfirmValid || isDeleting) {
