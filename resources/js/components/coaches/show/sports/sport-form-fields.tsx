@@ -48,7 +48,10 @@ export function SportFormFields({
                     searchPlaceholder={t('Search sports…')}
                 />
             </FormField>
-            <FormField label={t('Tier / level')}>
+            <FormField
+                label={t('Tier / level')}
+                error={errors.level_master_id ?? errors.level}
+            >
                 <Combobox
                     value={data.level_master_id}
                     onValueChange={changeTier}
@@ -57,7 +60,10 @@ export function SportFormFields({
                     searchPlaceholder={t('Search tiers…')}
                 />
             </FormField>
-            <FormField label={t('Sport event / discipline')}>
+            <FormField
+                label={t('Sport event / discipline')}
+                error={errors.sport_event}
+            >
                 <Input
                     value={data.sport_event}
                     onChange={(event) =>
@@ -67,20 +73,20 @@ export function SportFormFields({
                 />
             </FormField>
             <div className="grid gap-2 sm:grid-cols-2">
-                <FormField label={t('From')}>
+                <FormField label={t('From')} error={errors.effective_from}>
                     <DatePicker
                         value={data.effective_from}
                         onChange={(value) => setData('effective_from', value)}
                     />
                 </FormField>
-                <FormField label={t('To')}>
+                <FormField label={t('To')} error={errors.effective_to}>
                     <DatePicker
                         value={data.effective_to}
                         onChange={(value) => setData('effective_to', value)}
                     />
                 </FormField>
             </div>
-            <FormField label={t('Notes')}>
+            <FormField label={t('Notes')} error={errors.notes}>
                 <Input
                     value={data.notes}
                     onChange={(event) => setData('notes', event.target.value)}

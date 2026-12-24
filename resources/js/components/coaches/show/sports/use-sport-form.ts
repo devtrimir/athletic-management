@@ -1,6 +1,9 @@
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
-import { store } from '@/actions/App/Http/Controllers/CoachSportController';
+import {
+    store,
+    update,
+} from '@/actions/App/Http/Controllers/CoachSportController';
 import type { CoachSport } from './types';
 
 /** Values of the add or edit form. Without a sport the form starts empty. */
@@ -38,10 +41,20 @@ export function useSportForm({
             effective_to: data.effective_to || null,
             notes: data.notes || null,
         }));
-        form.post(store.url(coachId), {
-            preserveScroll: true,
-            onSuccess: onSaved,
-        });
+
+        const options = { preserveScroll: true, onSuccess: onSaved };
+
+        if (sport?.coach_sport_id) {
+            form.patch(
+                update.url({
+                    coach: coachId,
+                    coachSport: sport.coach_sport_id,
+                }),
+                options,
+            );
+        } else {
+            form.post(store.url(coachId), options);
+        }
     }
 
     return { form, submit };
