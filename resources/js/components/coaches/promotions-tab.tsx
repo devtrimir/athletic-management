@@ -303,6 +303,9 @@ function InlineRankDialog({
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
+        // React passes this event on to the promotion form around the dialog,
+        // which would save the promotion too.
+        e.stopPropagation();
         setSaving(true);
         setErrors({});
 
