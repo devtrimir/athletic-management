@@ -32,7 +32,7 @@ export function MediaItems({
 
     return (
         <div
-            className={`grid gap-3 ${large ? 'grid-cols-2' : 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6'}`}
+            className={`grid gap-2 ${large ? 'grid-cols-[repeat(auto-fill,minmax(16rem,1fr))]' : 'grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))]'}`}
         >
             {files.map((file) => (
                 <MediaGridItem
