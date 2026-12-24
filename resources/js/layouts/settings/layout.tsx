@@ -61,6 +61,26 @@ function NavLink({ item, isActive }: { item: NavItem; isActive: boolean }) {
     );
 }
 
+/** One titled group of links, with a line above every group but the first. */
+function NavSection({ title, items }: { title: string; items: NavItem[] }) {
+    const { isCurrentOrParentUrl } = useCurrentUrl();
+
+    return (
+        <div className="flex flex-col gap-0.5 not-first:mt-3 not-first:border-t not-first:border-foreground/15 not-first:pt-3">
+            <p className="px-2 pb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                {title}
+            </p>
+            {items.map((item) => (
+                <NavLink
+                    key={toUrl(item.href)}
+                    item={item}
+                    isActive={isCurrentOrParentUrl(item.href)}
+                />
+            ))}
+        </div>
+    );
+}
+
 /** Leaves Settings for the page the user came from, however many Settings tabs they opened since. */
 function leaveSettings() {
     router.visit(
@@ -69,7 +89,6 @@ function leaveSettings() {
 }
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
-    const { isCurrentOrParentUrl } = useCurrentUrl();
     const { t } = useTranslation();
     const { auth } = usePage().props as { auth: Auth };
     const permissions = new Set(auth.permissions);
@@ -142,47 +161,21 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                         className="flex flex-col gap-0.5 lg:min-h-0 lg:overflow-y-auto"
                         aria-label={t('Settings')}
                     >
-                        <p className="px-2 pb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                            {t('Account')}
-                        </p>
-                        {accountNavItems.map((item) => (
-                            <NavLink
-                                key={toUrl(item.href)}
-                                item={item}
-                                isActive={isCurrentOrParentUrl(item.href)}
-                            />
-                        ))}
+                        <NavSection
+                            title={t('Account')}
+                            items={accountNavItems}
+                        />
                         {canManageReferenceData && (
-                            <>
-                                <p className="mt-4 px-2 pb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                                    {t('Reference Data')}
-                                </p>
-                                {referenceDataNavItems.map((item) => (
-                                    <NavLink
-                                        key={toUrl(item.href)}
-                                        item={item}
-                                        isActive={isCurrentOrParentUrl(
-                                            item.href,
-                                        )}
-                                    />
-                                ))}
-                            </>
+                            <NavSection
+                                title={t('Reference Data')}
+                                items={referenceDataNavItems}
+                            />
                         )}
                         {canManageUsers && (
-                            <>
-                                <p className="mt-4 px-2 pb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                                    {t('Administration')}
-                                </p>
-                                {adminNavItems.map((item) => (
-                                    <NavLink
-                                        key={toUrl(item.href)}
-                                        item={item}
-                                        isActive={isCurrentOrParentUrl(
-                                            item.href,
-                                        )}
-                                    />
-                                ))}
-                            </>
+                            <NavSection
+                                title={t('Administration')}
+                                items={adminNavItems}
+                            />
                         )}
                     </nav>
                 </aside>

@@ -118,7 +118,7 @@ export function AppSidebar() {
             </SidebarHeader>
             <SidebarRail />
 
-            <SidebarContent className="[scrollbar-width:none] group-data-[collapsible=icon]:overflow-x-hidden group-data-[collapsible=icon]:overflow-y-auto">
+            <SidebarContent className="[scrollbar-width:none] group-data-[collapsible=icon]:overflow-x-hidden group-data-[collapsible=icon]:overflow-y-auto [&>[data-slot=sidebar-group]+[data-slot=sidebar-group]]:border-t [&>[data-slot=sidebar-group]+[data-slot=sidebar-group]]:border-sidebar-foreground/20 [&>[data-slot=sidebar-group]+[data-slot=sidebar-group]]:pt-2">
                 <NavMain items={mainNavItems} groupLabel={t('Main')} />
                 <NavExternalCoaching />
                 <NavReports />
