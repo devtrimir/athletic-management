@@ -1,12 +1,12 @@
 import { Deferred } from '@inertiajs/react';
 import { useState } from 'react';
 import { StatusChangeModal } from '@/components/members/status-change-modal';
+import { TabSkeleton } from '@/components/shared/tab-skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import { statusLabel } from './helpers';
-import { TabSkeleton } from './tab-skeleton';
 import type { Member, StatusEntry } from './types';
 
 export function StatusHistoryTab({

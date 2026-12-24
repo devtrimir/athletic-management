@@ -5,6 +5,7 @@ import { CoachPicker } from '@/components/coach-picker';
 import type { CoachOption } from '@/components/coach-picker';
 import { DatePicker } from '@/components/date-picker';
 import InputError from '@/components/input-error';
+import { COACH_ROLES } from '@/components/teams/team-roles';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -33,8 +34,6 @@ interface Props {
     onOpenChange: (open: boolean) => void;
     team: Team;
 }
-
-const COACH_ROLES = ['HEAD', 'ASSISTANT'] as const;
 
 export function AddCoachDialog({ open, onOpenChange, team }: Props) {
     const { t } = useTranslation();

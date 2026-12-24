@@ -90,7 +90,6 @@ const filesStillToSplit = [
     'resources/js/pages/sports-calendars/index.tsx',
     'resources/js/pages/teams/index.tsx',
     'resources/js/pages/teams/print.tsx',
-    'resources/js/pages/teams/show.tsx',
     'resources/js/pages/tournaments/edit.tsx',
     'resources/js/pages/tournaments/index.tsx',
     'resources/js/pages/tournaments/show.tsx',
@@ -168,7 +167,11 @@ export default [
             '@stylistic': stylistic,
         },
         rules: {
-            '@stylistic/brace-style': ['error', '1tbs', { allowSingleLine: false }],
+            '@stylistic/brace-style': [
+                'error',
+                '1tbs',
+                { allowSingleLine: false },
+            ],
             '@stylistic/padding-line-between-statements': [
                 'error',
                 ...paddingAroundControl,
@@ -196,7 +199,11 @@ export default [
         },
         rules: {
             curly: ['error', 'all'],
-            '@stylistic/brace-style': ['error', '1tbs', { allowSingleLine: false }],
+            '@stylistic/brace-style': [
+                'error',
+                '1tbs',
+                { allowSingleLine: false },
+            ],
         },
     },
     {

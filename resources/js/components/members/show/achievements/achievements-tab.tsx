@@ -1,10 +1,10 @@
 import { usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { TabSkeleton } from '@/components/shared/tab-skeleton';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import { QuickAddAchievementDialog } from '../quick-add/quick-add-achievement-dialog';
 import type { QuickAddOptions } from '../quick-add/types';
-import { TabSkeleton } from '../tab-skeleton';
 import type { Member } from '../types';
 import { MedalBadge } from './achievement-badges';
 import { AchievementFiltersDialog } from './achievement-filters-dialog';
