@@ -111,6 +111,7 @@ No file in `resources/js` may be longer than **350 lines**. ESLint enforces this
 - Pages with the same form share it: one form component and one hook, as in `components/members/form/`.
 - Tabs, dialogs and tables get one file each in `components/<area>/<page>/`.
 - State and submit logic goes in a hook beside the component that uses it.
+- Columns of a TanStack table go in a hook (`useMemberColumns`), not a plain function: the React Compiler only keeps cell functions stable inside hooks and components, and a new cell function remounts its cells and closes open row dialogs.
 - Types and helpers go in `types.ts` and `helpers.ts` in the same folder, or in `lib/` when several areas use them.
 
 ## 5. Dependency management

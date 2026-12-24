@@ -8,7 +8,7 @@ import {
     stickyRightBodyCellClass,
     stickyRightHeadCellClass,
 } from '@/components/data-table/table-primitives';
-import type { Member } from '@/components/members/member-listing-types';
+import type { Member } from '@/components/members/list/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import {
