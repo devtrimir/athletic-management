@@ -24,8 +24,8 @@ import {
     listingTableClass,
 } from '@/components/data-table/table-primitives';
 import type { MemberOption } from '@/components/member-picker';
-import { MemberPerformanceTab } from '@/components/members/member-performance-tab';
-import type { MemberPerformanceData } from '@/components/members/member-performance-tab';
+import { MemberPerformanceTab } from '@/components/members/performance/member-performance-tab';
+import type { MemberPerformanceData } from '@/components/members/performance/types';
 import { MembersMultiSelect } from '@/components/members-multi-select';
 import type { MultiSelectOption } from '@/components/option-multi-select';
 import { PointsUpdatesListener } from '@/components/points/points-updates-listener';

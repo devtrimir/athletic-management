@@ -41,7 +41,6 @@ const filesStillToSplit = [
     'resources/js/components/members/delete-member-dialog.tsx',
     'resources/js/components/members/member-import-dialog.tsx',
     'resources/js/components/members/member-media-tab.tsx',
-    'resources/js/components/members/member-performance-tab.tsx',
     'resources/js/components/members/member-quick-view.tsx',
     'resources/js/components/members/participation-media-sheet.tsx',
     'resources/js/components/shared/change-log.tsx',
