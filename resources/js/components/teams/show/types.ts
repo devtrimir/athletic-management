@@ -87,6 +87,9 @@ export type CoachAssignmentRow = {
 
 export type Counts = { players_count: number; coaches_count: number };
 
+/** The part of a team that the roster dialogs need. */
+export type RosterTeam = Pick<Team, 'id' | 'sport'>;
+
 export type Session = {
     id: number;
     name: string;

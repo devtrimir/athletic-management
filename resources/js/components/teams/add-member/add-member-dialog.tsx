@@ -1,7 +1,11 @@
 import { UserPlus } from 'lucide-react';
 import InputError from '@/components/input-error';
 import type { MemberOption } from '@/components/member-picker';
-import type { Session, SportOption } from '@/components/teams/show/types';
+import type {
+    RosterTeam,
+    Session,
+    SportOption,
+} from '@/components/teams/show/types';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -11,7 +15,6 @@ import {
 } from '@/components/ui/dialog';
 import { useTranslation } from '@/hooks/use-translation';
 import { AthleteFilters } from './athlete-filters';
-import type { RosterTeam } from './availability';
 import { AvailableAthletes } from './available-athletes';
 import { ManualSearch } from './manual-search';
 import { MembershipFields } from './membership-fields';

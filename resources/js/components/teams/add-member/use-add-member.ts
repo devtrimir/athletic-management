@@ -5,12 +5,14 @@ import {
     store,
 } from '@/actions/App/Http/Controllers/TeamMemberController';
 import type { MemberOption } from '@/components/member-picker';
+import type { RosterTeam } from '@/components/teams/show/types';
+import { useMemberSelection } from '@/components/teams/use-member-selection';
 import {
     availableQuery,
     initialFilters,
     manualSearchQuery,
 } from './availability';
-import type { AvailabilityFilters, RosterTeam } from './availability';
+import type { AvailabilityFilters } from './availability';
 import { useAvailableAthletes } from './use-available-athletes';
 
 const SEARCH_DELAY_MS = 250;
@@ -26,40 +28,22 @@ export function useAddMember({
     onSaved: (added: MemberOption[]) => void;
 }) {
     const [filters, setFilters] = useState(() => initialFilters(team));
-    const [selected, setSelected] = useState<MemberOption[]>([]);
     const form = useForm({
         member_ids: [] as string[],
         session_id: selectedSessionId ? String(selectedSessionId) : '',
         role: 'PLAYER',
         joined_on: '',
     });
+    const { selected, isSelected, select, add, remove } = useMemberSelection(
+        (memberIds) => form.setData('member_ids', memberIds),
+    );
     const sessionId = form.data.session_id;
     const { athletes, loading } = useAvailableAthletes(
         available.url(team, { query: availableQuery(filters, sessionId) }),
         filters.search ? SEARCH_DELAY_MS : 0,
     );
 
-    const isSelected = (athlete: MemberOption) =>
-        selected.some(({ id }) => id === athlete.id);
     const allSelected = athletes.length > 0 && athletes.every(isSelected);
-
-    function select(next: MemberOption[]) {
-        setSelected(next);
-        form.setData(
-            'member_ids',
-            next.map(({ id }) => String(id)),
-        );
-    }
-
-    function add(athlete: MemberOption) {
-        if (!isSelected(athlete)) {
-            select([...selected, athlete]);
-        }
-    }
-
-    function remove(athlete: MemberOption) {
-        select(selected.filter(({ id }) => id !== athlete.id));
-    }
 
     function toggle(athlete: MemberOption) {
         if (isSelected(athlete)) {

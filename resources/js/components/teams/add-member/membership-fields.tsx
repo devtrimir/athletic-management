@@ -1,14 +1,10 @@
 import { FormField } from '@/components/members/form/form-field';
-import type { Session } from '@/components/teams/show/types';
-import { MEMBER_ROLES } from '@/components/teams/team-roles';
-import { Input } from '@/components/ui/input';
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+    MemberRoleField,
+    SessionField,
+} from '@/components/teams/roster-fields';
+import type { Session } from '@/components/teams/show/types';
+import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/hooks/use-translation';
 import type { AddMember } from './use-add-member';
 
@@ -25,51 +21,19 @@ export function MembershipFields({
 
     return (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <FormField
-                label={t('Session')}
-                htmlFor="dlg-add-member-session"
+            <SessionField
+                id="dlg-add-member-session"
+                value={data.session_id}
+                onChange={(value) => setData('session_id', value)}
                 error={errors.session_id}
-            >
-                <Select
-                    value={data.session_id}
-                    onValueChange={(value) => setData('session_id', value)}
-                >
-                    <SelectTrigger
-                        id="dlg-add-member-session"
-                        className="w-full"
-                    >
-                        <SelectValue placeholder={t('Select session')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {sessions.map(({ id, name }) => (
-                            <SelectItem key={id} value={String(id)}>
-                                {name}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-            </FormField>
-            <FormField
-                label={t('Role')}
-                htmlFor="dlg-add-member-role"
+                sessions={sessions}
+            />
+            <MemberRoleField
+                id="dlg-add-member-role"
+                value={data.role}
+                onChange={(value) => setData('role', value)}
                 error={errors.role}
-            >
-                <Select
-                    value={data.role}
-                    onValueChange={(value) => setData('role', value)}
-                >
-                    <SelectTrigger id="dlg-add-member-role" className="w-full">
-                        <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {MEMBER_ROLES.map((role) => (
-                            <SelectItem key={role} value={role}>
-                                {t(role)}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-            </FormField>
+            />
             <FormField
                 label={t('Joined on')}
                 htmlFor="dlg-add-member-joined"

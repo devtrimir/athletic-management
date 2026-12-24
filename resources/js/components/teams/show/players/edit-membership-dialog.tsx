@@ -1,4 +1,4 @@
-import { MEMBER_ROLES } from '@/components/teams/team-roles';
+import { MemberRoleField } from '@/components/teams/roster-fields';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -9,13 +9,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import { useTranslation } from '@/hooks/use-translation';
 import type { EditMembership } from './use-edit-membership';
 
@@ -34,27 +27,11 @@ export function EditMembershipDialog({
                     <DialogTitle>{t('Edit membership')}</DialogTitle>
                 </DialogHeader>
                 <form onSubmit={submit} className="space-y-4">
-                    <div className="grid gap-2">
-                        <Label htmlFor="edit-member-role">{t('Role')}</Label>
-                        <Select
-                            value={data.role}
-                            onValueChange={(role) => setData({ ...data, role })}
-                        >
-                            <SelectTrigger
-                                id="edit-member-role"
-                                className="w-full"
-                            >
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {MEMBER_ROLES.map((role) => (
-                                    <SelectItem key={role} value={role}>
-                                        {t(role)}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
+                    <MemberRoleField
+                        id="edit-member-role"
+                        value={data.role}
+                        onChange={(role) => setData({ ...data, role })}
+                    />
                     <div className="grid grid-cols-2 gap-3">
                         <div className="grid gap-2">
                             <Label htmlFor="edit-member-joined">

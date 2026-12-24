@@ -1,4 +1,4 @@
-import type { Team } from '@/components/teams/show/types';
+import type { RosterTeam } from '@/components/teams/show/types';
 
 /** An empty value means the filter is off. */
 export type AvailabilityFilters = {
@@ -7,8 +7,6 @@ export type AvailabilityFilters = {
     level: string;
     search: string;
 };
-
-export type RosterTeam = Pick<Team, 'id' | 'sport'>;
 
 /** Starts on the team's own sport. */
 export function initialFilters(team: RosterTeam): AvailabilityFilters {
