@@ -23,11 +23,16 @@ export function useParticipationMedia(participationId: number, open: boolean) {
             headers: { Accept: 'application/json' },
             credentials: 'same-origin',
         })
-            .then((response) => response.json())
-            .then((json: { data: MediaFile[] }) => {
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error('Photos could not be loaded.');
+                }
+
+                return response.json();
+            })
+            .then((files: MediaFile[]) => {
                 if (!cancelled) {
-                    // FIXME: the server sends a plain array, so saved photos never show.
-                    setMedia(json.data ?? []);
+                    setMedia(files);
                     setLightboxIndex(null);
                 }
             })
@@ -46,17 +51,11 @@ export function useParticipationMedia(participationId: number, open: boolean) {
         setDeletingId(fileId);
 
         try {
-            const response = await fetch(
-                destroy.url({
-                    participation: participationId,
-                    mediaFile: fileId,
-                }),
-                {
-                    method: 'DELETE',
-                    headers: { 'X-CSRF-TOKEN': getCsrfToken() },
-                    credentials: 'same-origin',
-                },
-            );
+            const response = await fetch(destroy.url(fileId), {
+                method: 'DELETE',
+                headers: { 'X-CSRF-TOKEN': getCsrfToken() },
+                credentials: 'same-origin',
+            });
 
             if (response.ok) {
                 setMedia((previous) =>
@@ -70,8 +69,8 @@ export function useParticipationMedia(participationId: number, open: boolean) {
 
     return {
         media,
-        addFile: (file: MediaFile): void =>
-            setMedia((previous) => [file, ...(previous ?? [])]),
+        addFiles: (files: MediaFile[]): void =>
+            setMedia((previous) => [...files, ...(previous ?? [])]),
         deletingId,
         deleteFile,
         lightboxIndex,

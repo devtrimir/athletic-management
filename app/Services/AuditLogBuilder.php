@@ -36,6 +36,7 @@ use App\Models\Tournament;
 use App\Models\Unit;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 class AuditLogBuilder
@@ -120,6 +121,8 @@ class AuditLogBuilder
             }
         }
 
+        $logs = $logs->merge($this->memberPhotoLogs($member, $participationIds));
+
         $allLogs = $logs->unique('id')->sortByDesc('at')->values();
 
         // ─── Label maps ───────────────────────────────────────────────────
@@ -197,6 +200,7 @@ class AuditLogBuilder
             'MemberSpecialAchievement' => 'Special achievement',
             'MemberPromotion' => 'Promotion',
             'PromotionEvidence' => 'Promotion evidence',
+            'MediaFile' => 'Photo',
         ];
 
         $fieldLabelMap = [
@@ -290,6 +294,12 @@ class AuditLogBuilder
                 'member_id' => 'Member',
                 'sport_id' => 'Sport',
             ],
+            'MediaFile' => [
+                'original_name' => 'File name',
+                'tag' => 'Tag',
+                'caption' => 'Caption',
+                'mediable_id' => 'Event',
+            ],
         ];
 
         $hiddenFields = [
@@ -303,6 +313,7 @@ class AuditLogBuilder
             'MemberPromotion' => ['id', 'organization_id', 'member_id', 'recorded_by'],
             'PromotionEvidence' => ['id', 'organization_id', 'member_promotion_id'],
             'MemberSport' => ['id', 'member_id'],
+            'MediaFile' => ['id', 'organization_id', 'mediable_type', 'disk', 'path', 'mime_type', 'size_bytes', 'uploaded_by'],
         ];
 
         $resolve = function (string $entity, string $field, mixed $value, array $diff = []) use (
@@ -322,6 +333,9 @@ class AuditLogBuilder
                 $entity === 'Member' && $field === 'posting_district_id' => $districtMap->get((int) $value) ?? (string) $value,
                 $entity === 'MemberSport' && $field === 'sport_id' => $sportMap->get((int) $value) ?? (string) $value,
                 $entity === 'Member' && $field === 'photo_path' => '✓',
+                $entity === 'MediaFile' && $field === 'mediable_id' => ($diff['mediable_type'] ?? null) === Participation::class
+                    ? $participationLabelMap->get((int) $value)
+                    : null,
                 $field === 'team_id' => $teamMap->get((int) $value) ?? (string) $value,
                 $field === 'session_id' => $sessionMap->get((int) $value) ?? (string) $value,
                 $field === 'recorded_by' => $userMap->get((int) $value) ?? (string) $value,
@@ -338,6 +352,26 @@ class AuditLogBuilder
         };
 
         return $this->mapLogs($allLogs, $subjectMap, $fieldLabelMap, $hiddenFields, $resolve, $userMap);
+    }
+
+    /**
+     * Uploads, downloads and deletions of the member's photos.
+     *
+     * @param  Collection<int, int>  $participationIds
+     * @return Collection<int, AuditLog>
+     */
+    private function memberPhotoLogs(Member $member, Collection $participationIds): Collection
+    {
+        return AuditLog::where('entity', 'MediaFile')
+            ->where('organization_id', $member->organization_id)
+            ->where(fn (Builder $query) => $query
+                ->where(fn (Builder $direct) => $direct
+                    ->where('diff->mediable_type', Member::class)
+                    ->where('diff->mediable_id', $member->id))
+                ->orWhere(fn (Builder $participations) => $participations
+                    ->where('diff->mediable_type', Participation::class)
+                    ->whereIn('diff->mediable_id', $participationIds)))
+            ->get();
     }
 
     /**
@@ -960,6 +994,11 @@ class AuditLogBuilder
                         continue;
                     }
                     $resolved = $resolve($entity, $field, $value, $diff);
+
+                    if ($resolved === null) {
+                        continue;
+                    }
+
                     $changes[] = [
                         'field' => $labels[$field] ?? $field,
                         'old' => $isDeleted ? $resolved : null,

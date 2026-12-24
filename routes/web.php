@@ -41,6 +41,7 @@ use App\Http\Controllers\MemberAliasController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\MemberExportController;
 use App\Http\Controllers\MemberImportController;
+use App\Http\Controllers\MemberMediaController;
 use App\Http\Controllers\MemberPhotoController;
 use App\Http\Controllers\MemberProfileTabController;
 use App\Http\Controllers\MemberPromotionController;
@@ -284,7 +285,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('achievement-benefits/{benefit}', [AchievementBenefitController::class, 'destroy'])->name('achievement-benefits.destroy');
     Route::get('participations/{participation}/media', [MediaFileController::class, 'index'])->name('participations.media.index');
     Route::post('participations/{participation}/media', [MediaFileController::class, 'store'])->name('participations.media.store');
-    Route::delete('participations/{participation}/media/{mediaFile}', [MediaFileController::class, 'destroy'])->name('participations.media.destroy');
+    Route::post('members/{member}/media', [MemberMediaController::class, 'store'])->name('members.media.store');
+    Route::get('members/{member}/media/download', [MemberMediaController::class, 'download'])->withTrashed()->name('members.media.download');
+    Route::get('media/{mediaFile}', [MediaFileController::class, 'show'])->name('media.show');
+    Route::get('media/{mediaFile}/download', [MediaFileController::class, 'download'])->name('media.download');
+    Route::delete('media/{mediaFile}', [MediaFileController::class, 'destroy'])->name('media.destroy');
 });
 
 require __DIR__.'/settings.php';

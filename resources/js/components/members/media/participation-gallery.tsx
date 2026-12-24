@@ -1,7 +1,8 @@
 import { Camera, Loader2, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
-import type { MediaFile, MediaItemProps } from './types';
+import { MediaImage } from './media-image';
+import type { MediaFile } from './types';
 
 function GalleryPhoto({
     file,
@@ -9,15 +10,25 @@ function GalleryPhoto({
     onDelete,
     canDelete,
     deleting,
-}: MediaItemProps) {
+}: {
+    file: MediaFile;
+    onOpen: () => void;
+    onDelete: () => void;
+    canDelete: boolean;
+    deleting: boolean;
+}) {
     return (
         <div className="group relative aspect-square overflow-hidden rounded-lg border bg-muted">
-            <img
-                src={file.url}
-                alt={file.caption ?? file.original_name}
-                className="size-full cursor-pointer object-cover transition-opacity group-hover:opacity-80"
+            <button
+                type="button"
                 onClick={onOpen}
-            />
+                className="block size-full cursor-zoom-in"
+            >
+                <MediaImage
+                    file={file}
+                    className="size-full cursor-pointer object-cover transition-opacity group-hover:opacity-80"
+                />
+            </button>
             {canDelete && (
                 <Button
                     variant="destructive"
@@ -30,7 +41,7 @@ function GalleryPhoto({
                 </Button>
             )}
             {file.caption && (
-                <div className="absolute inset-x-0 bottom-0 bg-black/60 px-2 py-1">
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-black/60 px-2 py-1">
                     <p className="truncate text-[10px] text-white">
                         {file.caption}
                     </p>
