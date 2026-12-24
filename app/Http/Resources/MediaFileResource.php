@@ -18,6 +18,7 @@ class MediaFileResource extends JsonResource
         return [
             'id' => $this->id,
             'url' => $this->url(),
+            'thumbnail_url' => route('media.thumbnail', $this->resource),
             'download_url' => route('media.download', $this->resource),
             'original_name' => $this->original_name,
             'mime_type' => $this->mime_type,

@@ -66,6 +66,7 @@ export function Lightbox({
                     <MediaImage
                         key={file.id}
                         file={file}
+                        fullSize
                         className="max-h-full max-w-full rounded-lg object-contain"
                     />
                     {files.length > 1 && (

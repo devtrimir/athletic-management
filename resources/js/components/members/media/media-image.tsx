@@ -7,14 +7,16 @@ import type { MediaFile } from './types';
  */
 export function MediaImage({
     file,
+    fullSize = false,
     ...props
-}: { file: MediaFile } & ComponentProps<'img'>) {
+}: { file: MediaFile; fullSize?: boolean } & ComponentProps<'img'>) {
     return (
         <img
             {...props}
-            src={file.url}
-            alt={file.caption ?? file.original_name}
+            // Set before src: some browsers start loading as soon as they see src.
             loading="lazy"
+            src={fullSize ? file.url : file.thumbnail_url}
+            alt={file.caption ?? file.original_name}
             draggable={false}
             onContextMenu={(event) => event.preventDefault()}
         />
