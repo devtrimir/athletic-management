@@ -89,7 +89,7 @@ export default function ExternalCoachPlayerAssignments({
     return (
         <>
             <Head title={`${member.full_name} - ${t('Assignments')}`} />
-            <div className="space-y-6 p-4 md:p-6">
+            <div className="space-y-6 py-4 md:py-6">
                 <div className="space-y-1">
                     <h1 className="text-xl font-semibold tracking-tight">
                         {t('Player assignments')}

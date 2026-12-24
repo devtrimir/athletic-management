@@ -25,7 +25,7 @@ export default function ReportsIndex({ reports }: { reports: ReportMeta[] }) {
         <>
             <Head title={t('Reports')} />
 
-            <div className="px-4 py-6">
+            <div className="py-6">
                 <Heading
                     title={t('Reports')}
                     description={t('Select a report to view')}

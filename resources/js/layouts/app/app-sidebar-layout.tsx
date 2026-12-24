@@ -27,7 +27,7 @@ export default function AppSidebarLayout({ children }: AppLayoutProps) {
             <AppContent
                 variant="sidebar"
                 className={cn(
-                    'min-w-0 px-4 py-6 md:px-6',
+                    'min-w-0 px-3 py-6 md:px-4',
                     // The default overflow-x-hidden stops the Settings menu from sticking.
                     isSettingsPage && 'overflow-x-clip',
                 )}
