@@ -103,6 +103,15 @@ Every PR runs:
 
 CI must be **fully green** for merge.
 
+### Frontend file size
+
+No file in `resources/js` may be longer than **350 lines**. ESLint enforces this (`max-lines`). Files that were already longer are listed in `filesStillToSplit` in `eslint.config.js`: remove a file from the list once it is split, and never add one. Generated files and `components/ui` are not checked.
+
+- A page file holds only props, layout and tab switching.
+- Tabs, dialogs and tables get one file each in `components/<area>/<page>/`.
+- State and submit logic goes in a hook beside the component that uses it.
+- Types and helpers go in `types.ts` and `helpers.ts` in the same folder, or in `lib/` when several areas use them.
+
 ## 5. Dependency management
 
 - **Lockfiles committed.** `composer.lock` and `package-lock.json` (project uses npm per the existing `package-lock.json`; do not switch to pnpm without an ADR even though `pnpm-workspace.yaml` exists from a prior attempt).
