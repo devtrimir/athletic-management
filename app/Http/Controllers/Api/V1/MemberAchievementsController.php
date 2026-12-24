@@ -31,6 +31,7 @@ class MemberAchievementsController extends Controller
         }
 
         $achievements = Achievement::forMember($member)
+            ->inExistingTournament()
             ->when($fromDate !== null, fn ($query) => $query->whereHas('participation.event.tournament', fn ($tournament) => $tournament->whereDate('date_from', '>=', $fromDate)))
             ->when($toDate !== null, fn ($query) => $query->whereHas('participation.event.tournament', fn ($tournament) => $tournament->whereDate('date_from', '<=', $toDate)))
             ->with([

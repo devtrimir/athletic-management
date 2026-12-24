@@ -83,6 +83,7 @@ class CoachPreviewController extends Controller
 
         if ($member !== null) {
             $playingAchievements = Achievement::forMember($member)
+                ->inExistingTournament()
                 ->with([
                     'participation.session:id,name',
                     'participation.event:id,tournament_id,name,event_type',

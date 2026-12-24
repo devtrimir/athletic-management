@@ -31,6 +31,7 @@ class MemberParticipationsController extends Controller
         }
 
         $participations = Participation::forMember($member)
+            ->inExistingTournament()
             ->with([
                 'session:id,name,is_current',
                 'team:id,name',
