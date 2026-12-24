@@ -31,6 +31,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
     SidebarRail,
+    SidebarTrigger,
     useSidebar,
 } from '@/components/ui/sidebar';
 import { useTranslation } from '@/hooks/use-translation';
@@ -111,6 +112,7 @@ export function AppSidebar() {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
+                <SidebarTrigger className="shrink-0" />
             </SidebarHeader>
             <SidebarRail />
 
@@ -123,7 +125,7 @@ export function AppSidebar() {
 
             <SidebarFooter>
                 <div
-                    className="flex items-center justify-between gap-3 px-2 pb-2"
+                    className="flex items-center justify-between gap-2 pb-2 pl-2"
                     data-test="sidebar-locale-switcher"
                 >
                     {state === 'expanded' ? (
