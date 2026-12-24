@@ -1,4 +1,3 @@
-import { toast } from 'sonner';
 import { index as exportTeam } from '@/actions/App/Http/Controllers/TeamExportController';
 import { players } from '@/routes/teams';
 
@@ -30,13 +29,9 @@ function requestedPrintSections(): string {
         : sections.join(',');
 }
 
-/** Opens the print view in a new tab, or in this one when popups are blocked. */
-export function openTeamPrint(
-    teamId: number,
-    sessionId: number | null,
-    t: (key: string) => string,
-): void {
-    const printUrl = players.url(teamId, {
+/** Address of the team's print view. */
+export function teamPrintUrl(teamId: number, sessionId: number | null): string {
+    return players.url(teamId, {
         query: {
             filter: sessionId ? { session_id: String(sessionId) } : undefined,
             print: '1',
@@ -44,11 +39,4 @@ export function openTeamPrint(
             page_mode: 'landscape',
         },
     });
-
-    if (window.open(printUrl, '_blank', 'noopener,noreferrer')) {
-        return;
-    }
-
-    toast.info(t('Popup blocked. Opening print view in current tab.'));
-    window.location.href = printUrl;
 }

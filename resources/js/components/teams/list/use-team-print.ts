@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { toast } from 'sonner';
 import { appendFilters } from '@/hooks/use-listing-filters';
-import { useTranslation } from '@/hooks/use-translation';
+import { openInNewTab } from '@/lib/open-in-new-tab';
 import { players as teamPlayers, print as printTeams } from '@/routes/teams';
 import type { RosterSections, TeamReport } from './roster-sections';
 import {
@@ -16,7 +15,6 @@ export type PageMode = 'portrait' | 'landscape';
 
 /** Print dialog of one team, or of all listed teams when `team` is null. */
 export function useTeamPrint(teams: Team[], filters: TeamFilters) {
-    const { t } = useTranslation();
     const [open, setOpen] = useState(false);
     const [team, setTeam] = useState<Team | null>(null);
     const [sections, setSections] = useState<RosterSections>(
@@ -66,15 +64,6 @@ export function useTeamPrint(teams: Team[], filters: TeamFilters) {
         return `${printTeams.url()}?${params.toString()}`;
     }
 
-    function openInNewTab(url: string, blockedMessage: string) {
-        if (window.open(url, '_blank', 'noopener,noreferrer')) {
-            return;
-        }
-
-        toast.error(blockedMessage);
-        window.open(url, '_self');
-    }
-
     const showRemoved = hasRemovedPlayers(team ? [team] : teams);
 
     return {
@@ -90,17 +79,10 @@ export function useTeamPrint(teams: Team[], filters: TeamFilters) {
         openForTeam: (target: Team) => openDialog(target),
         openForAll: () => openDialog(null),
         print: () => {
-            openInNewTab(
-                team ? teamUrl(team) : allTeamsUrl('roster'),
-                t('Popup blocked. Opening print view in current tab.'),
-            );
+            openInNewTab(team ? teamUrl(team) : allTeamsUrl('roster'));
             setOpen(false);
         },
-        printSankhyatmak: () =>
-            openInNewTab(
-                allTeamsUrl('sankhyatmak'),
-                t('Popup blocked. Opening report in current tab.'),
-            ),
+        printSankhyatmak: () => openInNewTab(allTeamsUrl('sankhyatmak')),
     };
 }
 
