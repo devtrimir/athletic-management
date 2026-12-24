@@ -194,6 +194,7 @@ test('deletion-impact endpoint accurately detects active teams, linked coach, me
         ->and($response['summary']['medals']['total'])->toBe(1)
         ->and($response['summary']['medals']['gold'])->toBe(1)
         ->and($response['summary']['active_external_coaching_count'])->toBe(1)
+        ->and($response['active_external_coaching'][0]['coach_name'])->toBe($extCoach->name)
         ->and($response['summary']['special_achievements_count'])->toBe(1)
         ->and($response['summary']['promotions_count'])->toBe(1)
         ->and($response['active_teams'][0]['name'])->toBe('Volleyball Men Squad A');

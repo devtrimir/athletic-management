@@ -84,11 +84,11 @@ class MemberDeletionService
                         $q->whereNull('end_date')->orWhere('end_date', '>=', now()->toDateString());
                     });
             })
-            ->with(['externalCoach:id,full_name', 'sport:id,name'])
+            ->with(['externalCoach:id,name', 'sport:id,name'])
             ->get()
             ->map(fn ($assignment): array => [
                 'id' => (int) $assignment->id,
-                'coach_name' => $assignment->externalCoach?->full_name,
+                'coach_name' => $assignment->externalCoach?->name,
                 'sport_name' => $assignment->sport?->name,
             ])
             ->values()
