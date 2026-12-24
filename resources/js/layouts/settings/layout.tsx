@@ -115,7 +115,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
             />
 
             <div className="flex flex-col lg:flex-row lg:gap-10">
-                <aside className="w-full shrink-0 lg:w-52">
+                <aside className="w-full shrink-0 lg:sticky lg:top-6 lg:max-h-[calc(100svh-12rem)] lg:w-52 lg:self-start lg:overflow-y-auto">
                     <nav
                         className="flex flex-col gap-0.5"
                         aria-label={t('Settings')}

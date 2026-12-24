@@ -78,10 +78,10 @@ function SidebarProvider({
         setOpenProp(openState)
       } else {
         _setOpen(openState)
+        // Only the provider's own state is remembered. A page that controls
+        // the sidebar must not overwrite the user's saved choice.
+        document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
       }
-
-      // This sets the cookie to keep the sidebar state.
-      document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
     },
     [setOpenProp, open]
   )
@@ -511,6 +511,8 @@ function SidebarMenuButton({
       data-size={size}
       data-active={isActive}
       className={cn(sidebarMenuButtonVariants({ variant, size }), className)}
+      // Long names are cut off; when collapsed the tooltip below shows them.
+      title={state === "expanded" && typeof tooltip === "string" ? tooltip : undefined}
       {...props}
     />
   )
