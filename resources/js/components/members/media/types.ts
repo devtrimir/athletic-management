@@ -1,11 +1,16 @@
 export type MediaFile = {
     id: number;
+    /** Shows the photo inside the application only. */
     url: string;
+    /** Saves the photo and records the download. */
+    download_url: string;
     original_name: string;
     mime_type: string;
     size_bytes: number;
     caption: string | null;
-    uploaded_by: { id: number; name: string };
+    /** The uploader's tag, or the event and tournament of the photo. */
+    tag: string | null;
+    uploaded_by: { id: number; name: string } | null;
     created_at: string;
 };
 
@@ -30,9 +35,24 @@ export type TournamentMedia = {
     total: number;
 };
 
+/** Photos uploaded straight to the member, outside any tournament. */
+export type TaggedMedia = {
+    tag: string;
+    media: MediaFile[];
+    count: number;
+};
+
 export type MemberMedia = {
     data: TournamentMedia[];
+    tagged: TaggedMedia[];
     total: number;
+    /** Covers all photos, also the ones hidden by the current filters. */
+    options: {
+        tournaments: MediaFilterOption[];
+        sports: MediaFilterOption[];
+        sessions: MediaFilterOption[];
+        tags: string[];
+    };
 };
 
 export type MediaViewMode = 'grid' | 'list' | 'large';
@@ -42,6 +62,7 @@ export type MediaFilters = {
     sport_id: string;
     session_id: string;
     medal_type: string;
+    tag: string;
 };
 
 export type MediaFilterOption = { id: number | string; name: string };
@@ -49,16 +70,28 @@ export type MediaFilterOption = { id: number | string; name: string };
 /** Props shared by the grid and list versions of one photo. */
 export type MediaItemProps = {
     file: MediaFile;
+    selected: boolean;
+    onToggle: () => void;
     onOpen: () => void;
     onDelete: () => void;
     canDelete: boolean;
-    deleting: boolean;
+};
+
+/** What can be done with the photos, passed from the tab to each section. */
+export type MediaActions = {
+    viewMode: MediaViewMode;
+    canDelete: boolean;
+    selectedIds: number[];
+    onToggle: (fileId: number) => void;
+    onOpen: (file: MediaFile) => void;
+    onDelete: (file: MediaFile) => void;
 };
 
 export type UploadItem = {
     localId: string;
     file: File;
     progress: number;
-    status: 'uploading' | 'done' | 'error';
+    /** A rejected file has the wrong type or size and is never sent. */
+    status: 'waiting' | 'uploading' | 'done' | 'error' | 'rejected';
     error?: string;
 };

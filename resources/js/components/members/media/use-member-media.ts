@@ -1,7 +1,8 @@
 import { useHttp } from '@inertiajs/react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { destroy } from '@/actions/App/Http/Controllers/MediaFileController';
 import { getCsrfToken } from '@/lib/utils';
-import { memberMediaUrl, removeMediaFile } from './helpers';
+import { memberMediaUrl } from './helpers';
 import type { MediaFilters, MemberMedia } from './types';
 
 const NO_FILTERS: MediaFilters = {
@@ -9,85 +10,53 @@ const NO_FILTERS: MediaFilters = {
     sport_id: '',
     session_id: '',
     medal_type: '',
+    tag: '',
 };
 
-const NO_MEDIA: MemberMedia = { data: [], total: 0 };
-
-/** Uses the photos sent with the page, or loads them when there are none. */
-export function useMemberMedia(
-    memberId: number,
-    initialData: MemberMedia | null,
-) {
-    const [loadedMedia, setLoadedMedia] = useState<MemberMedia | null>(null);
+/** Starts with the photos sent with the page and reloads them after each change. */
+export function useMemberMedia(memberId: number, initialMedia: MemberMedia) {
+    const [media, setMedia] = useState(initialMedia);
     const [filters, setFilters] = useState(NO_FILTERS);
-    const [deletingId, setDeletingId] = useState<number | null>(null);
-    const fetchedRef = useRef(false);
     const { get, processing } = useHttp<Record<string, never>, MemberMedia>({});
-    const media = loadedMedia ?? initialData;
 
-    function fetchMedia(nextFilters: MediaFilters): void {
-        get(memberMediaUrl(memberId, nextFilters), {
+    function load(nextFilters: MediaFilters): void {
+        void get(memberMediaUrl(memberId, nextFilters), {
             onSuccess: (response) =>
-                setLoadedMedia(
-                    (response as unknown as MemberMedia) ?? NO_MEDIA,
-                ),
-            onError: () => setLoadedMedia(NO_MEDIA),
+                setMedia(response as unknown as MemberMedia),
         });
     }
 
-    useEffect(() => {
-        if (initialData || fetchedRef.current) {
-            return;
-        }
-
-        fetchedRef.current = true;
-        fetchMedia(filters);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [initialData, memberId]);
-
-    // FIXME: photos sent with the page are never filtered.
     function applyFilters(nextFilters: MediaFilters): void {
         setFilters(nextFilters);
-
-        if (initialData) {
-            return;
-        }
-
-        fetchedRef.current = false;
-        fetchMedia(nextFilters);
+        load(nextFilters);
     }
 
-    async function deleteFile(fileId: number): Promise<void> {
-        setDeletingId(fileId);
+    /** Resolves to false when the photo could not be deleted. */
+    async function deleteFile(fileId: number): Promise<boolean> {
+        const response = await fetch(destroy.url(fileId), {
+            method: 'DELETE',
+            headers: {
+                Accept: 'application/json',
+                'X-CSRF-TOKEN': getCsrfToken(),
+            },
+        });
 
-        try {
-            // FIXME: needs the photo's participation id; 0 always returns 404.
-            const response = await fetch(`/participations/0/media/${fileId}`, {
-                method: 'DELETE',
-                headers: { 'X-CSRF-TOKEN': getCsrfToken() },
-            });
-
-            if (response.ok) {
-                setLoadedMedia((previous) => {
-                    const current = previous ?? initialData;
-
-                    return current ? removeMediaFile(current, fileId) : null;
-                });
-            }
-        } finally {
-            setDeletingId(null);
+        if (response.ok) {
+            load(filters);
         }
+
+        return response.ok;
     }
 
     return {
         media,
-        loading: processing && !media,
+        loading: processing,
         filters,
         activeFilterCount: Object.values(filters).filter(Boolean).length,
         changeFilter: (name: keyof MediaFilters, value: string): void =>
             applyFilters({ ...filters, [name]: value }),
         resetFilters: (): void => applyFilters(NO_FILTERS),
-        deletingId,
+        reload: (): void => load(filters),
         deleteFile,
     };
 }

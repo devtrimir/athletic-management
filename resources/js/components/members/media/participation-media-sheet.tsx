@@ -30,7 +30,7 @@ export function ParticipationMediaSheet({
     const { t } = useTranslation();
     const {
         media,
-        addFile,
+        addFiles,
         deletingId,
         deleteFile,
         lightboxIndex,
@@ -50,11 +50,11 @@ export function ParticipationMediaSheet({
                         <SheetDescription>{memberName}</SheetDescription>
                     </SheetHeader>
 
-                    <div className="mt-6 space-y-6">
+                    <div className="space-y-6 px-4 pb-4">
                         {canUpload && (
                             <PhotoUploader
                                 participationId={participationId}
-                                onUploaded={addFile}
+                                onUploaded={addFiles}
                             />
                         )}
                         <ParticipationGallery

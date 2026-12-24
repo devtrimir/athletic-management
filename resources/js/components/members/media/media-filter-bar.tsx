@@ -7,7 +7,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useTranslation } from '@/hooks/use-translation';
-import type { MediaFilterOption, MediaFilters } from './types';
+import type { MediaFilterOption, MediaFilters, MemberMedia } from './types';
 
 const ALL = '__all__';
 const MEDAL_TYPES = ['GOLD', 'SILVER', 'BRONZE', 'MERIT'];
@@ -57,17 +57,15 @@ function FilterSelect({
 
 export function MediaFilterBar({
     filters,
+    options,
     onChange,
     onReset,
-    tournaments,
-    sports,
     activeCount,
 }: {
     filters: MediaFilters;
+    options: MemberMedia['options'];
     onChange: (name: keyof MediaFilters, value: string) => void;
     onReset: () => void;
-    tournaments: MediaFilterOption[];
-    sports: MediaFilterOption[];
     activeCount: number;
 }) {
     const { t } = useTranslation();
@@ -79,7 +77,7 @@ export function MediaFilterBar({
                 onChange={(value) => onChange('tournament_id', value)}
                 label={t('Tournament')}
                 allLabel={t('All Tournaments')}
-                options={tournaments}
+                options={options.tournaments}
                 widthClassName="min-w-32"
             />
             <FilterSelect
@@ -87,15 +85,14 @@ export function MediaFilterBar({
                 onChange={(value) => onChange('sport_id', value)}
                 label={t('Sport')}
                 allLabel={t('All Sports')}
-                options={sports}
+                options={options.sports}
             />
-            {/* FIXME: the photo data has no sessions, so there is nothing to pick. */}
             <FilterSelect
                 value={filters.session_id}
                 onChange={(value) => onChange('session_id', value)}
                 label={t('Session')}
                 allLabel={t('All Sessions')}
-                options={[]}
+                options={options.sessions}
             />
             <FilterSelect
                 value={filters.medal_type}
@@ -106,6 +103,14 @@ export function MediaFilterBar({
                     id: type,
                     name: t(type),
                 }))}
+            />
+
+            <FilterSelect
+                value={filters.tag}
+                onChange={(value) => onChange('tag', value)}
+                label={t('Tag')}
+                allLabel={t('All tags')}
+                options={options.tags.map((tag) => ({ id: tag, name: tag }))}
             />
 
             {activeCount > 0 && (

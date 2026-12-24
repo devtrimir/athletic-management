@@ -191,11 +191,18 @@ export default function MembersShow({
                         />
                     </TabsContent>
                     <TabsContent value="media">
-                        <MemberMediaTab
-                            memberId={member.id}
-                            canDelete={permissions.includes('media.delete')}
-                            initialData={media}
-                        />
+                        {media && (
+                            <MemberMediaTab
+                                key={member.id}
+                                memberId={member.id}
+                                canUpload={
+                                    !isArchived &&
+                                    permissions.includes('media.upload')
+                                }
+                                canDelete={permissions.includes('media.delete')}
+                                initialMedia={media}
+                            />
+                        )}
                     </TabsContent>
                     <TabsContent value="status">
                         <StatusHistoryTab
