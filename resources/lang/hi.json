@@ -1851,5 +1851,9 @@
     "The photo could not be deleted.": "फोटो हटाई नहीं जा सकी।",
     "downloaded": "डाउनलोड किया गया",
     "File name": "फ़ाइल का नाम",
-    "Caption": "कैप्शन"
+    "Caption": "कैप्शन",
+    "Shrink menu": "मेनू छोटा करें",
+    "Hide menu": "मेनू छिपाएं",
+    "Show menu": "मेनू दिखाएं",
+    "Expand menu": "मेनू बड़ा करें"
 }

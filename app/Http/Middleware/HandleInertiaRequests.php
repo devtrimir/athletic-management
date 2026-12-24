@@ -56,8 +56,21 @@ class HandleInertiaRequests extends Middleware
                 'toast' => $request->session()->get('flash.toast'),
                 'import_id' => $request->session()->get('flash.import_id'),
             ],
-            'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'sidebarState' => $this->sidebarState($request),
         ];
+    }
+
+    /**
+     * Saved size of the sidebar. 'false' is what the cookie held for a hidden sidebar before the icon rail was added.
+     */
+    private function sidebarState(Request $request): string
+    {
+        return match ($request->cookie('sidebar_state')) {
+            'rail' => 'rail',
+            'rail-opening' => 'rail-opening',
+            'hidden', 'false' => 'hidden',
+            default => 'expanded',
+        };
     }
 
     /**
