@@ -393,6 +393,7 @@ class MemberProfileData
     private function achievementsPayload(Member $member): array
     {
         $achievements = Achievement::forMember($member)
+            ->inExistingTournament()
             ->with([
                 'participation.session:id,name',
                 'participation.event:id,tournament_id,name,event_type,gender_class',
@@ -489,6 +490,7 @@ class MemberProfileData
     private function participationsPayload(Member $member): array
     {
         return Participation::forMember($member)
+            ->inExistingTournament()
             ->with([
                 'session:id,name,is_current',
                 'team:id,name',
