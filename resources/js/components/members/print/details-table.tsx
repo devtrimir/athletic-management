@@ -1,0 +1,35 @@
+import type { ReactNode } from 'react';
+import { hasPrintableValue } from './helpers';
+import { usePrintText } from './use-print-text';
+
+/** Label and value pairs, leaving out the empty ones. */
+export function DetailsTable({
+    rows,
+}: {
+    rows: { label: string; value: ReactNode }[];
+}) {
+    const { text } = usePrintText();
+    const visibleRows = rows.filter((row) => hasPrintableValue(row.value));
+
+    return (
+        <div className="overflow-hidden rounded-md border print:rounded-sm">
+            <table className="w-full text-xs">
+                <tbody className="print:text-[10px]">
+                    {visibleRows.map((row) => (
+                        <tr
+                            key={row.label}
+                            className="border-t first:border-t-0"
+                        >
+                            <th className="w-1/3 bg-muted/30 p-2 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase print:py-1 print:text-[9px]">
+                                {text(row.label)}
+                            </th>
+                            <td className="p-2 text-foreground print:py-1">
+                                {row.value}
+                            </td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
+}

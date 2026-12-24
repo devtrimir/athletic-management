@@ -1,25 +1,14 @@
+import type { MembersPrintProps } from '@/components/members/print/types';
 import { PrintDocument } from '@/components/print/print-document';
-import { useTranslation } from '@/hooks/use-translation';
 import { useOrganisationName } from '@/hooks/use-organisation-name';
-
-type ReportMeta = {
-    title: string;
-    printedAt: string;
-};
-
-type PrintRow = Record<string, string | number | null>;
+import { useTranslation } from '@/hooks/use-translation';
 
 export default function MembersPrint({
     columns,
     headings,
     rows,
     reportMeta,
-}: {
-    columns: string[];
-    headings: string[];
-    rows: PrintRow[];
-    reportMeta: ReportMeta;
-}) {
+}: MembersPrintProps) {
     const { t } = useTranslation();
     const organisationName = useOrganisationName();
 

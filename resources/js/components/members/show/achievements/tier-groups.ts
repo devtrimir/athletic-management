@@ -6,6 +6,8 @@ import type {
     PromotionRow,
 } from './types';
 
+type TierOrder = Pick<AchievementTierGroup, 'tier' | 'tierWeight'>;
+
 /** Known tiers from highest to lowest; AIPSC and APSC rank equally. */
 const TIER_ORDER = new Map<string, number>([
     ['INTERNATIONAL', 1],
@@ -17,7 +19,7 @@ const TIER_ORDER = new Map<string, number>([
 ]);
 
 /** Known tiers first, then unknown ones by weight and name, "Other" last. */
-function compareTiers(a: AchievementTierGroup, b: AchievementTierGroup) {
+export function compareTiers(a: TierOrder, b: TierOrder): number {
     const aTier = a.tier.toUpperCase();
     const bTier = b.tier.toUpperCase();
 

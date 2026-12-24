@@ -15,7 +15,12 @@ export function eventKey(tournamentId: number, eventId: number): string {
 }
 
 /** Participation and achievement evidence of one event share a key, so the event counts once. */
-function evidenceSelectionKey(evidence: PromotionEvidence): string {
+export function evidenceSelectionKey(
+    evidence: Pick<PromotionEvidence, 'type' | 'evidence_id'> & {
+        tournament?: { id: number } | null;
+        event?: { id: number } | null;
+    },
+): string {
     if (evidence.tournament?.id && evidence.event?.id) {
         return eventKey(evidence.tournament.id, evidence.event.id);
     }
