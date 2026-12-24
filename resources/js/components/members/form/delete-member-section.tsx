@@ -1,5 +1,5 @@
 import { Trash2 } from 'lucide-react';
-import { DeleteMemberDialog } from '@/components/members/delete-member-dialog';
+import { DeleteMemberDialog } from '@/components/members/deletion/delete-member-dialog';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import type { EditableMember } from './types';

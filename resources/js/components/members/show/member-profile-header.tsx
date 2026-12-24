@@ -17,8 +17,8 @@ import {
     preview as previewMember,
     restore as restoreMember,
 } from '@/actions/App/Http/Controllers/MemberController';
-import { ArchivedMemberActionDialog } from '@/components/members/archived-member-action-dialog';
-import { DeleteMemberDialog } from '@/components/members/delete-member-dialog';
+import { ArchivedMemberActionDialog } from '@/components/members/deletion/archived-member-action-dialog';
+import { DeleteMemberDialog } from '@/components/members/deletion/delete-member-dialog';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import type { RankOption } from '@/lib/ranks';

@@ -37,8 +37,6 @@ const filesStillToSplit = [
     'resources/js/components/data-table/filter-pill.tsx',
     'resources/js/components/data-table/listing-layout.tsx',
     'resources/js/components/date-picker.tsx',
-    'resources/js/components/members/archived-member-action-dialog.tsx',
-    'resources/js/components/members/delete-member-dialog.tsx',
     'resources/js/components/shared/change-log.tsx',
     'resources/js/components/teams/add-member-dialog.tsx',
     'resources/js/components/teams/backfill-members-dialog.tsx',
