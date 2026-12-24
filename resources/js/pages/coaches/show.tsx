@@ -1,29 +1,15 @@
-import {
-    Deferred,
-    Head,
-    Link,
-    router,
-    setLayoutProps,
-    useForm,
-} from '@inertiajs/react';
+import { Deferred, Head, Link, router, setLayoutProps } from '@inertiajs/react';
 import {
     ArrowLeft,
     Camera,
     Download,
     ExternalLink,
-    Pencil,
-    Plus,
     Printer,
     Trash2,
-    Upload,
     UserRound,
 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, Dispatch, FormEvent, SetStateAction } from 'react';
-import {
-    destroy as destroyCoachCertification,
-    store as storeCoachCertification,
-} from '@/actions/App/Http/Controllers/CoachCertificationController';
 import {
     destroy,
     edit as editCoach,
@@ -57,6 +43,8 @@ import type {
 } from '@/components/coaches/promotions-tab';
 import { CoachAchievementsTab } from '@/components/coaches/show/achievements/achievements-tab';
 import type { CoachAchievementsData } from '@/components/coaches/show/achievements/types';
+import { CoachCertificationsTab } from '@/components/coaches/show/certifications/certifications-tab';
+import type { CoachCertification } from '@/components/coaches/show/certifications/types';
 import { CoachSportsTab } from '@/components/coaches/show/sports/sports-tab';
 import type {
     CoachSport,
@@ -69,13 +57,10 @@ import {
     SerialCell,
     SerialHead,
 } from '@/components/data-table/table-primitives';
-import { DatePicker } from '@/components/date-picker';
-import InputError from '@/components/input-error';
 import type { ConnectedTeamInfo } from '@/components/members/remove-member-sport-dialog';
 import PlayerCoachBadge from '@/components/player-coach-badge';
 import { ChangeLog } from '@/components/shared/change-log';
 import type { AuditEntry } from '@/components/shared/change-log';
-import { ConfidentialDocumentPreview } from '@/components/shared/confidential-document-preview';
 import { ProfilePhotoLightbox } from '@/components/shared/profile-photo-lightbox';
 import type { SpecialAchievementsData } from '@/components/shared/special-achievements/types';
 import { Badge } from '@/components/ui/badge';
@@ -111,22 +96,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTranslation } from '@/hooks/use-translation';
 import { coachRoleLabel, genderLabel } from '@/lib/coach';
 import { formatDate } from '@/lib/dates';
-
-type CoachCertification = {
-    id: number;
-    name: string;
-    certificate_type: string | null;
-    issuer: string | null;
-    issued_at: string | null;
-    expired_at?: string | null;
-    attachment: {
-        preview_url: string;
-        download_url: string;
-        original_name: string | null;
-        mime_type: string | null;
-        size_bytes: number | null;
-    } | null;
-};
 
 type RankOption = {
     code: string;
@@ -293,14 +262,7 @@ export default function CoachesShow({
         useState(false);
     const [removePhotoOpen, setRemovePhotoOpen] = useState(false);
     const [photoLightboxOpen, setPhotoLightboxOpen] = useState(false);
-    const [removingCertification, setRemovingCertification] = useState<
-        number | null
-    >(null);
     const [statusOpen, setStatusOpen] = useState(false);
-    const [certificationDialogOpen, setCertificationDialogOpen] =
-        useState(false);
-    const [editingCertification, setEditingCertification] =
-        useState<CoachCertification | null>(null);
 
     const [selectedColumns, setSelectedColumns] = useState<string[]>(
         ALL_COLUMNS.map((c) => c.key),
@@ -309,14 +271,6 @@ export default function CoachesShow({
         'download',
     );
     const photoInputRef = useRef<HTMLInputElement | null>(null);
-    const certificationForm = useForm({
-        id: '',
-        name: '',
-        certificate_type: '',
-        issuer: '',
-        issued_at: '',
-        attachment: null as File | null,
-    });
     const activeTab = COACH_SHOW_TABS.includes(activeTabProp)
         ? activeTabProp
         : 'overview';
@@ -417,69 +371,6 @@ export default function CoachesShow({
             : [];
     const statusRows = statusHistory ?? coach.status_history ?? [];
     const teamActivityStatus = coach.team_activity_status ?? 'inactive';
-    function resetCertificationForm() {
-        setEditingCertification(null);
-        certificationForm.setData({
-            id: '',
-            name: '',
-            certificate_type: '',
-            issuer: '',
-            issued_at: '',
-            attachment: null,
-        });
-        certificationForm.clearErrors();
-    }
-
-    function openAddCertificationDialog() {
-        resetCertificationForm();
-        setCertificationDialogOpen(true);
-    }
-
-    function openEditCertificationDialog(certification: CoachCertification) {
-        setEditingCertification(certification);
-        certificationForm.setData({
-            id: String(certification.id),
-            name: certification.name,
-            certificate_type: certification.certificate_type ?? '',
-            issuer: certification.issuer ?? '',
-            issued_at: certification.issued_at
-                ? certification.issued_at.split('T')[0].split(' ')[0]
-                : '',
-            attachment: null,
-        });
-        certificationForm.clearErrors();
-        setCertificationDialogOpen(true);
-    }
-
-    function submitCertification(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
-
-        certificationForm.transform((data) => ({
-            ...data,
-            id: data.id || null,
-            certificate_type: data.certificate_type || null,
-            issuer: data.issuer || null,
-            issued_at: data.issued_at || null,
-        }));
-
-        certificationForm.post(storeCoachCertification.url(coach), {
-            preserveScroll: true,
-            onSuccess: () => {
-                setCertificationDialogOpen(false);
-                resetCertificationForm();
-            },
-        });
-    }
-
-    function removeCertification(certificationId: number) {
-        router.delete(
-            destroyCoachCertification.url({
-                coach,
-                certification: certificationId,
-            }),
-            { preserveScroll: true },
-        );
-    }
 
     return (
         <>
@@ -834,139 +725,10 @@ export default function CoachesShow({
                     </TabsContent>
 
                     <TabsContent value="certifications">
-                        <div className="space-y-4">
-                            <div className="flex items-center justify-between gap-3">
-                                <div>
-                                    <h2 className="text-sm font-semibold">
-                                        {t('Certifications')}
-                                    </h2>
-                                    <p className="text-xs text-muted-foreground">
-                                        {t(
-                                            'Manage certifications without editing the full coach profile.',
-                                        )}
-                                    </p>
-                                </div>
-                                <Button
-                                    type="button"
-                                    size="sm"
-                                    onClick={openAddCertificationDialog}
-                                >
-                                    <Plus className="mr-1.5 h-4 w-4" />
-                                    {t('Add certification')}
-                                </Button>
-                            </div>
-
-                            <div className="rounded-xl border bg-card">
-                                {(coach.certifications ?? []).length === 0 ? (
-                                    <p className="p-4 text-sm text-muted-foreground">
-                                        {t('No certifications yet.')}
-                                    </p>
-                                ) : (
-                                    <Table>
-                                        <TableHeader>
-                                            <TableRow>
-                                                <SerialHead />
-                                                <TableHead>
-                                                    {t('Name')}
-                                                </TableHead>
-                                                <TableHead>
-                                                    {t('Type')}
-                                                </TableHead>
-                                                <TableHead>
-                                                    {t('Issuer')}
-                                                </TableHead>
-                                                <TableHead>
-                                                    {t('Issued')}
-                                                </TableHead>
-                                                <TableHead>
-                                                    {t('Attachment')}
-                                                </TableHead>
-                                                <TableHead className="text-right">
-                                                    {t('Actions')}
-                                                </TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {(coach.certifications ?? []).map(
-                                                (certification, index) => (
-                                                    <TableRow
-                                                        key={certification.id}
-                                                    >
-                                                        <SerialCell
-                                                            number={index + 1}
-                                                        />
-                                                        <TableCell className="font-medium">
-                                                            {certification.name}
-                                                        </TableCell>
-                                                        <TableCell>
-                                                            {certification.certificate_type ??
-                                                                ''}
-                                                        </TableCell>
-                                                        <TableCell>
-                                                            {certification.issuer ??
-                                                                ''}
-                                                        </TableCell>
-                                                        <TableCell>
-                                                            {formatDate(
-                                                                certification.issued_at,
-                                                                '—',
-                                                            )}
-                                                        </TableCell>
-                                                        <TableCell>
-                                                            {certification.attachment ? (
-                                                                <ConfidentialDocumentPreview
-                                                                    document={
-                                                                        certification.attachment
-                                                                    }
-                                                                    triggerLabel={t(
-                                                                        'View document',
-                                                                    )}
-                                                                />
-                                                            ) : (
-                                                                <span className="text-muted-foreground">
-                                                                    —
-                                                                </span>
-                                                            )}
-                                                        </TableCell>
-                                                        <TableCell className="text-right">
-                                                            <div className="flex justify-end gap-1">
-                                                                <Button
-                                                                    type="button"
-                                                                    variant="ghost"
-                                                                    size="sm"
-                                                                    onClick={() =>
-                                                                        openEditCertificationDialog(
-                                                                            certification,
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    <Pencil className="mr-1.5 h-4 w-4" />
-                                                                    {t('Edit')}
-                                                                </Button>
-                                                                <Button
-                                                                    type="button"
-                                                                    variant="ghost"
-                                                                    size="sm"
-                                                                    onClick={() =>
-                                                                        setRemovingCertification(
-                                                                            certification.id,
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    {t(
-                                                                        'Remove',
-                                                                    )}
-                                                                </Button>
-                                                            </div>
-                                                        </TableCell>
-                                                    </TableRow>
-                                                ),
-                                            )}
-                                        </TableBody>
-                                    </Table>
-                                )}
-                            </div>
-                        </div>
+                        <CoachCertificationsTab
+                            coachId={coach.id}
+                            certifications={coach.certifications ?? []}
+                        />
                     </TabsContent>
 
                     <TabsContent value="sports">
@@ -1233,192 +995,6 @@ export default function CoachesShow({
                 </Tabs>
             </div>
 
-            <Dialog
-                open={certificationDialogOpen}
-                onOpenChange={(open) => {
-                    setCertificationDialogOpen(open);
-
-                    if (!open) {
-                        resetCertificationForm();
-                    }
-                }}
-            >
-                <DialogContent className="overflow-x-hidden sm:max-w-2xl">
-                    <form
-                        onSubmit={submitCertification}
-                        className="w-full min-w-0"
-                    >
-                        <DialogHeader>
-                            <DialogTitle>
-                                {editingCertification
-                                    ? t('Edit certification')
-                                    : t('Add certification')}
-                            </DialogTitle>
-                            <DialogDescription>
-                                {t(
-                                    'Save one certification without changing the full coach profile.',
-                                )}
-                            </DialogDescription>
-                        </DialogHeader>
-                        <div className="grid gap-4 py-4 sm:grid-cols-2">
-                            <div className="grid gap-2">
-                                <Label htmlFor="certification_name">
-                                    {t('Name')}{' '}
-                                    <span className="text-destructive">*</span>
-                                </Label>
-                                <Input
-                                    id="certification_name"
-                                    value={certificationForm.data.name}
-                                    onChange={(event) =>
-                                        certificationForm.setData(
-                                            'name',
-                                            event.target.value,
-                                        )
-                                    }
-                                    required
-                                />
-                                <InputError
-                                    message={certificationForm.errors.name}
-                                />
-                            </div>
-                            <div className="grid gap-2">
-                                <Label htmlFor="certification_type">
-                                    {t('Type')}
-                                </Label>
-                                <Input
-                                    id="certification_type"
-                                    value={
-                                        certificationForm.data.certificate_type
-                                    }
-                                    onChange={(event) =>
-                                        certificationForm.setData(
-                                            'certificate_type',
-                                            event.target.value,
-                                        )
-                                    }
-                                />
-                                <InputError
-                                    message={
-                                        certificationForm.errors
-                                            .certificate_type
-                                    }
-                                />
-                            </div>
-                            <div className="grid gap-2">
-                                <Label htmlFor="certification_issuer">
-                                    {t('Issuer')}
-                                </Label>
-                                <Input
-                                    id="certification_issuer"
-                                    value={certificationForm.data.issuer}
-                                    onChange={(event) =>
-                                        certificationForm.setData(
-                                            'issuer',
-                                            event.target.value,
-                                        )
-                                    }
-                                />
-                                <InputError
-                                    message={certificationForm.errors.issuer}
-                                />
-                            </div>
-                            <div className="grid gap-2">
-                                <Label htmlFor="certification_issued_at">
-                                    {t('Issued')}
-                                </Label>
-                                <DatePicker
-                                    id="certification_issued_at"
-                                    value={certificationForm.data.issued_at}
-                                    onChange={(value) =>
-                                        certificationForm.setData(
-                                            'issued_at',
-                                            value,
-                                        )
-                                    }
-                                />
-                                <InputError
-                                    message={certificationForm.errors.issued_at}
-                                />
-                            </div>
-                            <div className="grid gap-2 sm:col-span-2">
-                                <Label>{t('Attachment')}</Label>
-                                <label className="relative flex min-w-0 cursor-pointer items-start gap-3 overflow-hidden rounded-lg border border-dashed bg-muted/30 p-3 transition-colors hover:bg-muted/50">
-                                    <span className="mt-0.5 rounded-md bg-background p-2 text-muted-foreground shadow-sm">
-                                        <Upload className="size-4" />
-                                    </span>
-                                    <span className="min-w-0 flex-1">
-                                        <span className="block text-sm font-medium break-words">
-                                            {certificationForm.data.attachment
-                                                ?.name ??
-                                                t('Upload attachment')}
-                                        </span>
-                                        <span className="mt-1 block text-xs break-words text-muted-foreground">
-                                            {t(
-                                                'PDF, JPG, PNG, or WEBP. Stored privately and available only to authorized users.',
-                                            )}
-                                        </span>
-                                        {editingCertification?.attachment ? (
-                                            <span className="mt-1 block text-xs break-words text-muted-foreground">
-                                                {t(
-                                                    'Current file: :name — choose a file to replace',
-                                                ).replace(
-                                                    ':name',
-                                                    editingCertification
-                                                        .attachment
-                                                        .original_name ??
-                                                        t('Document'),
-                                                )}
-                                            </span>
-                                        ) : null}
-                                    </span>
-                                    <input
-                                        key={
-                                            certificationDialogOpen
-                                                ? (editingCertification?.id ??
-                                                  'new')
-                                                : 'closed'
-                                        }
-                                        className="sr-only"
-                                        type="file"
-                                        accept="application/pdf,image/jpeg,image/png,image/webp"
-                                        onChange={(event) =>
-                                            certificationForm.setData(
-                                                'attachment',
-                                                event.target.files?.[0] ?? null,
-                                            )
-                                        }
-                                    />
-                                </label>
-                                <InputError
-                                    message={
-                                        certificationForm.errors.attachment
-                                    }
-                                />
-                            </div>
-                        </div>
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() =>
-                                    setCertificationDialogOpen(false)
-                                }
-                            >
-                                {t('Cancel')}
-                            </Button>
-                            <Button
-                                type="submit"
-                                disabled={certificationForm.processing}
-                            >
-                                {editingCertification
-                                    ? t('Update certification')
-                                    : t('Save certification')}
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
-
             <ExportDialog
                 open={exportOpen}
                 onOpenChange={setExportOpen}
@@ -1492,27 +1068,6 @@ export default function CoachesShow({
                     onClose={() => setPhotoLightboxOpen(false)}
                 />
             )}
-
-            <ConfirmationDialog
-                open={removingCertification !== null}
-                onOpenChange={(o) => {
-                    if (!o) {
-                        setRemovingCertification(null);
-                    }
-                }}
-                variant="destructive"
-                title={t('Remove certification')}
-                description={t(
-                    'Are you sure you want to remove this certification? This action cannot be undone.',
-                )}
-                confirmLabel={t('Remove')}
-                onConfirm={() => {
-                    if (removingCertification !== null) {
-                        removeCertification(removingCertification);
-                        setRemovingCertification(null);
-                    }
-                }}
-            />
 
             <CoachStatusDialog
                 coach={coach}
