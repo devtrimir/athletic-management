@@ -40,7 +40,7 @@ import { Combobox } from '@/components/combobox';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
-import { ParticipationMediaSheet } from '@/components/members/participation-media-sheet';
+import { ParticipationMediaSheet } from '@/components/members/media/participation-media-sheet';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
