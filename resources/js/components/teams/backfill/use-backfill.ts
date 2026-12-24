@@ -1,12 +1,17 @@
 import { router, useForm, useHttp } from '@inertiajs/react';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import {
     backfill,
     previewBackfill,
 } from '@/actions/App/Http/Controllers/TeamMemberController';
 import type { RosterTeam } from '@/components/teams/show/types';
 import { useMemberSelection } from '@/components/teams/use-member-selection';
+import { useTranslation } from '@/hooks/use-translation';
 import type { BackfillData, BackfillPreview } from './types';
+
+/** Choosing or pasting is enough, so these messages come and go together. */
+const ATHLETE_ERRORS = ['member_ids', 'member_ids.0', 'paste'] as const;
 
 /** Form values, chosen athletes and preview of the backfill dialog. */
 export function useBackfill({
@@ -18,6 +23,7 @@ export function useBackfill({
     selectedSessionId: number | null;
     onSaved: () => void;
 }) {
+    const { t } = useTranslation();
     const [preview, setPreview] = useState<BackfillPreview | null>(null);
     const initialData: BackfillData = {
         member_ids: [],
@@ -37,6 +43,14 @@ export function useBackfill({
         value: BackfillData[Field],
     ) {
         form.setData((data) => ({ ...data, [field]: value }));
+
+        if (field === 'member_ids' || field === 'paste') {
+            form.clearErrors(...ATHLETE_ERRORS);
+        } else {
+            form.clearErrors(field);
+        }
+
+        previewRequest.cancel();
         setPreview(null);
     }
 
@@ -44,13 +58,29 @@ export function useBackfill({
         setField('member_ids', memberIds),
     );
 
+    function showPreviewFailure() {
+        setPreview(null);
+        toast.error(t('The preview could not be loaded.'));
+    }
+
     function runPreview(event: React.FormEvent) {
         event.preventDefault();
+        form.clearErrors();
         previewRequest.transform(() => form.data);
-        void previewRequest.post(previewBackfill.url(team), {
-            onSuccess: (response) => setPreview(response),
-            onError: () => setPreview(null),
-        });
+        previewRequest
+            .post(previewBackfill.url(team), {
+                onSuccess: (response) => setPreview(response),
+                onError: (errors) => {
+                    setPreview(null);
+                    // Shown under the fields, like the errors from Apply.
+                    form.setError(errors);
+                },
+                onHttpException: showPreviewFailure,
+                onNetworkError: showPreviewFailure,
+            })
+            .catch(() => {
+                // Already handled above, or cancelled by a change in the form.
+            });
     }
 
     function apply() {

@@ -1849,6 +1849,8 @@
     "Delete this photo?": "यह फोटो हटाएँ?",
     "This cannot be undone.": "इसे वापस नहीं लाया जा सकता।",
     "The photo could not be deleted.": "फोटो हटाई नहीं जा सकी।",
+    "Choose at least one athlete or paste rows.": "कम से कम एक खिलाड़ी चुनें या पंक्तियाँ पेस्ट करें।",
+    "The preview could not be loaded.": "पूर्वावलोकन लोड नहीं हो सका।",
     "downloaded": "डाउनलोड किया गया",
     "File name": "फ़ाइल का नाम",
     "Caption": "कैप्शन",
