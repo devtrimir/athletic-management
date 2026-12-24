@@ -27,7 +27,7 @@ import { useCloseSession } from '@/components/teams/show/session/use-close-sessi
 import { useReactivateSession } from '@/components/teams/show/session/use-reactivate-session';
 import { teamTabUrl } from '@/components/teams/show/tab-links';
 import type { TeamProfileTab } from '@/components/teams/show/tab-links';
-import { openTeamPrint } from '@/components/teams/show/team-print';
+import { teamPrintUrl } from '@/components/teams/show/team-print';
 import { TeamProfileHeader } from '@/components/teams/show/team-profile-header';
 import { TeamTabList } from '@/components/teams/show/team-tab-list';
 import type {
@@ -49,6 +49,7 @@ import { TeamInchargePanel } from '@/components/teams/team-incharge-panel';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { useTranslation } from '@/hooks/use-translation';
+import { openInNewTab } from '@/lib/open-in-new-tab';
 import type { RankOption } from '@/lib/ranks';
 
 const TAB_CONTENT_CLASS =
@@ -130,9 +131,10 @@ export default function TeamsShow({
             }),
         [team.id, selectedSessionId],
     );
-    const print = useCallback(
-        () => openTeamPrint(team.id, selectedSessionId, t),
-        [team.id, selectedSessionId, t],
+    // Not a click, so a new tab would be blocked: the print view replaces this page.
+    const autoPrint = useCallback(
+        () => window.location.assign(teamPrintUrl(team.id, selectedSessionId)),
+        [team.id, selectedSessionId],
     );
 
     const playersTab = usePlayersTab(() => visitTab('players'));
@@ -148,7 +150,7 @@ export default function TeamsShow({
         },
     });
 
-    useAutoPrint(print);
+    useAutoPrint(autoPrint);
     useTeamShortcuts({
         onAddMember: () => setAddMemberOpen(true),
         onAddCoach: () => setAddCoachOpen(true),
@@ -219,7 +221,9 @@ export default function TeamsShow({
                     playerCount={counts?.players_count ?? 0}
                     coachCount={counts?.coaches_count ?? 0}
                     removedCount={removedMembers.length}
-                    onPrint={print}
+                    onPrint={() =>
+                        openInNewTab(teamPrintUrl(team.id, selectedSessionId))
+                    }
                     onClone={
                         hasFutureSession ? () => setCloneOpen(true) : undefined
                     }

@@ -50,6 +50,7 @@ import {
 } from '@/hooks/use-listing-filters';
 import { useTranslation } from '@/hooks/use-translation';
 import { genderLabel } from '@/lib/coach';
+import { openInNewTab } from '@/lib/open-in-new-tab';
 
 type Filters = {
     status_scope?: 'active' | 'inactive' | 'player_coaches';
@@ -208,7 +209,7 @@ export default function CoachesIndex({
     }
 
     function handlePrint() {
-        window.open(buildPrintUrl(), '_blank', 'noopener,noreferrer');
+        openInNewTab(buildPrintUrl());
     }
 
     const hasActiveFilters = !!(

@@ -90,6 +90,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate, formatDateRange } from '@/lib/dates';
 import { participantRange } from '@/lib/events';
+import { openInNewTab } from '@/lib/open-in-new-tab';
 import type { RankOption } from '@/lib/ranks';
 import { resolveRankLabel } from '@/lib/ranks';
 
@@ -1372,7 +1373,7 @@ export default function TournamentsShow({
                       }),
         });
 
-        window.open(url, '_blank', 'noopener,noreferrer');
+        openInNewTab(url);
     }
 
     function handleEventsReportExport(reportType: 'detail' | 'summary') {

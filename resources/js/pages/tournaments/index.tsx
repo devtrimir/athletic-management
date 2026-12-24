@@ -47,6 +47,7 @@ import {
 import { useOrganisationName } from '@/hooks/use-organisation-name';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate, formatDateRange } from '@/lib/dates';
+import { openInNewTab } from '@/lib/open-in-new-tab';
 
 type Session = { id: number; name: string };
 type Sport = { id: number; name: string };
@@ -241,7 +242,7 @@ export default function TournamentsIndex({
 
     function handleTournamentReportPrint(tournamentId: number) {
         const url = eventsReport.url(tournamentId);
-        window.open(url, '_blank', 'noopener,noreferrer');
+        openInNewTab(url);
     }
 
     function handleTournamentReportExport(tournamentId: number) {
