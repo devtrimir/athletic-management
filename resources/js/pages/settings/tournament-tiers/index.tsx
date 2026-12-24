@@ -1,19 +1,14 @@
-import { Form, Head, Link } from '@inertiajs/react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Head, Link } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
 import { useMemo } from 'react';
 import TournamentTierController from '@/actions/App/Http/Controllers/Settings/TournamentTierController';
-import { ListingFilterBar } from '@/components/data-table/listing-layout';
-import Heading from '@/components/heading';
+import { ListingCell } from '@/components/data-table/table-primitives';
+import {
+    SettingsListing,
+    SettingsRowActions,
+} from '@/components/settings/settings-listing';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
 import { useLocalFilters } from '@/hooks/use-listing-filters';
 import { useTranslation } from '@/hooks/use-translation';
 
@@ -48,118 +43,60 @@ export default function Index({ tiers }: { tiers: Tier[] }) {
 
             <h1 className="sr-only">Tournament Tiers</h1>
 
-            <div className="space-y-4">
-                <div className="flex items-start justify-between gap-4">
-                    <Heading
-                        variant="small"
-                        title={t('Tournament Tiers')}
-                        description={t('Manage reference tournament tiers')}
-                    />
+            <SettingsListing
+                title={t('Tournament Tiers')}
+                description={t('Manage reference tournament tiers')}
+                actions={
                     <Button asChild size="sm">
                         <Link href={TournamentTierController.create.url()}>
                             <Plus className="mr-1.5 h-4 w-4" />
                             {t('New tier')}
                         </Link>
                     </Button>
-                </div>
-
-                <ListingFilterBar
-                    search={{
-                        value: query,
-                        onChange: setQuery,
-                        placeholder: t('Search tiers…'),
-                    }}
-                    hasFilters={hasFilters}
-                    onClearFilters={clear}
-                />
-
-                <div className="overflow-hidden rounded-xl border">
-                    <Table>
-                        <TableHeader>
-                            <TableRow className="bg-muted/50 hover:bg-muted/50">
-                                <TableHead>{t('Code')}</TableHead>
-                                <TableHead>{t('Label (Hindi)')}</TableHead>
-                                <TableHead>{t('Label (English)')}</TableHead>
-                                <TableHead>{t('Weight')}</TableHead>
-                                <TableHead className="w-0 text-right">
-                                    {t('Actions')}
-                                </TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {filtered.length === 0 ? (
-                                <TableRow>
-                                    <TableCell
-                                        colSpan={5}
-                                        className="py-12 text-center text-muted-foreground"
-                                    >
-                                        {tiers.length === 0
-                                            ? t('No tournament tiers yet.')
-                                            : t('No tiers match your search.')}
-                                    </TableCell>
-                                </TableRow>
-                            ) : (
-                                filtered.map((tier) => (
-                                    <TableRow key={tier.id}>
-                                        <TableCell>
-                                            <Badge
-                                                variant="outline"
-                                                className="font-mono"
-                                            >
-                                                {tier.code}
-                                            </Badge>
-                                        </TableCell>
-                                        <TableCell className="font-medium">
-                                            {tier.label_hi}
-                                        </TableCell>
-                                        <TableCell>{tier.label_en}</TableCell>
-                                        <TableCell className="text-muted-foreground tabular-nums">
-                                            {tier.weight}
-                                        </TableCell>
-                                        <TableCell className="w-0">
-                                            <div className="flex items-center justify-end gap-1">
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    title={t('Edit')}
-                                                    asChild
-                                                >
-                                                    <Link
-                                                        href={TournamentTierController.edit.url(
-                                                            tier.id,
-                                                        )}
-                                                    >
-                                                        <Pencil className="h-4 w-4" />
-                                                    </Link>
-                                                </Button>
-                                                <Form
-                                                    {...TournamentTierController.destroy.form(
-                                                        tier.id,
-                                                    )}
-                                                >
-                                                    {({ processing }) => (
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="icon"
-                                                            title={t('Delete')}
-                                                            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                                                            disabled={
-                                                                processing
-                                                            }
-                                                        >
-                                                            <Trash2 className="h-4 w-4" />
-                                                        </Button>
-                                                    )}
-                                                </Form>
-                                            </div>
-                                        </TableCell>
-                                    </TableRow>
-                                ))
+                }
+                search={{
+                    value: query,
+                    onChange: setQuery,
+                    placeholder: t('Search tiers…'),
+                }}
+                hasFilters={hasFilters}
+                onClearFilters={clear}
+                resultCount={filtered.length}
+                columns={[
+                    { label: t('Code') },
+                    { label: t('Label (Hindi)') },
+                    { label: t('Label (English)') },
+                    { label: t('Weight') },
+                ]}
+                emptyText={
+                    tiers.length === 0
+                        ? t('No tournament tiers yet.')
+                        : t('No tiers match your search.')
+                }
+                rows={filtered}
+                renderCells={(tier) => (
+                    <>
+                        <ListingCell>
+                            <Badge variant="outline" className="font-mono">
+                                {tier.code}
+                            </Badge>
+                        </ListingCell>
+                        <ListingCell className="font-medium">
+                            {tier.label_hi}
+                        </ListingCell>
+                        <ListingCell>{tier.label_en}</ListingCell>
+                        <ListingCell className="text-muted-foreground tabular-nums">
+                            {tier.weight}
+                        </ListingCell>
+                        <SettingsRowActions
+                            editUrl={TournamentTierController.edit.url(tier.id)}
+                            deleteForm={TournamentTierController.destroy.form(
+                                tier.id,
                             )}
-                        </TableBody>
-                    </Table>
-                </div>
-            </div>
+                        />
+                    </>
+                )}
+            />
         </>
     );
 }

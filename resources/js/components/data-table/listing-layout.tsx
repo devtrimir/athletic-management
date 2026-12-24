@@ -38,16 +38,13 @@ function ListingSearch({ value, onChange, placeholder }: ListingSearchProps) {
     );
 }
 
-/** One-line bar with optional search, status tabs, filter pills and "Clear". */
-export function ListingFilterBar({
-    search,
+/** One-line bar with status tabs, filter pills and "Clear". */
+function ListingFilterBar({
     tabs,
     filters,
     hasFilters,
     onClearFilters,
 }: {
-    /** Only for lists without a page header search, such as Settings. */
-    search?: ListingSearchProps;
     tabs?: ReactNode;
     filters?: ReactNode | ReactNode[];
     hasFilters?: boolean;
@@ -57,7 +54,6 @@ export function ListingFilterBar({
 
     return (
         <div className="flex shrink-0 flex-wrap items-center gap-2 rounded-xl border bg-card p-1">
-            {search && <ListingSearch {...search} />}
             {tabs}
             {tabs && filters && <div className="h-6 w-px shrink-0 bg-border" />}
             {Array.isArray(filters) ? (
@@ -104,6 +100,7 @@ export function ListingLayout({
     banner,
     children,
     footer,
+    className,
 }: {
     title: string;
     description: string;
@@ -123,11 +120,18 @@ export function ListingLayout({
     banner?: ReactNode;
     children: ReactNode;
     footer?: ReactNode;
+    /** Override the height when the page sits inside another layout. */
+    className?: string;
 }) {
     const { t } = useTranslation();
 
     return (
-        <div className="flex h-[calc(100svh-3rem)] flex-col gap-3 overflow-hidden">
+        <div
+            className={cn(
+                'flex h-[calc(100svh-3rem)] flex-col gap-3 overflow-hidden',
+                className,
+            )}
+        >
             <div className="flex shrink-0 items-start justify-between gap-4">
                 <Heading
                     variant="small"
