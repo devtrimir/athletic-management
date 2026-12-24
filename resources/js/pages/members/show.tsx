@@ -15,7 +15,6 @@ import { MemberPerformanceTab } from '@/components/members/member-performance-ta
 import type { MemberPerformanceData } from '@/components/members/member-performance-tab';
 import { MemberTeamsTab } from '@/components/members/member-teams-tab';
 import type { MemberTeamRow } from '@/components/members/member-teams-tab';
-import { PromotionsTab } from '@/components/members/promotions-tab';
 import { AchievementsTab } from '@/components/members/show/achievements/achievements-tab';
 import type {
     AchievementsData,
@@ -27,6 +26,7 @@ import { MemberIdentityCard } from '@/components/members/show/member-identity-ca
 import { MemberProfileHeader } from '@/components/members/show/member-profile-header';
 import { MemberTabList } from '@/components/members/show/member-tab-list';
 import { OverviewTab } from '@/components/members/show/overview-tab';
+import { PromotionsTab } from '@/components/members/show/promotions/promotions-tab';
 import type { QuickAddOptions } from '@/components/members/show/quick-add/types';
 import { StatusHistoryTab } from '@/components/members/show/status-history-tab';
 import { MEMBER_SHOW_TABS } from '@/components/members/show/tab-links';
@@ -258,11 +258,12 @@ export default function MembersShow({
                                 memberId={member.id}
                                 memberRank={member.rank}
                                 ranks={ranks}
-                                promotions={promotions}
-                                participations={participations ?? []}
-                                achievements={
-                                    achievementsData?.achievements ?? []
-                                }
+                                promotions={promotions ?? []}
+                                sources={{
+                                    participations: participations ?? [],
+                                    achievements:
+                                        achievementsData?.achievements ?? [],
+                                }}
                                 onSaved={() => router.reload()}
                             />
                         </Deferred>

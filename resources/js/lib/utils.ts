@@ -24,3 +24,10 @@ export function fileSizeLabel(value: number | null): string | null {
 
     return `${(value / 1024 / 1024).toFixed(1)} MB`;
 }
+
+export function getCsrfToken(): string {
+    return (
+        document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')
+            ?.content ?? ''
+    );
+}
