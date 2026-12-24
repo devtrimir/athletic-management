@@ -390,7 +390,7 @@ function InchargeRows({
 
     if (assignments.length === 0) {
         return (
-            <TableRow className="hover:bg-muted/30">
+            <TableRow>
                 {identityCells}
                 <TableCell
                     colSpan={5}
@@ -404,7 +404,7 @@ function InchargeRows({
     }
 
     return assignments.map((assignment, index) => (
-        <TableRow key={index} className="hover:bg-muted/30">
+        <TableRow key={index}>
             {index === 0 && identityCells}
             <TeamCells assignment={assignment} position={index + 1} />
             {index === 0 && actionsCell}

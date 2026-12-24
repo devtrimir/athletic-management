@@ -2333,7 +2333,7 @@ function ParticipantsList({
                             return (
                                 <TableRow
                                     key={row.rowId}
-                                    className="border-b border-slate-200 hover:bg-slate-50/80 dark:border-slate-800 dark:hover:bg-slate-900/60"
+                                    className="border-slate-200 dark:border-slate-800"
                                 >
                                     <TableCell className="border-r border-slate-200 text-center text-xs text-muted-foreground tabular-nums dark:border-slate-800">
                                         {idx + 1}

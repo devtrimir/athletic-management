@@ -719,10 +719,7 @@ export default function TournamentsIndex({
                             </TableRow>
                         ) : (
                             tournaments.data.map((t_, index) => (
-                                <TableRow
-                                    key={t_.id}
-                                    className="hover:bg-muted/30"
-                                >
+                                <TableRow key={t_.id}>
                                     <TableCell className={listingCellClass}>
                                         <Checkbox
                                             checked={selectedIds.has(t_.id)}

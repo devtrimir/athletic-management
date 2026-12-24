@@ -3025,7 +3025,7 @@ export default function ReportsMedals({
                                     return (
                                         <TableRow
                                             key={row.tier.code}
-                                            className="cursor-pointer border-b hover:bg-muted/40"
+                                            className="cursor-pointer"
                                             onClick={() => {
                                                 const tierId = tiers.find(
                                                     (ti) =>
@@ -3253,7 +3253,7 @@ export default function ReportsMedals({
                                                 <TableRow
                                                     key={`${row.id}-${row.member.id}-${idx}`}
                                                     className={[
-                                                        'cursor-pointer border-b hover:bg-muted/40',
+                                                        'cursor-pointer',
                                                         isTeam
                                                             ? 'bg-muted/10'
                                                             : '',

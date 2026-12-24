@@ -487,7 +487,7 @@ export function MembersTable({
                             data-state={
                                 row.getIsSelected() ? 'selected' : undefined
                             }
-                            className="cursor-pointer hover:bg-muted/30 data-[state=selected]:bg-primary/5"
+                            className="cursor-pointer"
                             onClick={() =>
                                 router.visit(
                                     getMemberShowUrl(

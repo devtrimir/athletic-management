@@ -10,10 +10,10 @@ export const listingTableClass =
     'w-full table-fixed border-separate border-spacing-0 text-xs';
 
 export const listingHeadCellClass =
-    'h-7 overflow-hidden border-r border-b border-border/45 bg-card px-1.5 text-[11px] text-ellipsis whitespace-nowrap last:border-r-0';
+    'h-7 overflow-hidden border-r border-b border-table-border bg-card px-1.5 text-[11px] text-ellipsis whitespace-nowrap last:border-r-0';
 
 export const listingCellClass =
-    'overflow-hidden border-r border-b border-border/45 px-1.5 py-0.5 align-middle text-xs break-words last:border-r-0';
+    'overflow-hidden border-r border-b border-table-border px-1.5 py-0.5 align-middle text-xs break-words last:border-r-0';
 
 /** A body cell in the shared listing style. */
 export function ListingCell({
@@ -42,13 +42,17 @@ export function SerialCell({ number }: { number: number }) {
     );
 }
 
+/** Pinned cells need a solid background, so they repeat the row's hover and selected color. */
+const stickyBodyBackgroundClass =
+    'bg-card transition-colors group-hover/row:bg-table-hover group-data-[state=selected]/row:bg-table-hover';
+
 /** Sticky columns pinned to the left edge while scrolling horizontally. */
 export const stickyLeftHeadCellClass = 'sticky z-20 bg-card';
-export const stickyLeftBodyCellClass = 'sticky z-10 bg-card';
+export const stickyLeftBodyCellClass = `sticky z-10 ${stickyBodyBackgroundClass}`;
 
 /** A sticky trailing column (e.g. row actions) pinned to the right edge. */
 export const stickyRightHeadCellClass = 'sticky right-0 z-20 bg-card';
-export const stickyRightBodyCellClass = 'sticky right-0 z-10 bg-card';
+export const stickyRightBodyCellClass = `sticky right-0 z-10 ${stickyBodyBackgroundClass}`;
 
 export function SelectionHeaderCheckbox({
     checked,

@@ -432,7 +432,6 @@ export function ActiveCoachesTable({
                                 data-state={
                                     row.getIsSelected() ? 'selected' : undefined
                                 }
-                                className="hover:bg-muted/30 data-[state=selected]:bg-primary/5"
                             >
                                 {row.getVisibleCells().map((cell) => {
                                     if (cell.getIsCovered()) {

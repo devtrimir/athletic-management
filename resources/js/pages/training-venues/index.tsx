@@ -299,7 +299,7 @@ export default function TrainingVenuesIndex({
                             trainingVenues.data.map((venue, position) => (
                                 <TableRow
                                     key={venue.id}
-                                    className="cursor-pointer hover:bg-muted/30"
+                                    className="cursor-pointer"
                                     onClick={() =>
                                         router.visit(show.url(venue))
                                     }

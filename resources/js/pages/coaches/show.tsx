@@ -1976,7 +1976,7 @@ export default function CoachesShow({
                                                             }
                                                         >
                                                             <TableRow
-                                                                className="cursor-pointer align-top hover:bg-muted/40"
+                                                                className="cursor-pointer align-top"
                                                                 onClick={() =>
                                                                     toggleAchievementTournament(
                                                                         tournamentGroup.id,
@@ -2223,7 +2223,7 @@ export default function CoachesShow({
                                                                                                 }
                                                                                             >
                                                                                                 <TableRow
-                                                                                                    className="cursor-pointer align-top hover:bg-muted/40"
+                                                                                                    className="cursor-pointer align-top"
                                                                                                     onClick={() =>
                                                                                                         toggleAchievementGroup(
                                                                                                             group.id,
