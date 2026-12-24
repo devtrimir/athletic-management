@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import {
@@ -11,24 +11,24 @@ import type { AppVariant } from '@/types';
 type Props = {
     children: ReactNode;
     variant?: AppVariant;
+    isSidebarExpanded?: boolean;
+    onSidebarToggle?: () => void;
 };
 
-export function AppShell({ children, variant = 'sidebar' }: Props) {
-    const { props, url } = usePage();
-    const isOpen = props.sidebarOpen;
-    const isRail = useIsSettingsPage();
-    const [isRailExpanded, setIsRailExpanded] = useState(false);
-
-    // Every visit to Settings starts with the rail, even if it was expanded last time.
-    if (!isRail && isRailExpanded) {
-        setIsRailExpanded(false);
-    }
+export function AppShell({
+    children,
+    variant = 'sidebar',
+    isSidebarExpanded,
+    onSidebarToggle,
+}: Props) {
+    const { url } = usePage();
+    const isSettingsPage = useIsSettingsPage();
 
     useEffect(() => {
-        if (!isRail) {
+        if (!isSettingsPage) {
             sessionStorage.setItem(SETTINGS_BACK_URL_KEY, url);
         }
-    }, [isRail, url]);
+    }, [isSettingsPage, url]);
 
     if (variant === 'header') {
         return (
@@ -38,9 +38,8 @@ export function AppShell({ children, variant = 'sidebar' }: Props) {
 
     return (
         <SidebarProvider
-            defaultOpen={isOpen}
-            open={isRail ? isRailExpanded : undefined}
-            onOpenChange={isRail ? setIsRailExpanded : undefined}
+            open={isSidebarExpanded}
+            onOpenChange={onSidebarToggle}
         >
             {children}
         </SidebarProvider>

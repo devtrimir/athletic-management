@@ -22,6 +22,7 @@ import { NavExternalCoaching } from '@/components/nav-external-coaching';
 import { NavMain } from '@/components/nav-main';
 import { NavReports } from '@/components/nav-reports';
 import { NavUser } from '@/components/nav-user';
+import { SidebarButton } from '@/components/sidebar-button';
 import {
     Sidebar,
     SidebarContent,
@@ -31,19 +32,22 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
     SidebarRail,
-    SidebarTrigger,
     useSidebar,
 } from '@/components/ui/sidebar';
-import { useIsSettingsPage } from '@/hooks/use-is-settings-page';
 import { useTranslation } from '@/hooks/use-translation';
 import { dashboard } from '@/routes';
 import { edit as editProfile } from '@/routes/profile';
 import type { Auth, NavItem } from '@/types';
 
-export function AppSidebar() {
+export function AppSidebar({
+    isHidden,
+    buttonAction,
+}: {
+    isHidden: boolean;
+    buttonAction: string;
+}) {
     const { t } = useTranslation();
     const { isMobile, state } = useSidebar();
-    const isRail = useIsSettingsPage();
     const { auth } = usePage().props as { auth?: Partial<Auth> };
     const permissions = new Set(auth?.permissions ?? []);
 
@@ -103,7 +107,7 @@ export function AppSidebar() {
     ].filter((item) => can(item.permission));
 
     return (
-        <Sidebar collapsible={isRail ? 'icon' : 'offcanvas'} variant="inset">
+        <Sidebar collapsible={isHidden ? 'offcanvas' : 'icon'} variant="inset">
             <SidebarHeader className="flex-row items-center gap-2 group-data-[collapsible=icon]:flex-col">
                 <SidebarMenu className="flex-1">
                     <SidebarMenuItem>
@@ -114,7 +118,7 @@ export function AppSidebar() {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
-                <SidebarTrigger className="shrink-0" />
+                <SidebarButton action={buttonAction} className="shrink-0" />
             </SidebarHeader>
             <SidebarRail />
 

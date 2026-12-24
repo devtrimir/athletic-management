@@ -1,5 +1,5 @@
 import type { Auth } from '@/types/auth';
-import type { FlashToast } from '@/types/ui';
+import type { FlashToast, SidebarState } from '@/types/ui';
 
 declare module 'react' {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -16,7 +16,7 @@ declare module '@inertiajs/core' {
             locale: string;
             translations: Record<string, string>;
             flash: { toast?: FlashToast; import_id?: number };
-            sidebarOpen: boolean;
+            sidebarState: SidebarState;
             organisation: { name: string };
             [key: string]: unknown;
         };

@@ -1,29 +1,47 @@
 import { AppContent } from '@/components/app-content';
 import { AppShell } from '@/components/app-shell';
 import { AppSidebar } from '@/components/app-sidebar';
-import { SidebarTrigger, useSidebar } from '@/components/ui/sidebar';
+import { SidebarButton } from '@/components/sidebar-button';
+import { useSidebar } from '@/components/ui/sidebar';
 import { useIsSettingsPage } from '@/hooks/use-is-settings-page';
+import { useSidebarSteps } from '@/hooks/use-sidebar-steps';
 import { cn } from '@/lib/utils';
 import type { AppLayoutProps } from '@/types';
 
 /** The sidebar and the rail hold their own button, so this one only appears while both are out of view. */
-function ShowSidebarButton() {
-    const { isMobile, state } = useSidebar();
-    const isRail = useIsSettingsPage();
+function ShowSidebarButton({
+    isHidden,
+    action,
+}: {
+    isHidden: boolean;
+    action: string;
+}) {
+    const { isMobile } = useSidebar();
 
-    if (!isMobile && (isRail || state === 'expanded')) {
+    if (!isMobile && !isHidden) {
         return null;
     }
 
-    return <SidebarTrigger className="-mt-3 mb-2 -ml-1 print:hidden" />;
+    return (
+        <SidebarButton
+            action={action}
+            className="-mt-3 mb-2 -ml-1 print:hidden"
+        />
+    );
 }
 
 export default function AppSidebarLayout({ children }: AppLayoutProps) {
     const isSettingsPage = useIsSettingsPage();
+    const { view, action, goToNext } = useSidebarSteps();
+    const isHidden = view === 'hidden';
 
     return (
-        <AppShell variant="sidebar">
-            <AppSidebar />
+        <AppShell
+            variant="sidebar"
+            isSidebarExpanded={view === 'expanded'}
+            onSidebarToggle={goToNext}
+        >
+            <AppSidebar isHidden={isHidden} buttonAction={action} />
             <AppContent
                 variant="sidebar"
                 className={cn(
@@ -32,7 +50,7 @@ export default function AppSidebarLayout({ children }: AppLayoutProps) {
                     isSettingsPage && 'overflow-x-clip',
                 )}
             >
-                <ShowSidebarButton />
+                <ShowSidebarButton isHidden={isHidden} action={action} />
                 {children}
             </AppContent>
         </AppShell>
