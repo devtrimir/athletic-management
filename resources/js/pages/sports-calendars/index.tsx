@@ -40,6 +40,7 @@ import {
     useListingFilters,
 } from '@/hooks/use-listing-filters';
 import { useTranslation } from '@/hooks/use-translation';
+import { escapeHtml } from '@/lib/escape-html';
 
 const ALL_COLUMNS = [
     { key: 'year', label: 'Year' },
@@ -122,15 +123,6 @@ export default function SportsCalendarsIndex({
 
             return [...prev, columnKey];
         });
-    }
-
-    function escapeHtml(value: string): string {
-        return value
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
     }
 
     function handlePrint() {
