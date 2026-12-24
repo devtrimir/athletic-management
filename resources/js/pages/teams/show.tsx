@@ -14,6 +14,7 @@ import { AddCoachDialog } from '@/components/teams/add-coach-dialog';
 import { AddMemberDialog } from '@/components/teams/add-member-dialog';
 import { BackfillMembersDialog } from '@/components/teams/backfill-members-dialog';
 import { CloneTeamDialog } from '@/components/teams/clone-team-dialog';
+import { TeamInchargePanel } from '@/components/teams/incharge/team-incharge-panel';
 import { CoachesTab } from '@/components/teams/show/coaches/coaches-tab';
 import { sessionContext } from '@/components/teams/show/helpers';
 import { OverviewTab } from '@/components/teams/show/overview-tab';
@@ -45,7 +46,6 @@ import type {
 import { useAutoPrint } from '@/components/teams/show/use-auto-print';
 import { useIdSelection } from '@/components/teams/show/use-id-selection';
 import { useTeamShortcuts } from '@/components/teams/show/use-team-shortcuts';
-import { TeamInchargePanel } from '@/components/teams/team-incharge-panel';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { useTranslation } from '@/hooks/use-translation';
