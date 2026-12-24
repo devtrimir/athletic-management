@@ -11,7 +11,7 @@ import { ChangeLog } from '@/components/shared/change-log';
 import type { AuditEntry } from '@/components/shared/change-log';
 import { TabSkeleton } from '@/components/shared/tab-skeleton';
 import { AddCoachDialog } from '@/components/teams/add-coach-dialog';
-import { AddMemberDialog } from '@/components/teams/add-member-dialog';
+import { AddMemberDialog } from '@/components/teams/add-member/add-member-dialog';
 import { BackfillMembersDialog } from '@/components/teams/backfill-members-dialog';
 import { CloneTeamDialog } from '@/components/teams/clone-team-dialog';
 import { TeamInchargePanel } from '@/components/teams/incharge/team-incharge-panel';

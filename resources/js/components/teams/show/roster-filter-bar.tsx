@@ -1,56 +1,11 @@
 import { Search } from 'lucide-react';
+import { FilterSelect } from '@/components/shared/filter-select';
+import type { FilterOption } from '@/components/shared/filter-select';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import { useTranslation } from '@/hooks/use-translation';
 import { EMPTY_ROSTER_FILTER, isRosterFilterActive } from './roster-filter';
 import type { RosterFilter } from './roster-filter';
-
-type Option = { value: string; label: string };
-
-/** Select has no empty value, so "all" stands in for it. */
-const ALL = '_all';
-
-function FilterSelect({
-    value,
-    onChange,
-    placeholder,
-    allLabel,
-    options,
-    className,
-}: {
-    value: string;
-    onChange: (value: string) => void;
-    placeholder: string;
-    allLabel: string;
-    options: Option[];
-    className: string;
-}) {
-    return (
-        <Select
-            value={value || ALL}
-            onValueChange={(next) => onChange(next === ALL ? '' : next)}
-        >
-            <SelectTrigger className={`h-8 w-auto ${className} gap-2 px-2.5`}>
-                <SelectValue placeholder={placeholder} />
-            </SelectTrigger>
-            <SelectContent>
-                <SelectItem value={ALL}>{allLabel}</SelectItem>
-                {options.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                    </SelectItem>
-                ))}
-            </SelectContent>
-        </Select>
-    );
-}
 
 /** Session, role and search filters shared by the players and coaches tabs. */
 export function RosterFilterBar({
@@ -63,7 +18,7 @@ export function RosterFilterBar({
     filter: RosterFilter;
     onChange: (filter: RosterFilter) => void;
     sessions: { id: number; name: string }[];
-    roles: Option[];
+    roles: FilterOption[];
     resultCount: number;
 }) {
     const { t } = useTranslation();
