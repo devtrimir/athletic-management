@@ -265,6 +265,7 @@ See [phases/P02-members.md](phases/P02-members.md) for the full breakdown.
 
 ### Member media library `feat/member-media-library`
 - [~] **P5M-T06** Upload photos straight to a member with a required tag; private storage for all member photos; select and download several photos as a ZIP; uploads, downloads and deletions in the member change log; gallery modal. After deploying, run `php artisan media:move-to-private` once (try `--dry-run` first) to move older photos off the public disk
+- [~] **P5M-T07** Small WebP thumbnails (640 px) for grids and lists, made on upload or on first view
 
 ---
 

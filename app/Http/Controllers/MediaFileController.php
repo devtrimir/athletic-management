@@ -10,6 +10,7 @@ use App\Models\MediaFile;
 use App\Models\Participation;
 use App\Services\AuditLogger;
 use App\Services\MediaStorageService;
+use App\Services\MediaThumbnailService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -52,19 +53,24 @@ class MediaFileController extends Controller
         return response()->json(new MediaFileResource($mediaFile), 201);
     }
 
-    /**
-     * Show a photo inside the application.
-     *
-     * Browsers say what a request is for. Opening the address in its own tab is refused,
-     * so taking a photo out of the application goes through the logged download.
-     */
+    /** Show a full-size photo inside the application. */
     public function show(Request $request, MediaFile $mediaFile): StreamedResponse
     {
-        Gate::authorize('view', $mediaFile);
-        abort_unless($request->header('Sec-Fetch-Dest', 'image') === 'image', 403);
-        $this->ensureStored($mediaFile);
+        $this->authorizeDisplay($request, $mediaFile);
 
         return Storage::disk($mediaFile->disk)->response($mediaFile->path, $mediaFile->original_name, self::HEADERS);
+    }
+
+    /** Show the small version of a photo, or the photo itself when it has none. */
+    public function thumbnail(Request $request, MediaFile $mediaFile, MediaThumbnailService $thumbnails): StreamedResponse
+    {
+        $this->authorizeDisplay($request, $mediaFile);
+
+        // Kept by the browser for an hour, so going back to the tab does not load them all again.
+        return Storage::disk($mediaFile->disk)->response(
+            $thumbnails->pathFor($mediaFile) ?? $mediaFile->path,
+            headers: [...self::HEADERS, 'Cache-Control' => 'private, max-age=3600'],
+        );
     }
 
     public function download(MediaFile $mediaFile, AuditLogger $audit): StreamedResponse
@@ -84,6 +90,17 @@ class MediaFileController extends Controller
         $storage->delete($mediaFile);
 
         return response()->json(null, 204);
+    }
+
+    /**
+     * Browsers say what a request is for. Opening the address in its own tab is refused,
+     * so taking a photo out of the application goes through the logged download.
+     */
+    private function authorizeDisplay(Request $request, MediaFile $mediaFile): void
+    {
+        Gate::authorize('view', $mediaFile);
+        abort_unless($request->header('Sec-Fetch-Dest', 'image') === 'image', 403);
+        $this->ensureStored($mediaFile);
     }
 
     private function ensureStored(MediaFile $mediaFile): void

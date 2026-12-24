@@ -2,6 +2,8 @@ export type MediaFile = {
     id: number;
     /** Shows the photo inside the application only. */
     url: string;
+    /** Small version for grids and lists. */
+    thumbnail_url: string;
     /** Saves the photo and records the download. */
     download_url: string;
     original_name: string;

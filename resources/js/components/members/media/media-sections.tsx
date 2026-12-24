@@ -31,7 +31,7 @@ function MediaSection({
 
     return (
         <Collapsible defaultOpen>
-            <CollapsibleTrigger className="group flex w-full items-center gap-2 rounded-lg bg-muted/50 px-4 py-3 text-left transition-colors hover:bg-muted/80">
+            <CollapsibleTrigger className="group flex w-full items-center gap-2 rounded-lg bg-muted/50 px-4 py-2 text-left transition-colors hover:bg-muted/80">
                 <ChevronDown className="size-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
                 {icon}
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold">
@@ -47,7 +47,7 @@ function MediaSection({
                 </span>
             </CollapsibleTrigger>
             <CollapsibleContent>
-                <div className="mt-3 mb-4 space-y-6 px-1">{children}</div>
+                <div className="mt-2 mb-3 space-y-4 px-1">{children}</div>
             </CollapsibleContent>
         </Collapsible>
     );
@@ -113,7 +113,7 @@ export function TournamentMediaSection({
             {events.map((eventMedia, index) => (
                 <div
                     key={eventMedia.event?.id ?? `unknown-${index}`}
-                    className="space-y-3"
+                    className="space-y-2"
                 >
                     <EventHeading eventMedia={eventMedia} />
                     <MediaItems files={eventMedia.media} actions={actions} />

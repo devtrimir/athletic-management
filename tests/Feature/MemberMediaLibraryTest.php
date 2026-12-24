@@ -256,3 +256,57 @@ test('old public photos move to private storage, and a dry run changes nothing',
         ->and(Storage::disk('local')->get($photo->path))->toBe('photo');
     Storage::disk('public')->assertMissing('org_1/old.jpg');
 });
+
+test('a small thumbnail is made on upload and shown to users who can view the photo', function (): void {
+    $user = libraryUser('members.view');
+    $member = libraryMember($user);
+    $photo = app(MediaStorageService::class)->store($member, $member, UploadedFile::fake()->image('big.jpg', 2000, 1000), $user, ['tag' => 'Camp']);
+    $thumbnails = Storage::disk('local')->allFiles("members/{$member->member_code}/thumbnails");
+
+    expect($thumbnails)->toHaveCount(1)
+        ->and(array_slice(getimagesize(Storage::disk('local')->path($thumbnails[0])), 0, 2))->toBe([640, 320]);
+
+    $this->getJson(route('media.thumbnail', $photo))->assertUnauthorized();
+    $this->actingAs(libraryUser('members.view'))->get(route('media.thumbnail', $photo))->assertNotFound();
+    $this->actingAs($user)->get(route('media.thumbnail', $photo), ['Sec-Fetch-Dest' => 'document'])->assertForbidden();
+    $this->actingAs($user)->get(route('media.thumbnail', $photo))->assertOk()->assertHeader('content-type', 'image/webp');
+});
+
+test('a photo without a thumbnail gets one on first view, and deleting the photo removes both', function (): void {
+    $user = libraryUser('members.view');
+    $photo = libraryPhoto(libraryMember($user), $user);
+    $folder = dirname($photo->path).'/thumbnails';
+    Storage::disk('local')->deleteDirectory($folder);
+
+    $this->actingAs($user)->get(route('media.thumbnail', $photo))->assertOk();
+    expect(Storage::disk('local')->allFiles($folder))->toHaveCount(1);
+
+    app(MediaStorageService::class)->delete($photo);
+    expect(Storage::disk('local')->allFiles())->toBeEmpty();
+});
+
+test('a photo that cannot be scaled down is shown as it is', function (): void {
+    $user = libraryUser('members.view');
+    $photo = libraryPhoto(libraryMember($user), $user);
+    Storage::disk('local')->deleteDirectory(dirname($photo->path).'/thumbnails');
+    Storage::disk('local')->put($photo->path, 'not an image');
+
+    $response = $this->actingAs($user)->get(route('media.thumbnail', $photo))->assertOk();
+
+    expect($response->streamedContent())->toBe('not an image');
+});
+
+test('the thumbnail of a sideways phone photo is upright', function (): void {
+    $user = libraryUser('members.view');
+    $member = libraryMember($user);
+    $photo = UploadedFile::fake()->image('phone.jpg', 1000, 500);
+    $jpeg = file_get_contents($photo->getPathname());
+    // One EXIF entry: orientation 6, "turn a quarter clockwise".
+    $exif = "Exif\0\0II*\0".pack('V', 8).pack('v', 1).pack('vvVvv', 0x0112, 3, 1, 6, 0).pack('V', 0);
+    $sideways = substr($jpeg, 0, 2)."\xFF\xE1".pack('n', strlen($exif) + 2).$exif.substr($jpeg, 2);
+
+    app(MediaStorageService::class)->store($member, $member, UploadedFile::fake()->createWithContent('phone.jpg', $sideways), $user, ['tag' => 'Camp']);
+    $thumbnail = Storage::disk('local')->allFiles("members/{$member->member_code}/thumbnails")[0];
+
+    expect(array_slice(getimagesize(Storage::disk('local')->path($thumbnail)), 0, 2))->toBe([320, 640]);
+});

@@ -288,6 +288,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('members/{member}/media', [MemberMediaController::class, 'store'])->name('members.media.store');
     Route::get('members/{member}/media/download', [MemberMediaController::class, 'download'])->withTrashed()->name('members.media.download');
     Route::get('media/{mediaFile}', [MediaFileController::class, 'show'])->name('media.show');
+    Route::get('media/{mediaFile}/thumbnail', [MediaFileController::class, 'thumbnail'])->name('media.thumbnail');
     Route::get('media/{mediaFile}/download', [MediaFileController::class, 'download'])->name('media.download');
     Route::delete('media/{mediaFile}', [MediaFileController::class, 'destroy'])->name('media.destroy');
 });

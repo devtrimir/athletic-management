@@ -19,7 +19,10 @@ class MediaStorageService
 {
     public const DISK = 'local';
 
-    public function __construct(private readonly MediaPathService $pathService) {}
+    public function __construct(
+        private readonly MediaPathService $pathService,
+        private readonly MediaThumbnailService $thumbnails,
+    ) {}
 
     /**
      * @param  array{caption?: string|null, tag?: string|null}  $details
@@ -41,6 +44,8 @@ class MediaStorageService
             'uploaded_by' => $uploader->id,
         ]);
 
+        $this->thumbnails->pathFor($mediaFile);
+
         return $mediaFile->load('uploader');
     }
 
@@ -48,5 +53,6 @@ class MediaStorageService
     {
         $mediaFile->delete();
         Storage::disk($mediaFile->disk)->delete($mediaFile->path);
+        $this->thumbnails->delete($mediaFile);
     }
 }
