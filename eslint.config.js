@@ -39,8 +39,6 @@ const filesStillToSplit = [
     'resources/js/components/date-picker.tsx',
     'resources/js/components/members/archived-member-action-dialog.tsx',
     'resources/js/components/members/delete-member-dialog.tsx',
-    'resources/js/components/members/member-import-dialog.tsx',
-    'resources/js/components/members/member-quick-view.tsx',
     'resources/js/components/shared/change-log.tsx',
     'resources/js/components/teams/add-member-dialog.tsx',
     'resources/js/components/teams/backfill-members-dialog.tsx',
