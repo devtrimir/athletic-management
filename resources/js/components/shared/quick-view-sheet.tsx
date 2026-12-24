@@ -12,7 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from '@/hooks/use-translation';
 
 /** Shown in place of the name while loading, or when loading failed. */
-export function QuickViewHeaderPlaceholder({ error }: { error: boolean }) {
+function QuickViewHeaderPlaceholder({ error }: { error: boolean }) {
     const { t } = useTranslation();
 
     if (error) {
