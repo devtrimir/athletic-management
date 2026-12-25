@@ -42,14 +42,6 @@ export type Member = {
     deleted_at?: string | null;
 };
 
-export type StatusEntry = {
-    id: number;
-    status: string;
-    effective_on: string;
-    reason: string | null;
-    recorded_by_name: string | null;
-};
-
 export type Alias = { id: number; alias: string; source: string };
 
 export type ExternalCoachingData = {

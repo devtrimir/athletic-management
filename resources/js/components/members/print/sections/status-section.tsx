@@ -1,4 +1,4 @@
-import type { StatusEntry } from '@/components/members/show/types';
+import type { StatusEntry } from '@/components/shared/status-history-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDate } from '@/lib/dates';
 import { printValue } from '@/lib/print-values';

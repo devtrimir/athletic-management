@@ -1,18 +1,7 @@
 import { Deferred } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import { DetailItem } from '@/components/shared/detail-item';
 import { useTranslation } from '@/hooks/use-translation';
 import type { Counts, Session, Team } from './types';
-
-function Detail({ label, value }: { label: string; value?: ReactNode }) {
-    return (
-        <div className="grid gap-1">
-            <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                {label}
-            </dt>
-            <dd className="text-sm">{value ?? ''}</dd>
-        </div>
-    );
-}
 
 export function OverviewTab({
     team,
@@ -46,15 +35,21 @@ export function OverviewTab({
                     </p>
                 </div>
                 <dl className="grid grid-cols-2 gap-x-8 gap-y-5 md:grid-cols-3">
-                    <Detail label={t('Team name')} value={team.name} />
-                    <Detail label={t('Sport')} value={team.sport?.name} />
-                    <Detail
+                    <DetailItem label={t('Team name')} value={team.name} />
+                    <DetailItem label={t('Sport')} value={team.sport?.name} />
+                    <DetailItem
                         label={t('Session')}
                         value={selectedSession?.name}
                     />
-                    <Detail label={t('Location')} value={team.location_label} />
-                    <Detail label={t('District')} value={team.district?.name} />
-                    <Detail label={t('Unit')} value={team.unit?.name} />
+                    <DetailItem
+                        label={t('Location')}
+                        value={team.location_label}
+                    />
+                    <DetailItem
+                        label={t('District')}
+                        value={team.district?.name}
+                    />
+                    <DetailItem label={t('Unit')} value={team.unit?.name} />
                 </dl>
             </div>
             <div className="space-y-3">
@@ -63,15 +58,15 @@ export function OverviewTab({
                         {t('Operational status')}
                     </p>
                     <dl className="mt-4 grid gap-3 sm:grid-cols-2">
-                        <Detail
+                        <DetailItem
                             label={t('Status')}
                             value={sessionStatusLabel}
                         />
-                        <Detail
+                        <DetailItem
                             label={t('In-charge')}
                             value={team.current_incharge_name ?? team.in_charge}
                         />
-                        <Detail
+                        <DetailItem
                             label={t('PNO')}
                             value={team.current_incharge_pno}
                         />
@@ -82,15 +77,15 @@ export function OverviewTab({
                             }
                         >
                             <>
-                                <Detail
+                                <DetailItem
                                     label={t('Players')}
                                     value={counts?.players_count}
                                 />
-                                <Detail
+                                <DetailItem
                                     label={t('Coaches')}
                                     value={counts?.coaches_count}
                                 />
-                                <Detail
+                                <DetailItem
                                     label={t('Removed')}
                                     value={removedCount}
                                 />

@@ -6,10 +6,10 @@ import type {
 import type {
     ExternalCoachingData,
     Member,
-    StatusEntry,
 } from '@/components/members/show/types';
 import type { AuditEntry } from '@/components/shared/change-log';
 import type { SpecialAchievementsData } from '@/components/shared/special-achievements/types';
+import type { StatusEntry } from '@/components/shared/status-history-card';
 import type { RankOption } from '@/lib/ranks';
 
 export type TierLabels = {
