@@ -31,6 +31,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Tournament page, "Players by sport": the "Events" column always shows 0, because `eventSummary` in `TournamentProfileData` never counts the events of a sport.
 - [ ] Event page: when the server rejects a changed participant result, such as a merit medal without a position, the dialog closes without a message. The page loads the participants again after the error, and `Deferred` removes the list together with its open dialog.
 - [ ] Event page, participant result: remarks without a medal are not saved, because the server keeps them only with a medal. The dialog offers the field anyway.
+- [ ] Event page, team event: participants without a team all show the result of the first one, and "Edit medal" changes that one (`teamRows` in `components/events/show/participants/participant-rows.ts`).
 - [ ] Coach print: an achievement typed in on the coach profile that has a position but no medal shows "—" as its result.
 
 ## Awkward to use
@@ -47,6 +48,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Add participants: "Reset filters" keeps the choice between athletes and coaches, so the button does nothing when only that choice hides everyone.
 - [ ] Add participants: the number below a team name says "athletes" for coaches too.
 - [ ] Event page: the gender is "Male" or "Female", while the lists and the event form say "Men" or "Women". With one wording, `eventGenderLabel` is not needed.
+- [ ] Event page: "All tournaments", "Team event", "Individual event", "Players per team", "participant", "participants", "Filter", "Edit medal" and the note on the disabled "Edit" button have no Hindi text.
 - [ ] Participant dialogs: most texts have no Hindi text, such as "Eligible roster", "Select shown", "Reset filters", "Choose a team", "Team medal result", "Save medal" and the messages for an empty list.
 - [ ] Event form: "Player limit", "Official event details", "Selected official events", "Already added", "Auto from variant (optional)", the default reason and the note below "Participants per entry" have no Hindi text.
 - [ ] Tournament page: the print and export buttons, the headings of the overview tables, "events shown", "filtered", "medals", "No participants", "Unknown sport", "Player Name" and "Date pending" have no Hindi text.
@@ -69,6 +71,8 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] The coach export dialog is nearly the same as `components/members/export-columns-dialog.tsx`.
 - [ ] `FormField` is used far beyond members; move it from `components/members/form/` to `components/shared/`.
 - [ ] `useIdSelection` is used by the team and tournament lists and the event page; move it from `components/teams/show/` to `hooks/`.
+- [ ] Medal badges have four different sets of colours: events (`components/events/show/participants/medal-badge.tsx`), members, coaches, and the shared achievement tables. With one set, one badge is enough.
+- [ ] `EventController::show` still sends `lineup_members`, which is always empty and no longer used by the page.
 - [ ] `filesStillToSplit` in `eslint.config.js` has six outdated entries: five team files that no longer exist, and `pages/teams/print.tsx`, which is now short.
 - [ ] The coach print has its own `Section` and `DetailsTable` (`components/coaches/print/shared.tsx`), nearly the same as those in `components/print/profile/`.
 
