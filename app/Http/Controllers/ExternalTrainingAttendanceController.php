@@ -256,7 +256,7 @@ class ExternalTrainingAttendanceController extends Controller
                 'ip_address' => $attendance->ip_address,
                 'browser_timezone' => $attendance->browser_timezone,
             ])
-            ->map(fn (array $row): array => array_intersect_key($row, array_flip($columns)));
+            ->map(fn (array $row): array => array_map(fn (string $column): mixed => $row[$column], $columns));
 
         return Excel::download(
             new ReportExport($rows, array_map(fn (string $column): string => self::EXPORT_COLUMNS[$column], $columns), 'External Training Attendance'),
