@@ -1,6 +1,6 @@
 import { formatDateRange } from '@/lib/dates';
-import { printValue } from '@/lib/print-values';
-import { genderClassLabel, hasPrintableValue } from './helpers';
+import { hasPrintableValue, printValue } from '@/lib/print-values';
+import { genderClassLabel } from './helpers';
 import type { PrintColumn } from './print-table';
 import type { PrintAchievement } from './types';
 

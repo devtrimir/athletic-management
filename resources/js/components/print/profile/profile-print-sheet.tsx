@@ -1,15 +1,14 @@
 import { useRef } from 'react';
 import type { ReactNode } from 'react';
-import type { Member } from '@/components/members/show/types';
 import { useOrganisationName } from '@/hooks/use-organisation-name';
+import { useTranslation } from '@/hooks/use-translation';
 import { printElement } from '@/lib/print-element';
 import { PrintToolbar } from './print-toolbar';
-import { usePrintText } from './use-print-text';
 
 const LETTERHEAD_LOGO_SRC = '/logo.jpg';
 
-function Letterhead() {
-    const { text } = usePrintText();
+function Letterhead({ title }: { title: string }) {
+    const { t } = useTranslation();
     const organisationName = useOrganisationName();
 
     return (
@@ -24,10 +23,10 @@ function Letterhead() {
                     {organisationName}
                 </div>
                 <div className="mt-1 text-sm font-semibold text-neutral-700 uppercase print:text-[11px] print:text-black">
-                    {text('Member profile record')}
+                    {title}
                 </div>
                 <div className="mt-1 text-xs text-muted-foreground print:text-[9px] print:text-neutral-700">
-                    {text('Official print preview')}
+                    {t('Official print preview')}
                 </div>
             </div>
             <div className="hidden w-20 print:block" aria-hidden="true" />
@@ -35,22 +34,37 @@ function Letterhead() {
     );
 }
 
-/** The printed page: toolbar and options (screen only), letterhead, then the record. */
-export function MemberPrintSheet({
-    member,
+/** The printed profile of one person: toolbar and options (screen only), letterhead, then the record. */
+export function ProfilePrintSheet({
+    title,
+    breadcrumb,
+    backUrl,
+    fileName,
     options,
     children,
 }: {
-    member: Member;
+    /** Printed below the name of the organisation. */
+    title: string;
+    breadcrumb: string;
+    backUrl: string;
+    /** Suggested name when the print is saved as a PDF. */
+    fileName?: string;
     options: ReactNode;
     children: ReactNode;
 }) {
     const sheetRef = useRef<HTMLDivElement | null>(null);
 
     function handlePrint(): void {
-        if (sheetRef.current) {
-            printElement(sheetRef.current);
+        if (!sheetRef.current) {
+            return;
         }
+
+        if (fileName) {
+            // Browsers name the saved PDF after the page title.
+            document.title = fileName;
+        }
+
+        printElement(sheetRef.current);
     }
 
     return (
@@ -70,9 +84,13 @@ export function MemberPrintSheet({
                 className="pointer-events-none absolute top-1/2 left-1/2 z-0 hidden size-[520px] -translate-x-1/2 -translate-y-1/2 object-contain opacity-[0.045] print:block"
             />
 
-            <PrintToolbar member={member} onPrint={handlePrint} />
-            <Letterhead />
+            <PrintToolbar
+                breadcrumb={breadcrumb}
+                backUrl={backUrl}
+                onPrint={handlePrint}
+            />
             {options}
+            <Letterhead title={title} />
 
             <div className="relative z-10 grid gap-3 print:gap-2">
                 {children}

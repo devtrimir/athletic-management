@@ -1,12 +1,9 @@
 import type { ReactNode } from 'react';
 import { formatDate } from '@/lib/dates';
+import { hasPrintableValue } from '@/lib/print-values';
 import { resolveRankLabel } from '@/lib/ranks';
 import type { RankOption } from '@/lib/ranks';
-import {
-    hasPrintableValue,
-    hasPromotionFields,
-    hasRewardFields,
-} from '../helpers';
+import { hasPromotionFields, hasRewardFields } from '../helpers';
 import { DeferredPrintSection } from '../print-section';
 import { PrintEmptyText } from '../print-table';
 import type { PrintColumn } from '../print-table';

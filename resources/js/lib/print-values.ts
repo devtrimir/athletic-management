@@ -1,3 +1,8 @@
+/** False for a value that would print as an empty cell. */
+export function hasPrintableValue(value: unknown): boolean {
+    return value !== null && value !== undefined && value !== '';
+}
+
 export function humanizeCode(value: string): string {
     return value
         .replace(/[_-]+/g, ' ')
