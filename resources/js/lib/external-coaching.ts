@@ -57,6 +57,21 @@ export function attendanceStatusBadgeClass(status: string): string {
     }
 }
 
+const ATTENDANCE_REVIEW_LABELS: Record<string, string> = {
+    pending: 'Pending review',
+    accepted: 'Accepted',
+    rejected: 'Rejected',
+    corrected: 'Corrected',
+    locked: 'Locked',
+};
+
+export function attendanceReviewLabel(
+    reviewStatus: string,
+    t: (key: string) => string,
+): string {
+    return t(ATTENDANCE_REVIEW_LABELS[reviewStatus] ?? reviewStatus);
+}
+
 /** Covers attendance reviews and performance update reviews. */
 export function reviewStatusBadgeClass(reviewStatus: string): string {
     switch (reviewStatus) {
