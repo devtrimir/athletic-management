@@ -53,11 +53,11 @@ export type SessionTotals = LedgerTotals & {
     session: LedgerRow['session'];
 };
 
-export type LevelGroup = {
+export type LevelGroup<Row = LedgerRow> = {
     key: string;
     label: string;
     points: number;
-    rows: LedgerRow[];
+    rows: Row[];
 };
 
 export type MemberPerformanceData = {

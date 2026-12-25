@@ -70,6 +70,11 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Medals print: equal medals, sports, tournaments and sessions share one cell with the text in its middle, so on a long list some printed pages do not show it.
 - [ ] Medals print: an export that is waiting has the status "Under review", because "pending" is translated for another purpose.
 - [ ] Medals print: "Sections", "Medal Details", "Grouping", "tier", "team", "Calculated", "Display only" and the texts for the background export have no Hindi text, and medals are shown as codes.
+- [ ] Player performance ranking: a number or name inside a subgroup opens the results of that subgroup from all groups, so the list can show more than the number says. The drill-down gets only the subgroup, not its group (`openResults` in `components/reports/player-performance/ranking-group.tsx`, `ReportController::playerPerformanceDrilldown`).
+- [ ] Player performance ranking: when loading fails, the member dialog stays empty and the results dialog says "No records found" (`error` of `useQuickViewData` is not shown).
+- [ ] Player performance ranking: S.No. starts at 1 again on every page.
+- [ ] Player performance ranking: the title is always in English, because the page never uses `name_hi`. The tiers are always in Hindi, and medals are shown as codes in the results.
+- [ ] Player performance ranking: "Top", "Group by", "Subgroup", "Ranking", "Overall", "No subgroup", "Within group", "No records found", "Performance details", "Player performance details" and "Supporting performance rows" have no Hindi text.
 - [ ] All print pages with `PrintSheet`: in dark mode the letterhead and title are dark on dark on the screen. Paper is not affected.
 - [ ] The text and buttons below every list ("Showing 1-25 of 60 …", "Rows", "Previous", "Next") are always in English (`components/listing-pagination.tsx`).
 - [ ] Form fields stretch over the whole page. Done for members, coaches and in-charges with `FormGrid`. Still to do: external coaches, external coaching assignments, sports calendars and training venues.
@@ -94,6 +99,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] `EventController::show` still sends `lineup_members`, which is always empty and no longer used by the page.
 - [ ] `filesStillToSplit` in `eslint.config.js` has six outdated entries: five team files that no longer exist, and `pages/teams/print.tsx`, which is now short.
 - [ ] `ReportsMedalsController::print` still sends `detailCounts` and `detailTotal`, which the page does not use.
+- [ ] The ranking report has its own page buttons (`components/reports/player-performance/ranking-pagination.tsx`), because `ListingPagination` has no Hindi text. Once it has, use it here too.
 - [ ] `PrintDocument` (`components/print/print-document.tsx`) is nearly the same as `PrintSheet`; use one.
 - [ ] The coach print has its own `Section` and `DetailsTable` (`components/coaches/print/shared.tsx`), nearly the same as those in `components/print/profile/`.
 
@@ -105,4 +111,5 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] `EventControllerTest`: "show deferred participant candidates exclude existing team lineup members" fails, because it adds a participation without a member.
 - [ ] `MedalsPivotApiTest`: four team medal tests fail, because they add a participation without a member.
 - [ ] The full suite crashes, because `connectToActiveTeam` and `promotionUser` are each defined in two test files.
+- [ ] `PlayerPerformanceReportPageTest` cannot run alone, because `pprSeedParticipation` is defined in `PlayerPerformanceReportTest`.
 - [ ] `TeamCoachControllerTest` cannot run alone, because its helper functions are in another test file.
