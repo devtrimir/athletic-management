@@ -18,6 +18,8 @@ export function PrintSheet({
     orientation,
     onOrientationChange,
     controls,
+    onBack = () => window.history.back(),
+    printDisabled = false,
     children,
 }: {
     title: string;
@@ -27,6 +29,9 @@ export function PrintSheet({
     onOrientationChange: (orientation: PrintOrientation) => void;
     /** Extra controls (e.g. column toggles) shown in the screen-only bar. */
     controls?: ReactNode;
+    /** Goes to the previous page unless given. */
+    onBack?: () => void;
+    printDisabled?: boolean;
     children: ReactNode;
 }) {
     const { t } = useTranslation();
@@ -47,6 +52,7 @@ export function PrintSheet({
                 .print-label { font-weight: 600; }
                 .print-actions { display: inline-flex; gap: 8px; align-items: center; }
                 .print-button { font-weight: 600; border: 1px solid #0f172a; background: #0f172a; color: #fff; border-radius: 10px; padding: 9px 14px; cursor: pointer; box-shadow: 0 5px 16px #0f172a1f; }
+                .print-button:disabled { cursor: not-allowed; opacity: 0.55; box-shadow: none; }
                 .print-button-secondary { background: #fff; color: #0f172a; border-color: #cbd5e1; box-shadow: none; }
                 .letterhead { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 8px; padding: 2px 0 12px; border-bottom: 3px solid #0f172a; text-align: center; }
                 .letterhead-logo { width: 72px; height: 72px; object-fit: contain; }
@@ -103,6 +109,7 @@ export function PrintSheet({
                         <button
                             type="button"
                             className="print-button"
+                            disabled={printDisabled}
                             onClick={() => window.print()}
                         >
                             {t('Print')}
@@ -110,7 +117,7 @@ export function PrintSheet({
                         <button
                             type="button"
                             className="print-button print-button-secondary"
-                            onClick={() => window.history.back()}
+                            onClick={onBack}
                         >
                             {t('Back')}
                         </button>

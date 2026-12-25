@@ -9,9 +9,13 @@ export type MedalGroup = {
     tierHeading: string | null;
 };
 
+export function isTeamMedal(row: MedalRow): boolean {
+    return row.event.event_type === 'team';
+}
+
 /** The same for all rows that belong to one medal. */
 function medalKey(row: MedalRow): string {
-    if (row.event.event_type !== 'team') {
+    if (!isTeamMedal(row)) {
         return `individual:${row.id}:${row.member.id}`;
     }
 
@@ -42,7 +46,7 @@ export function groupMedals(
 
         groups.push({
             serial: firstSerial + groups.length,
-            isTeam: row.event.event_type === 'team',
+            isTeam: isTeamMedal(row),
             rows: [row],
             tierHeading: tier === previousTier ? null : tier,
         });

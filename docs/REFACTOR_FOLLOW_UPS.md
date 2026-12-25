@@ -66,6 +66,11 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Medals report: "All Medals", the texts of the tournament and event boxes, most placeholders in "Advanced filters", "Result & Benefit", "With remarks" and "Without remarks" have no Hindi text.
 - [ ] Medals report: when loading fails, it says "No data." instead of naming the problem (`error` of `useQuickViewData` is not shown).
 - [ ] Medals report: a medal with several benefits is listed once per benefit, with the same number, because `MedalsDetailReport` joins the benefits.
+- [ ] Medals print: "Back" always opens the medal tally, also when the print was opened from the details (`backToReport` in `pages/reports/medals/print.tsx`).
+- [ ] Medals print: equal medals, sports, tournaments and sessions share one cell with the text in its middle, so on a long list some printed pages do not show it.
+- [ ] Medals print: an export that is waiting has the status "Under review", because "pending" is translated for another purpose.
+- [ ] Medals print: "Sections", "Medal Details", "Grouping", "tier", "team", "Calculated", "Display only" and the texts for the background export have no Hindi text, and medals are shown as codes.
+- [ ] All print pages with `PrintSheet`: in dark mode the letterhead and title are dark on dark on the screen. Paper is not affected.
 - [ ] The text and buttons below every list ("Showing 1-25 of 60 …", "Rows", "Previous", "Next") are always in English (`components/listing-pagination.tsx`).
 - [ ] Form fields stretch over the whole page. Done for members, coaches and in-charges with `FormGrid`. Still to do: external coaches, external coaching assignments, sports calendars and training venues.
 - [ ] The same four forms, and the team and settings forms, still need `FormPage` and `FormActionBar`, so they are not centered and have no floating save bar.
@@ -88,6 +93,8 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Medal badges have five different sets of colours: events (`components/events/show/participants/medal-badge.tsx`), the medals report (`components/reports/medals/medal-badge.tsx`), members, coaches, and the shared achievement tables. With one set, one badge is enough.
 - [ ] `EventController::show` still sends `lineup_members`, which is always empty and no longer used by the page.
 - [ ] `filesStillToSplit` in `eslint.config.js` has six outdated entries: five team files that no longer exist, and `pages/teams/print.tsx`, which is now short.
+- [ ] `ReportsMedalsController::print` still sends `detailCounts` and `detailTotal`, which the page does not use.
+- [ ] `PrintDocument` (`components/print/print-document.tsx`) is nearly the same as `PrintSheet`; use one.
 - [ ] The coach print has its own `Section` and `DetailsTable` (`components/coaches/print/shared.tsx`), nearly the same as those in `components/print/profile/`.
 
 ## Tests
