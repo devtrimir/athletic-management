@@ -22,7 +22,6 @@ import {
     X,
 } from 'lucide-react';
 import { useState } from 'react';
-import { destroy as destroyEvent } from '@/actions/App/Http/Controllers/EventController';
 import {
     destroy as destroyParticipant,
     store as storeParticipants,
@@ -33,6 +32,7 @@ import {
 } from '@/actions/App/Http/Controllers/TournamentController';
 import { events as tournamentEvents } from '@/actions/App/Http/Controllers/TournamentProfileTabController';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { DeleteEventDialog } from '@/components/events/delete-event-dialog';
 import { EditEventDialog } from '@/components/events/form/edit-event-dialog';
 import type { EventVariant } from '@/components/events/form/types';
 import Heading from '@/components/heading';
@@ -2050,17 +2050,6 @@ export default function EventsShow({
     const [editEventOpen, setEditEventOpen] = useState(false);
     const [deleteEventOpen, setDeleteEventOpen] = useState(false);
     const [addParticipantOpen, setAddParticipantOpen] = useState(false);
-    const { delete: deleteEventForm, processing: deletingEventProcessing } =
-        useForm({});
-
-    function handleDeleteEvent() {
-        deleteEventForm(
-            destroyEvent.url({ tournament: tournament.id, event: event.id }),
-            {
-                onSuccess: () => setDeleteEventOpen(false),
-            },
-        );
-    }
 
     const currentQuery = Object.fromEntries(
         new URLSearchParams(page.url.split('?')[1] ?? ''),
@@ -2249,17 +2238,10 @@ export default function EventsShow({
                 options={{ sports, eventVariants }}
                 variantSetsEntryRules
             />
-            <ConfirmationDialog
-                variant="destructive"
-                open={deleteEventOpen}
-                onOpenChange={setDeleteEventOpen}
-                title={t('Delete event')}
-                description={t(
-                    'This will permanently delete the event and all its participations. This action cannot be undone.',
-                )}
-                confirmLabel={t('Delete event')}
-                onConfirm={handleDeleteEvent}
-                processing={deletingEventProcessing}
+            <DeleteEventDialog
+                tournamentId={tournament.id}
+                eventId={deleteEventOpen ? event.id : null}
+                onClose={() => setDeleteEventOpen(false)}
             />
             <AddParticipantDialog
                 open={addParticipantOpen}
