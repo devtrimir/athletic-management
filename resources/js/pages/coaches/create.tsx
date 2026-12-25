@@ -33,7 +33,7 @@ export default function CoachesCreate({
             <Head title={t('New coach')} />
             <h1 className="sr-only">{t('New coach')}</h1>
 
-            <div className="space-y-6">
+            <div className="max-w-5xl space-y-6">
                 {prefill && <LinkedPlayerBanner player={prefill} />}
                 <CoachFormHeader
                     title={t('New coach')}

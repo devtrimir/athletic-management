@@ -2,10 +2,11 @@ import { Link } from '@inertiajs/react';
 import type { InertiaFormProps } from '@inertiajs/react';
 import { IdCard } from 'lucide-react';
 import type { FormEvent, ReactNode } from 'react';
+import { FormGrid } from '@/components/shared/form-grid';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
-import { ContactFields, ProfileFields } from './profile-fields';
-import { IdentityFields, ServiceFields } from './service-fields';
+import { IdentityFields, PersonalFields } from './personal-fields';
+import { NoteFields, ServiceFields } from './service-fields';
 import type { CoachFormData, CoachFormOptions } from './types';
 
 export type CoachFormState = InertiaFormProps<CoachFormData>;
@@ -54,7 +55,7 @@ export function CoachForm({
     options: CoachFormOptions;
     /** A linked coach takes the PNO from the player, so it cannot be typed. */
     isLinkedToPlayer: boolean;
-    /** Shown below the PNO, for example when another person already has it. */
+    /** Shown below the first row, with the PNO, for example when another person already has it. */
     pnoNotice: ReactNode;
     /** What happens after saving, shown beside the buttons. */
     note: string;
@@ -80,14 +81,17 @@ export function CoachForm({
                 </div>
                 <div className="space-y-5 p-6">
                     <SectionHeading />
-                    <IdentityFields
-                        form={form}
-                        isLinkedToPlayer={isLinkedToPlayer}
-                        pnoNotice={pnoNotice}
-                    />
-                    <ContactFields form={form} />
-                    <ServiceFields form={form} options={options} />
-                    <ProfileFields form={form} options={options} />
+                    <FormGrid>
+                        <IdentityFields
+                            form={form}
+                            options={options}
+                            isLinkedToPlayer={isLinkedToPlayer}
+                            pnoNotice={pnoNotice}
+                        />
+                        <PersonalFields form={form} options={options} />
+                        <ServiceFields form={form} options={options} />
+                        <NoteFields form={form} />
+                    </FormGrid>
                 </div>
             </div>
 

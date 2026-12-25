@@ -1,6 +1,7 @@
 import { Combobox } from '@/components/combobox';
 import { DatePicker } from '@/components/date-picker';
 import type { ConnectedTeamInfo } from '@/components/members/remove-member-sport-dialog';
+import { FormGrid } from '@/components/shared/form-grid';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from '@/hooks/use-translation';
 import { FormField } from './form-field';
@@ -20,7 +21,7 @@ export function SportsTab({
 
     return (
         <>
-            <div className="grid gap-5 sm:grid-cols-2">
+            <FormGrid>
                 <FormField
                     label={t('Category')}
                     htmlFor="player_category"
@@ -55,14 +56,6 @@ export function SportsTab({
                         searchPlaceholder={t('Search levels…')}
                     />
                 </FormField>
-            </div>
-
-            <PlayableSportsField
-                memberForm={memberForm}
-                activeTeams={activeTeams}
-            />
-
-            <div className="grid gap-5 sm:grid-cols-1">
                 <FormField
                     label={t('Team since')}
                     htmlFor="team_since"
@@ -74,7 +67,12 @@ export function SportsTab({
                         onChange={(value) => setData('team_since', value)}
                     />
                 </FormField>
-            </div>
+            </FormGrid>
+
+            <PlayableSportsField
+                memberForm={memberForm}
+                activeTeams={activeTeams}
+            />
 
             <FormField
                 label={t('Other notes')}

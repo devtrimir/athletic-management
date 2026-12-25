@@ -26,7 +26,7 @@ export default function MembersCreate(options: MemberCreateProps) {
             <Head title={t('New member')} />
             <h1 className="sr-only">{t('New member')}</h1>
 
-            <div className="space-y-6">
+            <div className="max-w-5xl space-y-6">
                 <Heading
                     variant="small"
                     title={t('New member')}

@@ -109,6 +109,7 @@ No file in `resources/js` may be longer than **350 lines**. ESLint enforces this
 
 - A page file holds only the page component: layout and tab switching. Props types, constants, options and form state live in `components/<area>/<page>/`, not in the page.
 - Pages with the same form share it: one form component and one hook, as in `components/members/form/`.
+- Page forms use `FormGrid` (`components/shared/form-grid.tsx`) with `FormField`, inside a page limited to `max-w-5xl`. Short values (dates, numbers, ranks, lists) take one column; names and longer text get `wide`. Fields never stretch over the whole page.
 - Tabs, dialogs and tables get one file each in `components/<area>/<page>/`.
 - State and submit logic goes in a hook beside the component that uses it.
 - Columns of a TanStack table go in a hook (`useMemberColumns`), not a plain function: the React Compiler only keeps cell functions stable inside hooks and components, and a new cell function remounts its cells and closes open row dialogs.

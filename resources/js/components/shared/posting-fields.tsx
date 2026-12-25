@@ -11,6 +11,7 @@ type PostingField = {
     value: string;
     options: NamedOption[];
     error?: string;
+    wide?: boolean;
 };
 
 /** A person is posted at a unit OR a district, so choosing one clears the other. */
@@ -27,7 +28,12 @@ export function PostingFields({
 
     return (
         <>
-            <FormField label={unit.label} htmlFor={unit.id} error={unit.error}>
+            <FormField
+                label={unit.label}
+                htmlFor={unit.id}
+                error={unit.error}
+                wide={unit.wide}
+            >
                 <Combobox
                     id={unit.id}
                     value={unit.value}
@@ -43,6 +49,7 @@ export function PostingFields({
                 label={district.label}
                 htmlFor={district.id}
                 error={district.error}
+                wide={district.wide}
             >
                 <Combobox
                     id={district.id}

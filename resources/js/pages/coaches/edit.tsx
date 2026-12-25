@@ -31,7 +31,7 @@ export default function CoachesEdit({ coach, ...options }: CoachEditProps) {
             <Head title={t('Edit coach')} />
             <h1 className="sr-only">{t('Edit coach')}</h1>
 
-            <div className="space-y-6">
+            <div className="max-w-5xl space-y-6">
                 <CoachFormHeader
                     title={t('Edit coach')}
                     description={t(

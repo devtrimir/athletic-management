@@ -1,5 +1,6 @@
 import InputError from '@/components/input-error';
 import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
 
 /** Label, input and error message of one field. */
 export function FormField({
@@ -9,6 +10,7 @@ export function FormField({
     hint,
     error,
     errorId,
+    wide = false,
     children,
 }: {
     label: string;
@@ -19,10 +21,14 @@ export function FormField({
     error?: string;
     /** For an input that names its error message in aria-describedby. */
     errorId?: string;
+    /** Takes two columns of a FormGrid, for names and other longer text. */
+    wide?: boolean;
     children: React.ReactNode;
 }) {
     return (
-        <div className="grid gap-2">
+        <div
+            className={cn('grid content-start gap-2', wide && '@lg:col-span-2')}
+        >
             <Label htmlFor={htmlFor}>
                 {label}
                 {required && (

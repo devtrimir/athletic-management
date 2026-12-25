@@ -1,5 +1,6 @@
 import { Trash2, Users } from 'lucide-react';
 import { Combobox } from '@/components/combobox';
+import { FormGrid } from '@/components/shared/form-grid';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -63,8 +64,8 @@ export function PlayableSportCard({
                 </Button>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-                <FormField label={t('Sport')} htmlFor={sportFieldId}>
+            <FormGrid>
+                <FormField label={t('Sport')} htmlFor={sportFieldId} wide>
                     <Combobox
                         id={sportFieldId}
                         value={sport.sport_id}
@@ -105,14 +106,14 @@ export function PlayableSportCard({
                         onChange={(e) => onChange({ weight: e.target.value })}
                     />
                 </FormField>
-                <FormField label={t('Notes')}>
+                <FormField label={t('Notes')} wide>
                     <Textarea
                         rows={2}
                         value={sport.notes}
                         onChange={(e) => onChange({ notes: e.target.value })}
                     />
                 </FormField>
-            </div>
+            </FormGrid>
         </div>
     );
 }
