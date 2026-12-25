@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
+import { hasPrintableValue } from '@/lib/print-values';
 import { EvidenceTable } from './evidence-table';
-import { hasPrintableValue } from './helpers';
 import { PrintCells, PrintTableFrame, visibleColumns } from './print-table';
 import type { PrintColumn } from './print-table';
 import type { PrintPromotion } from './types';

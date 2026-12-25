@@ -255,8 +255,6 @@ export type CoachPrintPreviewProps = {
     ranks?: RankOption[];
 };
 
-export const LETTERHEAD_LOGO_SRC = '/logo.jpg';
-
 export const SECTION_LABELS: Record<SectionKey, string> = {
     profile: 'Profile details',
     service: 'Service and contact',

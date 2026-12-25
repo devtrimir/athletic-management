@@ -3,10 +3,6 @@ import type { PrintPromotion, TierLabels } from './types';
 
 type Translate = (key: string) => string;
 
-export function hasPrintableValue(value: unknown): boolean {
-    return value !== null && value !== undefined && value !== '';
-}
-
 /**
  * Prefer the admin-configured, locale-specific tournament tier label (from the
  * tiers master) over guessing a translation from the raw tier code.
