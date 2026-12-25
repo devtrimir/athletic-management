@@ -1,0 +1,46 @@
+# Problems found during the frontend refactor
+
+The refactor only splits files and shares code, so the older problems it uncovers are listed here instead of being fixed on the way. They will be fixed together in one branch after the refactor.
+
+- Each refactor PR adds the problems it finds.
+- Tick an item when its fix is merged.
+
+## Fix first
+
+- [ ] **Print windows insert text without escaping HTML**, so a name or remark that contains HTML could run as code. Use `escapeHtml` from `resources/js/lib/escape-html.ts`. Affected: `components/coaches/show/coach-export.ts`, `components/members/show/member-export.ts`, the quick view prints of members and coaches (`print-html.ts`, `lib/print-window.ts`), and `pages/reports/medals.tsx`.
+- [ ] **In-charge achievements send the raw form.** `pages/incharges/show.tsx` passes the cleaned values as `data` in the submit options, which Inertia ignores (4 type errors). Its own `normalizeDateInput` also rejects every date in dd/mm/yyyy; use the one in `lib/dates.ts`.
+- [ ] **A coach record with both a promotion and a reward cannot be saved** from the edit dialog. It opens as a reward and sends an empty rank, which the server rejects. No reason is shown.
+
+## Missing or wrong feedback
+
+- [ ] The coach status dialog does not show server errors.
+- [ ] The promotion dialogs of members and coaches show only the document's server error.
+- [ ] Adding a team member: no message when the athlete list fails to load.
+- [ ] Default dates are a day early before 5:30 am India time, because they use `toISOString()`: coach status dialog, removing team players, closing a session (`todayIso` in `components/teams/show/helpers.ts`).
+
+## Awkward to use
+
+- [ ] Playing and special achievement dialogs: after a failed save, Cancel does not close the dialog. Correcting the last error then closes it.
+- [ ] Same dialogs: Cancel keeps the typed values for the next opening, while the X and Escape clear them.
+- [ ] Same lists: Delete removes an achievement without asking.
+- [ ] Athlete achievements tab: the filter bar disappears when nothing matches, so the filters cannot be cleared.
+- [ ] Coach promotion dialog: a newly created rank is selected but missing from the list until the page reloads.
+- [ ] The athlete aliases tab exists, but nothing links to it.
+- [ ] Member print: "Story timeline" and "Compact timeline" print the same table, because the choice is never used.
+- [ ] Member print: "Weight", "Promotion", "No team memberships.", "No achievements yet.", "No promotions yet." and "No status records." have no Hindi text.
+
+## Clean-up
+
+- [ ] Temporary websocket and import logs still go to the browser console (`app.tsx`, `components/members/import/`).
+- [ ] Members and coaches have different dialogs for creating a rank. One look would remove about 150 lines.
+- [ ] The coach export dialog is nearly the same as `components/members/export-columns-dialog.tsx`.
+- [ ] `FormField` is used far beyond members; move it from `components/members/form/` to `components/shared/`.
+- [ ] `filesStillToSplit` in `eslint.config.js` has six outdated entries: five team files that no longer exist, and `pages/teams/print.tsx`, which is now short.
+
+## Tests
+
+- [ ] `CoachExportControllerTest`: "coaches export defaults to listing columns" and the test for duplicate columns and ids fail.
+- [ ] `CoachControllerTest`: "index defaults to active coaches assigned to active team in current session" fails.
+- [ ] `MemberPromotionControllerTest`: "cash reward only record does not change member rank or promotion date" fails.
+- [ ] The full suite crashes, because `connectToActiveTeam` and `promotionUser` are each defined in two test files.
+- [ ] `TeamCoachControllerTest` cannot run alone, because its helper functions are in another test file.
