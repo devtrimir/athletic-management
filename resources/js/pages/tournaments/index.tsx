@@ -26,6 +26,7 @@ import {
     stickyRightHeadCellClass,
 } from '@/components/data-table/table-primitives';
 import { ListingPagination } from '@/components/listing-pagination';
+import { tournamentStatus } from '@/components/tournaments/tournament-status';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -141,47 +142,8 @@ export default function TournamentsIndex({
         ? String(defaultSessionId)
         : undefined;
 
-    function parseDateValue(value: string): Date | null {
-        if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-            const [year, month, day] = value.split('-').map(Number);
-            const date = new Date(year, month - 1, day);
-
-            return Number.isNaN(date.getTime()) ? null : date;
-        }
-
-        const date = new Date(value);
-
-        return Number.isNaN(date.getTime()) ? null : date;
-    }
-
     function dateRange(tournament: Tournament): string {
         return formatDateRange(tournament.date_from, tournament.date_to);
-    }
-
-    function tournamentStatus(tournament: Tournament): string {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-
-        const from = tournament.date_from
-            ? parseDateValue(tournament.date_from)
-            : null;
-        const to = tournament.date_to
-            ? parseDateValue(tournament.date_to)
-            : from;
-
-        if (!from && !to) {
-            return t('Date pending');
-        }
-
-        if (from && today < from) {
-            return t('Upcoming');
-        }
-
-        if (to && today > to) {
-            return t('Completed');
-        }
-
-        return t('Ongoing');
     }
 
     const [query, setQuery] = useState(filters.q ?? '');
@@ -345,7 +307,7 @@ export default function TournamentsIndex({
         return `<table class="sub-table">
             <tr><th>${escapePrintValue(t('Venue'))}</th><td>${escapePrintValue(tournament.venue)}</td></tr>
             <tr><th>${escapePrintValue(t('Date'))}</th><td>${escapePrintValue(dateRange(tournament))}</td></tr>
-            <tr><th>${escapePrintValue(t('Status'))}</th><td>${escapePrintValue(tournamentStatus(tournament))}</td></tr>
+            <tr><th>${escapePrintValue(t('Status'))}</th><td>${escapePrintValue(tournamentStatus(tournament, t))}</td></tr>
         </table>`;
     }
 
@@ -786,7 +748,7 @@ export default function TournamentsIndex({
                                     </TableCell>
                                     <TableCell className={listingCellClass}>
                                         <Badge variant="outline">
-                                            {tournamentStatus(t_)}
+                                            {tournamentStatus(t_, t)}
                                         </Badge>
                                     </TableCell>
                                     <TableCell
