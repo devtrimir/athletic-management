@@ -86,6 +86,13 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Same reports: the title is always in English, because the page reads `name`, which the server does not send. "Tiers", "Report" and the description below the title have no Hindi text.
 - [ ] Same reports: the date range (new joiners, resignation log) and the status (resignation log) work on the server, but the page has no filter for them.
 - [ ] Medals by member: only the first 50 members are shown and exported, without a note.
+- [ ] Dashboard: "Total" of members, coaches and teams opens a list of only the active ones, because these lists show the active ones when no filter is set (`components/dashboard/summary-cards.tsx`).
+- [ ] Dashboard: with an older session chosen, the numbers of members and coaches belong to that session, but their links open the lists of today. With no active member in that session, "Active 0" opens a full list.
+- [ ] Dashboard: "Total" medals includes merit medals, but the card and the chart show only gold, silver and bronze, so the numbers may not add up.
+- [ ] Dashboard: the line below the number of teams and tournaments ("38 selected session") always repeats the total.
+- [ ] Dashboard: the levels in the chart are always in Hindi, and "OTHER" and "STATE" are shown as codes. There are four colors for six levels, so two pairs look the same.
+- [ ] Dashboard: the tooltip of the ring charts shows ": 290" without a name, and all tooltips are white in dark mode.
+- [ ] Dashboard: the headings, descriptions and empty messages of the charts, "Selected Session", "selected session" and "Active means assigned in selected session" have no Hindi text.
 - [ ] All print pages with `PrintSheet`: in dark mode the letterhead and title are dark on dark on the screen. Paper is not affected.
 - [ ] The text and buttons below every list ("Showing 1-25 of 60 …", "Rows", "Previous", "Next") are always in English (`components/listing-pagination.tsx`).
 - [ ] Form fields stretch over the whole page. Done for members, coaches and in-charges with `FormGrid`. Still to do: external coaches, external coaching assignments, sports calendars and training venues.
