@@ -16,6 +16,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] **Adding official events can save the wrong event type and participants.** The add dialog starts with "Individual" and never takes the type from the chosen event, so a team event is saved as individual unless the user changes it. The participants of the first chosen event are saved for all chosen events, and the dialog does not show that field (`toggleVariant` in `components/events/form/use-event-form.ts`).
 - [ ] **Editing an event on the tournament page keeps the old event type and participants** when another official event is chosen. The event page replaces them. Replacing them on both pages makes the `variantSetsEntryRules` option unnecessary.
 - [ ] **Adding people to an individual event can leave some out.** People who were chosen and are then hidden by the search or a filter are not saved, and no message says so. In a team event they are saved, but the dialog does not count them (`selected` in `components/events/show/add-participants/use-add-participants.ts`).
+- [ ] **Achievement history: choosing a session, tournament, sport, tier or unit does not filter the list.** The API turns them into lists (`session_ids`, from `MedalsFilters::fromRequest`), but `AchievementHistoryReport` reads single values (`session_id`). Only the name, PNO and event filters work. The same filters in the page address do work, because `ReportController::buildFilters` keeps the single values. The APIs of the team roster, unit headcount and player level summary have the same mismatch, but no page uses them.
 
 ## Missing or wrong feedback
 
@@ -75,6 +76,9 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Player performance ranking: S.No. starts at 1 again on every page.
 - [ ] Player performance ranking: the title is always in English, because the page never uses `name_hi`. The tiers are always in Hindi, and medals are shown as codes in the results.
 - [ ] Player performance ranking: "Top", "Group by", "Subgroup", "Ranking", "Overall", "No subgroup", "Within group", "No records found", "Performance details", "Player performance details" and "Supporting performance rows" have no Hindi text.
+- [ ] Achievement history: when loading fails, or a filter text is too long, it says "No results." instead of naming the problem (`error` of `useQuickViewData` is not shown).
+- [ ] Achievement history: the tiers are always in Hindi, and "Medals won by members across tournaments." has no Hindi text.
+- [ ] Achievement history: all achievements are loaded and shown at once, without pages, so the report gets slower as records grow.
 - [ ] All print pages with `PrintSheet`: in dark mode the letterhead and title are dark on dark on the screen. Paper is not affected.
 - [ ] The text and buttons below every list ("Showing 1-25 of 60 …", "Rows", "Previous", "Next") are always in English (`components/listing-pagination.tsx`).
 - [ ] Form fields stretch over the whole page. Done for members, coaches and in-charges with `FormGrid`. Still to do: external coaches, external coaching assignments, sports calendars and training venues.
@@ -95,7 +99,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] `genderLabel` is used far beyond coaches; move it from `lib/coach.ts` to its own file.
 - [ ] `useIdSelection` is used by the team and tournament lists and the event page; move it from `components/teams/show/` to `hooks/`.
 - [ ] `useQuickViewData` also loads the medals report and its related lists; give it a general name.
-- [ ] Medal badges have five different sets of colours: events (`components/events/show/participants/medal-badge.tsx`), the medals report (`components/reports/medals/medal-badge.tsx`), members, coaches, and the shared achievement tables. With one set, one badge is enough.
+- [ ] Medal badges have six different sets of colours: events (`components/events/show/participants/medal-badge.tsx`), the medals report (`components/reports/medals/medal-badge.tsx`), the achievement history (`components/reports/achievement-history/medal-badge.tsx`), members, coaches, and the shared achievement tables. With one set, one badge is enough.
 - [ ] `EventController::show` still sends `lineup_members`, which is always empty and no longer used by the page.
 - [ ] `filesStillToSplit` in `eslint.config.js` has six outdated entries: five team files that no longer exist, and `pages/teams/print.tsx`, which is now short.
 - [ ] `ReportsMedalsController::print` still sends `detailCounts` and `detailTotal`, which the page does not use.
