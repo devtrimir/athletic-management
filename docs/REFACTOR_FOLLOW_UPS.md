@@ -13,6 +13,8 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] **Registering a player as a coach can fail or lose the link.** `CoachController::create` fills in both the unit and the district when the player has both, and the server rejects that. A player without a PNO is shown as linked and the PNO field is locked, but `store` drops the link. The home district is also preferred over the posting district.
 - [ ] **Changing the photo on the coach or member edit page loses unsaved changes**, because the server redirects to the profile afterwards.
 - [ ] **Saving the tournament edit form can change the main sport** (`tournaments.sport_id`) without any change by the user. `TournamentController::update` takes the first sport of the list, but the edit page gets the sports in no fixed order. Happens when the tournament has several sports.
+- [ ] **Adding official events can save the wrong event type and participants.** The add dialog starts with "Individual" and never takes the type from the chosen event, so a team event is saved as individual unless the user changes it. The participants of the first chosen event are saved for all chosen events, and the dialog does not show that field (`toggleVariant` in `components/events/form/use-event-form.ts`).
+- [ ] **Editing an event on the tournament page keeps the old event type and participants** when another official event is chosen. The event page replaces them. Replacing them on both pages makes the `variantSetsEntryRules` option unnecessary.
 
 ## Missing or wrong feedback
 
@@ -37,6 +39,8 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] In-charge achievement form: medal and position follow each other, so a merit medal or certificate cannot be saved together with a position.
 - [ ] Athlete achievements tab: the filter bar disappears when nothing matches, so the filters cannot be cleared.
 - [ ] Coach promotion dialog: a newly created rank is selected but missing from the list until the page reloads.
+- [ ] Event page: after Cancel, the edit dialog keeps the typed values for the next opening.
+- [ ] Event form: "Player limit", "Official event details", "Selected official events", "Already added", "Auto from variant (optional)", the default reason and the note below "Participants per entry" have no Hindi text.
 - [ ] Form fields stretch over the whole page. Done for members, coaches and in-charges with `FormGrid`. Still to do: external coaches, external coaching assignments, sports calendars and training venues.
 - [ ] The same four forms, and the team and settings forms, still need `FormPage` and `FormActionBar`, so they are not centered and have no floating save bar.
 - [ ] The athlete aliases tab exists, but nothing links to it.
@@ -60,5 +64,6 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] `CoachExportControllerTest`: "coaches export defaults to listing columns" and the test for duplicate columns and ids fail.
 - [ ] `CoachControllerTest`: "index defaults to active coaches assigned to active team in current session" fails.
 - [ ] `MemberPromotionControllerTest`: "cash reward only record does not change member rank or promotion date" fails.
+- [ ] `EventControllerTest`: "show deferred participant candidates exclude existing team lineup members" fails, because it adds a participation without a member.
 - [ ] The full suite crashes, because `connectToActiveTeam` and `promotionUser` are each defined in two test files.
 - [ ] `TeamCoachControllerTest` cannot run alone, because its helper functions are in another test file.
