@@ -9,13 +9,16 @@ import type {
     SpecialAchievementsData,
 } from './types';
 
-/** Recognitions tab shared by the athlete and coach profiles. */
+/** Recognitions tab shared by the athlete, coach and in-charge profiles. */
 export function SpecialAchievementsTab({
     routes,
     data,
+    confirmDelete = false,
 }: {
     routes: SpecialAchievementRoutes;
     data: SpecialAchievementsData | undefined;
+    /** Ask before a record is deleted. */
+    confirmDelete?: boolean;
 }) {
     const { t } = useTranslation();
     const records = data?.records ?? [];
@@ -70,6 +73,7 @@ export function SpecialAchievementsTab({
                                 key={row.id}
                                 routes={routes}
                                 row={row}
+                                confirmDelete={confirmDelete}
                             />
                         ))}
                     </div>

@@ -1,6 +1,5 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
-    Award,
     ArrowLeft,
     Edit,
     Printer,
@@ -24,9 +23,11 @@ import {
 import { Combobox } from '@/components/combobox';
 import { DatePicker } from '@/components/date-picker';
 import Heading from '@/components/heading';
+import { InchargeSpecialAchievementsTab } from '@/components/incharges/show/special-achievements-tab';
 import InputError from '@/components/input-error';
 import { ChangeLog } from '@/components/shared/change-log';
 import type { AuditEntry } from '@/components/shared/change-log';
+import type { SpecialAchievementsData } from '@/components/shared/special-achievements/types';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -70,7 +71,6 @@ import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import type { RankOption } from '@/lib/ranks';
 import { rankLabel } from '@/lib/ranks';
-import { cn } from '@/lib/utils';
 
 type Incharge = {
     id: number;
@@ -143,34 +143,6 @@ type InchargeAchievementPayload = {
     records: InchargeAchievement[];
 };
 
-type SpecialAchievementDocument = {
-    path: string;
-    preview_url: string;
-    download_url: string;
-    original_name: string | null;
-    mime_type: string | null;
-    size_bytes: number | null;
-};
-
-type InchargeSpecialAchievement = {
-    id: number;
-    achievement_type: string;
-    title: string;
-    awarded_on: string | null;
-    issuing_authority: string | null;
-    order_reference: string | null;
-    order_document?: SpecialAchievementDocument | null;
-    place: string | null;
-    remarks: string | null;
-};
-
-type InchargeSpecialAchievementPayload = {
-    records: InchargeSpecialAchievement[];
-    summary: {
-        total: number;
-    };
-};
-
 type ConfirmationDialogState = {
     open: boolean;
     title: string;
@@ -178,14 +150,6 @@ type ConfirmationDialogState = {
     confirmLabel: string;
     onConfirm: () => void;
 };
-
-const SPECIAL_ACHIEVEMENT_TYPES = [
-    'COMMENDATION_DISC',
-    'APPRECIATION_LETTER',
-    'HONOUR_CERTIFICATE',
-    'SPECIAL_RECOGNITION',
-    'OTHER',
-] as const;
 
 const FALLBACK_ACHIEVEMENT_LEVELS = [
     'INTERNATIONAL',
@@ -238,39 +202,6 @@ type AchievementFormState = {
     achieved_on: string;
     remarks: string;
 };
-
-type SpecialAchievementFormState = {
-    achievement_type: string;
-    title: string;
-    awarded_on: string;
-    issuing_authority: string;
-    order_reference: string;
-    order_document: File | null;
-    place: string;
-    remarks: string;
-};
-
-export function specialAchievementTypeLabel(
-    value: string,
-    t: (key: string) => string,
-): string {
-    switch (value) {
-        case 'COMMENDATION_DISC':
-            return t('Commendation Disc');
-        case 'APPRECIATION_LETTER':
-            return t('Appreciation Letter');
-        case 'HONOUR_CERTIFICATE':
-            return t('Honour Certificate');
-        case 'SPECIAL_RECOGNITION':
-            return t('Special Recognition');
-        default:
-            return t('Other');
-    }
-}
-
-function isIsoDate(value: string): boolean {
-    return /^\d{4}-\d{2}-\d{2}$/.test(value);
-}
 
 function normalizeIsoDate(value: string): string {
     const trimmed = value.trim();
@@ -383,7 +314,7 @@ export default function InchargesShow({
     assignments?: Assignment[];
     auditLog?: AuditEntry[];
     auditLogEndpoint?: string;
-    specialAchievements?: InchargeSpecialAchievementPayload;
+    specialAchievements?: SpecialAchievementsData;
     achievement_levels?: string[];
     sports?: { id: number; name: string; category?: string | null }[];
     ranks?: RankOption[];
@@ -401,10 +332,6 @@ export default function InchargesShow({
     const [editingAchievementId, setEditingAchievementId] = useState<
         number | null
     >(null);
-    const [addingSpecialAchievement, setAddingSpecialAchievement] =
-        useState(false);
-    const [editingSpecialAchievementId, setEditingSpecialAchievementId] =
-        useState<number | null>(null);
     const [confirmation, setConfirmation] = useState<ConfirmationDialogState>({
         open: false,
         title: '',
@@ -431,17 +358,6 @@ export default function InchargesShow({
         achieved_on: '',
         remarks: '',
     });
-    const specialAchievementForm = useForm<SpecialAchievementFormState>({
-        achievement_type: 'COMMENDATION_DISC',
-        title: '',
-        awarded_on: '',
-        issuing_authority: '',
-        order_reference: '',
-        order_document: null,
-        place: '',
-        remarks: '',
-    });
-
     function clearAchievementForm(): void {
         setAddingAchievement(false);
         setEditingAchievementId(null);
@@ -467,30 +383,12 @@ export default function InchargesShow({
         achievementForm.clearErrors();
     }
 
-    function clearSpecialAchievementForm(): void {
-        setAddingSpecialAchievement(false);
-        setEditingSpecialAchievementId(null);
-        specialAchievementForm.setData({
-            achievement_type: 'COMMENDATION_DISC',
-            title: '',
-            awarded_on: '',
-            issuing_authority: '',
-            order_reference: '',
-            order_document: null,
-            place: '',
-            remarks: '',
-        });
-        specialAchievementForm.clearErrors();
-    }
-
     function submitAchievement(event: FormEvent): void {
         event.preventDefault();
 
         const title = achievementForm.data.title.trim();
         const eventDate = normalizeDateInput(achievementForm.data.event_date);
-        const achievedOn = normalizeDateInput(
-            achievementForm.data.achieved_on,
-        );
+        const achievedOn = normalizeDateInput(achievementForm.data.achieved_on);
 
         achievementForm.clearErrors(
             'title',
@@ -590,91 +488,6 @@ export default function InchargesShow({
             data: payload,
             ...options,
         });
-    }
-
-    function submitSpecialAchievement(event: FormEvent): void {
-        event.preventDefault();
-
-        const payload = {
-            achievement_type:
-                specialAchievementForm.data.achievement_type ?? '',
-            title: (specialAchievementForm.data.title ?? '').trim(),
-            awarded_on: normalizeIsoDate(
-                specialAchievementForm.data.awarded_on || '',
-            ),
-            issuing_authority: (
-                specialAchievementForm.data.issuing_authority ?? ''
-            ).trim(),
-            order_reference: (
-                specialAchievementForm.data.order_reference ?? ''
-            ).trim(),
-            order_document: specialAchievementForm.data.order_document ?? null,
-            place: (specialAchievementForm.data.place ?? '').trim(),
-            remarks: (specialAchievementForm.data.remarks ?? '').trim(),
-        };
-
-        if (!payload.title) {
-            specialAchievementForm.setError('title', t('Title is required.'));
-
-            return;
-        }
-
-        if (
-            !SPECIAL_ACHIEVEMENT_TYPES.includes(
-                payload.achievement_type as (typeof SPECIAL_ACHIEVEMENT_TYPES)[number],
-            )
-        ) {
-            specialAchievementForm.setError(
-                'achievement_type',
-                t('Invalid achievement type.'),
-            );
-
-            return;
-        }
-
-        if (
-            payload.awarded_on !== null &&
-            payload.awarded_on !== '' &&
-            !isIsoDate(payload.awarded_on)
-        ) {
-            specialAchievementForm.setError(
-                'awarded_on',
-                t('Use YYYY-MM-DD format.'),
-            );
-
-            return;
-        }
-
-        if (editingSpecialAchievementId) {
-            setConfirmation({
-                open: true,
-                title: t('Update special achievement'),
-                description: t(
-                    'Do you want to update this special achievement?',
-                ),
-                confirmLabel: t('Update'),
-                onConfirm: () =>
-                    specialAchievementForm.patch(
-                        `/incharges/${incharge.id}/special-achievements/${editingSpecialAchievementId}`,
-                        {
-                            data: payload,
-                            onSuccess: clearSpecialAchievementForm,
-                            preserveScroll: true,
-                        },
-                    ),
-            });
-
-            return;
-        }
-
-        specialAchievementForm.post(
-            `/incharges/${incharge.id}/special-achievements`,
-            {
-                data: payload,
-                onSuccess: clearSpecialAchievementForm,
-                preserveScroll: true,
-            },
-        );
     }
 
     function handleInchargePhotoChange(
@@ -1112,7 +925,8 @@ export default function InchargesShow({
                                             </Select>
                                             <InputError
                                                 message={
-                                                    achievementForm.errors.period
+                                                    achievementForm.errors
+                                                        .period
                                                 }
                                             />
                                         </div>
@@ -1330,14 +1144,13 @@ export default function InchargesShow({
                                             searchPlaceholder={t(
                                                 'Search sports…',
                                             )}
-                                            emptyMessage={t(
-                                                'No sports found.',
-                                            )}
+                                            emptyMessage={t('No sports found.')}
                                             className="bg-background"
                                         />
                                         <InputError
                                             message={
-                                                achievementForm.errors.sport_id ??
+                                                achievementForm.errors
+                                                    .sport_id ??
                                                 achievementForm.errors
                                                     .sport_discipline
                                             }
@@ -1379,8 +1192,8 @@ export default function InchargesShow({
                                             <Input
                                                 id="achievement_event"
                                                 value={
-                                                    achievementForm.data.event ??
-                                                    ''
+                                                    achievementForm.data
+                                                        .event ?? ''
                                                 }
                                                 onChange={(event) => {
                                                     achievementForm.setData(
@@ -1720,7 +1533,9 @@ export default function InchargesShow({
                                             <TableHead>
                                                 {t('Event Date')}
                                             </TableHead>
-                                            <TableHead>{t('Event type')}</TableHead>
+                                            <TableHead>
+                                                {t('Event type')}
+                                            </TableHead>
                                             <TableHead>{t('Medal')}</TableHead>
                                             <TableHead className="text-right">
                                                 {t('Actions')}
@@ -1758,7 +1573,8 @@ export default function InchargesShow({
                                                     <TableCell className="text-sm">
                                                         <div>
                                                             {displayValue(
-                                                                achievement.sport
+                                                                achievement
+                                                                    .sport
                                                                     ?.name ??
                                                                     achievement.sport_discipline,
                                                             )}
@@ -1849,17 +1665,17 @@ export default function InchargesShow({
                                                                                     ? String(
                                                                                           achievement.sport_id,
                                                                                       )
-                                                                                    : Array.from(
-                                                                                            sportNameById.entries(),
-                                                                                        ).find(
-                                                                                            ([
-                                                                                                ,
-                                                                                                name,
-                                                                                            ]) =>
-                                                                                                name ===
-                                                                                                achievement.sport_discipline,
-                                                                                        )?.[0] ??
-                                                                                        '',
+                                                                                    : (Array.from(
+                                                                                          sportNameById.entries(),
+                                                                                      ).find(
+                                                                                          ([
+                                                                                              ,
+                                                                                              name,
+                                                                                          ]) =>
+                                                                                              name ===
+                                                                                              achievement.sport_discipline,
+                                                                                      )?.[0] ??
+                                                                                      ''),
                                                                             title: achievement.title,
                                                                             competition_details:
                                                                                 achievement.competition_details ??
@@ -1964,517 +1780,10 @@ export default function InchargesShow({
                     </TabsContent>
 
                     <TabsContent value="special-achievements" className="mt-4">
-                        <div className="mb-4 flex items-center justify-between">
-                            <div className="text-sm text-muted-foreground">
-                                {t('Total records')}:{' '}
-                                {specialAchievements?.summary.total ?? 0}
-                            </div>
-                            <Badge variant="outline" className="gap-1">
-                                <Award className="size-3" />
-                                {t('Special recognitions')}
-                            </Badge>
-                        </div>
-                        <div className="mb-4 flex items-center justify-between gap-3">
-                            <div className="text-sm font-medium text-muted-foreground">
-                                {t('Special achievements')}
-                            </div>
-                            <Button
-                                size="sm"
-                                onClick={() => {
-                                    setEditingSpecialAchievementId(null);
-                                    setAddingSpecialAchievement(true);
-                                    specialAchievementForm.setData({
-                                        achievement_type: 'COMMENDATION_DISC',
-                                        title: '',
-                                        awarded_on: '',
-                                        issuing_authority: '',
-                                        order_reference: '',
-                                        order_document: null,
-                                        place: '',
-                                        remarks: '',
-                                    });
-                                    specialAchievementForm.clearErrors();
-                                }}
-                            >
-                                <Plus className="mr-1.5 h-4 w-4" />
-                                {t('Add special achievement')}
-                            </Button>
-                        </div>
-
-                        <Dialog
-                            open={
-                                addingSpecialAchievement ||
-                                editingSpecialAchievementId !== null
-                            }
-                            onOpenChange={(open) => {
-                                if (!open) {
-                                    setAddingSpecialAchievement(false);
-                                    setEditingSpecialAchievementId(null);
-                                }
-                            }}
-                        >
-                            <DialogContent
-                                className="max-h-[88vh] overflow-x-hidden overflow-y-auto sm:max-w-2xl"
-                                onPointerDownOutside={(event) => {
-                                    event.preventDefault();
-                                }}
-                            >
-                                <form
-                                    onSubmit={submitSpecialAchievement}
-                                    className="mt-4 grid gap-4"
-                                >
-                                    <DialogHeader>
-                                        <DialogTitle>
-                                            {editingSpecialAchievementId
-                                                ? t('Edit special achievement')
-                                                : t('Add special achievement')}
-                                        </DialogTitle>
-                                        <DialogDescription>
-                                            {editingSpecialAchievementId
-                                                ? t(
-                                                      'Update special achievement details.',
-                                                  )
-                                                : t(
-                                                      'Add a special achievement without tournament linkage.',
-                                                  )}
-                                        </DialogDescription>
-                                    </DialogHeader>
-
-                                    <div className="grid gap-3">
-                                        <Label htmlFor="special_achievement_type">
-                                            {t('Type')}
-                                        </Label>
-                                        <Select
-                                            value={
-                                                specialAchievementForm.data
-                                                    .achievement_type ?? ''
-                                            }
-                                            onValueChange={(value) =>
-                                                specialAchievementForm.setData(
-                                                    'achievement_type',
-                                                    value,
-                                                )
-                                            }
-                                        >
-                                            <SelectTrigger className="w-full">
-                                                <SelectValue
-                                                    placeholder={t('Type')}
-                                                />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {SPECIAL_ACHIEVEMENT_TYPES.map(
-                                                    (type) => (
-                                                        <SelectItem
-                                                            key={type}
-                                                            value={type}
-                                                        >
-                                                            {specialAchievementTypeLabel(
-                                                                type,
-                                                                t,
-                                                            )}
-                                                        </SelectItem>
-                                                    ),
-                                                )}
-                                            </SelectContent>
-                                        </Select>
-                                        <InputError
-                                            message={
-                                                specialAchievementForm.errors
-                                                    .achievement_type
-                                            }
-                                        />
-                                    </div>
-                                    <div className="grid gap-3">
-                                        <Label htmlFor="special_achievement_title">
-                                            {t('Title')}
-                                        </Label>
-                                        <Input
-                                            id="special_achievement_title"
-                                            value={
-                                                specialAchievementForm.data
-                                                    .title ?? ''
-                                            }
-                                            onChange={(event) =>
-                                                specialAchievementForm.setData(
-                                                    'title',
-                                                    event.target.value,
-                                                )
-                                            }
-                                        />
-                                        <InputError
-                                            message={
-                                                specialAchievementForm.errors
-                                                    .title
-                                            }
-                                        />
-                                    </div>
-                                    <div className="grid gap-3">
-                                        <Label htmlFor="special_achievement_awarded_on">
-                                            {t('Awarded on')}
-                                        </Label>
-                                        <DatePicker
-                                            id="special_achievement_awarded_on"
-                                            value={
-                                                specialAchievementForm.data
-                                                    .awarded_on ?? ''
-                                            }
-                                            onChange={(value) =>
-                                                specialAchievementForm.setData(
-                                                    'awarded_on',
-                                                    value,
-                                                )
-                                            }
-                                        />
-                                        <InputError
-                                            message={
-                                                specialAchievementForm.errors
-                                                    .awarded_on
-                                            }
-                                        />
-                                    </div>
-                                    <div className="grid gap-3">
-                                        <Label htmlFor="special_achievement_issuing_authority">
-                                            {t('Issuing authority')}
-                                        </Label>
-                                        <Input
-                                            id="special_achievement_issuing_authority"
-                                            value={
-                                                specialAchievementForm.data
-                                                    .issuing_authority ?? ''
-                                            }
-                                            onChange={(event) =>
-                                                specialAchievementForm.setData(
-                                                    'issuing_authority',
-                                                    event.target.value,
-                                                )
-                                            }
-                                        />
-                                        <InputError
-                                            message={
-                                                specialAchievementForm.errors
-                                                    .issuing_authority
-                                            }
-                                        />
-                                    </div>
-                                    <div className="grid gap-3 sm:grid-cols-2">
-                                        <div className="grid gap-3">
-                                            <Label htmlFor="special_achievement_order_reference">
-                                                {t('Order reference')}
-                                            </Label>
-                                            <Input
-                                                id="special_achievement_order_reference"
-                                                value={
-                                                    specialAchievementForm.data
-                                                        .order_reference ?? ''
-                                                }
-                                                onChange={(event) =>
-                                                    specialAchievementForm.setData(
-                                                        'order_reference',
-                                                        event.target.value,
-                                                    )
-                                                }
-                                            />
-                                            <InputError
-                                                message={
-                                                    specialAchievementForm
-                                                        .errors.order_reference
-                                                }
-                                            />
-                                        </div>
-                                        <div className="grid gap-3">
-                                            <Label htmlFor="special_achievement_place">
-                                                {t('Place')}
-                                            </Label>
-                                            <Input
-                                                id="special_achievement_place"
-                                                value={
-                                                    specialAchievementForm.data
-                                                        .place ?? ''
-                                                }
-                                                onChange={(event) =>
-                                                    specialAchievementForm.setData(
-                                                        'place',
-                                                        event.target.value,
-                                                    )
-                                                }
-                                            />
-                                            <InputError
-                                                message={
-                                                    specialAchievementForm
-                                                        .errors.place
-                                                }
-                                            />
-                                        </div>
-                                    </div>
-                                    <div className="grid gap-3">
-                                        <Label>{t('Order document')}</Label>
-                                        <label className="flex min-w-0 cursor-pointer items-start gap-3 rounded-lg border border-dashed bg-muted/30 p-3 transition-colors hover:bg-muted/50">
-                                            <span className="mt-0.5 rounded-md bg-background p-2 text-muted-foreground shadow-sm">
-                                                <Upload className="size-4" />
-                                            </span>
-                                            <span className="min-w-0 flex-1">
-                                                <span className="block text-sm font-medium break-words">
-                                                    {specialAchievementForm.data
-                                                        .order_document?.name ??
-                                                        t(
-                                                            'Upload order document',
-                                                        )}
-                                                </span>
-                                                <span className="mt-1 block text-xs break-words text-muted-foreground">
-                                                    {t(
-                                                        'PDF, JPG, PNG, or WEBP. Stored privately and available only to authorized users.',
-                                                    )}
-                                                </span>
-                                            </span>
-                                            <Input
-                                                className="sr-only"
-                                                type="file"
-                                                accept="application/pdf,image/jpeg,image/png,image/webp"
-                                                onChange={(event) => {
-                                                    specialAchievementForm.setData(
-                                                        'order_document',
-                                                        event.target
-                                                            .files?.[0] ?? null,
-                                                    );
-                                                    specialAchievementForm.clearErrors(
-                                                        'order_document',
-                                                    );
-                                                }}
-                                            />
-                                        </label>
-                                        {specialAchievementForm.progress ? (
-                                            <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                                                <div
-                                                    className="h-full rounded-full bg-primary transition-all"
-                                                    style={{
-                                                        width: `${specialAchievementForm.progress.percentage ?? 0}%`,
-                                                    }}
-                                                />
-                                            </div>
-                                        ) : null}
-                                        <InputError
-                                            message={
-                                                specialAchievementForm.errors
-                                                    .order_document
-                                            }
-                                        />
-                                    </div>
-                                    <div className="grid gap-3">
-                                        <Label htmlFor="special_achievement_remarks">
-                                            {t('Remarks')}
-                                        </Label>
-                                        <Textarea
-                                            id="special_achievement_remarks"
-                                            value={
-                                                specialAchievementForm.data
-                                                    .remarks ?? ''
-                                            }
-                                            onChange={(event) =>
-                                                specialAchievementForm.setData(
-                                                    'remarks',
-                                                    event.target.value,
-                                                )
-                                            }
-                                            rows={3}
-                                        />
-                                        <InputError
-                                            message={
-                                                specialAchievementForm.errors
-                                                    .remarks
-                                            }
-                                        />
-                                    </div>
-
-                                    <DialogFooter>
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            onClick={
-                                                clearSpecialAchievementForm
-                                            }
-                                        >
-                                            <X className="mr-1.5 h-4 w-4" />
-                                            {t('Cancel')}
-                                        </Button>
-                                        <Button
-                                            type="submit"
-                                            disabled={
-                                                specialAchievementForm.processing
-                                            }
-                                        >
-                                            <Save className="mr-1.5 h-4 w-4" />
-                                            {editingSpecialAchievementId
-                                                ? t('Update')
-                                                : t('Save')}
-                                        </Button>
-                                    </DialogFooter>
-                                </form>
-                            </DialogContent>
-                        </Dialog>
-
-                        {(specialAchievements?.records ?? []).length === 0 ? (
-                            <div className="rounded-md border bg-card p-6 text-center text-muted-foreground">
-                                {t('No special achievements yet.')}
-                            </div>
-                        ) : (
-                            <div className="space-y-3">
-                                {(specialAchievements?.records ?? []).map(
-                                    (entry, index) => (
-                                        <div
-                                            key={entry.id}
-                                            className={cn(
-                                                'rounded-md border bg-card p-4',
-                                                index % 2 === 0
-                                                    ? 'border-muted-foreground/20'
-                                                    : 'border-muted/50',
-                                            )}
-                                        >
-                                            <div className="flex flex-wrap items-start justify-between gap-2">
-                                                <div>
-                                                    <p className="text-sm font-semibold">
-                                                        {displayValue(
-                                                            entry.title,
-                                                        )}
-                                                    </p>
-                                                    <p className="mt-1 text-xs text-muted-foreground">
-                                                        {t('Type')}:{' '}
-                                                        {displayValue(
-                                                            entry.achievement_type,
-                                                        )}
-                                                    </p>
-                                                </div>
-                                                <div className="text-xs text-muted-foreground">
-                                                    {t('Awarded on')}:{' '}
-                                                    {displayValue(
-                                                        entry.awarded_on,
-                                                    )}
-                                                </div>
-                                            </div>
-
-                                            <div className="mt-3 grid gap-2 text-xs text-muted-foreground sm:grid-cols-2">
-                                                <p>
-                                                    {t('Issuing authority')}:{' '}
-                                                    {displayValue(
-                                                        entry.issuing_authority,
-                                                    )}
-                                                </p>
-                                                <p>
-                                                    {t('Order reference')}:{' '}
-                                                    {displayValue(
-                                                        entry.order_reference,
-                                                    )}
-                                                </p>
-                                                <p>
-                                                    {t('Place')}:{' '}
-                                                    {displayValue(entry.place)}
-                                                </p>
-                                                <p>
-                                                    {t('Order document')}:{' '}
-                                                    {entry.order_document ? (
-                                                        <a
-                                                            href={
-                                                                entry
-                                                                    .order_document
-                                                                    .preview_url
-                                                            }
-                                                            target="_blank"
-                                                            rel="noreferrer"
-                                                            className="ml-1 text-xs text-primary underline"
-                                                        >
-                                                            {entry
-                                                                .order_document
-                                                                .original_name ??
-                                                                t('View')}
-                                                        </a>
-                                                    ) : (
-                                                        t('—')
-                                                    )}
-                                                </p>
-                                                <p>
-                                                    {t('Remarks')}:{' '}
-                                                    {displayValue(
-                                                        entry.remarks,
-                                                    )}
-                                                </p>
-                                            </div>
-                                            <div className="mt-3 flex justify-end gap-2">
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setEditingSpecialAchievementId(
-                                                            entry.id,
-                                                        );
-                                                        setAddingSpecialAchievement(
-                                                            false,
-                                                        );
-                                                        specialAchievementForm.setData(
-                                                            {
-                                                                achievement_type:
-                                                                    entry.achievement_type,
-                                                                title: entry.title,
-                                                                awarded_on:
-                                                                    normalizeIsoDate(
-                                                                        entry.awarded_on ??
-                                                                            '',
-                                                                    ) ?? '',
-                                                                issuing_authority:
-                                                                    entry.issuing_authority ??
-                                                                    '',
-                                                                order_reference:
-                                                                    entry.order_reference ??
-                                                                    '',
-                                                                order_document:
-                                                                    null,
-                                                                place:
-                                                                    entry.place ??
-                                                                    '',
-                                                                remarks:
-                                                                    entry.remarks ??
-                                                                    '',
-                                                            },
-                                                        );
-                                                        specialAchievementForm.clearErrors();
-                                                    }}
-                                                >
-                                                    <Pencil className="mr-1.5 h-4 w-4" />
-                                                    {t('Edit')}
-                                                </Button>
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setConfirmation({
-                                                            open: true,
-                                                            title: t(
-                                                                'Remove special achievement',
-                                                            ),
-                                                            description: t(
-                                                                'Do you want to remove this special achievement?',
-                                                            ),
-                                                            confirmLabel:
-                                                                t('Delete'),
-                                                            onConfirm: () =>
-                                                                router.delete(
-                                                                    `/incharges/${incharge.id}/special-achievements/${entry.id}`,
-                                                                    {
-                                                                        preserveScroll: true,
-                                                                    },
-                                                                ),
-                                                        });
-                                                    }}
-                                                >
-                                                    <Trash2 className="mr-1.5 h-4 w-4" />
-                                                    {t('Delete')}
-                                                </Button>
-                                            </div>
-                                        </div>
-                                    ),
-                                )}
-                            </div>
-                        )}
+                        <InchargeSpecialAchievementsTab
+                            incharge={incharge}
+                            data={specialAchievements}
+                        />
                     </TabsContent>
 
                     <TabsContent value="teams" className="mt-4">
