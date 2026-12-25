@@ -25,7 +25,10 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
-import { reviewStatusBadgeClass } from '@/lib/external-coaching';
+import {
+    attendanceReviewLabel,
+    reviewStatusBadgeClass,
+} from '@/lib/external-coaching';
 
 type Attendance = {
     id: number;
@@ -160,7 +163,10 @@ export default function ExternalTrainingAttendanceShow({
                                     attendance.review_status,
                                 )}
                             >
-                                {reviewActionLabel(attendance.review_status, t)}
+                                {attendanceReviewLabel(
+                                    attendance.review_status,
+                                    t,
+                                )}
                             </Badge>
                         </div>
                     </div>
@@ -785,18 +791,6 @@ function reviewFormActionLabel(
     };
 
     return labels[action] ?? t(action);
-}
-
-function reviewActionLabel(status: string, t: (key: string) => string): string {
-    const labels: Record<string, string> = {
-        pending: t('Pending review'),
-        accepted: t('Accepted'),
-        rejected: t('Rejected'),
-        corrected: t('Corrected'),
-        locked: t('Locked'),
-    };
-
-    return labels[status] ?? t(status);
 }
 
 function attendanceStatusBadgeClass(status: string): string {

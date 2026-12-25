@@ -1,8 +1,7 @@
+import { rowSpans } from '@/components/data-table/row-spans';
+import type { RowSpan } from '@/components/data-table/row-spans';
 import { groupMedals, isTeamMedal } from '../details/medal-groups';
 import type { MedalRow } from '../types';
-
-/** Number of rows a cell covers. Undefined when a cell above covers this row. */
-type RowSpan = number | undefined;
 
 export type DetailRow = {
     row: MedalRow;
@@ -19,23 +18,6 @@ export type DetailRow = {
         session: RowSpan;
     };
 };
-
-/** Neighbouring rows with the same key share one cell. */
-function rowSpans(keys: string[]): RowSpan[] {
-    return keys.map((key, index) => {
-        if (index > 0 && keys[index - 1] === key) {
-            return undefined;
-        }
-
-        let end = index + 1;
-
-        while (end < keys.length && keys[end] === key) {
-            end++;
-        }
-
-        return end - index;
-    });
-}
 
 /** What rows must have in common to share a cell; each key narrows the one before. */
 function cellKeys(
