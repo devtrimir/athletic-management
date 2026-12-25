@@ -1,12 +1,5 @@
 import { Head, setLayoutProps, useHttp, usePage } from '@inertiajs/react';
-import {
-    Check,
-    ChevronsUpDown,
-    Download,
-    Printer,
-    Users,
-    X,
-} from 'lucide-react';
+import { Check, ChevronsUpDown, Download, Printer, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import EventSearchController from '@/actions/App/Http/Controllers/Api/V1/EventSearchController';
 import MedalsDetailController from '@/actions/App/Http/Controllers/Api/V1/MedalsDetailController';
@@ -29,6 +22,9 @@ import { ListingPagination } from '@/components/listing-pagination';
 import type { PaginationLink } from '@/components/listing-pagination';
 import { OptionMultiSelect } from '@/components/option-multi-select';
 import type { MultiSelectOption } from '@/components/option-multi-select';
+import { MedalBadge } from '@/components/reports/medals/medal-badge';
+import { MedalDetailDialog } from '@/components/reports/medals/medal-detail-dialog';
+import type { MedalQuery, MedalRow } from '@/components/reports/medals/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -39,13 +35,6 @@ import {
     CommandItem,
     CommandList,
 } from '@/components/ui/command';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import {
     Popover,
@@ -54,15 +43,14 @@ import {
 } from '@/components/ui/popover';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-    Table,
     TableBody,
-    TableCell,
     TableHead,
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
-import { formatDate, formatDateRange } from '@/lib/dates';
+import { formatDate } from '@/lib/dates';
+import { MEDAL_TYPES } from '@/lib/medals';
 import type { RankOption } from '@/lib/ranks';
 import { resolveRankLabel } from '@/lib/ranks';
 import { cn } from '@/lib/utils';
@@ -109,52 +97,6 @@ type PivotResponse = {
     data: PivotRow[];
     filters: Record<string, unknown>;
     group_by: 'tier' | 'team';
-};
-
-type Benefit = {
-    benefit_type: string;
-    promoted_from_rank: string | null;
-    promoted_to_rank: string | null;
-    cash_amount: string | null;
-    benefit_date: string | null;
-    order_reference: string | null;
-    remarks: string | null;
-};
-
-type MedalRow = {
-    id: number;
-    medal_type: 'GOLD' | 'SILVER' | 'BRONZE' | 'MERIT';
-    position: number | null;
-    remarks: string | null;
-    member: {
-        id: number;
-        member_code: string;
-        pno: string | null;
-        full_name: string;
-        rank: string | null;
-        gender: string;
-        unit_name: string | null;
-    };
-    tournament: {
-        id: number;
-        name: string;
-        venue: string | null;
-        date_from: string | null;
-        date_to: string | null;
-        tier_code: string | null;
-        tier_label: string | null;
-    };
-    session_name: string | null;
-    sport: { id: number; name: string };
-    event: {
-        id: number;
-        name: string;
-        event_type: string | null;
-        discipline: string | null;
-        weight_category: string | null;
-        gender_class: string | null;
-    };
-    benefit: Benefit | null;
 };
 
 type MedalCounts = {
@@ -213,7 +155,6 @@ type Filters = {
 
 const ALL = 'all';
 
-const MEDAL_TYPES = ['GOLD', 'SILVER', 'BRONZE', 'MERIT'] as const;
 const GENDER_OPTIONS = [
     { value: 'M', label: 'Male' },
     { value: 'F', label: 'Female' },
@@ -378,7 +319,7 @@ function readInitialReportQuery(): {
     };
 }
 
-function reportUrl(path: string, params: FilterQuery): string {
+function reportUrl(path: string, params: MedalQuery): string {
     const query = new URLSearchParams();
 
     for (const [key, value] of Object.entries(params)) {
@@ -415,41 +356,6 @@ function localizedTierLabel(tier: Tier, locale: string): string {
     return locale === 'en'
         ? tier.label_en || tier.label_hi || tier.code
         : tier.label_hi || tier.label_en || tier.code;
-}
-
-// ── Medal badge ───────────────────────────────────────────────────────────────
-
-function medalColor(type: string): string {
-    return (
-        {
-            GOLD: 'bg-yellow-100 text-yellow-800 border-yellow-300',
-            SILVER: 'bg-slate-100 text-slate-700 border-slate-300',
-            BRONZE: 'bg-orange-100 text-orange-800 border-orange-300',
-            MERIT: 'bg-blue-50 text-blue-700 border-blue-200',
-        }[type] ?? 'bg-muted text-muted-foreground border-border'
-    );
-}
-
-function MedalBadge({
-    type,
-    size = 'sm',
-}: {
-    type: string;
-    size?: 'sm' | 'lg';
-}) {
-    const { t } = useTranslation();
-
-    return (
-        <span
-            className={[
-                'inline-flex items-center rounded-full border font-semibold',
-                size === 'lg' ? 'px-3 py-1 text-sm' : 'px-2 py-0.5 text-xs',
-                medalColor(type),
-            ].join(' ')}
-        >
-            {t(type)}
-        </span>
-    );
 }
 
 function CountCell({
@@ -873,14 +779,7 @@ function EventSearchFilter({
     );
 }
 
-// ── Detail row modal ──────────────────────────────────────────────────────────
-
-// ── Sub-modal: Related Medals ─────────────────────────────────────────────────
-
-type RelatedResponse = { data: MedalRow[]; total: number; per_page: number };
-type FilterQuery = Record<string, string | string[]>;
-
-function buildQueryString(params: FilterQuery): string {
+function buildQueryString(params: MedalQuery): string {
     const query = new URLSearchParams();
 
     for (const [key, value] of Object.entries(params)) {
@@ -894,847 +793,6 @@ function buildQueryString(params: FilterQuery): string {
     }
 
     return query.toString();
-}
-
-function exportRelatedCsv(
-    rows: MedalRow[],
-    filename: string,
-    ranks: RankOption[],
-    locale: string,
-): void {
-    const header = [
-        'Medal',
-        'Name',
-        'PNO',
-        'Rank',
-        'Posting',
-        'Sport',
-        'Event',
-        'Tournament',
-        'Session',
-        'Date',
-        'Position',
-        'Remarks',
-    ].join(',');
-    const body = rows
-        .map((r) =>
-            [
-                r.medal_type,
-                r.member.full_name,
-                r.member.pno ?? '',
-                r.member.rank
-                    ? resolveRankLabel(r.member.rank, ranks, locale)
-                    : '',
-                r.member.unit_name ?? '',
-                r.sport.name,
-                r.event.name,
-                r.tournament.name,
-                r.session_name ?? '',
-                formatDate(r.tournament.date_from),
-                r.position ?? '',
-                r.remarks ?? '',
-            ]
-                .map((v) => `"${String(v).replace(/"/g, '""')}"`)
-                .join(','),
-        )
-        .join('\n');
-
-    const csv = '\uFEFF' + header + '\n' + body;
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${filename}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-}
-
-function printRelated(
-    rows: MedalRow[],
-    title: string,
-    t: (key: string) => string,
-    ranks: RankOption[],
-    locale: string,
-): void {
-    if (!rows.length) {
-        return;
-    }
-
-    const win = window.open('', '_blank', 'width=1000,height=700');
-
-    if (!win) {
-        return;
-    }
-
-    const MEDAL_COLOR: Record<string, string> = {
-        GOLD: '#ca8a04',
-        SILVER: '#64748b',
-        BRONZE: '#c2410c',
-        MERIT: '#2563eb',
-    };
-
-    const tableRows = rows
-        .map(
-            (r) => `
-        <tr>
-            <td style="color:${MEDAL_COLOR[r.medal_type] ?? '#000'};font-weight:600">${r.medal_type}</td>
-            <td>${r.member?.full_name ?? ''}</td>
-            <td>${r.member?.pno ?? ''}</td>
-            <td>${r.member?.rank ? resolveRankLabel(r.member.rank, ranks, locale) : ''}</td>
-            <td>${r.member?.unit_name ?? ''}</td>
-            <td>${r.sport?.name ?? ''}</td>
-            <td>${r.event?.name ?? ''}</td>
-            <td>${r.tournament?.name ?? ''}</td>
-            <td>${r.session_name ?? ''}</td>
-            <td>${formatDate(r.tournament?.date_from)}</td>
-            <td>${r.position ?? ''}</td>
-            <td>${r.remarks ?? ''}</td>
-        </tr>`,
-        )
-        .join('');
-
-    const html = `<!DOCTYPE html><html><head>
-        <meta charset="utf-8"/>
-        <title>${title}</title>
-        <style>
-            body { font-family: Arial, sans-serif; font-size: 12px; margin: 20px; }
-            h2 { font-size: 15px; margin-bottom: 4px; }
-            p.sub { color: #666; font-size: 11px; margin-bottom: 16px; }
-            table { width: 100%; border-collapse: collapse; }
-            th { background: #f3f4f6; text-align: left; padding: 6px 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; border-bottom: 2px solid #d1d5db; }
-            td { padding: 5px 8px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
-            tr:nth-child(even) td { background: #f9fafb; }
-            @media print { body { margin: 0; } }
-        </style>
-    </head><body>
-        <h2>${title}</h2>
-        <p class="sub">${translateTemplate(t, 'Printed: :date', { date: formatDate(new Date()) })}</p>
-        <table>
-            <thead><tr>
-                <th>${t('Medal')}</th><th>${t('Name')}</th><th>${t('PNO')}</th><th>${t('Rank')}</th><th>${t('Posting')}</th>
-                <th>${t('Sport')}</th><th>${t('Event')}</th><th>${t('Tournament')}</th><th>${t('Session')}</th><th>${t('Date')}</th><th>${t('Position')}</th><th>${t('Remarks')}</th>
-            </tr></thead>
-            <tbody>${tableRows}</tbody>
-        </table>
-    </body></html>`;
-
-    try {
-        win.document.open();
-        win.document.write(html);
-        win.document.close();
-    } catch {
-        return;
-    }
-
-    let printed = false;
-    const printDocument = () => {
-        if (printed) {
-            return;
-        }
-
-        printed = true;
-        win.focus();
-        win.print();
-    };
-
-    const ensurePrinted = () => {
-        const hasBody = !!(
-            win.document.body &&
-            win.document.body.querySelector('table') !== null
-        );
-
-        if (
-            (win.document.readyState === 'complete' ||
-                win.document.readyState === 'interactive') &&
-            hasBody
-        ) {
-            printDocument();
-
-            return;
-        }
-
-        setTimeout(ensurePrinted, 80);
-    };
-
-    win.addEventListener('load', ensurePrinted, { once: true });
-    setTimeout(ensurePrinted, 120);
-}
-
-function RelatedMedalsModal({
-    title,
-    description,
-    params,
-    exportUrl,
-    open,
-    onOpenChange,
-    ranks,
-    locale,
-}: {
-    title: string;
-    description: string;
-    params: FilterQuery;
-    exportUrl?: string;
-    open: boolean;
-    onOpenChange: (v: boolean) => void;
-    ranks: RankOption[];
-    locale: string;
-}) {
-    const { t } = useTranslation();
-    const [relatedData, setRelatedData] = useState<RelatedResponse | null>(
-        null,
-    );
-    const { get: fetchRows, processing } = useHttp<
-        Record<string, never>,
-        RelatedResponse
-    >({});
-
-    useEffect(() => {
-        if (!open) {
-            return;
-        }
-
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setRelatedData(null);
-        fetchRows(
-            MedalsDetailController.url({
-                query: { ...params, per_page: '50' },
-            }),
-            { onSuccess: (res) => setRelatedData(res) },
-        );
-    }, [open]);
-
-    const rows = relatedData?.data ?? [];
-    const total = relatedData?.total ?? 0;
-    const hasRows = !processing && rows.length > 0;
-
-    return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent
-                className="gap-0 overflow-hidden p-0"
-                style={{
-                    width: '95vw',
-                    maxWidth: '98vw',
-                    height: '94vh',
-                    maxHeight: '94vh',
-                }}
-                aria-describedby="related-desc"
-            >
-                <DialogHeader className="border-b px-5 pt-5 pb-3">
-                    <DialogTitle className="text-base">{title}</DialogTitle>
-                    <DialogDescription id="related-desc" className="text-xs">
-                        {description}
-                    </DialogDescription>
-                </DialogHeader>
-
-                <div className="max-h-[76vh] overflow-y-auto p-4">
-                    {processing && (
-                        <div className="space-y-2">
-                            {[1, 2, 3, 4].map((i) => (
-                                <Skeleton key={i} className="h-10 w-full" />
-                            ))}
-                        </div>
-                    )}
-                    {!processing && rows.length === 0 && (
-                        <p className="py-10 text-center text-sm text-muted-foreground">
-                            {t('No results')}
-                        </p>
-                    )}
-                    {hasRows && (
-                        <>
-                            {total > 50 && (
-                                <p className="mb-2 text-xs text-muted-foreground">
-                                    {t('Showing first 50 of')} {total}
-                                </p>
-                            )}
-                            <div className="overflow-x-auto rounded-lg border">
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <SerialHead />
-                                            <TableHead className="w-28">
-                                                {t('Medal')}
-                                            </TableHead>
-                                            <TableHead className="min-w-52">
-                                                {t('Athlete')}
-                                            </TableHead>
-                                            <TableHead className="w-20">
-                                                {t('PNO')}
-                                            </TableHead>
-                                            <TableHead className="w-20">
-                                                {t('Rank')}
-                                            </TableHead>
-                                            <TableHead className="min-w-40">
-                                                {t('Posting')}
-                                            </TableHead>
-                                            <TableHead className="min-w-36">
-                                                {t('Sport')}
-                                            </TableHead>
-                                            <TableHead className="min-w-44">
-                                                {t('Event')}
-                                            </TableHead>
-                                            <TableHead className="min-w-52">
-                                                {t('Tournament')}
-                                            </TableHead>
-                                            <TableHead className="min-w-32">
-                                                {t('Session')}
-                                            </TableHead>
-                                            <TableHead className="w-20 text-center">
-                                                {t('Position')}
-                                            </TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {rows.map((r, index) => (
-                                            <TableRow key={r.id}>
-                                                <SerialCell
-                                                    number={index + 1}
-                                                />
-                                                <TableCell>
-                                                    <MedalBadge
-                                                        type={r.medal_type}
-                                                    />
-                                                </TableCell>
-                                                <TableCell className="font-medium">
-                                                    {r.member?.full_name ?? '—'}
-                                                </TableCell>
-                                                <TableCell className="text-xs">
-                                                    {r.member?.pno ?? '—'}
-                                                </TableCell>
-                                                <TableCell>
-                                                    {r.member?.rank
-                                                        ? resolveRankLabel(
-                                                              r.member.rank,
-                                                              ranks,
-                                                              locale,
-                                                          )
-                                                        : '—'}
-                                                </TableCell>
-                                                <TableCell>
-                                                    {r.member?.unit_name ?? '—'}
-                                                </TableCell>
-                                                <TableCell>
-                                                    <div>
-                                                        {r.sport?.name ?? '—'}
-                                                    </div>
-                                                </TableCell>
-                                                <TableCell>
-                                                    <div>
-                                                        {r.event?.name ?? '—'}
-                                                    </div>
-                                                    {r.event?.discipline && (
-                                                        <div className="text-xs text-muted-foreground">
-                                                            {r.event.discipline}
-                                                        </div>
-                                                    )}
-                                                </TableCell>
-                                                <TableCell>
-                                                    <div className="truncate">
-                                                        {r.tournament?.name ??
-                                                            '—'}
-                                                    </div>
-                                                    <div className="text-xs text-muted-foreground">
-                                                        {formatDate(
-                                                            r.tournament
-                                                                ?.date_from,
-                                                        )}
-                                                    </div>
-                                                </TableCell>
-                                                <TableCell>
-                                                    {r.session_name ?? '—'}
-                                                </TableCell>
-                                                <TableCell className="text-center">
-                                                    {r.position ?? '—'}
-                                                </TableCell>
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                            </div>
-                        </>
-                    )}
-                </div>
-
-                {hasRows && (
-                    <div className="flex items-center justify-between gap-2 border-t bg-muted/30 px-4 py-3">
-                        <span className="text-xs text-muted-foreground">
-                            {total > rows.length
-                                ? translateTemplate(
-                                      t,
-                                      ':shown / :total records',
-                                      {
-                                          shown: rows.length,
-                                          total,
-                                      },
-                                  )
-                                : translateTemplate(t, ':total records', {
-                                      total: rows.length,
-                                  })}
-                        </span>
-                        <div className="flex gap-2">
-                            <Button
-                                size="sm"
-                                variant="outline"
-                                className="gap-1.5"
-                                onClick={() =>
-                                    exportUrl
-                                        ? (window.location.href = exportUrl)
-                                        : exportRelatedCsv(
-                                              rows,
-                                              title,
-                                              ranks,
-                                              locale,
-                                          )
-                                }
-                            >
-                                <Download className="size-3.5" />
-                                {t('Export CSV')}
-                            </Button>
-                            <Button
-                                size="sm"
-                                variant="outline"
-                                className="gap-1.5"
-                                onClick={() =>
-                                    printRelated(rows, title, t, ranks, locale)
-                                }
-                            >
-                                <Printer className="size-3.5" />
-                                {t('Print / PDF')}
-                            </Button>
-                        </div>
-                    </div>
-                )}
-            </DialogContent>
-        </Dialog>
-    );
-}
-
-function SectionCard({
-    title,
-    children,
-    action,
-}: {
-    title: string;
-    children: React.ReactNode;
-    action?: React.ReactNode;
-}) {
-    return (
-        <div className="rounded-lg border bg-card">
-            <div className="flex items-center justify-between border-b bg-muted/40 px-4 py-2">
-                <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                    {title}
-                </span>
-                {action}
-            </div>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 p-4 text-sm">
-                {children}
-            </div>
-        </div>
-    );
-}
-
-function DetailRow({
-    label,
-    value,
-    full,
-}: {
-    label: string;
-    value: string | null | undefined;
-    full?: boolean;
-}) {
-    if (!value) {
-        return null;
-    }
-
-    return (
-        <div
-            className={
-                full
-                    ? 'col-span-2 flex flex-col gap-0.5'
-                    : 'flex flex-col gap-0.5'
-            }
-        >
-            <span className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
-                {label}
-            </span>
-            <span className="leading-snug font-medium break-words">
-                {value}
-            </span>
-        </div>
-    );
-}
-
-function MedalDetailModal({
-    row,
-    open,
-    onOpenChange,
-    ranks,
-}: {
-    row: MedalRow | null;
-    open: boolean;
-    onOpenChange: (v: boolean) => void;
-    ranks: RankOption[];
-}) {
-    const { t } = useTranslation();
-    const { locale } = usePage().props as { locale: string };
-    const [subModal, setSubModal] = useState<
-        'tournament' | 'event' | 'athlete' | null
-    >(null);
-
-    if (!row) {
-        return null;
-    }
-
-    const dateRange = formatDateRange(
-        row.tournament.date_from,
-        row.tournament.date_to,
-        ' - ',
-        '',
-    );
-    const genderLabel = GENDER_OPTIONS.find(
-        (g) => g.value === row.member.gender,
-    )?.label;
-
-    const viewAllBtn = (onClick: () => void, label: string) => (
-        <button
-            type="button"
-            onClick={onClick}
-            className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-primary transition-colors hover:bg-primary/10"
-        >
-            <Users className="size-3" />
-            {label}
-        </button>
-    );
-
-    return (
-        <>
-            {/* Sub-modals */}
-            <RelatedMedalsModal
-                open={subModal === 'tournament'}
-                onOpenChange={(v) => setSubModal(v ? 'tournament' : null)}
-                title={row.tournament.name}
-                description={t('All medal records from this tournament')}
-                params={{ tournament_id: String(row.tournament.id) }}
-                ranks={ranks}
-                locale={locale}
-            />
-            <RelatedMedalsModal
-                open={subModal === 'event'}
-                onOpenChange={(v) => setSubModal(v ? 'event' : null)}
-                title={[row.sport.name, row.event.name]
-                    .filter(Boolean)
-                    .join(' – ')}
-                description={t('All medal records for this event')}
-                params={{
-                    tournament_id: String(row.tournament.id),
-                    event_id: String(row.event.id),
-                }}
-                ranks={ranks}
-                locale={locale}
-            />
-            {row.member.pno && (
-                <RelatedMedalsModal
-                    open={subModal === 'athlete'}
-                    onOpenChange={(v) => setSubModal(v ? 'athlete' : null)}
-                    title={row.member.full_name}
-                    description={t('All medal records for this athlete')}
-                    params={{ pno: row.member.pno }}
-                    ranks={ranks}
-                    locale={locale}
-                />
-            )}
-            <Dialog open={open} onOpenChange={onOpenChange}>
-                <DialogContent
-                    className="max-w-2xl gap-0 overflow-hidden p-0"
-                    aria-describedby={undefined}
-                >
-                    {/* ── Hero strip ── */}
-                    <div
-                        className={[
-                            'flex items-center gap-4 border-b px-6 py-4',
-                            row.medal_type === 'GOLD' ? 'bg-yellow-50' : '',
-                            row.medal_type === 'SILVER' ? 'bg-slate-50' : '',
-                            row.medal_type === 'BRONZE' ? 'bg-orange-50' : '',
-                            row.medal_type === 'MERIT' ? 'bg-blue-50' : '',
-                        ]
-                            .filter(Boolean)
-                            .join(' ')}
-                    >
-                        <div
-                            className={[
-                                'flex size-14 shrink-0 items-center justify-center rounded-full border-2 text-2xl',
-                                row.medal_type === 'GOLD'
-                                    ? 'border-yellow-300 bg-yellow-100 text-yellow-700'
-                                    : '',
-                                row.medal_type === 'SILVER'
-                                    ? 'border-slate-300 bg-slate-100 text-slate-600'
-                                    : '',
-                                row.medal_type === 'BRONZE'
-                                    ? 'border-orange-300 bg-orange-100 text-orange-700'
-                                    : '',
-                                row.medal_type === 'MERIT'
-                                    ? 'border-blue-200 bg-blue-50 text-blue-600'
-                                    : '',
-                            ]
-                                .filter(Boolean)
-                                .join(' ')}
-                        >
-                            {row.medal_type === 'GOLD'
-                                ? '🥇'
-                                : row.medal_type === 'SILVER'
-                                  ? '🥈'
-                                  : row.medal_type === 'BRONZE'
-                                    ? '🥉'
-                                    : '🏅'}
-                        </div>
-                        <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                                <h2 className="text-lg leading-tight font-bold">
-                                    {row.member.full_name}
-                                </h2>
-                            </div>
-                            <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
-                                {row.member.pno && (
-                                    <span>
-                                        {translateTemplate(t, 'PNO: :pno', {
-                                            pno: row.member.pno,
-                                        })}
-                                    </span>
-                                )}
-                                {row.member.rank && (
-                                    <span>
-                                        {resolveRankLabel(
-                                            row.member.rank,
-                                            ranks,
-                                            locale,
-                                        )}
-                                    </span>
-                                )}
-                                {row.member.unit_name && (
-                                    <span>{row.member.unit_name}</span>
-                                )}
-                            </div>
-                            <div className="mt-1.5 flex flex-wrap gap-1.5">
-                                <MedalBadge type={row.medal_type} />
-                                {row.tournament.tier_label && (
-                                    <span className="inline-flex items-center rounded-full border bg-background px-2 py-0.5 text-xs font-medium">
-                                        {row.tournament.tier_label}
-                                    </span>
-                                )}
-                                {row.session_name && (
-                                    <span className="inline-flex items-center rounded-full border bg-background px-2 py-0.5 text-xs font-medium">
-                                        {row.session_name}
-                                    </span>
-                                )}
-                            </div>
-                        </div>
-                        <DialogHeader className="sr-only">
-                            <DialogTitle>{row.member.full_name}</DialogTitle>
-                        </DialogHeader>
-                    </div>
-
-                    {/* ── Scrollable body ── */}
-                    <div className="max-h-[60vh] space-y-3 overflow-y-auto p-4">
-                        {/* Competition */}
-                        <SectionCard
-                            title={t('Competition')}
-                            action={viewAllBtn(
-                                () => setSubModal('tournament'),
-                                t('All in tournament'),
-                            )}
-                        >
-                            <DetailRow
-                                label={t('Tournament')}
-                                value={row.tournament.name}
-                                full
-                            />
-                            <DetailRow
-                                label={t('Venue')}
-                                value={row.tournament.venue}
-                                full
-                            />
-                            <DetailRow
-                                label={t('Tier')}
-                                value={row.tournament.tier_label}
-                            />
-                            <DetailRow
-                                label={t('Session')}
-                                value={row.session_name}
-                            />
-                            <DetailRow
-                                label={t('Dates')}
-                                value={dateRange || null}
-                            />
-                        </SectionCard>
-
-                        {/* Event */}
-                        <SectionCard
-                            title={t('Event')}
-                            action={viewAllBtn(
-                                () => setSubModal('event'),
-                                t('All in event'),
-                            )}
-                        >
-                            <DetailRow
-                                label={t('Sport')}
-                                value={row.sport.name}
-                            />
-                            <DetailRow
-                                label={t('Event')}
-                                value={row.event.name}
-                            />
-                            {row.event.discipline && (
-                                <DetailRow
-                                    label={t('Discipline')}
-                                    value={row.event.discipline}
-                                />
-                            )}
-                            {row.event.weight_category && (
-                                <DetailRow
-                                    label={t('Weight category')}
-                                    value={row.event.weight_category}
-                                />
-                            )}
-                            {row.event.gender_class && (
-                                <DetailRow
-                                    label={t('Gender class')}
-                                    value={row.event.gender_class}
-                                />
-                            )}
-                        </SectionCard>
-
-                        {/* Athlete */}
-                        <SectionCard
-                            title={t('Athlete')}
-                            action={
-                                row.member.pno
-                                    ? viewAllBtn(
-                                          () => setSubModal('athlete'),
-                                          t('All medals'),
-                                      )
-                                    : undefined
-                            }
-                        >
-                            <DetailRow
-                                label={t('PNO')}
-                                value={row.member.pno}
-                            />
-                            <DetailRow
-                                label={t('Rank')}
-                                value={
-                                    row.member.rank
-                                        ? resolveRankLabel(
-                                              row.member.rank,
-                                              ranks,
-                                              locale,
-                                          )
-                                        : null
-                                }
-                            />
-                            <DetailRow
-                                label={t('Gender')}
-                                value={
-                                    genderLabel
-                                        ? t(genderLabel)
-                                        : row.member.gender
-                                }
-                            />
-                            {row.member.full_name && (
-                                <DetailRow
-                                    label={t('Name')}
-                                    value={row.member.full_name}
-                                    full
-                                />
-                            )}
-                            <DetailRow
-                                label={t('Posting')}
-                                value={row.member.unit_name}
-                                full
-                            />
-                        </SectionCard>
-
-                        {/* Result */}
-                        <SectionCard title={t('Result')}>
-                            <DetailRow
-                                label={t('Medal')}
-                                value={t(row.medal_type)}
-                            />
-                            <DetailRow
-                                label={t('Position')}
-                                value={
-                                    row.position !== null
-                                        ? String(row.position)
-                                        : null
-                                }
-                            />
-                            {row.remarks && (
-                                <DetailRow
-                                    label={t('Remarks')}
-                                    value={row.remarks}
-                                    full
-                                />
-                            )}
-                        </SectionCard>
-
-                        {/* Benefit */}
-                        {row.benefit && (
-                            <SectionCard title={t('Benefit')}>
-                                <DetailRow
-                                    label={t('Benefit type')}
-                                    value={t(row.benefit.benefit_type)}
-                                />
-                                <DetailRow
-                                    label={t('Benefit date')}
-                                    value={formatDate(row.benefit.benefit_date)}
-                                />
-                                <DetailRow
-                                    label={t('Order reference')}
-                                    value={row.benefit.order_reference}
-                                />
-                                <DetailRow
-                                    label={t('Cash amount')}
-                                    value={row.benefit.cash_amount}
-                                />
-                                <DetailRow
-                                    label={t('Promoted from')}
-                                    value={
-                                        row.benefit.promoted_from_rank
-                                            ? resolveRankLabel(
-                                                  row.benefit
-                                                      .promoted_from_rank,
-                                                  ranks,
-                                                  locale,
-                                              )
-                                            : null
-                                    }
-                                />
-                                <DetailRow
-                                    label={t('Promoted to')}
-                                    value={
-                                        row.benefit.promoted_to_rank
-                                            ? resolveRankLabel(
-                                                  row.benefit.promoted_to_rank,
-                                                  ranks,
-                                                  locale,
-                                              )
-                                            : null
-                                    }
-                                />
-                                {row.benefit.remarks && (
-                                    <DetailRow
-                                        label={t('Remarks')}
-                                        value={row.benefit.remarks}
-                                        full
-                                    />
-                                )}
-                            </SectionCard>
-                        )}
-                    </div>
-                </DialogContent>
-            </Dialog>
-        </>
-    );
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
@@ -1825,7 +883,7 @@ export default function ReportsMedals({
         Object.values(filters).some(hasFilterValue) || !!memberSearch;
 
     const buildParams = useCallback(
-        (extra?: Record<string, string | number | string[]>): FilterQuery => {
+        (extra?: Record<string, string | number | string[]>): MedalQuery => {
             const p: Record<string, string | string[]> = {};
 
             for (const [key, value] of Object.entries(filters)) {
@@ -1866,7 +924,7 @@ export default function ReportsMedals({
     );
 
     const buildDownloadQuery = useCallback(
-        (extra?: Record<string, string | number | string[]>): FilterQuery => {
+        (extra?: Record<string, string | number | string[]>): MedalQuery => {
             return buildParams(extra);
         },
         [buildParams],
@@ -2936,66 +1994,17 @@ export default function ReportsMedals({
                                     <TableHead className={listingHeadCellClass}>
                                         {t('Tier')}
                                     </TableHead>
-                                    <TableHead
-                                        className={cn(
-                                            listingHeadCellClass,
-                                            'text-center',
-                                        )}
-                                    >
-                                        <span
-                                            className={[
-                                                'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold',
-                                                medalColor('GOLD'),
-                                            ].join(' ')}
+                                    {MEDAL_TYPES.map((medal) => (
+                                        <TableHead
+                                            key={medal}
+                                            className={cn(
+                                                listingHeadCellClass,
+                                                'text-center',
+                                            )}
                                         >
-                                            {t('GOLD')}
-                                        </span>
-                                    </TableHead>
-                                    <TableHead
-                                        className={cn(
-                                            listingHeadCellClass,
-                                            'text-center',
-                                        )}
-                                    >
-                                        <span
-                                            className={[
-                                                'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold',
-                                                medalColor('SILVER'),
-                                            ].join(' ')}
-                                        >
-                                            {t('SILVER')}
-                                        </span>
-                                    </TableHead>
-                                    <TableHead
-                                        className={cn(
-                                            listingHeadCellClass,
-                                            'text-center',
-                                        )}
-                                    >
-                                        <span
-                                            className={[
-                                                'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold',
-                                                medalColor('BRONZE'),
-                                            ].join(' ')}
-                                        >
-                                            {t('BRONZE')}
-                                        </span>
-                                    </TableHead>
-                                    <TableHead
-                                        className={cn(
-                                            listingHeadCellClass,
-                                            'text-center',
-                                        )}
-                                    >
-                                        <span
-                                            className={[
-                                                'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold',
-                                                medalColor('MERIT'),
-                                            ].join(' ')}
-                                        >
-                                            {t('MERIT')}
-                                        </span>
-                                    </TableHead>
+                                            <MedalBadge type={medal} />
+                                        </TableHead>
+                                    ))}
                                     <TableHead
                                         className={cn(
                                             listingHeadCellClass,
@@ -3433,8 +2442,7 @@ export default function ReportsMedals({
                 )}
             </ListingLayout>
 
-            {/* Modals */}
-            <MedalDetailModal
+            <MedalDetailDialog
                 row={selectedRow}
                 open={modalOpen}
                 onOpenChange={setModalOpen}

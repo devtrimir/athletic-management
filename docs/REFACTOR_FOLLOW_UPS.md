@@ -7,7 +7,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 
 ## Fix first
 
-- [ ] **Print windows insert text without escaping HTML**, so a name or remark that contains HTML could run as code. Use `escapeHtml` from `resources/js/lib/escape-html.ts`. Affected: `components/coaches/show/coach-export.ts`, `components/members/show/member-export.ts`, the quick view prints of members and coaches (`print-html.ts`, `lib/print-window.ts`), and `pages/reports/medals.tsx`.
+- [ ] **Print windows insert text without escaping HTML**, so a name or remark that contains HTML could run as code. Use `escapeHtml` from `resources/js/lib/escape-html.ts`. Affected: `components/coaches/show/coach-export.ts`, `components/members/show/member-export.ts`, the quick view prints of members and coaches (`print-html.ts`, `lib/print-window.ts`), and `components/reports/medals/related/related-medals-output.ts`.
 - [x] **In-charge achievements send the raw form**, and dates in dd/mm/yyyy are rejected. Typing a position also emptied every other field. Fixed by using the shared achievement form.
 - [ ] **A coach record with both a promotion and a reward cannot be saved** from the edit dialog. It opens as a reward and sends an empty rank, which the server rejects. No reason is shown.
 - [ ] **Registering a player as a coach can fail or lose the link.** `CoachController::create` fills in both the unit and the district when the player has both, and the server rejects that. A player without a PNO is shown as linked and the PNO field is locked, but `store` drops the link. The home district is also preferred over the posting district.
@@ -55,6 +55,8 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Tournament list: "Print :n selected" prints only the selected rows of the current page, although the selection is kept across pages. Export does include all of them.
 - [ ] Lists: searching for exactly "all" shows everything, because `appendFilters` in `use-listing-filters.ts` reads that word as "no filter".
 - [ ] Tournament list: "Print listing", "Print :n selected", "Print report", "Excel export", "Quick overview", the two sentences in the export dialog, "tournaments" below the table, and four texts on the print sheet have no Hindi text.
+- [ ] Medals report: the lists behind "All in tournament", "All in event" and "All medals" show, export and print at most 50 medals, although the server allows 100 per page. An athlete without a PNO has no "All medals" button.
+- [ ] Medals report: "PNO: :pno", "Printed: :date", ":total records" and ":shown / :total records" have no Hindi text. The headings of the exported CSV are always in English, and medal names in the CSV and the print are shown as codes.
 - [ ] Form fields stretch over the whole page. Done for members, coaches and in-charges with `FormGrid`. Still to do: external coaches, external coaching assignments, sports calendars and training venues.
 - [ ] The same four forms, and the team and settings forms, still need `FormPage` and `FormActionBar`, so they are not centered and have no floating save bar.
 - [ ] The athlete aliases tab exists, but nothing links to it.
@@ -70,8 +72,9 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Members and coaches have different dialogs for creating a rank. One look would remove about 150 lines.
 - [ ] The coach export dialog is nearly the same as `components/members/export-columns-dialog.tsx`.
 - [ ] `FormField` is used far beyond members; move it from `components/members/form/` to `components/shared/`.
+- [ ] `genderLabel` is used far beyond coaches; move it from `lib/coach.ts` to its own file.
 - [ ] `useIdSelection` is used by the team and tournament lists and the event page; move it from `components/teams/show/` to `hooks/`.
-- [ ] Medal badges have four different sets of colours: events (`components/events/show/participants/medal-badge.tsx`), members, coaches, and the shared achievement tables. With one set, one badge is enough.
+- [ ] Medal badges have five different sets of colours: events (`components/events/show/participants/medal-badge.tsx`), the medals report (`components/reports/medals/medal-badge.tsx`), members, coaches, and the shared achievement tables. With one set, one badge is enough.
 - [ ] `EventController::show` still sends `lineup_members`, which is always empty and no longer used by the page.
 - [ ] `filesStillToSplit` in `eslint.config.js` has six outdated entries: five team files that no longer exist, and `pages/teams/print.tsx`, which is now short.
 - [ ] The coach print has its own `Section` and `DetailsTable` (`components/coaches/print/shared.tsx`), nearly the same as those in `components/print/profile/`.
