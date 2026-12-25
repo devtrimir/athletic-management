@@ -4,6 +4,7 @@ import { ArrowLeft, Printer } from 'lucide-react';
 import { useRef, useState } from 'react';
 import InchargeController from '@/actions/App/Http/Controllers/InchargeController';
 import { LocaleSwitcher } from '@/components/locale-switcher';
+import { typeLabel } from '@/components/shared/special-achievements/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -13,7 +14,6 @@ import { formatDate } from '@/lib/dates';
 import { printValue } from '@/lib/print-values';
 import type { RankOption } from '@/lib/ranks';
 import { rankLabel } from '@/lib/ranks';
-import { specialAchievementTypeLabel } from '@/pages/incharges/show';
 
 type Incharge = {
     id: number;
@@ -844,7 +844,7 @@ export default function InchargePrintPreview({
                                                             {index + 1}
                                                         </td>
                                                         <td className="p-3 align-top text-xs leading-4 text-foreground print:p-2 print:text-[9px]">
-                                                            {specialAchievementTypeLabel(
+                                                            {typeLabel(
                                                                 row.achievement_type,
                                                                 t,
                                                             )}

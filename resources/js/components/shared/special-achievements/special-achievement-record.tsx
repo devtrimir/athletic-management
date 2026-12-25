@@ -20,11 +20,17 @@ import type { SpecialAchievementRoutes, SpecialAchievementRow } from './types';
 export function SpecialAchievementRecord({
     routes,
     row,
+    confirmDelete,
 }: {
     routes: SpecialAchievementRoutes;
     row: SpecialAchievementRow;
+    confirmDelete: boolean;
 }) {
     const { t } = useTranslation();
+    const deleteConfirmation = {
+        title: t('Remove special achievement'),
+        description: t('Do you want to remove this special achievement?'),
+    };
 
     return (
         <div className="grid gap-4 px-4 py-4 lg:grid-cols-[minmax(0,1fr)_auto]">
@@ -124,7 +130,12 @@ export function SpecialAchievementRecord({
                     />
                 ) : null}
                 <SpecialAchievementDialog routes={routes} row={row} />
-                <DeleteAchievementButton url={routes.destroy(row)} />
+                <DeleteAchievementButton
+                    url={routes.destroy(row)}
+                    confirmation={
+                        confirmDelete ? deleteConfirmation : undefined
+                    }
+                />
             </div>
         </div>
     );

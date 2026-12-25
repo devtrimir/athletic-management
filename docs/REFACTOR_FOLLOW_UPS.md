@@ -8,7 +8,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 ## Fix first
 
 - [ ] **Print windows insert text without escaping HTML**, so a name or remark that contains HTML could run as code. Use `escapeHtml` from `resources/js/lib/escape-html.ts`. Affected: `components/coaches/show/coach-export.ts`, `components/members/show/member-export.ts`, the quick view prints of members and coaches (`print-html.ts`, `lib/print-window.ts`), and `pages/reports/medals.tsx`.
-- [ ] **In-charge achievements send the raw form.** `pages/incharges/show.tsx` passes the cleaned values as `data` in the submit options, which Inertia ignores (4 type errors). Its own `normalizeDateInput` also rejects every date in dd/mm/yyyy; use the one in `lib/dates.ts`.
+- [ ] **In-charge achievements send the raw form.** `pages/incharges/show.tsx` passes the cleaned values as `data` in the submit options, which Inertia ignores (2 type errors). Its own `normalizeDateInput` also rejects every date in dd/mm/yyyy; use the one in `lib/dates.ts`.
 - [ ] **A coach record with both a promotion and a reward cannot be saved** from the edit dialog. It opens as a reward and sends an empty rank, which the server rejects. No reason is shown.
 - [ ] **Registering a player as a coach can fail or lose the link.** `CoachController::create` fills in both the unit and the district when the player has both, and the server rejects that. A player without a PNO is shown as linked and the PNO field is locked, but `store` drops the link. The home district is also preferred over the posting district.
 - [ ] **Changing the photo on the coach or member edit page loses unsaved changes**, because the server redirects to the profile afterwards.
@@ -29,8 +29,9 @@ The refactor only splits files and shares code, so the older problems it uncover
 ## Awkward to use
 
 - [ ] Playing and special achievement dialogs: after a failed save, Cancel does not close the dialog. Correcting the last error then closes it.
-- [ ] Same dialogs: Cancel keeps the typed values for the next opening, while the X and Escape clear them.
-- [ ] Same lists: Delete removes an achievement without asking.
+- [ ] Same dialogs: Cancel keeps the typed values for the next opening, while the X and Escape clear them. Since the in-charge profile uses the shared special achievements tab, this and the item above apply there too.
+- [ ] Same lists: Delete removes an achievement without asking. In-charges do ask (`confirmDelete` on `SpecialAchievementsTab`); asking everywhere makes that option unnecessary.
+- [ ] "Remove special achievement" and "Do you want to remove this special achievement?" have no Hindi text.
 - [ ] Athlete achievements tab: the filter bar disappears when nothing matches, so the filters cannot be cleared.
 - [ ] Coach promotion dialog: a newly created rank is selected but missing from the list until the page reloads.
 - [ ] Form fields stretch over the whole page. Done for members and coaches with `FormGrid`. Still to do: in-charges, external coaches, external coaching assignments, sports calendars and training venues.
