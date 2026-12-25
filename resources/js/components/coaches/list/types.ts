@@ -105,6 +105,12 @@ export type SportTeamGroupRow = {
     coaches: TeamCoach[];
 };
 
+export type TeamCoachRow = TeamCoach & {
+    groupKey: string;
+    serialNumber: number;
+    sport: string;
+};
+
 export type PaginatedCoaches = {
     data: Coach[];
     links: PaginationLink[];
@@ -118,4 +124,39 @@ export type PaginatedCoaches = {
 export type SportOption = {
     id: number;
     name: string;
+};
+
+export type CoachStatusScope = 'active' | 'inactive' | 'player_coaches';
+
+export type CoachFilters = {
+    status_scope?: CoachStatusScope;
+    q?: string;
+    blood_group?: string;
+    coach_status?: string;
+    email?: string;
+    gender?: string;
+    has_certification?: string;
+    certification_name?: string;
+    certification_type?: string;
+    sport_id?: string;
+    has_active_assignment?: string;
+    assignment_role?: string;
+};
+
+/** Lists the filters choose from. */
+export type CoachFilterLists = {
+    sports: SportOption[];
+    certificateTypes: string[];
+    genders: string[];
+};
+
+/** Data the server sends to the coaches list page. */
+export type CoachesIndexProps = CoachFilterLists & {
+    coaches: PaginatedCoaches;
+    filters: CoachFilters;
+    sort?: string | null;
+    activeCoachCount: number;
+    inactiveCoachCount: number;
+    playerCoachCount: number;
+    perPage: number;
 };

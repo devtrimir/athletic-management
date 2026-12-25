@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import { IdCard } from 'lucide-react';
 import CoachController from '@/actions/App/Http/Controllers/CoachController';
 import { CoachAvatar } from '@/components/coaches/coach-avatar';
-import type { Coach } from '@/components/coaches/coach-listing-types';
+import type { Coach } from '@/components/coaches/list/types';
 import {
     IconText,
     listingCellClass,

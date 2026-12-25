@@ -1,8 +1,4 @@
-import {
-    createColumnHelper,
-    flexRender,
-    useTable,
-} from '@tanstack/react-table';
+import { createColumnHelper, useTable } from '@tanstack/react-table';
 import type {
     OnChangeFn,
     RowSelectionState,
@@ -10,10 +6,6 @@ import type {
 } from '@tanstack/react-table';
 import { MapPinned, ShieldCheck, UserCheck } from 'lucide-react';
 import { useMemo } from 'react';
-import type {
-    Coach,
-    PaginatedCoaches,
-} from '@/components/coaches/coach-listing-types';
 import {
     CoachColgroupCol,
     CoachIdentity,
@@ -24,25 +16,21 @@ import {
     SelectionHeaderCheckbox,
     SelectionRowCheckbox,
     STICKY_LEFT,
-    coachCellClass,
-    coachHeadCellClass,
-    stickyBodyCellClass,
-    stickyHeadCellClass,
 } from '@/components/coaches/coach-table-cells';
 import { coachTableFeatures } from '@/components/coaches/coach-table-features';
 import { SortableHeaderLabel } from '@/components/coaches/coach-table-toolbar';
-import { ListingTable } from '@/components/data-table/listing-layout';
-import {
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { useTranslation } from '@/hooks/use-translation';
 import { genderLabel } from '@/lib/coach';
-import { cn } from '@/lib/utils';
+import { CoachTableGrid } from './coach-table-grid';
+import type { Coach, PaginatedCoaches } from './types';
 
 const columnHelper = createColumnHelper<typeof coachTableFeatures, Coach>();
+
+const STICKY_COLUMNS = {
+    select: STICKY_LEFT.select,
+    sno: STICKY_LEFT.sno,
+    full_name: STICKY_LEFT.coach,
+};
 
 export function InactiveCoachesTable({
     coaches,
@@ -51,7 +39,6 @@ export function InactiveCoachesTable({
     onSortingChange,
     rowSelection,
     onRowSelectionChange,
-    t,
 }: {
     coaches: PaginatedCoaches;
     hasActiveFilters: boolean;
@@ -59,8 +46,8 @@ export function InactiveCoachesTable({
     onSortingChange: OnChangeFn<SortingState>;
     rowSelection: RowSelectionState;
     onRowSelectionChange: OnChangeFn<RowSelectionState>;
-    t: (key: string) => string;
 }) {
+    const { t } = useTranslation();
     const columns = useMemo(
         () =>
             columnHelper.columns([
@@ -230,110 +217,26 @@ export function InactiveCoachesTable({
         onRowSelectionChange,
     });
 
-    const stickyLeft: Record<string, number> = {
-        select: STICKY_LEFT.select,
-        sno: STICKY_LEFT.sno,
-        full_name: STICKY_LEFT.coach,
-    };
-
     return (
-        <ListingTable minWidth={1320}>
-            <colgroup>
-                <LeadingColgroup />
-                <CoachColgroupCol />
-                <col className="w-[100px]" />
-                <col className="w-[100px]" />
-                <col className="w-40" />
-                <col className="w-[90px]" />
-                <col className="w-20" />
-                <col className="w-[140px]" />
-                <col className="w-[110px]" />
-                <col />
-            </colgroup>
-            <TableHeader className="sticky top-0 z-20">
-                {table.getHeaderGroups().map((headerGroup) => (
-                    <TableRow
-                        key={headerGroup.id}
-                        className="hover:bg-transparent"
-                    >
-                        {headerGroup.headers.map((header) => (
-                            <TableHead
-                                key={header.id}
-                                style={
-                                    stickyLeft[header.column.id] !== undefined
-                                        ? {
-                                              left: stickyLeft[
-                                                  header.column.id
-                                              ],
-                                          }
-                                        : undefined
-                                }
-                                className={cn(
-                                    coachHeadCellClass,
-                                    header.column.id === 'sno' && 'text-center',
-                                    stickyLeft[header.column.id] !==
-                                        undefined && stickyHeadCellClass,
-                                )}
-                            >
-                                {flexRender(
-                                    header.column.columnDef.header,
-                                    header.getContext(),
-                                )}
-                            </TableHead>
-                        ))}
-                    </TableRow>
-                ))}
-            </TableHeader>
-            <TableBody>
-                {table.getRowModel().rows.length === 0 ? (
-                    <TableRow>
-                        <TableCell
-                            colSpan={columns.length}
-                            className="py-12 text-center text-muted-foreground"
-                        >
-                            {hasActiveFilters
-                                ? t('No coaches match your filters.')
-                                : t('No coaches yet.')}
-                        </TableCell>
-                    </TableRow>
-                ) : (
-                    table.getRowModel().rows.map((row) => (
-                        <TableRow
-                            key={row.id}
-                            data-state={
-                                row.getIsSelected() ? 'selected' : undefined
-                            }
-                        >
-                            {row.getVisibleCells().map((cell) => (
-                                <TableCell
-                                    key={cell.id}
-                                    style={
-                                        stickyLeft[cell.column.id] !== undefined
-                                            ? {
-                                                  left: stickyLeft[
-                                                      cell.column.id
-                                                  ],
-                                              }
-                                            : undefined
-                                    }
-                                    className={cn(
-                                        coachCellClass,
-                                        cell.column.id === 'sno' &&
-                                            'text-center font-semibold text-muted-foreground tabular-nums',
-                                        stickyLeft[cell.column.id] !==
-                                            undefined && stickyBodyCellClass,
-                                    )}
-                                >
-                                    {flexRender(
-                                        cell.column.columnDef.cell,
-                                        cell.getContext(),
-                                    )}
-                                </TableCell>
-                            ))}
-                        </TableRow>
-                    ))
-                )}
-            </TableBody>
-        </ListingTable>
+        <CoachTableGrid
+            table={table}
+            minWidth={1320}
+            columnWidths={
+                <>
+                    <LeadingColgroup />
+                    <CoachColgroupCol />
+                    <col className="w-[100px]" />
+                    <col className="w-[100px]" />
+                    <col className="w-40" />
+                    <col className="w-[90px]" />
+                    <col className="w-20" />
+                    <col className="w-[140px]" />
+                    <col className="w-[110px]" />
+                    <col />
+                </>
+            }
+            stickyLeft={STICKY_COLUMNS}
+            hasActiveFilters={hasActiveFilters}
+        />
     );
 }
