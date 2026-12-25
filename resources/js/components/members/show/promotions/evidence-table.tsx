@@ -1,8 +1,12 @@
+import {
+    EvidenceCell,
+    EvidenceRow,
+    EvidenceTableFrame,
+} from '@/components/shared/promotions/evidence-table-frame';
+import { EvidenceTypeBadge } from '@/components/shared/promotions/promotion-badges';
 import { useTranslation } from '@/hooks/use-translation';
-import { cn } from '@/lib/utils';
 import { evidenceKey, visibleEvidences } from './evidence';
 import { evidenceLabels } from './evidence-labels';
-import { EvidenceTypeBadge } from './promotion-badges';
 import type { EvidenceSources, PromotionEvidence } from './types';
 
 /** Full evidence list shown when a promotion or reward row is expanded. */
@@ -31,54 +35,16 @@ export function EvidenceTable({
     ];
 
     return (
-        <div className="rounded-md border border-slate-200 bg-slate-50/70 p-2 shadow-sm dark:border-slate-700 dark:bg-slate-900/20">
-            <p className="mb-1.5 text-xs font-medium tracking-[0.02em] text-muted-foreground uppercase">
-                {t('Evidence list')}
-            </p>
-            <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-xs">
-                    <thead>
-                        <tr className="border-b text-left">
-                            {headings.map(({ label, nowrap }, index) => (
-                                <th
-                                    key={index}
-                                    className={cn(
-                                        'px-2 py-1.5 text-[11px] font-medium text-muted-foreground',
-                                        nowrap && 'whitespace-nowrap',
-                                    )}
-                                >
-                                    {label}
-                                </th>
-                            ))}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {rows.length === 0 ? (
-                            <tr>
-                                <td
-                                    colSpan={headings.length}
-                                    className="px-2 py-2 text-muted-foreground"
-                                >
-                                    {t('No evidence linked')}
-                                </td>
-                            </tr>
-                        ) : (
-                            rows.map((evidence, index) => (
-                                <EvidenceTableRow
-                                    key={evidenceKey(
-                                        evidence.type,
-                                        evidence.evidence_id,
-                                    )}
-                                    number={index + 1}
-                                    evidence={evidence}
-                                    sources={sources}
-                                />
-                            ))
-                        )}
-                    </tbody>
-                </table>
-            </div>
-        </div>
+        <EvidenceTableFrame headings={headings} isEmpty={rows.length === 0}>
+            {rows.map((evidence, index) => (
+                <EvidenceTableRow
+                    key={evidenceKey(evidence.type, evidence.evidence_id)}
+                    number={index + 1}
+                    evidence={evidence}
+                    sources={sources}
+                />
+            ))}
+        </EvidenceTableFrame>
     );
 }
 
@@ -95,7 +61,7 @@ function EvidenceTableRow({
     const labels = evidenceLabels(evidence, sources, t);
 
     return (
-        <tr className="border-b last:border-0 hover:bg-slate-100/40 dark:hover:bg-slate-800/40">
+        <EvidenceRow>
             <EvidenceCell>{number}</EvidenceCell>
             <EvidenceCell>
                 <EvidenceTypeBadge type={evidence.type} label={labels.type} />
@@ -110,25 +76,6 @@ function EvidenceTableRow({
             <EvidenceCell>{labels.reference}</EvidenceCell>
             <EvidenceCell>{labels.medal}</EvidenceCell>
             <td className="px-2 py-1.5">{labels.details}</td>
-        </tr>
-    );
-}
-
-function EvidenceCell({
-    nowrap = false,
-    children,
-}: {
-    nowrap?: boolean;
-    children: React.ReactNode;
-}) {
-    return (
-        <td
-            className={cn(
-                'border-r border-slate-100 px-2 py-1.5 dark:border-slate-700',
-                nowrap && 'whitespace-nowrap',
-            )}
-        >
-            {children}
-        </td>
+        </EvidenceRow>
     );
 }

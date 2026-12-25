@@ -3,9 +3,9 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/hooks/use-translation';
 import { PromotionField } from './promotion-field';
-import type { PromotionForm } from './use-promotion-form';
+import type { PromotionFormFields } from './promotion-form';
 
-export function RewardFields({ form }: { form: PromotionForm['form'] }) {
+export function RewardFields({ form }: { form: PromotionFormFields }) {
     const { t } = useTranslation();
     const { data, errors, setData } = form;
 

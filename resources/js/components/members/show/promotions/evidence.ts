@@ -1,8 +1,8 @@
+import type { PromotionMode } from '@/components/shared/promotions/types';
 import type {
     EvidenceRef,
     EvidenceSources,
     PromotionEvidence,
-    PromotionMode,
     PromotionRecord,
 } from './types';
 

@@ -1,14 +1,9 @@
-import type { RankOption } from '@/lib/ranks';
+import type { OrderedRankOption } from '@/components/shared/promotions/types';
 import type {
     AchievementsData,
     ParticipationGroup,
     PromotionRow,
 } from '../achievements/types';
-
-export type OrderedRankOption = RankOption & { rank_order?: number | null };
-
-/** "reward" records a cash reward without a change of rank. */
-export type PromotionMode = 'promotion' | 'reward';
 
 type EvidenceBenefit = {
     benefit_type?: string;

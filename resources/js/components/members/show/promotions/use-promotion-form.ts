@@ -1,5 +1,11 @@
-import { router, useForm } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { promotionFormErrors } from '@/components/shared/promotions/promotion-form';
+import type {
+    OrderedRankOption,
+    PromotionMode,
+} from '@/components/shared/promotions/types';
+import { useSavePromotion } from '@/components/shared/promotions/use-save-promotion';
 import { useTranslation } from '@/hooks/use-translation';
 import {
     evidenceKey,
@@ -13,18 +19,9 @@ import {
     searchTournamentGroups,
     sessionOptions,
 } from './evidence-options';
-import {
-    initialPromotionForm,
-    promotionFormErrors,
-    promotionPayload,
-} from './promotion-form';
+import { initialPromotionForm, promotionPayload } from './promotion-form';
 import { addRank, targetRankItems } from './rank-options';
-import type {
-    OrderedRankOption,
-    PromotionMode,
-    PromotionRecord,
-    PromotionsContext,
-} from './types';
+import type { PromotionRecord, PromotionsContext } from './types';
 
 export type PromotionForm = ReturnType<typeof usePromotionForm>;
 
@@ -48,10 +45,7 @@ export function usePromotionForm(
     const savedSessionId = evidenceSessionId(savedEvidences, sources) || 'all';
 
     const [open, setOpen] = useState(false);
-    const [isSubmitting, setIsSubmitting] = useState(false);
     const [availableRanks, setAvailableRanks] = useState(ranks);
-    const [documentFile, setDocumentFile] = useState<File | null>(null);
-    const [documentError, setDocumentError] = useState<string | null>(null);
     const [selected, setSelected] = useState(savedKeys);
     const [sessionId, setSessionId] = useState(savedSessionId);
     const [search, setSearch] = useState('');
@@ -62,6 +56,15 @@ export function usePromotionForm(
         mode,
     );
     const form = useForm(initialData);
+    const url = `/members/${memberId}/promotions`;
+    const { isSubmitting, save, resetSave, document } = useSavePromotion({
+        url: promotion ? `${url}/${promotion.id}` : url,
+        isEditing: Boolean(promotion),
+        onSaved: () => {
+            setOpen(false);
+            onSaved();
+        },
+    });
 
     const optionFilters = {
         mode,
@@ -86,14 +89,12 @@ export function usePromotionForm(
 
     function changeOpen(nextOpen: boolean): void {
         setOpen(nextOpen);
-        setIsSubmitting(false);
 
         if (nextOpen) {
             form.setData(initialData);
             form.clearErrors();
             setSearch('');
-            setDocumentFile(null);
-            setDocumentError(null);
+            resetSave();
             setSelected(savedKeys);
             setSessionId(savedSessionId);
         }
@@ -125,8 +126,6 @@ export function usePromotionForm(
             return;
         }
 
-        setIsSubmitting(true);
-
         // A saved event that is no longer offered keeps its recorded evidence.
         const evidences = selected.flatMap(
             (key) =>
@@ -134,34 +133,16 @@ export function usePromotionForm(
                 savedRefsByKey.get(key) ??
                 [],
         );
-        const payload = promotionPayload(
-            form.data,
-            mode,
-            memberRank,
-            evidences,
-            documentFile,
+
+        save(
+            promotionPayload(
+                form.data,
+                mode,
+                memberRank,
+                evidences,
+                document.file,
+            ),
         );
-        const visitOptions = {
-            onSuccess: () => {
-                setIsSubmitting(false);
-                setOpen(false);
-                onSaved();
-            },
-            onError: (serverErrors: Record<string, string>) => {
-                setIsSubmitting(false);
-
-                if (serverErrors.document) {
-                    setDocumentError(serverErrors.document);
-                }
-            },
-        };
-        const url = `/members/${memberId}/promotions`;
-
-        if (promotion) {
-            router.patch(`${url}/${promotion.id}`, payload, visitOptions);
-        } else {
-            router.post(url, payload, visitOptions);
-        }
     }
 
     return {
@@ -196,9 +177,6 @@ export function usePromotionForm(
         selected,
         setEventsSelected,
         clearSelected: () => setSelected([]),
-        documentFile,
-        setDocumentFile,
-        documentError,
-        setDocumentError,
+        document,
     };
 }

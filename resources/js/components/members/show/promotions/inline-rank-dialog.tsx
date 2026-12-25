@@ -1,6 +1,7 @@
 import { Loader2, Plus } from 'lucide-react';
-import { useState } from 'react';
 import InputError from '@/components/input-error';
+import type { OrderedRankOption } from '@/components/shared/promotions/types';
+import { useInlineRank } from '@/components/shared/promotions/use-inline-rank';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -13,17 +14,6 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useTranslation } from '@/hooks/use-translation';
-import { getCsrfToken } from '@/lib/utils';
-import type { OrderedRankOption } from './types';
-
-const EMPTY_RANK = {
-    code: '',
-    name: '',
-    rank_order: '',
-    short_name: '',
-    is_gazetted: false,
-    is_active: true,
-};
 
 /** Creates a rank without leaving the promotion form. */
 export function InlineRankDialog({
@@ -32,81 +22,11 @@ export function InlineRankDialog({
     onCreated: (rank: OrderedRankOption) => void;
 }) {
     const { t } = useTranslation();
-    const [open, setOpen] = useState(false);
-    const [saving, setSaving] = useState(false);
-    const [errors, setErrors] = useState<Record<string, string>>({});
-    const [data, setData] = useState(EMPTY_RANK);
-
-    function setField<K extends keyof typeof EMPTY_RANK>(
-        field: K,
-        value: (typeof EMPTY_RANK)[K],
-    ) {
-        setData((prev) => ({ ...prev, [field]: value }));
-    }
-
-    async function handleSubmit(e: React.FormEvent) {
-        e.preventDefault();
-        // React passes this event on to the promotion form around the dialog,
-        // which would save the promotion too.
-        e.stopPropagation();
-        setSaving(true);
-        setErrors({});
-
-        try {
-            const response = await fetch('/settings/ranks/inline', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Accept: 'application/json',
-                    'X-CSRF-TOKEN': getCsrfToken(),
-                },
-                body: JSON.stringify({
-                    ...data,
-                    rank_order: Number(data.rank_order),
-                    short_name: data.short_name || null,
-                }),
-            });
-
-            if (response.status === 422) {
-                const json = (await response.json()) as {
-                    errors?: Record<string, string[]>;
-                };
-                const nextErrors: Record<string, string> = {};
-                Object.entries(json.errors ?? {}).forEach(
-                    ([field, messages]) => {
-                        nextErrors[field] =
-                            messages[0] ?? t('The field is invalid.');
-                    },
-                );
-                setErrors(nextErrors);
-
-                return;
-            }
-
-            if (!response.ok) {
-                throw new Error('Unable to create rank.');
-            }
-
-            const json = (await response.json()) as { rank: OrderedRankOption };
-            onCreated(json.rank);
-            setData(EMPTY_RANK);
-            setOpen(false);
-        } finally {
-            setSaving(false);
-        }
-    }
+    const { open, changeOpen, saving, errors, data, setField, submit } =
+        useInlineRank(onCreated);
 
     return (
-        <Dialog
-            open={open}
-            onOpenChange={(nextOpen) => {
-                setOpen(nextOpen);
-
-                if (!nextOpen) {
-                    setErrors({});
-                }
-            }}
-        >
+        <Dialog open={open} onOpenChange={changeOpen}>
             <DialogTrigger asChild>
                 <Button
                     type="button"
@@ -122,7 +42,7 @@ export function InlineRankDialog({
                 <DialogHeader>
                     <DialogTitle>{t('Create rank')}</DialogTitle>
                 </DialogHeader>
-                <form className="space-y-4" onSubmit={handleSubmit}>
+                <form className="space-y-4" onSubmit={submit}>
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="grid gap-2">
                             <Label htmlFor="inline-rank-code">
@@ -227,7 +147,7 @@ export function InlineRankDialog({
                         <Button
                             type="button"
                             variant="outline"
-                            onClick={() => setOpen(false)}
+                            onClick={() => changeOpen(false)}
                         >
                             {t('Cancel')}
                         </Button>

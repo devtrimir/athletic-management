@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useTranslation } from '@/hooks/use-translation';
 import { eventTypeLabel } from './evidence-labels';
-import { EvidenceResultBadge } from './promotion-badges';
+import { EvidenceResultBadge } from './evidence-result-badge';
 import type { EvidenceOption, TournamentEvidenceGroup } from './types';
 
 /** One tournament in the evidence picker, with a checkbox for each event. */

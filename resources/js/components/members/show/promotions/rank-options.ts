@@ -1,5 +1,6 @@
 import type { ComboboxItem } from '@/components/combobox';
-import type { OrderedRankOption } from './types';
+import { ranksAboveCurrent } from '@/components/shared/promotions/ranks-above-current';
+import type { OrderedRankOption } from '@/components/shared/promotions/types';
 
 /** Rank code for a stored rank value, or the value itself when no rank matches. */
 export function resolveRankCode(
@@ -48,20 +49,8 @@ export function targetRankItems(
     toRank: string,
 ): ComboboxItem[] {
     const items = rankItems(ranks, [memberRank, fromRank, toRank]);
-    const orderByCode = new Map(
-        ranks.map((rank, index) => [rank.code, rank.rank_order ?? index]),
-    );
-    const fromOrder = orderByCode.get(fromRank);
 
-    if (fromOrder === undefined) {
-        return items;
-    }
-
-    return items.filter(({ value }) => {
-        const order = orderByCode.get(value);
-
-        return value === toRank || (order !== undefined && order > fromOrder);
-    });
+    return ranksAboveCurrent(items, ranks, fromRank, toRank);
 }
 
 /** Adds a newly created rank in rank order, then by name. */

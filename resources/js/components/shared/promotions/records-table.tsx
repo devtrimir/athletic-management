@@ -1,24 +1,14 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from '@/hooks/use-translation';
-import { PromotionRecordRow } from './promotion-record-row';
-import type {
-    PromotionMode,
-    PromotionRecord,
-    PromotionsContext,
-} from './types';
+import type { PromotionMode } from './types';
 
 /** Lists promotions or cash rewards; the two differ only in their middle columns. */
-export function PromotionRecordsTable({
+export function RecordsTable({
     view,
-    records,
-    context,
-    expandedIds,
-    onToggle,
+    children,
 }: {
     view: PromotionMode;
-    records: PromotionRecord[];
-    context: PromotionsContext;
-    expandedIds: number[];
-    onToggle: (id: number) => void;
+    children: ReactNode;
 }) {
     const { t } = useTranslation();
     const viewHeadings =
@@ -54,20 +44,7 @@ export function PromotionRecordsTable({
                         ))}
                     </tr>
                 </thead>
-                <tbody>
-                    {records.map((record, index) => (
-                        <PromotionRecordRow
-                            key={record.id}
-                            number={index + 1}
-                            view={view}
-                            record={record}
-                            context={context}
-                            columnCount={headings.length}
-                            isExpanded={expandedIds.includes(record.id)}
-                            onToggle={() => onToggle(record.id)}
-                        />
-                    ))}
-                </tbody>
+                <tbody>{children}</tbody>
             </table>
         </div>
     );

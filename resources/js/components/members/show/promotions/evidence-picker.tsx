@@ -1,5 +1,6 @@
 import { Search, Trophy, X } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { EvidenceSection } from '@/components/shared/promotions/evidence-section';
+import { SelectedEvidence } from '@/components/shared/promotions/selected-evidence';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -9,7 +10,6 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useTranslation } from '@/hooks/use-translation';
-import { SelectedEvidence } from './selected-evidence';
 import { TournamentEvidenceCard } from './tournament-evidence-card';
 import type { PromotionForm } from './use-promotion-form';
 
@@ -20,41 +20,41 @@ export function EvidencePicker({
     promotionForm: PromotionForm;
 }) {
     const { t } = useTranslation();
-    const { isReward, options, tournamentGroups, selected, setEventsSelected } =
-        promotionForm;
+    const {
+        isReward,
+        options,
+        allOptions,
+        tournamentGroups,
+        selected,
+        setEventsSelected,
+        clearSelected,
+    } = promotionForm;
+    const selectedItems = selected.map((key) => {
+        // A saved event may no longer be offered as an option.
+        const option = allOptions.find((item) => item.key === key);
+
+        return {
+            key,
+            medalType: option?.medalType,
+            eventName: option?.eventName ?? key,
+            tournamentName: option?.tournamentName ?? t('Recorded tournament'),
+        };
+    });
 
     return (
-        <div className="space-y-3.5 rounded-lg border bg-card p-4 shadow-2xs">
-            <div className="flex flex-col gap-2 border-b pb-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <div className="flex items-center gap-2">
-                        <Trophy className="size-4 shrink-0 text-amber-500" />
-                        <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-                            {t('Supporting tournament evidence')}
-                        </span>
-                        <span className="font-bold text-destructive">*</span>
-                        {selected.length > 0 && (
-                            <Badge
-                                variant="default"
-                                className="h-5 px-1.5 text-[11px] font-semibold"
-                            >
-                                {selected.length} {t('selected')}
-                            </Badge>
-                        )}
-                    </div>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                        {isReward
-                            ? t(
-                                  'Select verified tournament achievements that justify this cash reward.',
-                              )
-                            : t(
-                                  'Select verified tournament achievements that justify this rank promotion.',
-                              )}
-                    </p>
-                </div>
-                <EvidenceFilters promotionForm={promotionForm} />
-            </div>
-
+        <EvidenceSection
+            description={
+                isReward
+                    ? t(
+                          'Select verified tournament achievements that justify this cash reward.',
+                      )
+                    : t(
+                          'Select verified tournament achievements that justify this rank promotion.',
+                      )
+            }
+            selectedCount={selected.length}
+            filters={<EvidenceFilters promotionForm={promotionForm} />}
+        >
             <div className="max-h-64 space-y-3 overflow-y-auto pr-1">
                 {tournamentGroups.length === 0 ? (
                     <NoEvidence hasOptions={options.length > 0} />
@@ -70,8 +70,13 @@ export function EvidencePicker({
                 )}
             </div>
 
-            <SelectedEvidence promotionForm={promotionForm} />
-        </div>
+            <SelectedEvidence
+                items={selectedItems}
+                selectedCount={selected.length}
+                onRemove={(key) => setEventsSelected([key], false)}
+                onClear={clearSelected}
+            />
+        </EvidenceSection>
     );
 }
 

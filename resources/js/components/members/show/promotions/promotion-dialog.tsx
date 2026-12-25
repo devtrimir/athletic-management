@@ -1,33 +1,20 @@
+import { Pencil, Plus } from 'lucide-react';
+import { DocumentField } from '@/components/shared/promotions/document-field';
 import {
-    Award,
-    CheckCircle2,
-    Coins,
-    Loader2,
-    Pencil,
-    Plus,
-} from 'lucide-react';
+    PromotionDialogFooter,
+    PromotionDialogHeader,
+} from '@/components/shared/promotions/promotion-dialog-parts';
+import { RankFields } from '@/components/shared/promotions/rank-fields';
+import { RewardFields } from '@/components/shared/promotions/reward-fields';
+import type { PromotionMode } from '@/components/shared/promotions/types';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { useTranslation } from '@/hooks/use-translation';
-import { DocumentField } from './document-field';
+import { resolveRankLabel } from '@/lib/ranks';
 import { EvidencePicker } from './evidence-picker';
-import { RankFields } from './rank-fields';
-import { RewardFields } from './reward-fields';
-import type {
-    PromotionMode,
-    PromotionRecord,
-    PromotionsContext,
-} from './types';
+import { InlineRankDialog } from './inline-rank-dialog';
+import type { PromotionRecord, PromotionsContext } from './types';
 import { usePromotionForm } from './use-promotion-form';
-import type { PromotionForm } from './use-promotion-form';
 
 const FORM_ID = 'promotion-dialog-form';
 const DESCRIPTION_ID = 'promotion-dialog-description';
@@ -44,7 +31,8 @@ export function PromotionDialog({
 }) {
     const { t } = useTranslation();
     const promotionForm = usePromotionForm(context, mode, promotion);
-    const { isReward, open, changeOpen, submit, form } = promotionForm;
+    const { isReward, open, changeOpen, submit, form, document } =
+        promotionForm;
 
     return (
         <Dialog open={open} onOpenChange={changeOpen}>
@@ -68,6 +56,10 @@ export function PromotionDialog({
                 <PromotionDialogHeader
                     isReward={isReward}
                     isEditing={Boolean(promotion)}
+                    promotionDescription={t(
+                        'Promote member to a higher rank based on verified tournament achievements.',
+                    )}
+                    descriptionId={DESCRIPTION_ID}
                 />
                 <form
                     id={FORM_ID}
@@ -77,114 +69,42 @@ export function PromotionDialog({
                     {isReward ? (
                         <RewardFields form={form} />
                     ) : (
-                        <RankFields promotionForm={promotionForm} />
+                        <RankFields
+                            title={t('Rank & Order Details')}
+                            form={form}
+                            fromRankName={resolveRankLabel(
+                                form.data.from_rank,
+                                context.ranks,
+                                '',
+                            )}
+                            toRankName={resolveRankLabel(
+                                form.data.to_rank,
+                                context.ranks,
+                                '',
+                            )}
+                            rankItems={promotionForm.rankItems}
+                            newRankButton={
+                                <InlineRankDialog
+                                    onCreated={promotionForm.selectCreatedRank}
+                                />
+                            }
+                        />
                     )}
                     <EvidencePicker promotionForm={promotionForm} />
-                    <DocumentField promotionForm={promotionForm} />
+                    <DocumentField
+                        document={document}
+                        savedName={promotion?.document?.original_name}
+                    />
                 </form>
-                <PromotionDialogFooter promotionForm={promotionForm} />
+                <PromotionDialogFooter
+                    isReward={isReward}
+                    isEditing={Boolean(promotion)}
+                    selectedCount={promotionForm.selected.length}
+                    isSubmitting={promotionForm.isSubmitting}
+                    formId={FORM_ID}
+                    onCancel={promotionForm.close}
+                />
             </DialogContent>
         </Dialog>
-    );
-}
-
-function PromotionDialogHeader({
-    isReward,
-    isEditing,
-}: {
-    isReward: boolean;
-    isEditing: boolean;
-}) {
-    const { t } = useTranslation();
-    const Icon = isReward ? Coins : Award;
-    const iconClass = isReward
-        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
-        : 'bg-primary/10 text-primary';
-    const rewardTitle = isEditing
-        ? t('Edit cash reward')
-        : t('Record cash reward');
-    const promotionTitle = isEditing
-        ? t('Edit promotion')
-        : t('Record promotion');
-
-    return (
-        <DialogHeader className="shrink-0 border-b bg-muted/20 px-6 py-4">
-            <div className="flex items-center gap-3">
-                <div
-                    className={`flex size-10 items-center justify-center rounded-lg ${iconClass}`}
-                >
-                    <Icon className="size-5" />
-                </div>
-                <div>
-                    <DialogTitle className="text-base font-bold sm:text-lg">
-                        {isReward ? rewardTitle : promotionTitle}
-                    </DialogTitle>
-                    <DialogDescription
-                        id={DESCRIPTION_ID}
-                        className="mt-0.5 text-xs text-muted-foreground"
-                    >
-                        {isReward
-                            ? t(
-                                  'Record sanctioned cash reward for meritorious tournament performance.',
-                              )
-                            : t(
-                                  'Promote member to a higher rank based on verified tournament achievements.',
-                              )}
-                    </DialogDescription>
-                </div>
-            </div>
-        </DialogHeader>
-    );
-}
-
-function PromotionDialogFooter({
-    promotionForm,
-}: {
-    promotionForm: PromotionForm;
-}) {
-    const { t } = useTranslation();
-    const { isReward, promotion, selected, isSubmitting, close } =
-        promotionForm;
-    const rewardLabel = promotion
-        ? t('Save cash reward')
-        : t('Add cash reward');
-    const promotionLabel = promotion ? t('Save changes') : t('Save promotion');
-
-    return (
-        <DialogFooter className="flex shrink-0 items-center justify-between gap-3 border-t bg-muted/20 px-6 py-3.5 sm:justify-between">
-            <div className="text-xs text-muted-foreground">
-                {selected.length > 0 ? (
-                    <span className="flex items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-400">
-                        <CheckCircle2 className="size-3.5" />
-                        {selected.length}{' '}
-                        {t('achievement(s) attached as evidence')}
-                    </span>
-                ) : (
-                    <span className="text-muted-foreground">
-                        {t('Select evidence to continue')}
-                    </span>
-                )}
-            </div>
-            <div className="flex items-center gap-2">
-                <Button
-                    type="button"
-                    variant="outline"
-                    onClick={close}
-                    disabled={isSubmitting}
-                >
-                    {t('Cancel')}
-                </Button>
-                <Button
-                    type="submit"
-                    form={FORM_ID}
-                    disabled={selected.length === 0 || isSubmitting}
-                >
-                    {isSubmitting && (
-                        <Loader2 className="mr-1.5 size-4 animate-spin" />
-                    )}
-                    {isReward ? rewardLabel : promotionLabel}
-                </Button>
-            </div>
-        </DialogFooter>
     );
 }
