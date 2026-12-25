@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Exports\ReportExport;
 use App\Models\AuditLog;
 use App\Models\ExternalCoach;
 use App\Models\ExternalCoachingAssignment;
@@ -11,6 +12,7 @@ use App\Models\Organization;
 use App\Models\Sport;
 use App\Models\TrainingVenue;
 use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
 
 function reviewAttendanceFixture(array $attendanceOverrides = []): array
 {
@@ -182,6 +184,33 @@ test('admin can export filtered external training attendance records', function 
         ]))
         ->assertOk()
         ->assertHeader('content-disposition', 'attachment; filename=external-training-attendances-'.now()->format('Y-m-d').'.xlsx');
+});
+
+test('exported values stay under their own heading in the order the columns were chosen', function (): void {
+    Storage::fake('local');
+    Excel::fake();
+    $fixture = reviewAttendanceFixture();
+
+    $this->actingAs($fixture['user'])
+        ->get(route('external-training-attendances.export', [
+            'columns' => ['record_id', 'venue', 'external_coach', 'coach_phone', 'member'],
+        ]))
+        ->assertOk();
+
+    Excel::assertDownloaded(
+        'external-training-attendances-'.now()->format('Y-m-d').'.xlsx',
+        function (ReportExport $export) use ($fixture): bool {
+            expect(array_combine($export->headings(), $export->collection()->first()))->toBe([
+                'Record ID' => $fixture['attendance']->id,
+                'Venue' => $fixture['venue']->name,
+                'External Coach' => $fixture['coach']->name,
+                'Coach Phone' => $fixture['coach']->phone,
+                'Member' => $fixture['member']->full_name,
+            ]);
+
+            return true;
+        },
+    );
 });
 
 test('admin can view attendance detail and private proof photo', function (): void {
