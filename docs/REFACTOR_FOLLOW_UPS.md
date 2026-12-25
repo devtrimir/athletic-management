@@ -19,6 +19,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] **Achievement history: choosing a session, tournament, sport, tier or unit does not filter the list.** The API turns them into lists (`session_ids`, from `MedalsFilters::fromRequest`), but `AchievementHistoryReport` reads single values (`session_id`). Only the name, PNO and event filters work. The same filters in the page address do work, because `ReportController::buildFilters` keeps the single values. The APIs of the team roster, unit headcount and player level summary have the same mismatch, but no page uses them.
 - [ ] **The reports overview (`/reports`) shows nine empty cards.** The page reads `name`, but `ReportController::index` sends only `name_hi` and `name_en`.
 - [ ] **Exporting a report with more than 500 rows gives no file.** `ReportController::export` creates the file in the background and answers with JSON, which the browser shows instead of the report. No route offers the finished file.
+- [ ] **The attendance export can put values under the wrong heading.** The headings follow the order in which the columns were chosen, but the values keep the order of the server (`ExternalTrainingAttendanceController::export`). Only the default columns, or fewer of them, are safe: "Select all" and every column added later shift the values.
 
 ## Missing or wrong feedback
 
@@ -93,6 +94,12 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Dashboard: the levels in the chart are always in Hindi, and "OTHER" and "STATE" are shown as codes. There are four colors for six levels, so two pairs look the same.
 - [ ] Dashboard: the tooltip of the ring charts shows ": 290" without a name, and all tooltips are white in dark mode.
 - [ ] Dashboard: the headings, descriptions and empty messages of the charts, "Selected Session", "selected session" and "Active means assigned in selected session" have no Hindi text.
+- [ ] Attendance review list: clearing "Pending review" does nothing, because the review status stays set. Another queue chosen after it also shows only pending records (`queueFilters` in `components/external-coaching/attendance/list/review-queue.ts`).
+- [ ] Attendance review list: "Clear filters" and the number of results are always shown, because the server sends "0" for filters that are off and `hasFilters` counts it as a filter.
+- [ ] Attendance review list: the print view ignores the columns chosen in the dialog.
+- [ ] Attendance review list: a record without a location shows "- m" as its distance.
+- [ ] Attendance review list: most texts have no Hindi text, such as "Review queue" and its options, "Choose columns", "Export / Print", "Corrected status", "Review action", "This week" and all export columns.
+- [ ] Attendance print: the line with the filters says "Under review" where the table says "Pending review". The page has its own labels (`REVIEW_LABELS` in `pages/external-training-attendances/print.tsx`); use `attendanceReviewLabel` for both.
 - [ ] All print pages with `PrintSheet`: in dark mode the letterhead and title are dark on dark on the screen. Paper is not affected.
 - [ ] The text and buttons below every list ("Showing 1-25 of 60 …", "Rows", "Previous", "Next") are always in English (`components/listing-pagination.tsx`).
 - [ ] Form fields stretch over the whole page. Done for members, coaches and in-charges with `FormGrid`. Still to do: external coaches, external coaching assignments, sports calendars and training venues.
@@ -111,8 +118,11 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] The coach export dialog is nearly the same as `components/members/export-columns-dialog.tsx`.
 - [ ] `FormField` is used far beyond members; move it from `components/members/form/` to `components/shared/`.
 - [ ] `genderLabel` is used far beyond coaches; move it from `lib/coach.ts` to its own file.
-- [ ] `useIdSelection` is used by the team and tournament lists and the event page; move it from `components/teams/show/` to `hooks/`.
+- [ ] `useIdSelection` is used by the team, tournament and attendance lists and the event page; move it from `components/teams/show/` to `hooks/`.
 - [ ] `ProfileLink` is also used by the reports; move it from `components/teams/show/` to `components/shared/`.
+- [ ] `ExternalTrainingAttendanceController::index` still sends `members`, a list of all athletes that the page does not use.
+- [ ] `computeRowSpans` in `components/coaches/print/helpers.ts` does the same as `rowSpans` in `components/data-table/row-spans.ts`; use one.
+- [ ] The attendance list has its own date presets, because its "This month" ends today and it has "This week". With one set, `dateRangePresets` is enough.
 - [ ] `useQuickViewData` also loads the medals report and its related lists; give it a general name.
 - [ ] Medal badges have six different sets of colours: events (`components/events/show/participants/medal-badge.tsx`), the medals report (`components/reports/medals/medal-badge.tsx`), the achievement history (`components/reports/achievement-history/medal-badge.tsx`), members, coaches, and the shared achievement tables. With one set, one badge is enough.
 - [ ] `EventController::show` still sends `lineup_members`, which is always empty and no longer used by the page.
