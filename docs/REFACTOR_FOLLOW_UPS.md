@@ -20,6 +20,11 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] The coach form does not show errors for rank, NIS info and tier / level.
 - [ ] Adding a team member: no message when the athlete list fails to load.
 - [ ] Default dates are a day early before 5:30 am India time, because they use `toISOString()`: coach status dialog, removing team players, closing a session (`todayIso` in `components/teams/show/helpers.ts`).
+- [ ] Coach list, "Assignment" filter: choosing an option changes nothing, because the status tab always overwrites it (`withAssignmentScope` in `components/coaches/list/use-coach-filters.ts`).
+- [ ] Coach list in Hindi: head coaches are not listed first in their team, because `roleOrder` looks for "head" and "assistant" in the translated role (`components/coaches/list/team-coach-rows.ts`).
+- [ ] Coach list, active tab: a coach in two teams has two rows with the same id, so both rows share one checkbox state (`getRowId` in `components/coaches/list/active-coaches-table.tsx`).
+- [ ] Coach list, active tab: S.No. counts teams, but each next page starts from the number of coaches, so numbers are skipped between pages.
+- [ ] Coach print: an achievement typed in on the coach profile that has a position but no medal shows "—" as its result.
 
 ## Awkward to use
 

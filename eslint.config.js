@@ -29,9 +29,6 @@ const MAX_FILE_LINES = 350;
 // Files that were over the limit when it was added. Remove a file once it is
 // split; never add one.
 const filesStillToSplit = [
-    'resources/js/components/coaches/active-coaches-table.tsx',
-    'resources/js/components/coaches/print/sections/coach-playing-achievements-section.tsx',
-    'resources/js/components/coaches/print/sections/coach-promotions-section.tsx',
     'resources/js/components/data-table/filter-pill.tsx',
     'resources/js/components/data-table/listing-layout.tsx',
     'resources/js/components/date-picker.tsx',
@@ -43,7 +40,6 @@ const filesStillToSplit = [
     'resources/js/components/teams/team-quick-view.tsx',
     'resources/js/components/two-factor-setup-modal.tsx',
     'resources/js/pages/audit-logs/index.tsx',
-    'resources/js/pages/coaches/index.tsx',
     'resources/js/pages/dashboard.tsx',
     'resources/js/pages/events/show.tsx',
     'resources/js/pages/external-coach/athletes/show.tsx',
