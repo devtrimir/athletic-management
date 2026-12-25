@@ -1,4 +1,3 @@
-import { router } from '@inertiajs/react';
 import {
     Award,
     Building2,
@@ -7,11 +6,10 @@ import {
     Hash,
     MapPin,
     ShieldCheck,
-    Trash2,
 } from 'lucide-react';
+import { DeleteAchievementButton } from '@/components/shared/achievements/delete-achievement-button';
 import { ConfidentialDocumentPreview } from '@/components/shared/confidential-document-preview';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import { fileSizeLabel } from '@/lib/utils';
@@ -126,25 +124,7 @@ export function SpecialAchievementRecord({
                     />
                 ) : null}
                 <SpecialAchievementDialog routes={routes} row={row} />
-                <Button
-                    size="icon"
-                    variant="ghost"
-                    className="size-8 text-destructive hover:text-destructive"
-                    onClick={() =>
-                        router.delete(routes.destroy(row), {
-                            preserveScroll: true,
-                            preserveState: (page: {
-                                props: {
-                                    errors?: Record<string, string>;
-                                };
-                            }) =>
-                                Object.keys(page.props.errors ?? {}).length > 0,
-                        })
-                    }
-                >
-                    <Trash2 className="size-4" />
-                    <span className="sr-only">{t('Delete')}</span>
-                </Button>
+                <DeleteAchievementButton url={routes.destroy(row)} />
             </div>
         </div>
     );

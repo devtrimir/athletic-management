@@ -1,3 +1,4 @@
+import { teamOrIndividualLabel } from '@/lib/coach';
 import { formatDate } from '@/lib/dates';
 import type {
     CoachPreview,
@@ -21,10 +22,6 @@ export function playingAchievementsTitle(
     return `${t('Playing career achievements')} (${origin})`;
 }
 
-function kindLabel(kind: 'team' | 'individual', t: Translate): string {
-    return kind === 'team' ? t('Team') : t('Individual');
-}
-
 export function memberAchievementHeadings(t: Translate): string[] {
     return [
         t('Medal'),
@@ -46,7 +43,7 @@ export function memberAchievementCells(
             .filter(Boolean)
             .join(' · '),
         achievement.event_name,
-        kindLabel(achievement.event_kind, t),
+        teamOrIndividualLabel(achievement.event_kind, t),
         formatDate(achievement.achieved_on ?? achievement.date_from),
         achievement.venue,
     ];
@@ -72,27 +69,11 @@ export function legacyAchievementCells(
         achievement.medal_type,
         achievement.title,
         achievement.level,
-        achievement.event_type ? kindLabel(achievement.event_type, t) : null,
+        achievement.event_type
+            ? teamOrIndividualLabel(achievement.event_type, t)
+            : null,
         achievement.competition_details,
         formatDate(achievement.event_date),
         achievement.venue,
     ];
-}
-
-/** Achievements after and before recruitment, then the rest; empty groups are left out. */
-export function achievementsByPeriod(
-    achievements: LegacyPlayingAchievement[],
-    t: Translate,
-) {
-    const post = achievements.filter((a) => a.period === 'POST_RECRUITMENT');
-    const pre = achievements.filter((a) => a.period === 'PRE_RECRUITMENT');
-    const other = achievements.filter(
-        (a) => !post.includes(a) && !pre.includes(a),
-    );
-
-    return [
-        { label: t('Post-recruitment'), achievements: post },
-        { label: t('Pre-recruitment'), achievements: pre },
-        { label: t('Other'), achievements: other },
-    ].filter((group) => group.achievements.length > 0);
 }

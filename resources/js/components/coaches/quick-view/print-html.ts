@@ -1,8 +1,7 @@
-import { genderLabel } from '@/lib/coach';
+import { achievementsByPeriod, genderLabel } from '@/lib/coach';
 import { formatDate } from '@/lib/dates';
 import { printRow, printTable } from '@/lib/print-window';
 import {
-    achievementsByPeriod,
     legacyAchievementCells,
     legacyAchievementHeadings,
     memberAchievementCells,

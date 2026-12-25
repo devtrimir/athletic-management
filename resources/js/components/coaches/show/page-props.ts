@@ -1,9 +1,9 @@
-import type { PlayingAchievementsData } from '@/components/coaches/playing-achievements-section';
 import type { ConnectedTeamInfo } from '@/components/members/remove-member-sport-dialog';
 import type { AuditEntry } from '@/components/shared/change-log';
 import type { OrderedRankOption } from '@/components/shared/promotions/types';
 import type { SpecialAchievementsData } from '@/components/shared/special-achievements/types';
 import type { StatusEntry } from '@/components/shared/status-history-card';
+import type { PlayingAchievementsData } from './achievements/playing/types';
 import type { CoachAchievementsData } from './achievements/types';
 import type { CoachedSessionOption } from './promotions/types';
 import type { SportOption, TierOption } from './sports/types';

@@ -8,6 +8,7 @@ export function FormField({
     required = false,
     hint,
     error,
+    errorId,
     children,
 }: {
     label: string;
@@ -16,6 +17,8 @@ export function FormField({
     /** Short note shown after the label. */
     hint?: string;
     error?: string;
+    /** For an input that names its error message in aria-describedby. */
+    errorId?: string;
     children: React.ReactNode;
 }) {
     return (
@@ -36,7 +39,7 @@ export function FormField({
                 )}
             </Label>
             {children}
-            <InputError message={error} />
+            <InputError id={errorId} message={error} />
         </div>
     );
 }

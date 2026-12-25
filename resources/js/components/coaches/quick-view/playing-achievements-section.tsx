@@ -1,6 +1,6 @@
 import { useTranslation } from '@/hooks/use-translation';
+import { achievementsByPeriod } from '@/lib/coach';
 import {
-    achievementsByPeriod,
     legacyAchievementCells,
     legacyAchievementHeadings,
     memberAchievementCells,
