@@ -63,7 +63,6 @@ const filesStillToSplit = [
     'resources/js/pages/sports-calendars/form.tsx',
     'resources/js/pages/sports-calendars/index.tsx',
     'resources/js/pages/teams/print.tsx',
-    'resources/js/pages/tournaments/edit.tsx',
     'resources/js/pages/tournaments/index.tsx',
     'resources/js/pages/tournaments/show.tsx',
     'resources/js/pages/training-venues/index.tsx',
