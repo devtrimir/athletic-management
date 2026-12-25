@@ -7,6 +7,9 @@ type Translate = (key: string) => string;
 /** Choice that lets the user type a value missing from the list. */
 export const OTHER_VALUE = '__other__';
 
+/** Connects the save button of the FormActionBar to the form. */
+export const MEMBER_FORM_ID = 'member-form';
+
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
 const PLAYER_LEVELS = ['ZONAL', 'NATIONAL', 'INTERNATIONAL', 'AIPSC'];
 

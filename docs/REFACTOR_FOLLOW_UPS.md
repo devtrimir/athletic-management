@@ -29,6 +29,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Athlete achievements tab: the filter bar disappears when nothing matches, so the filters cannot be cleared.
 - [ ] Coach promotion dialog: a newly created rank is selected but missing from the list until the page reloads.
 - [ ] Form fields stretch over the whole page. Done for members and coaches with `FormGrid`. Still to do: in-charges, external coaches, external coaching assignments, sports calendars and training venues.
+- [ ] The same five forms, and the tournament, team and settings forms, still need `FormPage` and `FormActionBar`, so they are not centered and have no floating save bar.
 - [ ] The athlete aliases tab exists, but nothing links to it.
 - [ ] Member print: "Story timeline" and "Compact timeline" print the same table, because the choice is never used.
 - [ ] Member print: "Weight", "Promotion", "No team memberships.", "No achievements yet.", "No promotions yet." and "No status records." have no Hindi text.

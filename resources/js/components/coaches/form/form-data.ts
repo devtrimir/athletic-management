@@ -1,5 +1,8 @@
 import type { CoachFormData, EditableCoach, PrefillMember } from './types';
 
+/** Connects the save button of the FormActionBar to the form. */
+export const COACH_FORM_ID = 'coach-form';
+
 function idValue(id: number | null | undefined): string {
     return String(id ?? '');
 }

@@ -5,9 +5,12 @@ import {
 } from '@/actions/App/Http/Controllers/MemberController';
 import Heading from '@/components/heading';
 import { MemberForm } from '@/components/members/form/member-form';
+import { MEMBER_FORM_ID } from '@/components/members/form/options';
 import type { MemberCreateProps } from '@/components/members/form/types';
 import { useMemberForm } from '@/components/members/form/use-member-form';
 import { PnoConflictNotice } from '@/components/members/pno-conflict-notice';
+import { FormActionBar } from '@/components/shared/form-action-bar';
+import { FormPage } from '@/components/shared/form-page';
 import { useTranslation } from '@/hooks/use-translation';
 
 export default function MembersCreate(options: MemberCreateProps) {
@@ -26,7 +29,7 @@ export default function MembersCreate(options: MemberCreateProps) {
             <Head title={t('New member')} />
             <h1 className="sr-only">{t('New member')}</h1>
 
-            <div className="max-w-5xl space-y-6">
+            <FormPage>
                 <Heading
                     variant="small"
                     title={t('New member')}
@@ -34,8 +37,6 @@ export default function MembersCreate(options: MemberCreateProps) {
                 />
                 <MemberForm
                     memberForm={memberForm}
-                    submitLabel={t('Create member')}
-                    cancelUrl={membersIndex.url()}
                     pnoNotice={
                         <PnoConflictNotice
                             pno={memberForm.data.pno}
@@ -45,7 +46,17 @@ export default function MembersCreate(options: MemberCreateProps) {
                         />
                     }
                 />
-            </div>
+                <FormActionBar
+                    formId={MEMBER_FORM_ID}
+                    title={memberForm.data.full_name || t('New member')}
+                    note={t(
+                        'Achievements and promotions can be added from the profile after saving.',
+                    )}
+                    submitLabel={t('Create member')}
+                    isSaving={memberForm.processing}
+                    cancelUrl={membersIndex.url()}
+                />
+            </FormPage>
         </>
     );
 }

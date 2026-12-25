@@ -1861,5 +1861,10 @@
     "Shrink menu": "मेनू छोटा करें",
     "Hide menu": "मेनू छिपाएं",
     "Show menu": "मेनू दिखाएं",
-    "Expand menu": "मेनू बड़ा करें"
+    "Expand menu": "मेनू बड़ा करें",
+    "New coach profile": "नया प्रशिक्षक प्रोफ़ाइल",
+    "The coach can be assigned to teams after the profile is saved.": "प्रोफ़ाइल सहेजने के बाद प्रशिक्षक को टीमों में नियुक्त किया जा सकता है।",
+    "Changes update coach search, team assignment, and exports.": "बदलाव प्रशिक्षक खोज, टीम नियुक्ति और एक्सपोर्ट में भी दिखेंगे।",
+    "Achievements and promotions can be added from the profile after saving.": "सहेजने के बाद प्रोफ़ाइल से उपलब्धियाँ और पदोन्नतियाँ जोड़ी जा सकती हैं।",
+    "Saves personal, service and player information together.": "व्यक्तिगत, सेवा और खिलाड़ी जानकारी एक साथ सहेजी जाती है।"
 }

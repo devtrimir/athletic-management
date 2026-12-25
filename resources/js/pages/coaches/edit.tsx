@@ -8,8 +8,13 @@ import { CoachPnoConflictNotice } from '@/components/coaches/coach-pno-conflict-
 import { CoachForm } from '@/components/coaches/form/coach-form';
 import { CoachFormHeader } from '@/components/coaches/form/coach-form-header';
 import { CoachPhotoField } from '@/components/coaches/form/coach-photo-field';
-import { savedCoachFormData } from '@/components/coaches/form/form-data';
+import {
+    COACH_FORM_ID,
+    savedCoachFormData,
+} from '@/components/coaches/form/form-data';
 import type { CoachEditProps } from '@/components/coaches/form/types';
+import { FormActionBar } from '@/components/shared/form-action-bar';
+import { FormPage } from '@/components/shared/form-page';
 import { useTranslation } from '@/hooks/use-translation';
 
 export default function CoachesEdit({ coach, ...options }: CoachEditProps) {
@@ -31,7 +36,7 @@ export default function CoachesEdit({ coach, ...options }: CoachEditProps) {
             <Head title={t('Edit coach')} />
             <h1 className="sr-only">{t('Edit coach')}</h1>
 
-            <div className="max-w-5xl space-y-6">
+            <FormPage>
                 <CoachFormHeader
                     title={t('Edit coach')}
                     description={t(
@@ -57,13 +62,19 @@ export default function CoachesEdit({ coach, ...options }: CoachEditProps) {
                             />
                         )
                     }
+                    onSave={() => form.patch(updateCoach.url(coach))}
+                />
+                <FormActionBar
+                    formId={COACH_FORM_ID}
+                    title={name || coach.full_name}
                     note={t(
                         'Changes update coach search, team assignment, and exports.',
                     )}
+                    submitLabel={t('Save coach')}
+                    isSaving={form.processing}
                     cancelUrl={showCoach.url(coach)}
-                    onSave={() => form.patch(updateCoach.url(coach))}
                 />
-            </div>
+            </FormPage>
         </>
     );
 }
