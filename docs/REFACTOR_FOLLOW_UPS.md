@@ -57,6 +57,13 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Tournament list: "Print listing", "Print :n selected", "Print report", "Excel export", "Quick overview", the two sentences in the export dialog, "tournaments" below the table, and four texts on the print sheet have no Hindi text.
 - [ ] Medals report: the lists behind "All in tournament", "All in event" and "All medals" show, export and print at most 50 medals, although the server allows 100 per page. An athlete without a PNO has no "All medals" button.
 - [ ] Medals report: "PNO: :pno", "Printed: :date", ":total records" and ":shown / :total records" have no Hindi text. The headings of the exported CSV are always in English, and medal names in the CSV and the print are shown as codes.
+- [ ] Medals report: a tournament or event filter that comes from the page address still applies, but its box says "Search tournament" or "Search event" and has no clear button. This also happens on every change between "Medal Tally" and "Medal Detail", because the page starts again from the address (`tournament` and `event` in `components/reports/medals/filters/use-medal-filters.ts`).
+- [ ] Medals report: most advanced filters are missing from the summary above the table, so a set filter is invisible once the panel is closed. Only posting and gender are shown.
+- [ ] Medals report: the text, number and date boxes in "Advanced filters" load the report again on every key press.
+- [ ] Medals report: opening an address that contains filters gives a hydration error in the console, because the server renders the page without them (`readReportQuery`).
+- [ ] Medals report: the clear button of the tournament and event boxes is a button inside a button, which is not valid HTML and cannot be reached with the keyboard properly.
+- [ ] Medals report: in English, several advanced filters show codes, such as "M", "MIXED" and "OUT_OF_TURN_PROMOTION".
+- [ ] Medals report: "All Medals", the texts of the tournament and event boxes, most placeholders in "Advanced filters", "Result & Benefit", "With remarks" and "Without remarks" have no Hindi text.
 - [ ] Form fields stretch over the whole page. Done for members, coaches and in-charges with `FormGrid`. Still to do: external coaches, external coaching assignments, sports calendars and training venues.
 - [ ] The same four forms, and the team and settings forms, still need `FormPage` and `FormActionBar`, so they are not centered and have no floating save bar.
 - [ ] The athlete aliases tab exists, but nothing links to it.
