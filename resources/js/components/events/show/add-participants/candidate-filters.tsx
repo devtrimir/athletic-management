@@ -12,9 +12,9 @@ import {
 } from '@/components/ui/select';
 import { useTranslation } from '@/hooks/use-translation';
 import { PLAYER_CATEGORIES, playerCategoryLabel } from '@/lib/player-category';
+import { RoleFilterButtons } from '../role-filter-buttons';
 import { countCandidatesBy } from './candidate-filter';
 import { CountedFilterSelect } from './counted-filter-select';
-import { RoleFilterButtons } from './role-filter-buttons';
 import type { AddParticipants } from './use-add-participants';
 
 /** Top part of the dialog: team, totals, search and filters. */
@@ -59,12 +59,14 @@ export function CandidateFilters({
             </div>
 
             {coachCount > 0 && (
-                <RoleFilterButtons
-                    value={filter.role}
-                    onChange={(role) => changeFilter({ role })}
-                    athleteCount={athleteCount}
-                    coachCount={coachCount}
-                />
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                    <RoleFilterButtons
+                        value={filter.role}
+                        onChange={(role) => changeFilter({ role })}
+                        athleteCount={athleteCount}
+                        coachCount={coachCount}
+                    />
+                </div>
             )}
 
             <div className="grid gap-3 lg:grid-cols-[minmax(14rem,1fr)_auto_auto]">
