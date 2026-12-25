@@ -8,11 +8,15 @@ import type {
 
 const NO_LEVEL = 'NO_LEVEL';
 
-function groupRows(
-    rows: LedgerRow[],
-    keyOf: (row: LedgerRow) => string,
-): Map<string, LedgerRow[]> {
-    const groups = new Map<string, LedgerRow[]>();
+type ScoredRow = {
+    scoring: Pick<LedgerRow['scoring'], 'total_points' | 'game_level'>;
+};
+
+function groupRows<Row>(
+    rows: Row[],
+    keyOf: (row: Row) => string,
+): Map<string, Row[]> {
+    const groups = new Map<string, Row[]>();
 
     for (const row of rows) {
         const key = keyOf(row);
@@ -68,16 +72,19 @@ export function sessionTotals(rows: LedgerRow[]): SessionTotals[] {
 }
 
 /** Highest points first, with unclassified events always last. */
-export function levelGroups(
-    rows: LedgerRow[],
+export function levelGroups<Row extends ScoredRow>(
+    rows: Row[],
     t: (key: string) => string,
-): LevelGroup[] {
+): LevelGroup<Row>[] {
     const groups = groupRows(rows, (row) => row.scoring.game_level ?? NO_LEVEL);
 
     return Array.from(groups, ([key, levelRows]) => ({
         key,
         label: levelRows[0].scoring.game_level ?? t('Not classified'),
-        points: ledgerTotals(levelRows).points,
+        points: levelRows.reduce(
+            (sum, row) => sum + row.scoring.total_points,
+            0,
+        ),
         rows: levelRows,
     })).sort(
         (left, right) =>

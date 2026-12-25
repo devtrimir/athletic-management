@@ -53,7 +53,6 @@ const filesStillToSplit = [
     'resources/js/pages/external-training-attendances/index.tsx',
     'resources/js/pages/external-training-attendances/show.tsx',
     'resources/js/pages/reports/achievement-history.tsx',
-    'resources/js/pages/reports/player-performance-ranking.tsx',
     'resources/js/pages/reports/show.tsx',
     'resources/js/pages/settings/game-levels/index.tsx',
     'resources/js/pages/settings/sports/show.tsx',
