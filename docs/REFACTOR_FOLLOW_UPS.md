@@ -64,6 +64,9 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Medals report: the clear button of the tournament and event boxes is a button inside a button, which is not valid HTML and cannot be reached with the keyboard properly.
 - [ ] Medals report: in English, several advanced filters show codes, such as "M", "MIXED" and "OUT_OF_TURN_PROMOTION".
 - [ ] Medals report: "All Medals", the texts of the tournament and event boxes, most placeholders in "Advanced filters", "Result & Benefit", "With remarks" and "Without remarks" have no Hindi text.
+- [ ] Medals report: when loading fails, it says "No data." instead of naming the problem (`error` of `useQuickViewData` is not shown).
+- [ ] Medals report: a medal with several benefits is listed once per benefit, with the same number, because `MedalsDetailReport` joins the benefits.
+- [ ] The text and buttons below every list ("Showing 1-25 of 60 …", "Rows", "Previous", "Next") are always in English (`components/listing-pagination.tsx`).
 - [ ] Form fields stretch over the whole page. Done for members, coaches and in-charges with `FormGrid`. Still to do: external coaches, external coaching assignments, sports calendars and training venues.
 - [ ] The same four forms, and the team and settings forms, still need `FormPage` and `FormActionBar`, so they are not centered and have no floating save bar.
 - [ ] The athlete aliases tab exists, but nothing links to it.
@@ -81,6 +84,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] `FormField` is used far beyond members; move it from `components/members/form/` to `components/shared/`.
 - [ ] `genderLabel` is used far beyond coaches; move it from `lib/coach.ts` to its own file.
 - [ ] `useIdSelection` is used by the team and tournament lists and the event page; move it from `components/teams/show/` to `hooks/`.
+- [ ] `useQuickViewData` also loads the medals report and its related lists; give it a general name.
 - [ ] Medal badges have five different sets of colours: events (`components/events/show/participants/medal-badge.tsx`), the medals report (`components/reports/medals/medal-badge.tsx`), members, coaches, and the shared achievement tables. With one set, one badge is enough.
 - [ ] `EventController::show` still sends `lineup_members`, which is always empty and no longer used by the page.
 - [ ] `filesStillToSplit` in `eslint.config.js` has six outdated entries: five team files that no longer exist, and `pages/teams/print.tsx`, which is now short.
@@ -92,5 +96,6 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] `CoachControllerTest`: "index defaults to active coaches assigned to active team in current session" fails.
 - [ ] `MemberPromotionControllerTest`: "cash reward only record does not change member rank or promotion date" fails.
 - [ ] `EventControllerTest`: "show deferred participant candidates exclude existing team lineup members" fails, because it adds a participation without a member.
+- [ ] `MedalsPivotApiTest`: four team medal tests fail, because they add a participation without a member.
 - [ ] The full suite crashes, because `connectToActiveTeam` and `promotionUser` are each defined in two test files.
 - [ ] `TeamCoachControllerTest` cannot run alone, because its helper functions are in another test file.
