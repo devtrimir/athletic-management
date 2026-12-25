@@ -1,5 +1,10 @@
-import { destroy } from '@/actions/App/Http/Controllers/CoachPlayingAchievementController';
-import { DeleteAchievementButton } from '@/components/shared/achievements/delete-achievement-button';
+import type { ReactNode } from 'react';
+import {
+    CellNote,
+    MedalCell,
+    ShortTextCell,
+    TeamOrIndividualCell,
+} from '@/components/shared/achievements/table-cells';
 import {
     Table,
     TableBody,
@@ -10,40 +15,43 @@ import {
 } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
-import { PlayingAchievementDialog } from './playing-achievement-dialog';
-import {
-    CellNote,
-    MedalCell,
-    ShortTextCell,
-    TeamOrIndividualCell,
-} from './table-cells';
-import type { PlayingAchievementSport, RecordedAchievement } from './types';
+import type { RecordedAchievement } from './types';
 
 function RecordedAchievementRow({
-    coach,
     achievement,
-    sports,
     number,
+    actions,
+    showPosition,
 }: {
-    coach: { id: number };
     achievement: RecordedAchievement;
-    sports: PlayingAchievementSport[];
     number: number;
+    actions: ReactNode;
+    showPosition: boolean;
 }) {
     const { t } = useTranslation();
 
     return (
         <TableRow>
             <TableCell className="text-muted-foreground">{number}</TableCell>
-            <MedalCell medal={achievement.medal_type} />
+            <MedalCell
+                medal={achievement.medal_type}
+                position={showPosition ? achievement.position : null}
+            />
             <TableCell className="max-w-[18rem]">
                 <div className="truncate font-medium" title={achievement.title}>
                     {achievement.title}
                 </div>
                 <CellNote text={achievement.competition_details} />
-                <CellNote text={achievement.sport?.name} />
+                <CellNote
+                    text={
+                        achievement.sport?.name ?? achievement.sport_discipline
+                    }
+                />
             </TableCell>
-            <ShortTextCell text={achievement.event} />
+            <ShortTextCell text={achievement.event}>
+                <CellNote text={achievement.discipline} />
+                <CellNote text={achievement.weight_category} />
+            </ShortTextCell>
             <TeamOrIndividualCell kind={achievement.event_type} />
             <TableCell className="whitespace-nowrap">
                 {achievement.level ? t(achievement.level) : '—'}
@@ -59,32 +67,22 @@ function RecordedAchievementRow({
             </TableCell>
             <ShortTextCell text={achievement.venue} />
             <TableCell className="text-right">
-                <div className="flex justify-end gap-1">
-                    <PlayingAchievementDialog
-                        coach={coach}
-                        achievement={achievement}
-                        sports={sports}
-                    />
-                    <DeleteAchievementButton
-                        url={destroy.url({
-                            coach,
-                            playingAchievement: achievement,
-                        })}
-                    />
-                </div>
+                <div className="flex justify-end gap-1">{actions}</div>
             </TableCell>
         </TableRow>
     );
 }
 
-export function RecordedAchievementsTable({
-    coach,
+export function RecordedAchievementsTable<
+    Achievement extends RecordedAchievement,
+>({
     achievements,
-    sports,
+    renderActions,
+    showPosition = false,
 }: {
-    coach: { id: number };
-    achievements: RecordedAchievement[];
-    sports: PlayingAchievementSport[];
+    achievements: Achievement[];
+    renderActions: (achievement: Achievement) => ReactNode;
+    showPosition?: boolean;
 }) {
     const { t } = useTranslation();
 
@@ -107,10 +105,10 @@ export function RecordedAchievementsTable({
                 {achievements.map((achievement, index) => (
                     <RecordedAchievementRow
                         key={achievement.id}
-                        coach={coach}
                         achievement={achievement}
-                        sports={sports}
                         number={index + 1}
+                        actions={renderActions(achievement)}
+                        showPosition={showPosition}
                     />
                 ))}
             </TableBody>

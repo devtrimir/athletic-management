@@ -1,21 +1,7 @@
-/** Typed in on the coach's profile. */
-export type RecordedAchievement = {
-    id: number;
-    title: string;
-    period: string | null;
-    level: string | null;
-    competition_details: string | null;
-    event_date: string | null;
-    venue: string | null;
-    sport_id: number;
-    sport: { id: number; name: string } | null;
-    event: string | null;
-    medal_type: string | null;
-    event_type: 'team' | 'individual' | null;
-    position: number | null;
-    achieved_on: string | null;
-    remarks: string | null;
-};
+import type {
+    AchievementSport,
+    RecordedAchievement,
+} from '@/components/shared/achievements/recorded/types';
 
 /** From the medals of the member record that the coach is linked to. */
 export type TournamentAchievement = {
@@ -37,12 +23,6 @@ export type TournamentAchievement = {
     achieved_on: string | null;
 };
 
-export type PlayingAchievementSport = {
-    id: number;
-    name: string;
-    category: string | null;
-};
-
 type PlayingAchievementSummary = {
     total: number;
     medals: number;
@@ -53,7 +33,7 @@ type PlayingAchievementSummary = {
 export type RecordedAchievementsData = {
     source: 'legacy';
     records: RecordedAchievement[];
-    sports: PlayingAchievementSport[];
+    sports: AchievementSport[];
     summary: PlayingAchievementSummary;
 };
 
@@ -61,7 +41,7 @@ export type LinkedAthleteAchievementsData = {
     source: 'member';
     records: TournamentAchievement[];
     pre_recruitment_records: RecordedAchievement[];
-    sports: PlayingAchievementSport[];
+    sports: AchievementSport[];
     summary: PlayingAchievementSummary;
 };
 

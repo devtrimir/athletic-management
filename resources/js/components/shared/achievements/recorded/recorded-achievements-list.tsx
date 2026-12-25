@@ -1,22 +1,29 @@
 import { Trophy } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { NoAchievements } from '@/components/shared/achievements/no-achievements';
 import { useTranslation } from '@/hooks/use-translation';
 import { achievementsByPeriod } from '@/lib/coach';
-import { PlayingAchievementDialog } from './playing-achievement-dialog';
 import { RecordedAchievementsTable } from './recorded-achievements-table';
-import type { PlayingAchievementSport, RecordedAchievement } from './types';
+import type { RecordedAchievement } from './types';
 
-/** Achievements typed in on this page, with one table for each recruitment period. */
-export function RecordedAchievementsList({
-    coach,
+/** Typed-in achievements, with one table for each recruitment period. */
+export function RecordedAchievementsList<
+    Achievement extends RecordedAchievement,
+>({
     achievements,
-    sports,
+    emptyTitle,
     emptyMessage,
+    addButton,
+    renderActions,
+    showPosition,
 }: {
-    coach: { id: number };
-    achievements: RecordedAchievement[];
-    sports: PlayingAchievementSport[];
+    achievements: Achievement[];
+    emptyTitle: string;
     emptyMessage: string;
+    addButton: ReactNode;
+    /** Edit and delete buttons of one row. */
+    renderActions: (achievement: Achievement) => ReactNode;
+    showPosition?: boolean;
 }) {
     const { t } = useTranslation();
 
@@ -24,11 +31,9 @@ export function RecordedAchievementsList({
         return (
             <NoAchievements
                 icon={Trophy}
-                title={t('No playing career achievements recorded')}
+                title={emptyTitle}
                 message={emptyMessage}
-                action={
-                    <PlayingAchievementDialog coach={coach} sports={sports} />
-                }
+                action={addButton}
             />
         );
     }
@@ -46,9 +51,9 @@ export function RecordedAchievementsList({
                         </span>
                     </div>
                     <RecordedAchievementsTable
-                        coach={coach}
                         achievements={group.achievements}
-                        sports={sports}
+                        renderActions={renderActions}
+                        showPosition={showPosition}
                     />
                 </div>
             ))}

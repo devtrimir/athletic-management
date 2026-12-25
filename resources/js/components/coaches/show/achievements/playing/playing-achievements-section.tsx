@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
 import { LinkedAthleteAchievements } from './linked-athlete-achievements';
 import { PlayingAchievementDialog } from './playing-achievement-dialog';
-import { RecordedAchievementsList } from './recorded-achievements-list';
+import { RecordedPlayingAchievements } from './recorded-playing-achievements';
 import type {
     PlayingAchievementsData,
     RecordedAchievementsData,
@@ -39,7 +39,7 @@ function RecordedAchievements({
                 }
             />
             <div className="rounded-xl border bg-card">
-                <RecordedAchievementsList
+                <RecordedPlayingAchievements
                     coach={coach}
                     achievements={data?.records ?? []}
                     sports={sports}

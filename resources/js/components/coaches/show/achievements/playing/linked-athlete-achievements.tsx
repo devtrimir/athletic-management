@@ -5,7 +5,7 @@ import { NoAchievements } from '@/components/shared/achievements/no-achievements
 import { Badge } from '@/components/ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
 import { PlayingAchievementDialog } from './playing-achievement-dialog';
-import { RecordedAchievementsList } from './recorded-achievements-list';
+import { RecordedPlayingAchievements } from './recorded-playing-achievements';
 import { TournamentAchievementsTable } from './tournament-achievements-table';
 import type { LinkedAthleteAchievementsData } from './types';
 
@@ -116,7 +116,7 @@ export function LinkedAthleteAchievements({
                         </div>
                     }
                 >
-                    <RecordedAchievementsList
+                    <RecordedPlayingAchievements
                         coach={coach}
                         achievements={pre_recruitment_records}
                         sports={sports}

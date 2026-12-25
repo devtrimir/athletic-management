@@ -1,3 +1,10 @@
+import {
+    CellNote,
+    EmptyValue,
+    MedalCell,
+    ShortTextCell,
+    TeamOrIndividualCell,
+} from '@/components/shared/achievements/table-cells';
 import { Badge } from '@/components/ui/badge';
 import {
     Table,
@@ -9,13 +16,6 @@ import {
 } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate, formatDateRange } from '@/lib/dates';
-import {
-    CellNote,
-    EmptyValue,
-    MedalCell,
-    ShortTextCell,
-    TeamOrIndividualCell,
-} from './table-cells';
 import type { TournamentAchievement } from './types';
 
 function TournamentAchievementRow({
