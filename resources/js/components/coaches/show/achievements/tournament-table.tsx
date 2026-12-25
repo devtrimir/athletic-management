@@ -4,12 +4,12 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import type { ExpandedRows } from '@/hooks/use-expanded-rows';
 import { useTranslation } from '@/hooks/use-translation';
 import type { RankOption } from '@/lib/ranks';
 import { CompactTable } from './table-parts';
 import type { TournamentGroup } from './tournament-groups';
 import { TournamentRow } from './tournament-row';
-import type { ExpandedRows } from './use-expanded-rows';
 
 const COLUMNS = [
     { label: 'S.No.' },

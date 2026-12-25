@@ -1,5 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 import { TableCell, TableRow } from '@/components/ui/table';
+import type { ExpandedRows } from '@/hooks/use-expanded-rows';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate, formatDateRange } from '@/lib/dates';
 import { MEDAL_TYPES } from '@/lib/medals';
@@ -9,7 +10,6 @@ import { EventTable } from './event-table';
 import { ExpandCell, NestedRow } from './table-parts';
 import type { TournamentGroup } from './tournament-groups';
 import type { MedalCounts } from './types';
-import type { ExpandedRows } from './use-expanded-rows';
 
 const RUPEE_DECIMALS = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
 

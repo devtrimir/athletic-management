@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CoachPlayingAchievementsSection } from '@/components/coaches/playing-achievements-section';
 import type { PlayingAchievementsData } from '@/components/coaches/playing-achievements-section';
+import { useExpandedRows } from '@/hooks/use-expanded-rows';
 import { useTranslation } from '@/hooks/use-translation';
 import type { RankOption } from '@/lib/ranks';
 import { AchievementFilterFields } from './achievement-filter-fields';
@@ -9,7 +10,6 @@ import { AchievementSummary } from './achievement-summary';
 import { groupByTournament } from './tournament-groups';
 import { TournamentTable } from './tournament-table';
 import type { CoachAchievementsData } from './types';
-import { useExpandedRows } from './use-expanded-rows';
 
 function EmptyMessage({ message }: { message: string }) {
     return (
