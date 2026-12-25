@@ -1,28 +1,42 @@
 import { ArrowRight } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Combobox } from '@/components/combobox';
+import type { ComboboxItem } from '@/components/combobox';
 import { DatePicker } from '@/components/date-picker';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/hooks/use-translation';
-import { resolveRankLabel } from '@/lib/ranks';
-import { InlineRankDialog } from './inline-rank-dialog';
 import { PromotionField } from './promotion-field';
-import type { PromotionForm } from './use-promotion-form';
+import type { PromotionFormFields } from './promotion-form';
 
+type Props = {
+    title: string;
+    form: PromotionFormFields;
+    /** Names shown in the "from → to" preview. */
+    fromRankName: string;
+    toRankName: string;
+    rankItems: ComboboxItem[];
+    /** Button that creates a rank missing from the list. */
+    newRankButton: ReactNode;
+};
+
+/** Rank, date and order of a promotion. */
 export function RankFields({
-    promotionForm,
-}: {
-    promotionForm: PromotionForm;
-}) {
+    title,
+    form,
+    fromRankName,
+    toRankName,
+    rankItems,
+    newRankButton,
+}: Props) {
     const { t } = useTranslation();
-    const { form, ranks, rankItems, selectCreatedRank } = promotionForm;
     const { data, errors, setData } = form;
 
     return (
         <div className="space-y-4 rounded-lg border bg-card p-4 shadow-2xs">
             <div className="flex items-center justify-between border-b pb-2.5">
                 <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-                    {t('Rank & Order Details')}
+                    {title}
                 </span>
                 <Badge
                     variant="outline"
@@ -32,10 +46,7 @@ export function RankFields({
                 </Badge>
             </div>
 
-            <RankChangePreview
-                fromRank={resolveRankLabel(data.from_rank, ranks, '')}
-                toRank={resolveRankLabel(data.to_rank, ranks, '')}
-            />
+            <RankChangePreview fromRank={fromRankName} toRank={toRankName} />
 
             <div className="grid items-start gap-4 sm:grid-cols-2">
                 <PromotionField
@@ -51,7 +62,7 @@ export function RankFields({
                 <PromotionField
                     label={t('Promoted to rank')}
                     required
-                    action={<InlineRankDialog onCreated={selectCreatedRank} />}
+                    action={newRankButton}
                     error={errors.to_rank}
                 >
                     <Combobox

@@ -1,79 +1,47 @@
 import { useState } from 'react';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+    PromotionsLayout,
+    recordsInView,
+} from '@/components/shared/promotions/promotions-layout';
+import { RecordsTable } from '@/components/shared/promotions/records-table';
+import type { PromotionMode } from '@/components/shared/promotions/types';
+import { useExpandedRows } from '@/hooks/use-expanded-rows';
 import { useTranslation } from '@/hooks/use-translation';
 import { resolveRankLabel } from '@/lib/ranks';
 import { PromotionDialog } from './promotion-dialog';
-import { PromotionRecordsTable } from './promotion-records-table';
-import type { PromotionMode, PromotionsContext } from './types';
+import { PromotionRecordRow } from './promotion-record-row';
+import type { PromotionsContext } from './types';
 
 export function PromotionsTab(context: PromotionsContext) {
     const { t } = useTranslation();
     const { memberRank, ranks, promotions } = context;
     const [view, setView] = useState<PromotionMode>('promotion');
-    const [expandedIds, setExpandedIds] = useState<number[]>([]);
-
-    // A combined promotion and reward is listed in both views.
-    const otherType = view === 'promotion' ? 'reward' : 'promotion';
-    const records = promotions.filter(
-        (record) => record.record_type !== otherType,
-    );
-
-    function toggleExpanded(id: number): void {
-        setExpandedIds((current) =>
-            current.includes(id)
-                ? current.filter((expandedId) => expandedId !== id)
-                : [...current, id],
-        );
-    }
+    const expandedRows = useExpandedRows<number>();
+    const records = recordsInView(promotions, view);
 
     return (
-        <div className="space-y-4 rounded-xl border bg-card p-6">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h3 className="text-sm font-medium">
-                        {t('Promotions & rewards')}
-                    </h3>
-                    <p className="text-xs text-muted-foreground">
-                        {t('Current rank')}:{' '}
-                        {resolveRankLabel(memberRank, ranks, '') ||
-                            t('Unknown')}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                        {t(
-                            'Promotion decisions based on multiple achievements and performance evidence.',
-                        )}
-                    </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                    <PromotionDialog context={context} mode={view} />
-                </div>
-            </div>
-            <Tabs
-                value={view}
-                onValueChange={(value) => setView(value as PromotionMode)}
-            >
-                <TabsList>
-                    <TabsTrigger value="promotion">
-                        {t('Promotions')}
-                    </TabsTrigger>
-                    <TabsTrigger value="reward">{t('Rewards')}</TabsTrigger>
-                </TabsList>
-            </Tabs>
-            {records.length === 0 ? (
-                <p className="py-4 text-sm text-muted-foreground">
-                    {view === 'promotion'
-                        ? t('No promotions yet.')
-                        : t('No rewards yet.')}
-                </p>
-            ) : (
-                <PromotionRecordsTable
-                    view={view}
-                    records={records}
-                    context={context}
-                    expandedIds={expandedIds}
-                    onToggle={toggleExpanded}
-                />
-            )}
-        </div>
+        <PromotionsLayout
+            currentRankName={
+                resolveRankLabel(memberRank, ranks, '') || t('Unknown')
+            }
+            view={view}
+            onViewChange={setView}
+            addButton={<PromotionDialog context={context} mode={view} />}
+            isEmpty={records.length === 0}
+        >
+            <RecordsTable view={view}>
+                {records.map((record, index) => (
+                    <PromotionRecordRow
+                        key={record.id}
+                        number={index + 1}
+                        view={view}
+                        record={record}
+                        context={context}
+                        isExpanded={expandedRows.isExpanded(record.id)}
+                        onToggle={() => expandedRows.toggle(record.id)}
+                    />
+                ))}
+            </RecordsTable>
+        </PromotionsLayout>
     );
 }

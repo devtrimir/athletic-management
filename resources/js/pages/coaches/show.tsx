@@ -1,6 +1,5 @@
 import { Deferred, Head, setLayoutProps } from '@inertiajs/react';
 import { index as coachesIndex } from '@/actions/App/Http/Controllers/CoachController';
-import { CoachPromotionsTab } from '@/components/coaches/promotions-tab';
 import { CoachAchievementsTab } from '@/components/coaches/show/achievements/achievements-tab';
 import { CoachAssignmentsTab } from '@/components/coaches/show/assignments-tab';
 import { CoachCertificationsTab } from '@/components/coaches/show/certifications/certifications-tab';
@@ -9,6 +8,7 @@ import { CoachProfileHeader } from '@/components/coaches/show/coach-profile-head
 import { CoachTabList } from '@/components/coaches/show/coach-tab-list';
 import { CoachOverviewTab } from '@/components/coaches/show/overview-tab';
 import type { CoachShowProps } from '@/components/coaches/show/page-props';
+import { CoachPromotionsTab } from '@/components/coaches/show/promotions/promotions-tab';
 import { CoachSportsTab } from '@/components/coaches/show/sports/sports-tab';
 import { CoachStatusHistoryTab } from '@/components/coaches/show/status-history-tab';
 import { COACH_SHOW_TABS } from '@/components/coaches/show/tab-links';
@@ -101,7 +101,7 @@ export default function CoachesShow({
                             coach={coach}
                             ranks={ranks}
                             promotions={coach.promotions ?? []}
-                            rewardEvidenceOptions={rewardEvidenceOptions}
+                            evidenceSessions={rewardEvidenceOptions}
                         />
                     </TabsContent>
                     <TabsContent value="media">

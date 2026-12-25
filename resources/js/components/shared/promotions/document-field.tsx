@@ -4,23 +4,20 @@ import {
     ConfidentialDocumentUpload,
 } from '@/components/shared/confidential-document-upload';
 import { useTranslation } from '@/hooks/use-translation';
-import type { PromotionForm } from './use-promotion-form';
+import type { PromotionDocument } from './use-save-promotion';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
+/** Private order or sanction document of a promotion. */
 export function DocumentField({
-    promotionForm,
+    document,
+    savedName,
 }: {
-    promotionForm: PromotionForm;
+    document: PromotionDocument;
+    /** Name of the document already on the record. */
+    savedName?: string | null;
 }) {
     const { t } = useTranslation();
-    const {
-        promotion,
-        documentFile,
-        setDocumentFile,
-        documentError,
-        setDocumentError,
-    } = promotionForm;
 
     function fileProblem(file: File): string | null {
         if (!CONFIDENTIAL_DOCUMENT_TYPES.includes(file.type)) {
@@ -38,7 +35,7 @@ export function DocumentField({
         const file = event.target.files?.[0] ?? null;
         const problem = file && fileProblem(file);
 
-        setDocumentError(problem);
+        document.setError(problem);
 
         if (problem) {
             // Cleared so that choosing the same file again is still noticed.
@@ -47,7 +44,7 @@ export function DocumentField({
             return;
         }
 
-        setDocumentFile(file);
+        document.setFile(file);
     }
 
     return (
@@ -59,13 +56,13 @@ export function DocumentField({
             </div>
             <ConfidentialDocumentUpload
                 title={
-                    documentFile?.name ??
-                    promotion?.document?.original_name ??
+                    document.file?.name ??
+                    savedName ??
                     t('Upload supporting document')
                 }
                 onChange={changeFile}
             />
-            <InputError message={documentError ?? undefined} />
+            <InputError message={document.error ?? undefined} />
         </div>
     );
 }

@@ -1,8 +1,8 @@
+import type { PromotionMode } from '@/components/shared/promotions/types';
 import { eventKey, evidenceKey, isOtherTier } from './evidence';
 import type {
     EvidenceOption,
     EvidenceSources,
-    PromotionMode,
     TournamentEvidenceGroup,
 } from './types';
 

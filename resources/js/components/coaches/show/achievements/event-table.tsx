@@ -6,13 +6,13 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import type { ExpandedRows } from '@/hooks/use-expanded-rows';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDateRange } from '@/lib/dates';
 import { MEDAL_TYPES } from '@/lib/medals';
 import { PlayerTable } from './player-table';
 import { CompactTable, ExpandCell, MedalBadge, NestedRow } from './table-parts';
 import type { CoachAchievementGroup } from './types';
-import type { ExpandedRows } from './use-expanded-rows';
 
 const COLUMN_COUNT = 7;
 
