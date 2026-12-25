@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { CoachPlayingAchievementsSection } from '@/components/coaches/playing-achievements-section';
-import type { PlayingAchievementsData } from '@/components/coaches/playing-achievements-section';
 import { useExpandedRows } from '@/hooks/use-expanded-rows';
 import { useTranslation } from '@/hooks/use-translation';
 import type { RankOption } from '@/lib/ranks';
 import { AchievementFilterFields } from './achievement-filter-fields';
 import { filterGroups, NO_FILTERS } from './achievement-filters';
 import { AchievementSummary } from './achievement-summary';
+import { CoachPlayingAchievementsSection } from './playing/playing-achievements-section';
+import type { PlayingAchievementsData } from './playing/types';
 import { groupByTournament } from './tournament-groups';
 import { TournamentTable } from './tournament-table';
 import type { CoachAchievementsData } from './types';

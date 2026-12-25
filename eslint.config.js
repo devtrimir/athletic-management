@@ -30,7 +30,6 @@ const MAX_FILE_LINES = 350;
 // split; never add one.
 const filesStillToSplit = [
     'resources/js/components/coaches/active-coaches-table.tsx',
-    'resources/js/components/coaches/playing-achievements-section.tsx',
     'resources/js/components/coaches/print/sections/coach-playing-achievements-section.tsx',
     'resources/js/components/coaches/print/sections/coach-promotions-section.tsx',
     'resources/js/components/data-table/filter-pill.tsx',
