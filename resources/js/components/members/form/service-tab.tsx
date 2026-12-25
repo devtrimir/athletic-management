@@ -1,10 +1,9 @@
-import { Combobox } from '@/components/combobox';
 import { DatePicker } from '@/components/date-picker';
+import { PostingFields } from '@/components/shared/posting-fields';
 import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/hooks/use-translation';
 import { FormField } from './form-field';
 import { HomeDistrictField } from './home-district-field';
-import { namedItems } from './options';
 import { RankField } from './rank-field';
 import type { MemberForm } from './use-member-form';
 
@@ -78,68 +77,31 @@ export function ServiceTab({
             </div>
 
             <div className="grid gap-5 sm:grid-cols-3">
-                <PostingFields memberForm={memberForm} />
+                <PostingFields
+                    unit={{
+                        id: 'current_unit_id',
+                        label: t('Posting unit'),
+                        value: data.current_unit_id,
+                        options: options.units,
+                        error: errors.current_unit_id,
+                    }}
+                    district={{
+                        id: 'posting_district_id',
+                        label: t('Posting district'),
+                        value: data.posting_district_id,
+                        options: options.districts,
+                        error: errors.posting_district_id,
+                    }}
+                    onChange={(unitId, districtId) =>
+                        setData((current) => ({
+                            ...current,
+                            current_unit_id: unitId,
+                            posting_district_id: districtId,
+                        }))
+                    }
+                />
                 <HomeDistrictField memberForm={memberForm} />
             </div>
-        </>
-    );
-}
-
-/** A member is posted at a unit OR a district, so choosing one clears the other. */
-function PostingFields({ memberForm }: { memberForm: MemberForm }) {
-    const { t } = useTranslation();
-    const { options, data, setData, errors } = memberForm;
-
-    return (
-        <>
-            <FormField
-                label={t('Posting unit')}
-                htmlFor="current_unit_id"
-                error={errors.current_unit_id}
-            >
-                <Combobox
-                    id="current_unit_id"
-                    value={data.current_unit_id}
-                    onValueChange={(value) =>
-                        setData((current) => ({
-                            ...current,
-                            current_unit_id: value,
-                            posting_district_id: value
-                                ? ''
-                                : current.posting_district_id,
-                        }))
-                    }
-                    items={namedItems(options.units)}
-                    placeholder={t('Select unit')}
-                    searchPlaceholder={t('Search units…')}
-                />
-            </FormField>
-            <FormField
-                label={t('Posting district')}
-                htmlFor="posting_district_id"
-                error={errors.posting_district_id}
-            >
-                <Combobox
-                    id="posting_district_id"
-                    value={data.posting_district_id}
-                    onValueChange={(value) =>
-                        setData((current) => ({
-                            ...current,
-                            posting_district_id: value,
-                            current_unit_id: value
-                                ? ''
-                                : current.current_unit_id,
-                        }))
-                    }
-                    disabled={data.current_unit_id !== ''}
-                    items={namedItems(options.districts)}
-                    placeholder={t('Select district')}
-                    searchPlaceholder={t('Search districts…')}
-                />
-                <p className="text-xs text-muted-foreground">
-                    {t('Posted at a unit or a district — not both.')}
-                </p>
-            </FormField>
         </>
     );
 }
