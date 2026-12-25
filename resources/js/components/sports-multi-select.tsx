@@ -25,7 +25,6 @@ type Props = {
     value: string[];
     onValueChange: (value: string[]) => void;
     sports: SportOption[];
-    locale: unknown;
     placeholder?: string;
     id?: string;
 };
@@ -34,7 +33,6 @@ export function SportsMultiSelect({
     value,
     onValueChange,
     sports,
-    locale,
     placeholder,
     id,
 }: Props) {
@@ -48,8 +46,6 @@ export function SportsMultiSelect({
     const draftSelectedSports = sports.filter((sport) =>
         draftValue.includes(String(sport.id)),
     );
-    const sportLabel = (sport: SportOption) =>
-        locale === 'en' ? sport.name : sport.name;
 
     function toggleSport(sportId: string) {
         setDraftValue((current) =>
@@ -91,7 +87,7 @@ export function SportsMultiSelect({
                                 <span className="truncate">
                                     {selectedSports
                                         .slice(0, 2)
-                                        .map(sportLabel)
+                                        .map(({ name }) => name)
                                         .join(', ')}
                                 </span>
                                 {selectedSports.length > 2 && (
@@ -119,10 +115,13 @@ export function SportsMultiSelect({
                         <CommandGroup>
                             {sports.map((sport) => {
                                 const sportId = String(sport.id);
-                                const selected =
-                                    draftValue.includes(sportId);
+                                const selected = draftValue.includes(sportId);
                                 const searchable = [sport.name, sport.name_en]
-                                    .filter((value): value is string => typeof value === 'string' && value.length > 0)
+                                    .filter(
+                                        (value): value is string =>
+                                            typeof value === 'string' &&
+                                            value.length > 0,
+                                    )
                                     .join(' ');
 
                                 return (
@@ -140,7 +139,7 @@ export function SportsMultiSelect({
                                             )}
                                         />
                                         <span className="truncate">
-                                            {sportLabel(sport)}
+                                            {sport.name}
                                         </span>
                                     </CommandItem>
                                 );

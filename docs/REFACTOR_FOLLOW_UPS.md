@@ -12,6 +12,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] **A coach record with both a promotion and a reward cannot be saved** from the edit dialog. It opens as a reward and sends an empty rank, which the server rejects. No reason is shown.
 - [ ] **Registering a player as a coach can fail or lose the link.** `CoachController::create` fills in both the unit and the district when the player has both, and the server rejects that. A player without a PNO is shown as linked and the PNO field is locked, but `store` drops the link. The home district is also preferred over the posting district.
 - [ ] **Changing the photo on the coach or member edit page loses unsaved changes**, because the server redirects to the profile afterwards.
+- [ ] **Saving the tournament edit form can change the main sport** (`tournaments.sport_id`) without any change by the user. `TournamentController::update` takes the first sport of the list, but the edit page gets the sports in no fixed order. Happens when the tournament has several sports.
 
 ## Missing or wrong feedback
 
@@ -37,7 +38,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Athlete achievements tab: the filter bar disappears when nothing matches, so the filters cannot be cleared.
 - [ ] Coach promotion dialog: a newly created rank is selected but missing from the list until the page reloads.
 - [ ] Form fields stretch over the whole page. Done for members, coaches and in-charges with `FormGrid`. Still to do: external coaches, external coaching assignments, sports calendars and training venues.
-- [ ] The same four forms, and the tournament, team and settings forms, still need `FormPage` and `FormActionBar`, so they are not centered and have no floating save bar.
+- [ ] The same four forms, and the team and settings forms, still need `FormPage` and `FormActionBar`, so they are not centered and have no floating save bar.
 - [ ] The athlete aliases tab exists, but nothing links to it.
 - [ ] Member print: "Story timeline" and "Compact timeline" print the same table, because the choice is never used.
 - [ ] Member print: "Weight", "Promotion", "No team memberships.", "No achievements yet.", "No promotions yet." and "No status records." have no Hindi text.
