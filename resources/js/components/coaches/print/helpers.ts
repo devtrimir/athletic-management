@@ -231,31 +231,29 @@ export function computeRowSpans<T>(
     return spans;
 }
 
-export function groupPromotionEvidenceRows(
-    rows: PromotionEvidenceTableRow[],
-): { key: string; rows: PromotionEvidenceTableRow[] }[] {
-    const groups: { key: string; rows: PromotionEvidenceTableRow[] }[] = [];
-    const groupIndexByKey = new Map<string, number>();
+/** Rows with the same key, in the order in which each key first appears. */
+export function groupRowsBy<T>(
+    rows: T[],
+    keyOf: (row: T) => string,
+): { key: string; rows: T[] }[] {
+    const groups = new Map<string, T[]>();
 
     for (const row of rows) {
-        const key = [
-            row.session,
-            row.tournament,
-            row.venue,
-            row.date,
-            row.tier,
-        ].join('|');
+        const key = keyOf(row);
+        const group = groups.get(key);
 
-        const existingIndex = groupIndexByKey.get(key);
-
-        if (existingIndex !== undefined) {
-            groups[existingIndex].rows.push(row);
-            continue;
+        if (group) {
+            group.push(row);
+        } else {
+            groups.set(key, [row]);
         }
-
-        groupIndexByKey.set(key, groups.length);
-        groups.push({ key, rows: [row] });
     }
 
-    return groups;
+    return Array.from(groups, ([key, group]) => ({ key, rows: group }));
+}
+
+export function groupPromotionEvidenceRows(rows: PromotionEvidenceTableRow[]) {
+    return groupRowsBy(rows, (row) =>
+        [row.session, row.tournament, row.venue, row.date, row.tier].join('|'),
+    );
 }
