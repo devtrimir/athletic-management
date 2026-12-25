@@ -46,7 +46,8 @@ export default function AppSidebarLayout({ children }: AppLayoutProps) {
                 variant="sidebar"
                 className={cn(
                     'min-w-0 px-3 py-6 md:px-4',
-                    // The default overflow-x-hidden stops the Settings menu from sticking.
+                    // The default overflow-x-hidden stops the Settings menu and the form bar from sticking.
+                    'has-data-[slot=form-action-bar]:overflow-x-clip',
                     isSettingsPage && 'overflow-x-clip',
                 )}
             >

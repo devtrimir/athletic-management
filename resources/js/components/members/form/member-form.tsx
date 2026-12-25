@@ -1,8 +1,7 @@
-import { Link } from '@inertiajs/react';
 import type { ConnectedTeamInfo } from '@/components/members/remove-member-sport-dialog';
-import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTranslation } from '@/hooks/use-translation';
+import { MEMBER_FORM_ID } from './options';
 import { PersonalTab } from './personal-tab';
 import { ServiceTab } from './service-tab';
 import { SportsTab } from './sports-tab';
@@ -40,30 +39,26 @@ const SPORTS_FIELDS: FieldName[] = [
     'other_notes',
 ];
 
-/** The form shared by the new member and edit member pages. */
+/** The form shared by the new member and edit member pages. A FormActionBar on the page saves it. */
 export function MemberForm({
     memberForm,
-    submitLabel,
-    cancelUrl,
     pnoNotice,
     activeTeams = [],
 }: {
     memberForm: MemberFormState;
-    submitLabel: string;
-    cancelUrl: string;
     pnoNotice?: React.ReactNode;
     /** Teams that stop one of the member's sports from being removed. */
     activeTeams?: ConnectedTeamInfo[];
 }) {
     const { t } = useTranslation();
-    const { errors, submit, processing } = memberForm;
+    const { errors, submit } = memberForm;
 
     function hasError(fields: FieldName[]): boolean {
         return fields.some((field) => errors[field]);
     }
 
     return (
-        <form onSubmit={submit} className="space-y-4">
+        <form id={MEMBER_FORM_ID} onSubmit={submit}>
             <Tabs defaultValue="personal">
                 <div className="overflow-hidden rounded-xl border bg-card">
                     <div className="overflow-x-auto">
@@ -105,15 +100,6 @@ export function MemberForm({
                     </div>
                 </div>
             </Tabs>
-
-            <div className="flex items-center gap-3">
-                <Button type="submit" disabled={processing}>
-                    {submitLabel}
-                </Button>
-                <Button type="button" variant="outline" asChild>
-                    <Link href={cancelUrl}>{t('Cancel')}</Link>
-                </Button>
-            </div>
         </form>
     );
 }

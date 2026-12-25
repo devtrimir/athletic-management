@@ -7,8 +7,11 @@ import Heading from '@/components/heading';
 import { DeleteMemberSection } from '@/components/members/form/delete-member-section';
 import { MemberForm } from '@/components/members/form/member-form';
 import { MemberPhotoField } from '@/components/members/form/member-photo-field';
+import { MEMBER_FORM_ID } from '@/components/members/form/options';
 import type { MemberEditProps } from '@/components/members/form/types';
 import { useMemberForm } from '@/components/members/form/use-member-form';
+import { FormActionBar } from '@/components/shared/form-action-bar';
+import { FormPage } from '@/components/shared/form-page';
 import { useTranslation } from '@/hooks/use-translation';
 
 export default function MembersEdit({
@@ -33,7 +36,7 @@ export default function MembersEdit({
             <Head title={t('Edit member')} />
             <h1 className="sr-only">{t('Edit member')}</h1>
 
-            <div className="max-w-5xl space-y-6">
+            <FormPage>
                 <div className="flex items-start justify-between gap-6">
                     <Heading
                         variant="small"
@@ -44,16 +47,21 @@ export default function MembersEdit({
                         <MemberPhotoField member={member} />
                     </div>
                 </div>
-                <MemberForm
-                    memberForm={memberForm}
-                    submitLabel={t('Save changes')}
-                    cancelUrl={showMember.url(member)}
-                    activeTeams={activeTeams}
-                />
+                <MemberForm memberForm={memberForm} activeTeams={activeTeams} />
                 {permissions.includes('members.delete') && (
                     <DeleteMemberSection member={member} />
                 )}
-            </div>
+                <FormActionBar
+                    formId={MEMBER_FORM_ID}
+                    title={memberForm.data.full_name || member.full_name}
+                    note={t(
+                        'Saves personal, service and player information together.',
+                    )}
+                    submitLabel={t('Save changes')}
+                    isSaving={memberForm.processing}
+                    cancelUrl={showMember.url(member)}
+                />
+            </FormPage>
         </>
     );
 }

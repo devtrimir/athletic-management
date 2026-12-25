@@ -1,10 +1,9 @@
-import { Link } from '@inertiajs/react';
 import type { InertiaFormProps } from '@inertiajs/react';
 import { IdCard } from 'lucide-react';
 import type { FormEvent, ReactNode } from 'react';
 import { FormGrid } from '@/components/shared/form-grid';
-import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
+import { COACH_FORM_ID } from './form-data';
 import { IdentityFields, PersonalFields } from './personal-fields';
 import { NoteFields, ServiceFields } from './service-fields';
 import type { CoachFormData, CoachFormOptions } from './types';
@@ -41,14 +40,12 @@ function SectionHeading() {
     );
 }
 
-/** The form shared by the new coach and edit coach pages. */
+/** The form shared by the new coach and edit coach pages. A FormActionBar on the page saves it. */
 export function CoachForm({
     form,
     options,
     isLinkedToPlayer,
     pnoNotice,
-    note,
-    cancelUrl,
     onSave,
 }: {
     form: CoachFormState;
@@ -57,9 +54,6 @@ export function CoachForm({
     isLinkedToPlayer: boolean;
     /** Shown below the first row, with the PNO, for example when another person already has it. */
     pnoNotice: ReactNode;
-    /** What happens after saving, shown beside the buttons. */
-    note: string;
-    cancelUrl: string;
     onSave: () => void;
 }) {
     const { t } = useTranslation();
@@ -71,7 +65,7 @@ export function CoachForm({
     }
 
     return (
-        <form onSubmit={submit} className="space-y-4">
+        <form id={COACH_FORM_ID} onSubmit={submit}>
             <div className="overflow-hidden rounded-xl border bg-card">
                 <div className="border-b px-6 py-3 text-sm font-medium">
                     {t('Coach details')}
@@ -92,18 +86,6 @@ export function CoachForm({
                         <ServiceFields form={form} options={options} />
                         <NoteFields form={form} />
                     </FormGrid>
-                </div>
-            </div>
-
-            <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-sm text-muted-foreground">{note}</p>
-                <div className="flex items-center gap-3">
-                    <Button type="submit" disabled={form.processing}>
-                        {form.processing ? t('Saving…') : t('Save coach')}
-                    </Button>
-                    <Button type="button" variant="outline" asChild>
-                        <Link href={cancelUrl}>{t('Cancel')}</Link>
-                    </Button>
                 </div>
             </div>
         </form>

@@ -8,9 +8,14 @@ import {
 import { CoachPnoConflictNotice } from '@/components/coaches/coach-pno-conflict-notice';
 import { CoachForm } from '@/components/coaches/form/coach-form';
 import { CoachFormHeader } from '@/components/coaches/form/coach-form-header';
-import { newCoachFormData } from '@/components/coaches/form/form-data';
+import {
+    COACH_FORM_ID,
+    newCoachFormData,
+} from '@/components/coaches/form/form-data';
 import { LinkedPlayerBanner } from '@/components/coaches/form/linked-player-banner';
 import type { CoachCreateProps } from '@/components/coaches/form/types';
+import { FormActionBar } from '@/components/shared/form-action-bar';
+import { FormPage } from '@/components/shared/form-page';
 import { useTranslation } from '@/hooks/use-translation';
 
 export default function CoachesCreate({
@@ -33,7 +38,7 @@ export default function CoachesCreate({
             <Head title={t('New coach')} />
             <h1 className="sr-only">{t('New coach')}</h1>
 
-            <div className="max-w-5xl space-y-6">
+            <FormPage>
                 {prefill && <LinkedPlayerBanner player={prefill} />}
                 <CoachFormHeader
                     title={t('New coach')}
@@ -65,13 +70,19 @@ export default function CoachesCreate({
                             }
                         />
                     }
+                    onSave={() => form.post(storeCoach.url())}
+                />
+                <FormActionBar
+                    formId={COACH_FORM_ID}
+                    title={name || t('New coach profile')}
                     note={t(
                         'The coach can be assigned to teams after the profile is saved.',
                     )}
+                    submitLabel={t('Save coach')}
+                    isSaving={form.processing}
                     cancelUrl={coachesIndex.url()}
-                    onSave={() => form.post(storeCoach.url())}
                 />
-            </div>
+            </FormPage>
         </>
     );
 }
