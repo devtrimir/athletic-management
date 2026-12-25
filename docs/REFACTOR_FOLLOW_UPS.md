@@ -32,6 +32,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Same dialogs: Cancel keeps the typed values for the next opening, while the X and Escape clear them. This and the item above also apply to in-charges, which use the same dialogs.
 - [ ] Same lists: Delete removes an achievement without asking. In-charges do ask (`confirmDelete` on `SpecialAchievementsTab`, `confirmation` on `DeleteAchievementButton`); asking everywhere makes these options unnecessary.
 - [ ] "Remove achievement", "Remove special achievement" and their two questions ("Do you want to remove this …?") have no Hindi text.
+- [ ] Athletes and coaches: a new profile photo replaces the old one without asking, and the old file is deleted. In-charges do ask (`replaceQuestion` on `ProfilePhotoCard`), but their two photo questions have no Hindi text.
 - [ ] In-charge achievement form: medal and position follow each other, so a merit medal or certificate cannot be saved together with a position.
 - [ ] Athlete achievements tab: the filter bar disappears when nothing matches, so the filters cannot be cleared.
 - [ ] Coach promotion dialog: a newly created rank is selected but missing from the list until the page reloads.
