@@ -1,8 +1,15 @@
 import { useHttp } from '@inertiajs/react';
 import { startTransition, useEffect, useState } from 'react';
 
-/** Loads the details for a quick-view panel each time it opens. */
-export function useQuickViewData<T>(url: string | null, open: boolean) {
+/**
+ * Loads the details for a quick-view panel each time it opens. A list that
+ * loads again for every filter can keep its old data until the answer comes.
+ */
+export function useQuickViewData<T>(
+    url: string | null,
+    open: boolean,
+    { keepOldData = false }: { keepOldData?: boolean } = {},
+) {
     const [data, setData] = useState<T | null>(null);
     const [error, setError] = useState(false);
     const { get, processing } = useHttp<Record<string, never>, T>({});
@@ -16,7 +23,10 @@ export function useQuickViewData<T>(url: string | null, open: boolean) {
         let isCurrent = true;
 
         startTransition(() => {
-            setData(null);
+            if (!keepOldData) {
+                setData(null);
+            }
+
             setError(false);
         });
         get(url)
@@ -28,6 +38,7 @@ export function useQuickViewData<T>(url: string | null, open: boolean) {
             .catch(() => {
                 // Every failure lands here; onError covers validation errors only.
                 if (isCurrent) {
+                    setData(null);
                     setError(true);
                 }
             });
