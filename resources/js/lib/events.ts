@@ -12,3 +12,19 @@ export function participantRange(
 
     return `${min ?? '—'}-${max ?? '—'}`;
 }
+
+export const GENDER_CLASSES = ['M', 'F', 'MIXED', 'OPEN'] as const;
+
+const GENDER_CLASS_LABELS: Record<string, string> = {
+    M: 'Men',
+    F: 'Women',
+    MIXED: 'Mixed',
+    OPEN: 'Open',
+};
+
+export function genderClassLabel(
+    value: string,
+    t: (key: string) => string,
+): string {
+    return t(GENDER_CLASS_LABELS[value] ?? value);
+}

@@ -13,7 +13,6 @@ import {
     Check,
     GraduationCap,
     Images,
-    Info,
     List,
     Pencil,
     Plus,
@@ -23,10 +22,7 @@ import {
     X,
 } from 'lucide-react';
 import { useState } from 'react';
-import {
-    destroy as destroyEvent,
-    update as updateEvent,
-} from '@/actions/App/Http/Controllers/EventController';
+import { destroy as destroyEvent } from '@/actions/App/Http/Controllers/EventController';
 import {
     destroy as destroyParticipant,
     store as storeParticipants,
@@ -36,8 +32,9 @@ import {
     index as tournamentsIndex,
 } from '@/actions/App/Http/Controllers/TournamentController';
 import { events as tournamentEvents } from '@/actions/App/Http/Controllers/TournamentProfileTabController';
-import { Combobox } from '@/components/combobox';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { EditEventDialog } from '@/components/events/form/edit-event-dialog';
+import type { EventVariant } from '@/components/events/form/types';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { ParticipationMediaSheet } from '@/components/members/media/participation-media-sheet';
@@ -71,7 +68,6 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
-import { participantRange } from '@/lib/events';
 import { playerCategoryLabel } from '@/lib/player-category';
 import { cn } from '@/lib/utils';
 
@@ -81,28 +77,6 @@ import { cn } from '@/lib/utils';
 
 type TournamentRef = { id: number; name: string };
 type Sport = { id: number; name: string };
-type EventVariant = {
-    id: number;
-    sport_id: number;
-    sport_name: string;
-    label: string;
-    name: string;
-    discipline: string | null;
-    weight_category: string | null;
-    gender_class: string;
-    gender_label: string | null;
-    format: string | null;
-    result_type: string | null;
-    measurement_unit: string | null;
-    measurement_symbol: string | null;
-    min_participants: number | null;
-    max_participants: number | null;
-    substitute_allowed: boolean;
-    substitute_limit: number | null;
-    is_team_based: boolean;
-    is_medal_event: boolean;
-};
-
 type EventProp = {
     id: number;
     sport_id: number | null;
@@ -180,19 +154,6 @@ type ParticipantFilterOptions = {
     levels: FilterOption[];
 };
 
-type EventForm = {
-    event_mode: 'official' | 'provisional';
-    sport_event_variant_id: string;
-    sport_id: string;
-    name: string;
-    discipline: string;
-    weight_category: string;
-    gender_class: string;
-    event_type: 'individual' | 'team';
-    participants_required: string;
-    provisional_reason: string;
-};
-
 type ParticipantForm = {
     position: string;
     medal_type: string;
@@ -204,7 +165,6 @@ type ParticipantForm = {
 // ---------------------------------------------------------------------------
 
 const MEDAL_TYPES = ['GOLD', 'SILVER', 'BRONZE', 'MERIT'] as const;
-const GENDER_CLASSES = ['M', 'F', 'MIXED', 'OPEN'] as const;
 const PLAYER_CATEGORY_OPTIONS: FilterOption[] = [
     { value: 'GD', label: 'GD' },
     { value: 'SPORTS_QUOTA', label: 'SPORTS_QUOTA' },
@@ -216,37 +176,6 @@ const MEDAL_CLASSES: Record<string, string> = {
     BRONZE: 'bg-orange-100 text-orange-700 border-orange-200',
     MERIT: 'bg-blue-100 text-blue-700 border-blue-200',
 };
-
-function eventVariantOption(variant: EventVariant, t: (key: string) => string) {
-    const participantText = participantRange(
-        variant.min_participants,
-        variant.max_participants,
-    );
-    const details = [
-        variant.gender_label ?? t(variant.gender_class),
-        variant.result_type,
-        variant.measurement_symbol ?? variant.measurement_unit,
-        participantText !== '—'
-            ? `${t('Participants')}: ${participantText}`
-            : null,
-        variant.substitute_allowed
-            ? `${t('Substitutes')}: ${variant.substitute_limit ?? t('Allowed')}`
-            : null,
-    ].filter(Boolean);
-
-    return {
-        value: String(variant.id),
-        label: variant.label,
-        badge: variant.is_team_based ? t('Team') : t('Individual'),
-        badgeTone: variant.is_team_based
-            ? ('team' as const)
-            : ('individual' as const),
-        group: [variant.sport_name, variant.format ?? t('Events')]
-            .filter(Boolean)
-            .join(' / '),
-        description: details.join(' · '),
-    };
-}
 
 function countBy<T>(
     items: T[],
@@ -279,447 +208,6 @@ function genderLabel(
             return value ? t(value) : '';
     }
 }
-
-// ---------------------------------------------------------------------------
-// Shared event form fields
-// ---------------------------------------------------------------------------
-
-function EventFormFields({
-    data,
-    setData,
-    errors,
-    sports,
-    eventVariants,
-    idPrefix,
-}: {
-    data: EventForm;
-    setData: (field: keyof EventForm, value: string) => void;
-    errors: Partial<Record<keyof EventForm, string>>;
-    sports: Sport[];
-    eventVariants: EventVariant[];
-    idPrefix: string;
-}) {
-    const { t } = useTranslation();
-    const selectedVariant = eventVariants.find(
-        (variant) => String(variant.id) === data.sport_event_variant_id,
-    );
-    const filteredVariants = eventVariants.filter(
-        (variant) =>
-            !data.sport_id || String(variant.sport_id) === data.sport_id,
-    );
-
-    function selectSport(value: string) {
-        setData('sport_id', value);
-
-        if (
-            data.sport_event_variant_id &&
-            !eventVariants.some(
-                (variant) =>
-                    String(variant.id) === data.sport_event_variant_id &&
-                    String(variant.sport_id) === value,
-            )
-        ) {
-            setData('sport_event_variant_id', '');
-        }
-    }
-
-    function selectVariant(value: string) {
-        const variant = eventVariants.find((item) => String(item.id) === value);
-
-        setData('sport_event_variant_id', value);
-
-        if (variant) {
-            setData('sport_id', String(variant.sport_id));
-            setData('name', variant.name);
-            setData('discipline', variant.discipline ?? '');
-            setData('weight_category', variant.weight_category ?? '');
-            setData('gender_class', variant.gender_class);
-            setData(
-                'event_type',
-                variant.is_team_based ? 'team' : 'individual',
-            );
-            setData(
-                'participants_required',
-                variant.min_participants
-                    ? String(variant.min_participants)
-                    : '',
-            );
-        }
-    }
-
-    function useOfficialMode() {
-        setData('event_mode', 'official');
-    }
-
-    function useProvisionalMode() {
-        setData('event_mode', 'provisional');
-
-        if (!data.provisional_reason) {
-            setData(
-                'provisional_reason',
-                t('Reference event not available in master data'),
-            );
-        }
-
-        if (selectedVariant) {
-            setData('sport_id', String(selectedVariant.sport_id));
-            setData('name', selectedVariant.name);
-            setData('discipline', selectedVariant.discipline ?? '');
-            setData('weight_category', selectedVariant.weight_category ?? '');
-            setData('gender_class', selectedVariant.gender_class);
-        }
-    }
-
-    return (
-        <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex rounded-lg border bg-muted/20 p-1 sm:col-span-2">
-                <Button
-                    type="button"
-                    variant={
-                        data.event_mode === 'official' ? 'default' : 'ghost'
-                    }
-                    className="flex-1"
-                    disabled={eventVariants.length === 0}
-                    onClick={useOfficialMode}
-                >
-                    {t('Official event')}
-                </Button>
-                <Button
-                    type="button"
-                    variant={
-                        data.event_mode === 'provisional' ? 'default' : 'ghost'
-                    }
-                    className="flex-1"
-                    onClick={useProvisionalMode}
-                >
-                    {t('Provisional event')}
-                </Button>
-            </div>
-
-            <div className="grid gap-2">
-                <Label htmlFor={`${idPrefix}_sport_id`}>
-                    {t('Sport')} <span className="text-destructive">*</span>
-                </Label>
-                <Combobox
-                    id={`${idPrefix}_sport_id`}
-                    value={data.sport_id}
-                    onValueChange={selectSport}
-                    items={sports.map((sp) => ({
-                        value: String(sp.id),
-                        label: sp.name,
-                    }))}
-                    placeholder={t('Select sport')}
-                    searchPlaceholder={t('Search sports…')}
-                />
-                <InputError message={errors.sport_id} />
-            </div>
-
-            <div className="grid gap-2">
-                <Label htmlFor={`${idPrefix}_event_type`}>
-                    {t('Event type')}{' '}
-                    <span className="text-destructive">*</span>
-                </Label>
-                <Select
-                    value={data.event_type}
-                    onValueChange={(value) =>
-                        setData(
-                            'event_type',
-                            value === 'team' ? 'team' : 'individual',
-                        )
-                    }
-                >
-                    <SelectTrigger id={`${idPrefix}_event_type`}>
-                        <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="individual">
-                            {t('Individual')}
-                        </SelectItem>
-                        <SelectItem value="team">{t('Team')}</SelectItem>
-                    </SelectContent>
-                </Select>
-                <InputError message={errors.event_type} />
-            </div>
-
-            <div className="grid gap-2">
-                <Label htmlFor={`${idPrefix}_participants_required`}>
-                    {t('Participants per entry')}
-                </Label>
-                <Input
-                    id={`${idPrefix}_participants_required`}
-                    type="number"
-                    min={1}
-                    value={data.participants_required}
-                    onChange={(e) =>
-                        setData('participants_required', e.target.value)
-                    }
-                    placeholder={t('Auto from variant (optional)')}
-                />
-                <InputError message={errors.participants_required} />
-                <p className="text-xs text-muted-foreground">
-                    {t(
-                        'For team events this is players per team. For individual events this is total participant limit.',
-                    )}
-                </p>
-            </div>
-
-            {data.event_mode === 'official' ? (
-                <div className="grid gap-2 sm:col-span-2">
-                    <Label htmlFor={`${idPrefix}_sport_event_variant_id`}>
-                        {t('Official event')}{' '}
-                        <span className="text-destructive">*</span>
-                    </Label>
-                    <Combobox
-                        id={`${idPrefix}_sport_event_variant_id`}
-                        value={data.sport_event_variant_id}
-                        onValueChange={selectVariant}
-                        items={filteredVariants.map((variant) =>
-                            eventVariantOption(variant, t),
-                        )}
-                        placeholder={t('Select official event')}
-                        searchPlaceholder={t('Search official events…')}
-                        emptyMessage={t('No official events found.')}
-                        popoverClassName="w-[min(760px,calc(100vw-2rem))]"
-                    />
-                    <InputError message={errors.sport_event_variant_id} />
-                </div>
-            ) : null}
-
-            {selectedVariant && data.event_mode === 'official' ? (
-                <div className="rounded-lg border bg-muted/20 p-3 sm:col-span-2">
-                    <div className="mb-2 flex items-center gap-2 text-sm font-medium">
-                        <Info className="h-4 w-4 text-muted-foreground" />
-                        {t('Official event details')}
-                    </div>
-                    <div className="grid gap-2 text-sm sm:grid-cols-3">
-                        <span>
-                            {t('Gender')}:{' '}
-                            {selectedVariant.gender_label ??
-                                t(selectedVariant.gender_class)}
-                        </span>
-                        <span>
-                            {t('Format')}: {selectedVariant.format ?? '—'}
-                        </span>
-                        <span>
-                            {t('Result type')}:{' '}
-                            {selectedVariant.result_type ?? '—'}
-                        </span>
-                        <span>
-                            {t('Participants')}:{' '}
-                            {participantRange(
-                                selectedVariant.min_participants,
-                                selectedVariant.max_participants,
-                            )}
-                        </span>
-                        <span>
-                            {t('Unit')}:{' '}
-                            {selectedVariant.measurement_symbol ??
-                                selectedVariant.measurement_unit ??
-                                '—'}
-                        </span>
-                        <span>
-                            {t('Substitutes')}:{' '}
-                            {selectedVariant.substitute_allowed
-                                ? (selectedVariant.substitute_limit ??
-                                  t('Allowed'))
-                                : t('No')}
-                        </span>
-                    </div>
-                </div>
-            ) : null}
-
-            {data.event_mode === 'provisional' ? (
-                <>
-                    <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 sm:col-span-2 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
-                        {t(
-                            'Use provisional entry only when the official event is not available in sport master data.',
-                        )}
-                    </div>
-
-                    <div className="grid gap-2">
-                        <Label htmlFor={`${idPrefix}_gender_class`}>
-                            {t('Gender class')}{' '}
-                            <span className="text-destructive">*</span>
-                        </Label>
-                        <Select
-                            value={data.gender_class}
-                            onValueChange={(v) => setData('gender_class', v)}
-                        >
-                            <SelectTrigger id={`${idPrefix}_gender_class`}>
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {GENDER_CLASSES.map((g) => (
-                                    <SelectItem key={g} value={g}>
-                                        {t(g)}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        <InputError message={errors.gender_class} />
-                    </div>
-
-                    <div className="grid gap-2 sm:col-span-2">
-                        <Label htmlFor={`${idPrefix}_name`}>
-                            {t('Event name')}{' '}
-                            <span className="text-destructive">*</span>
-                        </Label>
-                        <Input
-                            id={`${idPrefix}_name`}
-                            value={data.name}
-                            onChange={(e) => setData('name', e.target.value)}
-                            maxLength={255}
-                            required
-                        />
-                        <InputError message={errors.name} />
-                    </div>
-
-                    <div className="grid gap-2">
-                        <Label htmlFor={`${idPrefix}_discipline`}>
-                            {t('Discipline')}
-                        </Label>
-                        <Input
-                            id={`${idPrefix}_discipline`}
-                            value={data.discipline}
-                            onChange={(e) =>
-                                setData('discipline', e.target.value)
-                            }
-                            maxLength={255}
-                        />
-                        <InputError message={errors.discipline} />
-                    </div>
-
-                    <div className="grid gap-2">
-                        <Label htmlFor={`${idPrefix}_weight_category`}>
-                            {t('Weight category')}
-                        </Label>
-                        <Input
-                            id={`${idPrefix}_weight_category`}
-                            value={data.weight_category}
-                            onChange={(e) =>
-                                setData('weight_category', e.target.value)
-                            }
-                            maxLength={100}
-                        />
-                        <InputError message={errors.weight_category} />
-                    </div>
-
-                    <div className="grid gap-2 sm:col-span-2">
-                        <Label htmlFor={`${idPrefix}_provisional_reason`}>
-                            {t('Reason')}{' '}
-                            <span className="text-destructive">*</span>
-                        </Label>
-                        <Input
-                            id={`${idPrefix}_provisional_reason`}
-                            value={data.provisional_reason}
-                            onChange={(e) =>
-                                setData('provisional_reason', e.target.value)
-                            }
-                            maxLength={1000}
-                            placeholder={t(
-                                'Reference event not available in master data',
-                            )}
-                        />
-                        <InputError message={errors.provisional_reason} />
-                    </div>
-                </>
-            ) : null}
-        </div>
-    );
-}
-
-// ---------------------------------------------------------------------------
-// Edit Event Dialog
-// ---------------------------------------------------------------------------
-
-function EditEventDialog({
-    open,
-    onOpenChange,
-    tournament,
-    event,
-    sports,
-    eventVariants,
-}: {
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
-    tournament: TournamentRef;
-    event: EventProp;
-    sports: Sport[];
-    eventVariants: EventVariant[];
-}) {
-    const { t } = useTranslation();
-    const { data, setData, patch, errors, processing, reset } =
-        useForm<EventForm>({
-            event_mode:
-                event.event_source === 'official' ? 'official' : 'provisional',
-            sport_event_variant_id: event.sport_event_variant_id
-                ? String(event.sport_event_variant_id)
-                : '',
-            sport_id: event.sport_id ? String(event.sport_id) : '',
-            name: event.name,
-            discipline: event.discipline ?? '',
-            weight_category: event.weight_category ?? '',
-            gender_class: event.gender_class,
-            event_type: event.event_type,
-            participants_required: event.participants_required
-                ? String(event.participants_required)
-                : '',
-            provisional_reason:
-                event.provisional_reason ??
-                'Reference event not available in master data',
-        });
-
-    function handleSubmit(e: React.FormEvent) {
-        e.preventDefault();
-        patch(updateEvent.url({ tournament: tournament.id, event: event.id }), {
-            onSuccess: () => {
-                onOpenChange(false);
-                reset();
-            },
-        });
-    }
-
-    return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-3xl">
-                <DialogHeader>
-                    <DialogTitle>{t('Edit event')}</DialogTitle>
-                    <DialogDescription>{event.name}</DialogDescription>
-                </DialogHeader>
-                <form id="edit-event-form" onSubmit={handleSubmit}>
-                    <EventFormFields
-                        data={data}
-                        setData={(f, v) => setData(f, v)}
-                        errors={errors}
-                        sports={sports}
-                        eventVariants={eventVariants}
-                        idPrefix="ev"
-                    />
-                </form>
-                <DialogFooter>
-                    <Button
-                        variant="outline"
-                        type="button"
-                        onClick={() => onOpenChange(false)}
-                    >
-                        {t('Cancel')}
-                    </Button>
-                    <Button
-                        type="submit"
-                        form="edit-event-form"
-                        disabled={processing}
-                    >
-                        {processing ? t('Saving…') : t('Save changes')}
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-    );
-}
-
-// ---------------------------------------------------------------------------
-// Generic Confirm Delete Dialog
-// ---------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------
 // Participant form fields (shared between Add and Edit dialogs)
@@ -2756,10 +2244,10 @@ export default function EventsShow({
             <EditEventDialog
                 open={editEventOpen}
                 onOpenChange={setEditEventOpen}
-                tournament={tournament}
+                tournamentId={tournament.id}
                 event={event}
-                sports={sports}
-                eventVariants={eventVariants}
+                options={{ sports, eventVariants }}
+                variantSetsEntryRules
             />
             <ConfirmationDialog
                 variant="destructive"
