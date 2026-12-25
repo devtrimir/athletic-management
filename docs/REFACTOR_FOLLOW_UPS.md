@@ -43,6 +43,9 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Event page: after Cancel, the edit dialog keeps the typed values for the next opening.
 - [ ] Event form: "Player limit", "Official event details", "Selected official events", "Already added", "Auto from variant (optional)", the default reason and the note below "Participants per entry" have no Hindi text.
 - [ ] Tournament page: the print and export buttons, the headings of the overview tables, "events shown", "filtered", "medals", "No participants", "Unknown sport", "Player Name" and "Date pending" have no Hindi text.
+- [ ] Tournament list: "Print :n selected" prints only the selected rows of the current page, although the selection is kept across pages. Export does include all of them.
+- [ ] Lists: searching for exactly "all" shows everything, because `appendFilters` in `use-listing-filters.ts` reads that word as "no filter".
+- [ ] Tournament list: "Print listing", "Print :n selected", "Print report", "Excel export", "Quick overview", the two sentences in the export dialog, "tournaments" below the table, and four texts on the print sheet have no Hindi text.
 - [ ] Form fields stretch over the whole page. Done for members, coaches and in-charges with `FormGrid`. Still to do: external coaches, external coaching assignments, sports calendars and training venues.
 - [ ] The same four forms, and the team and settings forms, still need `FormPage` and `FormActionBar`, so they are not centered and have no floating save bar.
 - [ ] The athlete aliases tab exists, but nothing links to it.
@@ -58,6 +61,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Members and coaches have different dialogs for creating a rank. One look would remove about 150 lines.
 - [ ] The coach export dialog is nearly the same as `components/members/export-columns-dialog.tsx`.
 - [ ] `FormField` is used far beyond members; move it from `components/members/form/` to `components/shared/`.
+- [ ] `useIdSelection` is used by the team and tournament lists; move it from `components/teams/show/` to `hooks/`.
 - [ ] `filesStillToSplit` in `eslint.config.js` has six outdated entries: five team files that no longer exist, and `pages/teams/print.tsx`, which is now short.
 - [ ] The coach print has its own `Section` and `DetailsTable` (`components/coaches/print/shared.tsx`), nearly the same as those in `components/print/profile/`.
 
