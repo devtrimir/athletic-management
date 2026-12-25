@@ -36,11 +36,13 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] In-charge achievement form: medal and position follow each other, so a merit medal or certificate cannot be saved together with a position.
 - [ ] Athlete achievements tab: the filter bar disappears when nothing matches, so the filters cannot be cleared.
 - [ ] Coach promotion dialog: a newly created rank is selected but missing from the list until the page reloads.
-- [ ] Form fields stretch over the whole page. Done for members and coaches with `FormGrid`. Still to do: in-charges, external coaches, external coaching assignments, sports calendars and training venues.
-- [ ] The same five forms, and the tournament, team and settings forms, still need `FormPage` and `FormActionBar`, so they are not centered and have no floating save bar.
+- [ ] Form fields stretch over the whole page. Done for members, coaches and in-charges with `FormGrid`. Still to do: external coaches, external coaching assignments, sports calendars and training venues.
+- [ ] The same four forms, and the tournament, team and settings forms, still need `FormPage` and `FormActionBar`, so they are not centered and have no floating save bar.
 - [ ] The athlete aliases tab exists, but nothing links to it.
 - [ ] Member print: "Story timeline" and "Compact timeline" print the same table, because the choice is never used.
 - [ ] Member print: "Weight", "Promotion", "No team memberships.", "No achievements yet.", "No promotions yet." and "No status records." have no Hindi text.
+- [ ] Member and in-charge prints use different Hindi words for the same label, such as "Rank" (रैंक and पद) and "Special achievements". The member words are in `components/members/print/labels.ts`, the others in `hi.json`. With one wording, `labels.ts` and the member versions of `PrintTable` and `DetailsTable` are not needed.
+- [ ] Coach print: "Show player data in promotions / rewards" has no Hindi text.
 - [ ] The coach form shows the heading "Coach details" twice.
 
 ## Clean-up
@@ -50,6 +52,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] The coach export dialog is nearly the same as `components/members/export-columns-dialog.tsx`.
 - [ ] `FormField` is used far beyond members; move it from `components/members/form/` to `components/shared/`.
 - [ ] `filesStillToSplit` in `eslint.config.js` has six outdated entries: five team files that no longer exist, and `pages/teams/print.tsx`, which is now short.
+- [ ] The coach print has its own `Section` and `DetailsTable` (`components/coaches/print/shared.tsx`), nearly the same as those in `components/print/profile/`.
 
 ## Tests
 
