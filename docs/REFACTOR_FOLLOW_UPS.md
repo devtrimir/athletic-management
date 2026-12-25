@@ -15,6 +15,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] **Saving the tournament edit form can change the main sport** (`tournaments.sport_id`) without any change by the user. `TournamentController::update` takes the first sport of the list, but the edit page gets the sports in no fixed order. Happens when the tournament has several sports.
 - [ ] **Adding official events can save the wrong event type and participants.** The add dialog starts with "Individual" and never takes the type from the chosen event, so a team event is saved as individual unless the user changes it. The participants of the first chosen event are saved for all chosen events, and the dialog does not show that field (`toggleVariant` in `components/events/form/use-event-form.ts`).
 - [ ] **Editing an event on the tournament page keeps the old event type and participants** when another official event is chosen. The event page replaces them. Replacing them on both pages makes the `variantSetsEntryRules` option unnecessary.
+- [ ] **Adding people to an individual event can leave some out.** People who were chosen and are then hidden by the search or a filter are not saved, and no message says so. In a team event they are saved, but the dialog does not count them (`selected` in `components/events/show/add-participants/use-add-participants.ts`).
 
 ## Missing or wrong feedback
 
@@ -28,6 +29,8 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Coach list, active tab: a coach in two teams has two rows with the same id, so both rows share one checkbox state (`getRowId` in `components/coaches/list/active-coaches-table.tsx`).
 - [ ] Coach list, active tab: S.No. counts teams, but each next page starts from the number of coaches, so numbers are skipped between pages.
 - [ ] Tournament page, "Players by sport": the "Events" column always shows 0, because `eventSummary` in `TournamentProfileData` never counts the events of a sport.
+- [ ] Event page: when the server rejects a changed participant result, such as a merit medal without a position, the dialog closes without a message. The page loads the participants again after the error, and `Deferred` removes the list together with its open dialog.
+- [ ] Event page, participant result: remarks without a medal are not saved, because the server keeps them only with a medal. The dialog offers the field anyway.
 - [ ] Coach print: an achievement typed in on the coach profile that has a position but no medal shows "—" as its result.
 
 ## Awkward to use
@@ -41,6 +44,10 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Athlete achievements tab: the filter bar disappears when nothing matches, so the filters cannot be cleared.
 - [ ] Coach promotion dialog: a newly created rank is selected but missing from the list until the page reloads.
 - [ ] Event page: after Cancel, the edit dialog keeps the typed values for the next opening.
+- [ ] Add participants: "Reset filters" keeps the choice between athletes and coaches, so the button does nothing when only that choice hides everyone.
+- [ ] Add participants: the number below a team name says "athletes" for coaches too.
+- [ ] Event page: the gender is "Male" or "Female", while the lists and the event form say "Men" or "Women". With one wording, `eventGenderLabel` is not needed.
+- [ ] Participant dialogs: most texts have no Hindi text, such as "Eligible roster", "Select shown", "Reset filters", "Choose a team", "Team medal result", "Save medal" and the messages for an empty list.
 - [ ] Event form: "Player limit", "Official event details", "Selected official events", "Already added", "Auto from variant (optional)", the default reason and the note below "Participants per entry" have no Hindi text.
 - [ ] Tournament page: the print and export buttons, the headings of the overview tables, "events shown", "filtered", "medals", "No participants", "Unknown sport", "Player Name" and "Date pending" have no Hindi text.
 - [ ] Tournament list: "Print :n selected" prints only the selected rows of the current page, although the selection is kept across pages. Export does include all of them.
@@ -61,7 +68,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Members and coaches have different dialogs for creating a rank. One look would remove about 150 lines.
 - [ ] The coach export dialog is nearly the same as `components/members/export-columns-dialog.tsx`.
 - [ ] `FormField` is used far beyond members; move it from `components/members/form/` to `components/shared/`.
-- [ ] `useIdSelection` is used by the team and tournament lists; move it from `components/teams/show/` to `hooks/`.
+- [ ] `useIdSelection` is used by the team and tournament lists and the event page; move it from `components/teams/show/` to `hooks/`.
 - [ ] `filesStillToSplit` in `eslint.config.js` has six outdated entries: five team files that no longer exist, and `pages/teams/print.tsx`, which is now short.
 - [ ] The coach print has its own `Section` and `DetailsTable` (`components/coaches/print/shared.tsx`), nearly the same as those in `components/print/profile/`.
 
