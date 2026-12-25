@@ -9,7 +9,8 @@ import {
 } from '@/components/data-table/filter-pill';
 import { MembersMultiSelect } from '@/components/members-multi-select';
 import { useTranslation } from '@/hooks/use-translation';
-import type { NamedOption, TierOption } from './types';
+import { tierOptions } from '../filter-options';
+import type { NamedOption, TierOption } from '../filter-options';
 import { DEFAULT_CHOICES } from './use-ranking-filters';
 import type {
     ChoiceKey,
@@ -177,10 +178,6 @@ export function RankingFilterPills({
 }) {
     const { t } = useTranslation();
     const { filters, apply } = state;
-    const tierOptions = lists.tiers.map((tier) => ({
-        value: String(tier.id),
-        label: tier.label_hi,
-    }));
 
     return (
         <>
@@ -200,7 +197,7 @@ export function RankingFilterPills({
                 state={state}
                 filterKey="tier_ids"
                 label={t('Tiers')}
-                options={tierOptions}
+                options={tierOptions(lists.tiers)}
             />
             <ListPill
                 state={state}

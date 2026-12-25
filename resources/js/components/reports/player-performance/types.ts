@@ -4,9 +4,7 @@ import type {
     MedalCounts,
     MemberPerformanceData,
 } from '@/components/members/performance/types';
-
-export type NamedOption = { id: number; name: string };
-export type TierOption = { id: number; label_hi: string };
+import type { NamedOption } from '../filter-options';
 
 export type RankingRow = MedalCounts & {
     rank: number | null;
