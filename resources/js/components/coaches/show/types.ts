@@ -1,5 +1,5 @@
-import type { CoachPromotion } from '@/components/coaches/promotions-tab';
 import type { CoachCertification } from './certifications/types';
+import type { CoachPromotion } from './promotions/types';
 import type { CoachSport } from './sports/types';
 
 export type CoachAssignment = {

@@ -33,7 +33,6 @@ const filesStillToSplit = [
     'resources/js/components/coaches/playing-achievements-section.tsx',
     'resources/js/components/coaches/print/sections/coach-playing-achievements-section.tsx',
     'resources/js/components/coaches/print/sections/coach-promotions-section.tsx',
-    'resources/js/components/coaches/promotions-tab.tsx',
     'resources/js/components/data-table/filter-pill.tsx',
     'resources/js/components/data-table/listing-layout.tsx',
     'resources/js/components/date-picker.tsx',
