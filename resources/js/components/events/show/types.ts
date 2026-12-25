@@ -19,7 +19,6 @@ export type ParticipationMember = {
     pno: string | null;
     photo_path: string | null;
     is_coach?: boolean;
-    coach_id?: number | null;
     sport_profile: PlayerSportProfile | null;
 };
 
@@ -29,7 +28,6 @@ export type ParticipationRow = {
     media_files_count: number;
     team: { id: number; name: string } | null;
     member: ParticipationMember | null;
-    lineup_members: ParticipationMember[];
     achievement: {
         medal_type: string | null;
         position: number | null;

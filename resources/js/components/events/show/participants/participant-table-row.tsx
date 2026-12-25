@@ -1,0 +1,130 @@
+import { GraduationCap } from 'lucide-react';
+import type { ComponentProps } from 'react';
+import { Badge } from '@/components/ui/badge';
+import { TableCell, TableRow } from '@/components/ui/table';
+import { useTranslation } from '@/hooks/use-translation';
+import { cn } from '@/lib/utils';
+import type { ParticipationMember } from '../types';
+import { MedalBadge } from './medal-badge';
+import { ParticipantRowActions } from './participant-row-actions';
+import type { ParticipantRowActionsProps } from './participant-row-actions';
+
+export function ParticipantTableRow({
+    serial,
+    ...actions
+}: { serial: number } & ParticipantRowActionsProps) {
+    const { member, result, resultRowSpan } = actions.row;
+
+    return (
+        <TableRow className="border-slate-200 dark:border-slate-800">
+            <Cell className="text-center text-xs text-muted-foreground tabular-nums">
+                {serial}
+            </Cell>
+            <Cell>
+                <Participant member={member} />
+            </Cell>
+            {resultRowSpan > 0 && (
+                <>
+                    <Cell
+                        rowSpan={resultRowSpan}
+                        className="text-center tabular-nums"
+                    >
+                        {result.position ?? (
+                            <span className="text-muted-foreground">—</span>
+                        )}
+                    </Cell>
+                    <Cell rowSpan={resultRowSpan}>
+                        <MedalBadge medal={result.achievement?.medal_type} />
+                    </Cell>
+                    <Cell
+                        rowSpan={resultRowSpan}
+                        className="max-w-[260px] text-sm text-muted-foreground"
+                    >
+                        <span className="line-clamp-2">
+                            {result.achievement?.remarks || '—'}
+                        </span>
+                    </Cell>
+                </>
+            )}
+            <TableCell className="py-2 text-right">
+                <ParticipantRowActions {...actions} />
+            </TableCell>
+        </TableRow>
+    );
+}
+
+function Cell({ className, ...props }: ComponentProps<typeof TableCell>) {
+    return (
+        <TableCell
+            className={cn(
+                'border-r border-slate-200 py-2 dark:border-slate-800',
+                className,
+            )}
+            {...props}
+        />
+    );
+}
+
+function Participant({ member }: { member: ParticipationMember }) {
+    const { t } = useTranslation();
+    const { full_name, pno, is_coach, sport_profile } = member;
+    const profile = [
+        { label: 'Event / discipline', value: sport_profile?.sport_event },
+        { label: 'Role', value: sport_profile?.role },
+        { label: 'Position', value: sport_profile?.position },
+    ]
+        .filter(({ value }) => value)
+        .map(({ label, value }) => `${t(label)}: ${value}`);
+
+    return (
+        <div className="flex items-start gap-2">
+            <Photo member={member} />
+            <div>
+                <div className="flex items-center gap-1.5">
+                    <span className="text-sm font-medium">{full_name}</span>
+                    {is_coach && (
+                        <Badge
+                            variant="outline"
+                            className="border-amber-300 bg-amber-50 text-[11px] font-medium text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+                        >
+                            <GraduationCap className="mr-1 inline h-3 w-3" />
+                            {t('Coach')}
+                        </Badge>
+                    )}
+                </div>
+                {profile.length > 0 && (
+                    <p className="max-w-80 text-xs text-muted-foreground">
+                        {profile.join(' · ')}
+                    </p>
+                )}
+                {pno && (
+                    <p className="text-xs text-muted-foreground">
+                        {t('PNO')}: {pno}
+                    </p>
+                )}
+            </div>
+        </div>
+    );
+}
+
+function Photo({
+    member: { full_name, photo_path },
+}: {
+    member: ParticipationMember;
+}) {
+    if (photo_path) {
+        return (
+            <img
+                src={`/storage/${photo_path}`}
+                alt={full_name}
+                className="mt-0.5 h-8 w-8 rounded-full border object-cover"
+            />
+        );
+    }
+
+    return (
+        <span className="mt-0.5 inline-flex h-8 w-8 items-center justify-center rounded-full border bg-slate-100 text-xs font-semibold text-slate-500">
+            {full_name.slice(0, 1).toUpperCase()}
+        </span>
+    );
+}

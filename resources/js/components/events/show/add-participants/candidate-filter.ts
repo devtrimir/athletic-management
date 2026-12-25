@@ -1,6 +1,6 @@
+import { matchesRole } from '../role-filter';
+import type { RoleFilter } from '../role-filter';
 import type { ParticipantCandidate } from '../types';
-
-export type RoleFilter = 'all' | 'players' | 'coaches';
 
 export type CandidateFilter = {
     role: RoleFilter;
@@ -29,10 +29,7 @@ export function matchesFilter(
     candidate: ParticipantCandidate,
     { role, category, level, search }: CandidateFilter,
 ): boolean {
-    if (
-        role !== 'all' &&
-        Boolean(candidate.is_coach) !== (role === 'coaches')
-    ) {
+    if (!matchesRole(candidate, role)) {
         return false;
     }
 
