@@ -14,6 +14,8 @@ type Props = {
     removeUrl: string;
     /** Question shown before the photo is removed. */
     removeQuestion: string;
+    /** Question shown before a new photo replaces the current one; without it the new photo is saved at once. */
+    replaceQuestion?: string;
     badges: ReactNode;
     caption: string;
 };
@@ -25,34 +27,50 @@ export function ProfilePhotoCard({
     uploadUrl,
     removeUrl,
     removeQuestion,
+    replaceQuestion,
     badges,
     caption,
 }: Props) {
     const { t } = useTranslation();
     const [removeOpen, setRemoveOpen] = useState(false);
+    const [replacement, setReplacement] = useState<File | null>(null);
     const [lightboxOpen, setLightboxOpen] = useState(false);
     const photoInputRef = useRef<HTMLInputElement | null>(null);
     const photoUrl = photoPath ? `/storage/${photoPath}` : null;
 
-    function uploadPhoto(event: ChangeEvent<HTMLInputElement>) {
+    function selectPhoto(event: ChangeEvent<HTMLInputElement>) {
         const file = event.target.files?.[0];
+
+        // Lets the user pick the same file again.
+        event.target.value = '';
 
         if (!file) {
             return;
         }
 
+        if (photoUrl && replaceQuestion) {
+            setReplacement(file);
+
+            return;
+        }
+
+        uploadPhoto(file);
+    }
+
+    function uploadPhoto(photo: File) {
         router.post(
             uploadUrl,
-            { photo: file },
-            {
-                forceFormData: true,
-                preserveScroll: true,
-                onFinish: () => {
-                    // Lets the user pick the same file again.
-                    event.target.value = '';
-                },
-            },
+            { photo },
+            { forceFormData: true, preserveScroll: true },
         );
+    }
+
+    function replacePhoto() {
+        if (replacement) {
+            uploadPhoto(replacement);
+        }
+
+        setReplacement(null);
     }
 
     function removePhoto() {
@@ -97,7 +115,7 @@ export function ProfilePhotoCard({
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
                         className="hidden"
-                        onChange={uploadPhoto}
+                        onChange={selectPhoto}
                     />
                     <Button
                         type="button"
@@ -130,6 +148,14 @@ export function ProfilePhotoCard({
                 description={removeQuestion}
                 confirmLabel={t('Remove')}
                 onConfirm={removePhoto}
+            />
+            <ConfirmationDialog
+                open={replacement !== null}
+                onOpenChange={() => setReplacement(null)}
+                title={t('Update photo')}
+                description={replaceQuestion}
+                confirmLabel={t('Update')}
+                onConfirm={replacePhoto}
             />
 
             {photoUrl && (
