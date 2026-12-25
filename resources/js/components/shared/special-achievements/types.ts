@@ -47,10 +47,6 @@ export type SpecialAchievementFormData = {
     remarks: string;
 };
 
-export type SpecialAchievementFormErrors = Partial<
-    Record<keyof SpecialAchievementFormData, string>
->;
-
 /** Where a profile saves its recognitions; each owner has its own controller. */
 export type SpecialAchievementRoutes = {
     store: () => string;
