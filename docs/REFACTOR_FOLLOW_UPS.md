@@ -27,6 +27,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Coach list in Hindi: head coaches are not listed first in their team, because `roleOrder` looks for "head" and "assistant" in the translated role (`components/coaches/list/team-coach-rows.ts`).
 - [ ] Coach list, active tab: a coach in two teams has two rows with the same id, so both rows share one checkbox state (`getRowId` in `components/coaches/list/active-coaches-table.tsx`).
 - [ ] Coach list, active tab: S.No. counts teams, but each next page starts from the number of coaches, so numbers are skipped between pages.
+- [ ] Tournament page, "Players by sport": the "Events" column always shows 0, because `eventSummary` in `TournamentProfileData` never counts the events of a sport.
 - [ ] Coach print: an achievement typed in on the coach profile that has a position but no medal shows "—" as its result.
 
 ## Awkward to use
@@ -41,6 +42,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Coach promotion dialog: a newly created rank is selected but missing from the list until the page reloads.
 - [ ] Event page: after Cancel, the edit dialog keeps the typed values for the next opening.
 - [ ] Event form: "Player limit", "Official event details", "Selected official events", "Already added", "Auto from variant (optional)", the default reason and the note below "Participants per entry" have no Hindi text.
+- [ ] Tournament page: the print and export buttons, the headings of the overview tables, "events shown", "filtered", "medals", "No participants", "Unknown sport", "Player Name" and "Date pending" have no Hindi text.
 - [ ] Form fields stretch over the whole page. Done for members, coaches and in-charges with `FormGrid`. Still to do: external coaches, external coaching assignments, sports calendars and training venues.
 - [ ] The same four forms, and the team and settings forms, still need `FormPage` and `FormActionBar`, so they are not centered and have no floating save bar.
 - [ ] The athlete aliases tab exists, but nothing links to it.
