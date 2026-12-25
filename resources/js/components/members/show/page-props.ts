@@ -3,6 +3,7 @@ import type { MemberTeamRow } from '@/components/members/member-teams-tab';
 import type { MemberPerformanceData } from '@/components/members/performance/types';
 import type { AuditEntry } from '@/components/shared/change-log';
 import type { SpecialAchievementsData } from '@/components/shared/special-achievements/types';
+import type { StatusEntry } from '@/components/shared/status-history-card';
 import type { RankOption } from '@/lib/ranks';
 import type {
     AchievementsData,
@@ -11,13 +12,7 @@ import type {
 } from './achievements/types';
 import type { QuickAddOptions } from './quick-add/types';
 import type { MemberShowTab } from './tab-links';
-import type {
-    Alias,
-    ExternalCoachingData,
-    LinkedCoach,
-    Member,
-    StatusEntry,
-} from './types';
+import type { Alias, ExternalCoachingData, LinkedCoach, Member } from './types';
 
 /** Data the server sends to the athlete profile page. Each tab loads only its own part. */
 export type MemberShowProps = {

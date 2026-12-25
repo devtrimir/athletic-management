@@ -48,7 +48,6 @@ const filesStillToSplit = [
     'resources/js/pages/coaches/create.tsx',
     'resources/js/pages/coaches/edit.tsx',
     'resources/js/pages/coaches/index.tsx',
-    'resources/js/pages/coaches/show.tsx',
     'resources/js/pages/dashboard.tsx',
     'resources/js/pages/events/show.tsx',
     'resources/js/pages/external-coach/athletes/show.tsx',
