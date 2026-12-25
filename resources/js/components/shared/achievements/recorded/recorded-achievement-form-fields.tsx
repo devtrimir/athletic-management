@@ -1,79 +1,40 @@
+import type { ReactNode } from 'react';
 import { Combobox } from '@/components/combobox';
 import { DatePicker } from '@/components/date-picker';
 import { FormField } from '@/components/members/form/form-field';
 import { FieldRow } from '@/components/shared/achievements/achievement-dialog';
+import { OptionSelect } from '@/components/shared/achievements/option-select';
 import { Input } from '@/components/ui/input';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from '@/hooks/use-translation';
-import type { PlayingAchievementSport } from './types';
-import type { PlayingAchievementForm } from './use-playing-achievement-form';
+import type { RecordedAchievementForm } from './recorded-achievement-values';
+import type { AchievementSport } from './types';
 
 const PERIODS = [
     { value: 'PRE_RECRUITMENT', label: 'Pre-recruitment' },
     { value: 'POST_RECRUITMENT', label: 'Post-recruitment' },
 ];
 
-const LEVELS = [
+const DEFAULT_LEVELS = [
     'INTERNATIONAL',
     'NATIONAL',
     'AIPSC',
     'STATE',
     'ZONAL',
     'OTHER',
-].map((level) => ({ value: level, label: level }));
+];
 
 const EVENT_TYPES = [
     { value: 'team', label: 'Team' },
     { value: 'individual', label: 'Individual' },
 ];
 
-// A select item cannot have an empty value, so "None" needs one of its own.
-const NO_MEDAL = 'none';
-
-const MEDALS = [
-    { value: NO_MEDAL, label: 'None' },
-    ...['GOLD', 'SILVER', 'BRONZE', 'MERIT', 'CERTIFICATE'].map((medal) => ({
-        value: medal,
-        label: medal,
-    })),
-];
-
-function OptionSelect({
-    value,
-    options,
-    onChange,
-}: {
-    value: string;
-    options: { value: string; label: string }[];
-    onChange: (value: string) => void;
-}) {
-    const { t } = useTranslation();
-
-    return (
-        <Select value={value} onValueChange={onChange}>
-            <SelectTrigger>
-                <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-                {options.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                        {t(option.label)}
-                    </SelectItem>
-                ))}
-            </SelectContent>
-        </Select>
-    );
-}
+const MEDALS = ['GOLD', 'SILVER', 'BRONZE', 'MERIT', 'CERTIFICATE'].map(
+    (medal) => ({ value: medal, label: medal }),
+);
 
 type FieldsProps = {
-    form: PlayingAchievementForm;
+    form: RecordedAchievementForm;
     /** Keeps field ids apart, because every row has its own dialog. */
     idSuffix: string;
 };
@@ -90,8 +51,8 @@ function DateField({
     required?: boolean;
 }) {
     const name = field.replace('_', '-');
-    const id = `playing-achievement-${name}-${idSuffix}`;
-    const errorId = `playing-achievement-${name}-error-${idSuffix}`;
+    const id = `achievement-${name}-${idSuffix}`;
+    const errorId = `achievement-${name}-error-${idSuffix}`;
 
     return (
         <FormField
@@ -112,16 +73,22 @@ function DateField({
     );
 }
 
+type CompetitionFieldsProps = FieldsProps & {
+    sports: AchievementSport[];
+    levels: string[];
+};
+
 function CompetitionFields({
     form,
     idSuffix,
     sports,
-}: FieldsProps & { sports: PlayingAchievementSport[] }) {
+    levels,
+}: CompetitionFieldsProps) {
     const { t } = useTranslation();
     const { data, errors, setField } = form;
-    const titleId = `playing-achievement-title-${idSuffix}`;
-    const titleErrorId = `playing-achievement-title-error-${idSuffix}`;
-    const venueId = `playing-achievement-venue-${idSuffix}`;
+    const titleId = `achievement-title-${idSuffix}`;
+    const titleErrorId = `achievement-title-error-${idSuffix}`;
+    const venueId = `achievement-venue-${idSuffix}`;
 
     return (
         <>
@@ -136,7 +103,10 @@ function CompetitionFields({
                 <FormField label={t('Level')} required error={errors.level}>
                     <OptionSelect
                         value={data.level}
-                        options={LEVELS}
+                        options={levels.map((level) => ({
+                            value: level,
+                            label: level,
+                        }))}
                         onChange={(value) => setField('level', value)}
                     />
                 </FormField>
@@ -191,10 +161,10 @@ function CompetitionFields({
                     label={t('Sport')}
                     required
                     error={errors.sport_id}
-                    errorId={`playing-achievement-sport-error-${idSuffix}`}
+                    errorId={`achievement-sport-error-${idSuffix}`}
                 >
                     <Combobox
-                        id={`playing-achievement-sport-${idSuffix}`}
+                        id={`achievement-sport-${idSuffix}`}
                         value={data.sport_id}
                         onValueChange={(value) => setField('sport_id', value)}
                         items={sports.map((sport) => ({
@@ -231,8 +201,10 @@ function CompetitionFields({
 
 function ResultFields({
     form: { data, errors, setField },
+    children,
 }: {
-    form: PlayingAchievementForm;
+    form: RecordedAchievementForm;
+    children?: ReactNode;
 }) {
     const { t } = useTranslation();
 
@@ -250,14 +222,10 @@ function ResultFields({
                 </FormField>
                 <FormField label={t('Medal')} error={errors.medal_type}>
                     <OptionSelect
-                        value={data.medal_type || NO_MEDAL}
+                        value={data.medal_type}
                         options={MEDALS}
-                        onChange={(value) =>
-                            setField(
-                                'medal_type',
-                                value === NO_MEDAL ? '' : value,
-                            )
-                        }
+                        optional
+                        onChange={(value) => setField('medal_type', value)}
                     />
                 </FormField>
                 <FormField
@@ -283,6 +251,7 @@ function ResultFields({
                     />
                 </FormField>
             </FieldRow>
+            {children}
             <FormField label={t('Remarks')} error={errors.remarks}>
                 <Textarea
                     value={data.remarks}
@@ -296,19 +265,27 @@ function ResultFields({
     );
 }
 
-export function PlayingAchievementFormFields({
+/** Fields shared by coaches and in-charges; extra fields go in as children. */
+export function RecordedAchievementFormFields({
     form,
     idSuffix,
     sports,
-}: FieldsProps & { sports: PlayingAchievementSport[] }) {
+    levels = DEFAULT_LEVELS,
+    children,
+}: FieldsProps & {
+    sports: AchievementSport[];
+    levels?: string[];
+    children?: ReactNode;
+}) {
     return (
         <>
             <CompetitionFields
                 form={form}
                 idSuffix={idSuffix}
                 sports={sports}
+                levels={levels}
             />
-            <ResultFields form={form} />
+            <ResultFields form={form}>{children}</ResultFields>
         </>
     );
 }

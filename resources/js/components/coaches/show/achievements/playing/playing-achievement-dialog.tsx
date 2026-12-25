@@ -1,7 +1,10 @@
 import { AchievementDialog } from '@/components/shared/achievements/achievement-dialog';
+import { RecordedAchievementFormFields } from '@/components/shared/achievements/recorded/recorded-achievement-form-fields';
+import type {
+    AchievementSport,
+    RecordedAchievement,
+} from '@/components/shared/achievements/recorded/types';
 import { useTranslation } from '@/hooks/use-translation';
-import { PlayingAchievementFormFields } from './playing-achievement-form-fields';
-import type { PlayingAchievementSport, RecordedAchievement } from './types';
 import { usePlayingAchievementForm } from './use-playing-achievement-form';
 
 /** Button that opens the form: edits the given achievement, or adds one without it. */
@@ -12,7 +15,7 @@ export function PlayingAchievementDialog({
 }: {
     coach: { id: number };
     achievement?: RecordedAchievement;
-    sports: PlayingAchievementSport[];
+    sports: AchievementSport[];
 }) {
     const { t } = useTranslation();
     const { dialog, save } = usePlayingAchievementForm(coach, achievement);
@@ -24,7 +27,7 @@ export function PlayingAchievementDialog({
             editLabel={t('Edit playing career achievement')}
             onSave={save}
         >
-            <PlayingAchievementFormFields
+            <RecordedAchievementFormFields
                 form={dialog}
                 idSuffix={String(achievement?.id ?? 'new')}
                 sports={sports}
