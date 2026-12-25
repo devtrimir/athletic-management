@@ -1,0 +1,94 @@
+import { useForm } from '@inertiajs/react';
+import { useState } from 'react';
+import { store as storeParticipants } from '@/actions/App/Http/Controllers/EventParticipantController';
+import { useIdSelection } from '@/components/teams/show/use-id-selection';
+import type { CandidateTeam, EventDetails } from '../types';
+import { EMPTY_FILTER, matchesFilter } from './candidate-filter';
+import type { CandidateFilter } from './candidate-filter';
+
+/** Filters, chosen people and saving of the "Add participants" dialog. */
+export function useAddParticipants({
+    tournamentId,
+    event,
+    allTeams,
+    onSaved,
+}: {
+    tournamentId: number;
+    event: EventDetails;
+    allTeams: CandidateTeam[];
+    onSaved: () => void;
+}) {
+    const isTeamEvent = event.event_type === 'team';
+    const [filter, setFilter] = useState<CandidateFilter>(EMPTY_FILTER);
+    const [chosenTeamId, setChosenTeamId] = useState<number | null>(null);
+    const selection = useIdSelection();
+    const { errors, processing, transform, post } = useForm({});
+
+    const teams = allTeams.filter((team) => team.members.length > 0);
+    // A team event takes players of one team. A single team needs no choice.
+    const onlyTeamId = teams.length === 1 ? teams[0].id : null;
+    const teamId = isTeamEvent ? (chosenTeamId ?? onlyTeamId) : null;
+    const teamChoice = teams.filter((team) => team.id === teamId);
+    const visibleTeams = (teamChoice.length > 0 ? teamChoice : teams)
+        .map((team) => ({
+            ...team,
+            members: team.members.filter((member) =>
+                matchesFilter(member, filter),
+            ),
+        }))
+        // A team event keeps showing its team, even when nobody matches.
+        .filter((team) => isTeamEvent || team.members.length > 0);
+    const visible = visibleTeams.flatMap((team) => team.members);
+    const selected = visible.filter(({ id }) => selection.ids.has(id));
+    const canSave = selected.length > 0 && (!isTeamEvent || teamId !== null);
+
+    function chooseTeam(id: number): void {
+        setChosenTeamId(id);
+        selection.clear();
+    }
+
+    function save(): void {
+        if (!canSave) {
+            return;
+        }
+
+        transform(() => ({
+            participants: isTeamEvent
+                ? [{ team_id: teamId, player_ids: [...selection.ids] }]
+                : selected.map(({ id, team_id }) => ({
+                      member_id: id,
+                      team_id,
+                  })),
+        }));
+        post(
+            storeParticipants.url({
+                tournament: tournamentId,
+                event: event.id,
+            }),
+            { onSuccess: onSaved },
+        );
+    }
+
+    return {
+        isTeamEvent,
+        teams,
+        chosenTeamId,
+        chooseTeam,
+        everyone: teams.flatMap((team) => team.members),
+        visibleTeams,
+        visible,
+        selected,
+        selection,
+        filter,
+        changeFilter: (patch: Partial<CandidateFilter>) =>
+            setFilter((current) => ({ ...current, ...patch })),
+        /** Keeps the choice between athletes and coaches. */
+        resetFilter: () => setFilter(({ role }) => ({ ...EMPTY_FILTER, role })),
+        error: Object.values<string>(errors)[0],
+        processing,
+        canSave: canSave && !processing,
+        save,
+    };
+}
+
+export type AddParticipants = ReturnType<typeof useAddParticipants>;

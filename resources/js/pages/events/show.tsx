@@ -2,62 +2,41 @@ import {
     Deferred,
     Head,
     Link,
-    router,
     setLayoutProps,
-    useForm,
     usePage,
 } from '@inertiajs/react';
 import {
     ArrowLeft,
     Camera,
-    Check,
     GraduationCap,
     Images,
     List,
     Pencil,
     Plus,
-    Search,
     Trash2,
     Users,
-    X,
 } from 'lucide-react';
 import { useState } from 'react';
-import {
-    destroy as destroyParticipant,
-    store as storeParticipants,
-    update as updateParticipant,
-} from '@/actions/App/Http/Controllers/EventParticipantController';
-import {
-    index as tournamentsIndex,
-} from '@/actions/App/Http/Controllers/TournamentController';
+import { index as tournamentsIndex } from '@/actions/App/Http/Controllers/TournamentController';
 import { events as tournamentEvents } from '@/actions/App/Http/Controllers/TournamentProfileTabController';
-import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { DeleteEventDialog } from '@/components/events/delete-event-dialog';
 import { EditEventDialog } from '@/components/events/form/edit-event-dialog';
-import type { EventVariant } from '@/components/events/form/types';
+import type { EventVariant, NamedItem } from '@/components/events/form/types';
+import { AddParticipantsDialog } from '@/components/events/show/add-participants/add-participants-dialog';
+import { EditParticipantDialog } from '@/components/events/show/edit-participant-dialog';
+import { RemoveParticipantDialog } from '@/components/events/show/remove-participant-dialog';
+import type { RemovalTarget } from '@/components/events/show/remove-participant-dialog';
+import type {
+    CandidateTeam,
+    EventDetails,
+    ParticipantFilterOptions,
+    ParticipationRow,
+    PlayerSportProfile,
+} from '@/components/events/show/types';
 import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
 import { ParticipationMediaSheet } from '@/components/members/media/participation-media-sheet';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
     Table,
@@ -68,107 +47,8 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
-import { playerCategoryLabel } from '@/lib/player-category';
+import { eventGenderLabel } from '@/lib/events';
 import { cn } from '@/lib/utils';
-
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-
-type TournamentRef = { id: number; name: string };
-type Sport = { id: number; name: string };
-type EventProp = {
-    id: number;
-    sport_id: number | null;
-    sport_event_variant_id: number | null;
-    event_type: 'individual' | 'team';
-    participants_required: number | null;
-    can_update_structure: boolean;
-    name: string;
-    discipline: string | null;
-    weight_category: string | null;
-    gender_class: string;
-    event_source: string;
-    provisional_reason: string | null;
-    sport: { id: number; name: string } | null;
-};
-
-type PlayerSportProfile = {
-    sport_event: string | null;
-    role: string | null;
-    position: string | null;
-};
-
-type ParticipationMember = {
-    id: number;
-    full_name: string;
-    pno: string | null;
-    photo_path: string | null;
-    is_coach?: boolean;
-    coach_id?: number | null;
-    sport_profile: PlayerSportProfile | null;
-};
-
-type ParticipationRow = {
-    id: number;
-    position: number | null;
-    media_files_count: number;
-    team: { id: number; name: string } | null;
-    member: ParticipationMember | null;
-    lineup_members: ParticipationMember[];
-    achievement: {
-        medal_type: string | null;
-        position: number | null;
-        remarks: string | null;
-    } | null;
-};
-
-type ParticipantCandidate = {
-    team_member_id: number;
-    team_id: number;
-    role: string;
-    is_coach?: boolean;
-    coach_id?: number | null;
-    id: number;
-    full_name: string;
-    pno: string | null;
-    gender: string;
-    player_category: string;
-    player_level: string;
-    current_status: string;
-    sport_event: string | null;
-};
-
-type ParticipantCandidateTeam = {
-    id: number;
-    name: string;
-    members: ParticipantCandidate[];
-};
-
-type FilterOption = {
-    value: string;
-    label: string;
-};
-
-type ParticipantFilterOptions = {
-    levels: FilterOption[];
-};
-
-type ParticipantForm = {
-    position: string;
-    medal_type: string;
-    remarks: string;
-};
-
-// ---------------------------------------------------------------------------
-// Constants
-// ---------------------------------------------------------------------------
-
-const MEDAL_TYPES = ['GOLD', 'SILVER', 'BRONZE', 'MERIT'] as const;
-const PLAYER_CATEGORY_OPTIONS: FilterOption[] = [
-    { value: 'GD', label: 'GD' },
-    { value: 'SPORTS_QUOTA', label: 'SPORTS_QUOTA' },
-];
 
 const MEDAL_CLASSES: Record<string, string> = {
     GOLD: 'bg-yellow-100 text-yellow-800 border-yellow-200',
@@ -176,1217 +56,6 @@ const MEDAL_CLASSES: Record<string, string> = {
     BRONZE: 'bg-orange-100 text-orange-700 border-orange-200',
     MERIT: 'bg-blue-100 text-blue-700 border-blue-200',
 };
-
-function countBy<T>(
-    items: T[],
-    keyFor: (item: T) => string,
-): Record<string, number> {
-    return items.reduce<Record<string, number>>((counts, item) => {
-        const key = keyFor(item);
-        counts[key] = (counts[key] ?? 0) + 1;
-
-        return counts;
-    }, {});
-}
-
-function genderLabel(
-    value: string | null | undefined,
-    t: (key: string) => string,
-): string {
-    switch (value) {
-        case 'M':
-            return t('Male');
-        case 'F':
-            return t('Female');
-        case 'O':
-            return t('Other gender');
-        case 'MIXED':
-            return t('Mixed');
-        case 'OPEN':
-            return t('Open');
-        default:
-            return value ? t(value) : '';
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Participant form fields (shared between Add and Edit dialogs)
-// ---------------------------------------------------------------------------
-
-function ParticipantFormFields({
-    data,
-    setData,
-    errors,
-    idPrefix,
-    selectedMedal,
-}: {
-    data: ParticipantForm;
-    setData: (field: keyof ParticipantForm, value: string) => void;
-    errors: Partial<Record<keyof ParticipantForm, string>>;
-    idPrefix: string;
-    selectedMedal?: string;
-}) {
-    const { t } = useTranslation();
-    const isRankedMedal = ['GOLD', 'SILVER', 'BRONZE'].includes(
-        selectedMedal ?? '',
-    );
-    const isMerit = selectedMedal === 'MERIT';
-
-    return (
-        <div className="grid gap-4 sm:grid-cols-2">
-            <div className="grid gap-2">
-                <Label htmlFor={`${idPrefix}_position`}>{t('Position')}</Label>
-                <Input
-                    id={`${idPrefix}_position`}
-                    type="number"
-                    min={1}
-                    max={isMerit ? 3 : undefined}
-                    step={isMerit ? 1 : undefined}
-                    value={data.position}
-                    onChange={(e) => setData('position', e.target.value)}
-                    placeholder="—"
-                    className="h-9"
-                    disabled={isRankedMedal}
-                />
-                <InputError message={errors.position} />
-                {isMerit ? (
-                    <p className="text-xs text-muted-foreground">
-                        {t('Allowed values: 1, 2, or 3.')}
-                    </p>
-                ) : null}
-            </div>
-
-            <div className="grid gap-2">
-                <Label htmlFor={`${idPrefix}_medal_type`}>{t('Medal')}</Label>
-                <Select
-                    value={data.medal_type || 'none'}
-                    onValueChange={(v) =>
-                        setData('medal_type', v === 'none' ? '' : v)
-                    }
-                >
-                    <SelectTrigger
-                        id={`${idPrefix}_medal_type`}
-                        className="h-9"
-                    >
-                        <SelectValue placeholder={t('No medal')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="none">{t('No medal')}</SelectItem>
-                        {MEDAL_TYPES.map((m) => (
-                            <SelectItem key={m} value={m}>
-                                {t(m)}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-                <InputError message={errors.medal_type} />
-            </div>
-
-            <div className="grid gap-2 sm:col-span-2">
-                <Label htmlFor={`${idPrefix}_remarks`}>{t('Remarks')}</Label>
-                <Input
-                    id={`${idPrefix}_remarks`}
-                    value={data.remarks}
-                    onChange={(e) => setData('remarks', e.target.value)}
-                    maxLength={500}
-                    placeholder="—"
-                />
-                <InputError message={errors.remarks} />
-            </div>
-        </div>
-    );
-}
-
-function TeamMedalOnlyFields({
-    data,
-    setData,
-    errors,
-    idPrefix,
-}: {
-    data: { medal_type: string; position: string; remarks: string };
-    setData: (
-        field: 'medal_type' | 'position' | 'remarks',
-        value: string,
-    ) => void;
-    errors: Partial<Record<'medal_type' | 'position' | 'remarks', string>>;
-    idPrefix: string;
-}) {
-    const { t } = useTranslation();
-    const selectedMedal = data.medal_type;
-    const isRankedMedal = ['GOLD', 'SILVER', 'BRONZE'].includes(selectedMedal);
-    const hasMerit = selectedMedal === 'MERIT';
-    const rankedMedalPosition =
-        selectedMedal === 'GOLD'
-            ? '1'
-            : selectedMedal === 'SILVER'
-              ? '2'
-              : selectedMedal === 'BRONZE'
-                ? '3'
-                : '';
-    const displayPosition = isRankedMedal
-        ? data.position || rankedMedalPosition
-        : data.position;
-
-    return (
-        <div className="grid gap-2">
-            <div className="grid gap-2">
-                <Label htmlFor={`${idPrefix}_position`}>{t('Position')}</Label>
-                <Input
-                    id={`${idPrefix}_position`}
-                    type="number"
-                    min={1}
-                    max={hasMerit ? 3 : undefined}
-                    step={hasMerit ? 1 : undefined}
-                    value={displayPosition}
-                    onChange={(e) => setData('position', e.target.value)}
-                    placeholder="—"
-                    className="h-9"
-                    disabled={isRankedMedal}
-                />
-                <InputError message={errors.position} />
-                {isRankedMedal ? (
-                    <p className="text-xs text-muted-foreground">
-                        {t('Position is auto-filled from medal.')}
-                    </p>
-                ) : hasMerit ? (
-                    <p className="text-xs text-muted-foreground">
-                        {t('Allowed values: 1, 2, or 3.')}
-                    </p>
-                ) : null}
-            </div>
-
-            <Label htmlFor={`${idPrefix}_medal_type`}>{t('Medal')}</Label>
-            <Select
-                value={data.medal_type || 'none'}
-                onValueChange={(v) => {
-                    const medal = v === 'none' ? '' : v;
-                    setData('medal_type', medal);
-
-                    if (medal === 'GOLD') {
-                        setData('position', '1');
-                    } else if (medal === 'SILVER') {
-                        setData('position', '2');
-                    } else if (medal === 'BRONZE') {
-                        setData('position', '3');
-                    } else if (medal !== 'MERIT') {
-                        setData('position', '');
-                    }
-                }}
-            >
-                <SelectTrigger id={`${idPrefix}_medal_type`} className="h-9">
-                    <SelectValue placeholder={t('No medal')} />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="none">{t('No medal')}</SelectItem>
-                    {MEDAL_TYPES.map((m) => (
-                        <SelectItem key={m} value={m}>
-                            {t(m)}
-                        </SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
-            <InputError message={errors.medal_type} />
-
-            {hasMerit ? (
-                <div className="grid gap-2">
-                    <Label htmlFor={`${idPrefix}_remarks`}>
-                        {t('Remarks')}
-                    </Label>
-                    <Input
-                        id={`${idPrefix}_remarks`}
-                        value={data.remarks}
-                        onChange={(e) => setData('remarks', e.target.value)}
-                        maxLength={500}
-                        placeholder="—"
-                    />
-                    <InputError message={errors.remarks} />
-                </div>
-            ) : null}
-        </div>
-    );
-}
-
-function FilterDropdown({
-    label,
-    value,
-    options,
-    counts,
-    onChange,
-}: {
-    label: string;
-    value: string;
-    options: FilterOption[];
-    counts?: Record<string, number>;
-    onChange: (value: string) => void;
-}) {
-    const { t } = useTranslation();
-    const selected = options.find((option) => option.value === value);
-
-    return (
-        <Select
-            value={value || '__all__'}
-            onValueChange={(next) => onChange(next === '__all__' ? '' : next)}
-        >
-            <SelectTrigger
-                className={cn(
-                    'h-10 min-w-40 gap-2 rounded-md border px-3 text-sm',
-                    value
-                        ? 'border-sky-300 bg-sky-50 text-sky-950 dark:border-sky-800 dark:bg-sky-950/30 dark:text-sky-100'
-                        : 'bg-background text-muted-foreground',
-                )}
-            >
-                <SelectValue placeholder={label}>
-                    {selected ? selected.label : label}
-                </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-                <SelectItem value="__all__">
-                    <div className="flex min-w-40 items-center justify-between gap-3">
-                        <span>
-                            {t('All')} {label}
-                        </span>
-                    </div>
-                </SelectItem>
-                {options.map((option) => {
-                    const count = counts?.[option.value] ?? 0;
-
-                    return (
-                        <SelectItem key={option.value} value={option.value}>
-                            <div className="flex min-w-40 items-center justify-between gap-3">
-                                <span>{option.label}</span>
-                                {count > 0 && (
-                                    <span className="text-xs text-muted-foreground">
-                                        {count}
-                                    </span>
-                                )}
-                            </div>
-                        </SelectItem>
-                    );
-                })}
-            </SelectContent>
-        </Select>
-    );
-}
-
-// ---------------------------------------------------------------------------
-// Add Participant Dialog
-// ---------------------------------------------------------------------------
-
-function AddParticipantDialog({
-    open,
-    onOpenChange,
-    tournament,
-    event,
-    participantCandidates,
-    participantFilterOptions,
-}: {
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
-    tournament: TournamentRef;
-    event: EventProp;
-    participantCandidates?: ParticipantCandidateTeam[];
-    participantFilterOptions: ParticipantFilterOptions;
-}) {
-    const { t } = useTranslation();
-    const [selectedIds, setSelectedIds] = useState<number[]>([]);
-    const [selectedTeamId, setSelectedTeamId] = useState<number | null>(null);
-    const [query, setQuery] = useState('');
-    const [filterRole, setFilterRole] = useState<'all' | 'players' | 'coaches'>('all');
-    const [filterCategory, setFilterCategory] = useState('');
-    const [filterLevel, setFilterLevel] = useState('');
-    const { errors, reset } = useForm<Record<string, never>>({});
-    const [submitting, setSubmitting] = useState(false);
-    const isTeamEvent = event.event_type === 'team';
-    const isProvisionalEvent = event.event_source === 'provisional';
-    const eventDetailLine = isProvisionalEvent
-        ? ''
-        : [
-              event.discipline,
-              event.weight_category,
-              genderLabel(event.gender_class, t),
-          ]
-              .filter(Boolean)
-              .join(' · ');
-
-    const candidates = participantCandidates ?? [];
-    const candidatesLoading = participantCandidates === undefined;
-    const candidateTeams = candidates.filter((team) => team.members.length > 0);
-    const hasSingleTeam = candidateTeams.length === 1;
-    const defaultTeam = candidateTeams[0] ?? null;
-    const effectiveSelectedTeamId =
-        selectedTeamId ??
-        (isTeamEvent && hasSingleTeam ? (defaultTeam?.id ?? null) : null);
-    const selectedTeam =
-        effectiveSelectedTeamId === null
-            ? null
-            : (candidateTeams.find(
-                  (team) => team.id === effectiveSelectedTeamId,
-              ) ?? null);
-    const selectedIdSet = new Set(selectedIds);
-    const normalizedQuery = query.trim().toLowerCase();
-    const allCandidatesList = candidates.flatMap((team) => team.members);
-    const totalCandidates = allCandidatesList.length;
-    const totalAthletes = allCandidatesList.filter((m) => !m.is_coach).length;
-    const totalCoaches = allCandidatesList.filter((m) => m.is_coach).length;
-    const filterMembers = (
-        members: ParticipantCandidate[],
-    ): ParticipantCandidate[] =>
-        members.filter((member) => {
-            const matchesRole =
-                filterRole === 'all'
-                    ? true
-                    : filterRole === 'coaches'
-                      ? Boolean(member.is_coach)
-                      : !member.is_coach;
-            const matchesCategory =
-                !filterCategory || member.player_category === filterCategory;
-            const matchesLevel =
-                !filterLevel || member.player_level === filterLevel;
-            const searchable = [
-                member.full_name,
-                member.pno,
-                member.role,
-                member.is_coach ? 'coach' : '',
-                member.player_category,
-                member.player_level,
-                member.sport_event,
-            ]
-                .filter(Boolean)
-                .join(' ')
-                .toLowerCase();
-
-            return (
-                matchesRole &&
-                matchesCategory &&
-                matchesLevel &&
-                (!normalizedQuery || searchable.includes(normalizedQuery))
-            );
-        });
-    const visibleCandidateTeams = isTeamEvent
-        ? selectedTeam
-            ? [
-                  {
-                      ...selectedTeam,
-                      members: filterMembers(selectedTeam.members),
-                  },
-              ]
-            : candidateTeams.map((team) => ({
-                  ...team,
-                  members: filterMembers(team.members),
-              }))
-        : candidateTeams
-              .map((team) => ({
-                  ...team,
-                  members: filterMembers(team.members),
-              }))
-              .filter((team) => team.members.length > 0);
-    const visibleCandidates = visibleCandidateTeams.flatMap(
-        (team) => team.members,
-    );
-    const selectedCandidates = visibleCandidateTeams
-        .flatMap((team) => team.members)
-        .filter((member) => selectedIdSet.has(member.id));
-    const hasActiveFilters = Boolean(
-        filterRole !== 'all' || filterCategory || filterLevel || normalizedQuery,
-    );
-    const allVisibleSelected =
-        visibleCandidates.length > 0 &&
-        visibleCandidates.every((member) => selectedIdSet.has(member.id));
-    const levelLabelByCode = new Map(
-        participantFilterOptions.levels.map((option) => [
-            option.value,
-            option.label,
-        ]),
-    );
-    const categoryCounts = countBy(
-        candidates.flatMap((team) => team.members),
-        (member) => member.player_category,
-    );
-    const levelCounts = countBy(
-        candidates.flatMap((team) => team.members),
-        (member) => member.player_level,
-    );
-
-    function handleClose() {
-        reset();
-        setSelectedIds([]);
-        setSelectedTeamId(null);
-        setQuery('');
-        setFilterRole('all');
-        setFilterCategory('');
-        setFilterLevel('');
-        onOpenChange(false);
-    }
-
-    function setTeam(teamId: string) {
-        setSelectedTeamId(teamId ? Number(teamId) : null);
-        setSelectedIds([]);
-    }
-
-    const teamModeValidationMessage =
-        isTeamEvent && event.participants_required
-            ? t('Team players are optional; choose as many as needed.')
-            : t('Select players from one team for this team entry.');
-
-    const submitDisabled =
-        submitting ||
-        selectedCandidates.length === 0 ||
-        (isTeamEvent && !effectiveSelectedTeamId);
-
-    function toggleCandidate(memberId: number) {
-        setSelectedIds((current) =>
-            current.includes(memberId)
-                ? current.filter((id) => id !== memberId)
-                : [...current, memberId],
-        );
-    }
-
-    function selectVisibleCandidates() {
-        setSelectedIds((current) =>
-            Array.from(
-                new Set([
-                    ...current,
-                    ...visibleCandidates.map((member) => member.id),
-                ]),
-            ),
-        );
-    }
-
-    function clearVisibleCandidates() {
-        const visibleIds = new Set(
-            visibleCandidates.map((member) => member.id),
-        );
-
-        setSelectedIds((current) =>
-            current.filter((id) => !visibleIds.has(id)),
-        );
-    }
-
-    function removeSelectedCandidate(memberId: number) {
-        setSelectedIds((current) => current.filter((id) => id !== memberId));
-    }
-
-    function handleSubmit(e: React.FormEvent) {
-        e.preventDefault();
-
-        if (
-            selectedCandidates.length === 0 ||
-            (isTeamEvent && !effectiveSelectedTeamId)
-        ) {
-            return;
-        }
-
-        setSubmitting(true);
-        router.post(
-            storeParticipants.url({
-                tournament: tournament.id,
-                event: event.id,
-            }),
-            {
-                participants: isTeamEvent
-                    ? [
-                          {
-                              team_id: effectiveSelectedTeamId,
-                              player_ids: selectedIds,
-                          },
-                      ]
-                    : selectedCandidates.map((member) => ({
-                          member_id: member.id,
-                          team_id: member.team_id,
-                      })),
-            },
-            {
-                onSuccess: () => handleClose(),
-                onFinish: () => setSubmitting(false),
-            },
-        );
-    }
-
-    return (
-        <Dialog
-            open={open}
-            onOpenChange={(o) => {
-                if (!o) {
-                    handleClose();
-                }
-            }}
-        >
-            <DialogContent className="flex h-[92vh] max-h-[92vh] max-w-3xl flex-col overflow-hidden sm:max-w-3xl">
-                <DialogHeader className="border-b px-5 py-4 pr-12">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div className="min-w-0 space-y-1">
-                            <DialogTitle>{t('Add participants')}</DialogTitle>
-                            <DialogDescription>
-                                <span className="font-medium">
-                                    {event.name}
-                                </span>
-                                {!isProvisionalEvent && eventDetailLine ? (
-                                    <span className="ml-1 block text-xs text-muted-foreground">
-                                        ({eventDetailLine})
-                                    </span>
-                                ) : null}
-                            </DialogDescription>
-                        </div>
-                        <div className="mr-1 flex shrink-0 flex-wrap justify-end gap-1.5">
-                            {event.sport && (
-                                <Badge variant="secondary">
-                                    {event.sport.name}
-                                </Badge>
-                            )}
-                            <Badge variant="outline">
-                                {genderLabel(event.gender_class, t)}
-                            </Badge>
-                        </div>
-                    </div>
-                </DialogHeader>
-
-                <form
-                    id="add-participant-form"
-                    onSubmit={handleSubmit}
-                    className="flex min-h-0 flex-1 flex-col"
-                >
-                    <div className="space-y-3 border-b bg-muted/20 px-5 py-4">
-                        {isTeamEvent && candidateTeams.length > 1 ? (
-                            <div className="grid gap-2">
-                                <Label htmlFor="event-team-select">
-                                    {t('Select team')}
-                                </Label>
-                                <Select
-                                    value={
-                                        selectedTeamId
-                                            ? String(selectedTeamId)
-                                            : ''
-                                    }
-                                    onValueChange={setTeam}
-                                >
-                                    <SelectTrigger
-                                        id="event-team-select"
-                                        className="h-9"
-                                    >
-                                        <SelectValue
-                                            placeholder={t('Choose a team')}
-                                        />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {candidateTeams.map((team) => (
-                                            <SelectItem
-                                                key={team.id}
-                                                value={String(team.id)}
-                                            >
-                                                {team.name}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                                <p className="text-xs text-muted-foreground">
-                                    {teamModeValidationMessage}
-                                </p>
-                            </div>
-                        ) : null}
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                            <div className="space-y-0.5">
-                                <Label>{t('Eligible roster')}</Label>
-                                <p className="text-xs text-muted-foreground">
-                                    {visibleCandidates.length} {t('shown')} ·{' '}
-                                    {totalCandidates} {t('eligible')}
-                                    {totalCoaches > 0
-                                        ? ` (${totalAthletes} ${t('athletes')}, ${totalCoaches} ${t('coaches')})`
-                                        : ''}
-                                </p>
-                            </div>
-                            <div className="rounded-md border bg-background px-2.5 py-1.5 text-sm">
-                                <span className="font-semibold">
-                                    {selectedCandidates.length}
-                                </span>{' '}
-                                <span className="text-muted-foreground">
-                                    {t('selected')}
-                                </span>
-                            </div>
-                        </div>
-
-                        {totalCoaches > 0 && (
-                            <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                                <Button
-                                    type="button"
-                                    variant={filterRole === 'all' ? 'secondary' : 'outline'}
-                                    size="sm"
-                                    className="h-8 text-xs font-medium"
-                                    onClick={() => setFilterRole('all')}
-                                >
-                                    {t('All')} ({totalCandidates})
-                                </Button>
-                                <Button
-                                    type="button"
-                                    variant={filterRole === 'players' ? 'secondary' : 'outline'}
-                                    size="sm"
-                                    className="h-8 text-xs font-medium"
-                                    onClick={() => setFilterRole('players')}
-                                >
-                                    <Users className="mr-1.5 h-3.5 w-3.5" />
-                                    {t('Athletes')} ({totalAthletes})
-                                </Button>
-                                <Button
-                                    type="button"
-                                    variant={filterRole === 'coaches' ? 'secondary' : 'outline'}
-                                    size="sm"
-                                    className={cn(
-                                        'h-8 text-xs font-medium',
-                                        filterRole === 'coaches'
-                                            ? 'border-amber-400 bg-amber-100 text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200'
-                                            : 'border-amber-300 text-amber-800 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300 dark:hover:bg-amber-950/40',
-                                    )}
-                                    onClick={() => setFilterRole('coaches')}
-                                >
-                                    <GraduationCap className="mr-1.5 h-3.5 w-3.5" />
-                                    {t('Coaches')} ({totalCoaches})
-                                </Button>
-                            </div>
-                        )}
-
-                        <div className="grid gap-3 lg:grid-cols-[minmax(14rem,1fr)_auto_auto]">
-                            <div className="relative">
-                                <Search className="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground" />
-                                <Input
-                                    value={query}
-                                    onChange={(event) =>
-                                        setQuery(event.target.value)
-                                    }
-                                    className="pl-8"
-                                    placeholder={t(
-                                        'Search name, P.No, role, category, coach…',
-                                    )}
-                                />
-                            </div>
-                            <div>
-                                <FilterDropdown
-                                    label={t('Category')}
-                                    value={filterCategory}
-                                    options={PLAYER_CATEGORY_OPTIONS.map(
-                                        (option) => ({
-                                            ...option,
-                                            label: playerCategoryLabel(
-                                                option.label,
-                                                t,
-                                            ),
-                                        }),
-                                    )}
-                                    counts={categoryCounts}
-                                    onChange={setFilterCategory}
-                                />
-                            </div>
-                            <div>
-                                <FilterDropdown
-                                    label={t('Tier / level')}
-                                    value={filterLevel}
-                                    options={participantFilterOptions.levels}
-                                    counts={levelCounts}
-                                    onChange={setFilterLevel}
-                                />
-                            </div>
-                        </div>
-                        <InputError
-                            message={
-                                (errors.participants as string | undefined) ||
-                                (errors as Record<string, string>)[
-                                    'participants.0.member_id'
-                                ] ||
-                                (errors as Record<string, string>)[
-                                    'participants.0.team_id'
-                                ] ||
-                                (errors as Record<string, string>)[
-                                    'participants.0.player_ids'
-                                ]
-                            }
-                        />
-                    </div>
-
-                    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-                        <div className="max-h-[calc(92vh-22rem)] min-h-0 overflow-y-auto">
-                            <div className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-2.5">
-                                <div className="text-xs text-muted-foreground">
-                                    {isTeamEvent
-                                        ? t('Team roster')
-                                        : hasActiveFilters
-                                          ? t('Filtered roster')
-                                          : t('All matching active teams')}
-                                </div>
-                                {visibleCandidates.length > 0 && (
-                                    <div className="flex gap-2">
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={
-                                                allVisibleSelected
-                                                    ? clearVisibleCandidates
-                                                    : selectVisibleCandidates
-                                            }
-                                        >
-                                            <Check className="mr-1.5 h-4 w-4" />
-                                            {allVisibleSelected
-                                                ? t('Clear shown')
-                                                : t('Select shown')}
-                                        </Button>
-                                        {hasActiveFilters && (
-                                            <Button
-                                                type="button"
-                                                variant="ghost"
-                                                size="sm"
-                                                onClick={() => {
-                                                    setQuery('');
-                                                    setFilterCategory('');
-                                                    setFilterLevel('');
-                                                }}
-                                            >
-                                                {t('Reset filters')}
-                                            </Button>
-                                        )}
-                                    </div>
-                                )}
-                            </div>
-
-                            {selectedCandidates.length > 0 && (
-                                <div className="border-b bg-background px-5 py-3">
-                                    <div className="flex flex-wrap gap-2">
-                                        {selectedCandidates
-                                            .slice(0, 6)
-                                            .map((member) => (
-                                                <span
-                                                    key={member.id}
-                                                    className="inline-flex max-w-full items-center gap-1.5 rounded-md border bg-muted/50 px-2 py-1 text-xs"
-                                                >
-                                                    <span className="truncate font-medium">
-                                                        {member.full_name}
-                                                    </span>
-                                                    {member.pno && (
-                                                        <span className="font-mono text-muted-foreground">
-                                                            {member.pno}
-                                                        </span>
-                                                    )}
-                                                    <button
-                                                        type="button"
-                                                        className="text-muted-foreground hover:text-foreground"
-                                                        onClick={() =>
-                                                            removeSelectedCandidate(
-                                                                member.id,
-                                                            )
-                                                        }
-                                                    >
-                                                        <X className="h-3.5 w-3.5" />
-                                                        <span className="sr-only">
-                                                            {t('Remove')}
-                                                        </span>
-                                                    </button>
-                                                </span>
-                                            ))}
-                                        {selectedCandidates.length > 6 && (
-                                            <span className="inline-flex items-center rounded-md border bg-muted/50 px-2 py-1 text-xs text-muted-foreground">
-                                                +{selectedCandidates.length - 6}
-                                            </span>
-                                        )}
-                                    </div>
-                                </div>
-                            )}
-
-                            <div>
-                                {candidatesLoading && (
-                                    <div className="space-y-2 p-5">
-                                        <Skeleton className="h-14 w-full" />
-                                        <Skeleton className="h-14 w-full" />
-                                        <Skeleton className="h-14 w-2/3" />
-                                    </div>
-                                )}
-
-                                {!candidatesLoading &&
-                                    candidates.length === 0 && (
-                                        <div className="flex flex-col items-center gap-2 px-4 py-12 text-center">
-                                            <Users className="h-8 w-8 text-muted-foreground" />
-                                            <p className="text-sm font-medium">
-                                                {t(
-                                                    'No active teams found for this event.',
-                                                )}
-                                            </p>
-                                            <p className="max-w-md text-sm text-muted-foreground">
-                                                {event.sport
-                                                    ? t(
-                                                          'Create or activate a :sport team for this session first.',
-                                                      ).replace(
-                                                          ':sport',
-                                                          event.sport.name,
-                                                      )
-                                                    : t(
-                                                          'Set the event sport before adding participants.',
-                                                      )}
-                                            </p>
-                                        </div>
-                                    )}
-
-                                {!candidatesLoading &&
-                                    candidates.length > 0 &&
-                                    totalCandidates === 0 && (
-                                        <div className="flex flex-col items-center gap-2 px-4 py-12 text-center">
-                                            <Users className="h-8 w-8 text-muted-foreground" />
-                                            <p className="text-sm font-medium">
-                                                {t(
-                                                    'No eligible athletes left to add.',
-                                                )}
-                                            </p>
-                                            <p className="max-w-md text-sm text-muted-foreground">
-                                                {t(
-                                                    'Everyone on the matching active roster is already added or filtered out by the event gender.',
-                                                )}
-                                            </p>
-                                        </div>
-                                    )}
-
-                                {!candidatesLoading &&
-                                    totalCandidates > 0 &&
-                                    visibleCandidateTeams.length === 0 && (
-                                        <div className="flex flex-col items-center gap-2 px-4 py-12 text-center">
-                                            <Search className="h-8 w-8 text-muted-foreground" />
-                                            <p className="text-sm font-medium">
-                                                {t(
-                                                    'No roster members match the filters.',
-                                                )}
-                                            </p>
-                                            <Button
-                                                type="button"
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={() => {
-                                                    setQuery('');
-                                                    setFilterCategory('');
-                                                    setFilterLevel('');
-                                                }}
-                                            >
-                                                {t('Reset filters')}
-                                            </Button>
-                                        </div>
-                                    )}
-
-                                {visibleCandidateTeams.map((team) => (
-                                    <div
-                                        key={team.id}
-                                        className="border-b last:border-b-0"
-                                    >
-                                        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b bg-sky-50 px-5 py-2.5 backdrop-blur dark:bg-sky-950/30">
-                                            <div className="min-w-0">
-                                                <p className="truncate text-sm font-semibold text-sky-950 dark:text-sky-100">
-                                                    {team.name}
-                                                </p>
-                                                <p className="text-xs text-sky-700 dark:text-sky-300">
-                                                    {team.members.length}{' '}
-                                                    {t(
-                                                        team.members.length ===
-                                                            1
-                                                            ? 'athlete'
-                                                            : 'athletes',
-                                                    )}
-                                                </p>
-                                            </div>
-                                        </div>
-                                        <div className="grid gap-2 p-3 sm:grid-cols-2">
-                                            {team.members.map((member) => {
-                                                const selected =
-                                                    selectedIdSet.has(
-                                                        member.id,
-                                                    );
-
-                                                return (
-                                                    <label
-                                                        key={
-                                                            member.team_member_id
-                                                        }
-                                                        className={cn(
-                                                            'flex cursor-pointer items-start gap-3 rounded-md border px-3 py-3 transition-colors',
-                                                            selected
-                                                                ? 'border-sky-300 bg-sky-50/80 ring-1 ring-sky-200 dark:border-sky-800 dark:bg-sky-950/30 dark:ring-sky-900'
-                                                                : 'border-border bg-background hover:border-sky-200 hover:bg-sky-50/40 dark:hover:border-sky-900 dark:hover:bg-sky-950/20',
-                                                        )}
-                                                    >
-                                                        <Checkbox
-                                                            className="mt-0.5"
-                                                            checked={selected}
-                                                            onCheckedChange={() =>
-                                                                toggleCandidate(
-                                                                    member.id,
-                                                                )
-                                                            }
-                                                        />
-                                                        <div className="min-w-0 flex-1">
-                                                            <div className="flex flex-wrap items-center gap-2">
-                                                                <span className="truncate text-base leading-5 font-semibold">
-                                                                    {
-                                                                        member.full_name
-                                                                    }
-                                                                </span>
-                                                                {member.pno && (
-                                                                    <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                                                                        {
-                                                                            member.pno
-                                                                        }
-                                                                    </span>
-                                                                )}
-                                                                {member.is_coach ? (
-                                                                    <Badge
-                                                                        variant="outline"
-                                                                        className="border-amber-300 bg-amber-50 text-[11px] font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200"
-                                                                    >
-                                                                        <GraduationCap className="mr-1 h-3 w-3 inline" />
-                                                                        {member.role === 'PLAYER_COACH'
-                                                                            ? t('Player-Coach')
-                                                                            : t('Coach')}
-                                                                    </Badge>
-                                                                ) : (
-                                                                    <Badge
-                                                                        variant={
-                                                                            selected
-                                                                                ? 'secondary'
-                                                                                : 'outline'
-                                                                        }
-                                                                        className={cn(
-                                                                            'text-[11px]',
-                                                                            selected
-                                                                                ? 'border-sky-200 bg-sky-100 text-sky-800 dark:border-sky-800 dark:bg-sky-900 dark:text-sky-100'
-                                                                                : '',
-                                                                        )}
-                                                                    >
-                                                                        {t(
-                                                                            member.role,
-                                                                        )}
-                                                                    </Badge>
-                                                                )}
-                                                            </div>
-                                                            <div className="mt-1 space-y-1 text-sm text-muted-foreground">
-                                                                <p className="truncate">
-                                                                    {[
-                                                                        genderLabel(
-                                                                            member.gender,
-                                                                            t,
-                                                                        ),
-                                                                        t(
-                                                                            member.player_category,
-                                                                        ),
-                                                                        levelLabelByCode.get(
-                                                                            member.player_level,
-                                                                        ) ??
-                                                                            t(
-                                                                                member.player_level,
-                                                                            ),
-                                                                        t(
-                                                                            member.current_status,
-                                                                        ),
-                                                                    ]
-                                                                        .filter(
-                                                                            Boolean,
-                                                                        )
-                                                                        .join(
-                                                                            ' · ',
-                                                                        )}
-                                                                </p>
-                                                                {member.sport_event ? (
-                                                                    <p className="truncate">
-                                                                        <span className="font-medium text-foreground">
-                                                                            {t(
-                                                                                'Event / discipline',
-                                                                            )}
-                                                                            :
-                                                                        </span>{' '}
-                                                                        {
-                                                                            member.sport_event
-                                                                        }
-                                                                    </p>
-                                                                ) : null}
-                                                            </div>
-                                                        </div>
-                                                    </label>
-                                                );
-                                            })}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                </form>
-
-                <DialogFooter className="mt-auto flex shrink-0 flex-col gap-2 border-t bg-background px-5 py-4 shadow-[0_-1px_0_0_theme(colors.border)] sm:flex-row sm:justify-end sm:gap-2">
-                    <Button
-                        variant="outline"
-                        type="button"
-                        onClick={handleClose}
-                    >
-                        {t('Cancel')}
-                    </Button>
-                    <Button
-                        type="submit"
-                        form="add-participant-form"
-                        disabled={submitDisabled}
-                    >
-                        <Plus className="mr-1.5 h-4 w-4" />
-                        {submitting
-                            ? t('Saving…')
-                            : isTeamEvent
-                              ? t('Add participants')
-                              : t('Add :count participants').replace(
-                                    ':count',
-                                    String(selectedCandidates.length),
-                                )}
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-    );
-}
-
-// ---------------------------------------------------------------------------
-// Edit Participant Dialog
-// ---------------------------------------------------------------------------
-
-function EditParticipantDialog({
-    participation,
-    tournament,
-    event,
-    onClose,
-}: {
-    participation: ParticipationRow | null;
-    tournament: TournamentRef;
-    event: EventProp;
-    onClose: () => void;
-}) {
-    const { t } = useTranslation();
-    const isTeamEvent = event.event_type === 'team';
-    const { data, setData, patch, errors, processing, reset } =
-        useForm<ParticipantForm>({
-            position:
-                participation?.position != null
-                    ? String(participation.position)
-                    : '',
-            medal_type: participation?.achievement?.medal_type ?? '',
-            remarks: participation?.achievement?.remarks ?? '',
-        });
-    const {
-        data: teamMedalData,
-        setData: setTeamMedalData,
-        patch: patchTeamMedal,
-        errors: teamMedalErrors,
-        processing: teamMedalProcessing,
-        reset: resetTeamMedal,
-    } = useForm<{ medal_type: string; position: string; remarks: string }>({
-        medal_type: participation?.achievement?.medal_type ?? '',
-        position:
-            participation?.position != null
-                ? String(participation.position)
-                : '',
-        remarks: participation?.achievement?.remarks ?? '',
-    });
-
-    function handleSubmit(e: React.FormEvent) {
-        e.preventDefault();
-
-        if (!participation) {
-            return;
-        }
-
-        if (isTeamEvent) {
-            patchTeamMedal(
-                updateParticipant.url({
-                    tournament: tournament.id,
-                    event: event.id,
-                    participation: participation.id,
-                }),
-                {
-                    onSuccess: () => {
-                        resetTeamMedal();
-                        onClose();
-                    },
-                },
-            );
-
-            return;
-        }
-
-        patch(
-            updateParticipant.url({
-                tournament: tournament.id,
-                event: event.id,
-                participation: participation.id,
-            }),
-            {
-                onSuccess: () => {
-                    reset();
-                    onClose();
-                },
-            },
-        );
-    }
-
-    return (
-        <Dialog
-            open={participation !== null}
-            onOpenChange={(o) => {
-                if (!o) {
-                    onClose();
-                }
-            }}
-        >
-            <DialogContent className="sm:max-w-md">
-                <DialogHeader>
-                    <DialogTitle>
-                        {event.event_type === 'team'
-                            ? t('Team medal result')
-                            : t('Edit participant')}
-                    </DialogTitle>
-                    <DialogDescription>
-                        {event.event_type === 'team'
-                            ? t(
-                                  'This medal is assigned to the team result (not individual players) and applies to all players in this lineup.',
-                              )
-                            : participation?.member?.full_name}
-                    </DialogDescription>
-                </DialogHeader>
-                <form id="edit-participant-form" onSubmit={handleSubmit}>
-                    {isTeamEvent ? (
-                        <TeamMedalOnlyFields
-                            data={teamMedalData}
-                            setData={(f, v) => setTeamMedalData(f, v)}
-                            errors={teamMedalErrors}
-                            idPrefix="edit_p"
-                        />
-                    ) : (
-                        <ParticipantFormFields
-                            data={data}
-                            setData={(f, v) => setData(f, v)}
-                            errors={errors}
-                            idPrefix="edit_p"
-                            selectedMedal={data.medal_type}
-                        />
-                    )}
-                </form>
-                <DialogFooter>
-                    <Button variant="outline" type="button" onClick={onClose}>
-                        {t('Cancel')}
-                    </Button>
-                    <Button
-                        type="submit"
-                        form="edit-participant-form"
-                        disabled={
-                            isTeamEvent ? teamMedalProcessing : processing
-                        }
-                    >
-                        {isTeamEvent
-                            ? teamMedalProcessing
-                                ? t('Saving…')
-                                : t('Save medal')
-                            : processing
-                              ? t('Saving…')
-                              : t('Save changes')}
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-    );
-}
 
 // ---------------------------------------------------------------------------
 // Medal Badge
@@ -1508,7 +177,10 @@ function buildTeamDisplayRows(
         string,
         {
             resultParticipation: ParticipationRow;
-            rows: Omit<TeamPlayerTableRow, 'teamPlayerCount' | 'isFirstPlayerInTeam'>[];
+            rows: Omit<
+                TeamPlayerTableRow,
+                'teamPlayerCount' | 'isFirstPlayerInTeam'
+            >[];
         }
     >();
 
@@ -1517,12 +189,10 @@ function buildTeamDisplayRows(
         const groupKey = participation.team?.id
             ? `team:${participation.team.id}`
             : 'event:legacy-team';
-        const group =
-            groups.get(groupKey) ??
-            {
-                resultParticipation: participation,
-                rows: [],
-            };
+        const group = groups.get(groupKey) ?? {
+            resultParticipation: participation,
+            rows: [],
+        };
 
         players.forEach((player, idx) => {
             group.rows.push({
@@ -1592,51 +262,22 @@ function ParticipantsList({
     canDelete,
 }: {
     participations: ParticipationRow[];
-    tournament: TournamentRef;
-    event: EventProp;
+    tournament: NamedItem;
+    event: EventDetails;
     canUpload: boolean;
     canDelete: boolean;
 }) {
     const { t } = useTranslation();
-    type DeleteTarget = {
-        participation: ParticipationRow;
-        playerId?: number;
-        playerName?: string;
-    };
-
     const [editingParticipation, setEditingParticipation] =
         useState<ParticipationRow | null>(null);
-    const [deletingParticipation, setDeletingParticipation] =
-        useState<DeleteTarget | null>(null);
+    const [removalTarget, setRemovalTarget] = useState<RemovalTarget | null>(
+        null,
+    );
     const [mediaParticipation, setMediaParticipation] =
         useState<ParticipationRow | null>(null);
-    const [roleFilter, setRoleFilter] =
-        useState<'all' | 'players' | 'coaches'>('all');
-    const [deletingProcessing, setDeletingProcessing] = useState(false);
-
-    function handleDelete() {
-        if (!deletingParticipation) {
-            return;
-        }
-
-        setDeletingProcessing(true);
-        router.delete(
-            destroyParticipant.url({
-                tournament: tournament.id,
-                event: event.id,
-                participation: deletingParticipation.participation.id,
-            }),
-            {
-                data: deletingParticipation.playerId
-                    ? {
-                          member_id: deletingParticipation.playerId,
-                      }
-                    : undefined,
-                onSuccess: () => setDeletingParticipation(null),
-                onFinish: () => setDeletingProcessing(false),
-            },
-        );
-    }
+    const [roleFilter, setRoleFilter] = useState<'all' | 'players' | 'coaches'>(
+        'all',
+    );
 
     if (participations.length === 0) {
         return (
@@ -1715,7 +356,9 @@ function ParticipantsList({
                     </Button>
                     <Button
                         type="button"
-                        variant={roleFilter === 'players' ? 'secondary' : 'ghost'}
+                        variant={
+                            roleFilter === 'players' ? 'secondary' : 'ghost'
+                        }
                         size="sm"
                         className="h-7 px-2.5 text-xs font-medium"
                         onClick={() => setRoleFilter('players')}
@@ -1725,7 +368,9 @@ function ParticipantsList({
                     </Button>
                     <Button
                         type="button"
-                        variant={roleFilter === 'coaches' ? 'secondary' : 'ghost'}
+                        variant={
+                            roleFilter === 'coaches' ? 'secondary' : 'ghost'
+                        }
                         size="sm"
                         className={cn(
                             'h-7 px-2.5 text-xs font-medium',
@@ -1809,7 +454,7 @@ function ParticipantsList({
                                                             variant="outline"
                                                             className="border-amber-300 bg-amber-50 text-[11px] font-medium text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
                                                         >
-                                                            <GraduationCap className="mr-1 h-3 w-3 inline" />
+                                                            <GraduationCap className="mr-1 inline h-3 w-3" />
                                                             {t('Coach')}
                                                         </Badge>
                                                     )}
@@ -1842,7 +487,8 @@ function ParticipantsList({
                                                 }
                                                 className="border-r border-slate-200 py-2 text-center tabular-nums dark:border-slate-800"
                                             >
-                                                {row.resultParticipation.position ?? (
+                                                {row.resultParticipation
+                                                    .position ?? (
                                                     <span className="text-muted-foreground">
                                                         —
                                                     </span>
@@ -1944,16 +590,16 @@ function ParticipantsList({
                                                 className="h-8 w-8 text-destructive hover:text-destructive"
                                                 title={t('Remove participant')}
                                                 onClick={() =>
-                                                    setDeletingParticipation({
-                                                        participation:
-                                                            row.participation,
-                                                        ...(isTeamEvent
+                                                    setRemovalTarget({
+                                                        participationId:
+                                                            row.participation
+                                                                .id,
+                                                        player: isTeamEvent
                                                             ? {
-                                                                  playerId:
-                                                                      row.playerId,
-                                                                  playerName,
+                                                                  id: row.playerId,
+                                                                  name: playerName,
                                                               }
-                                                            : {}),
+                                                            : undefined,
                                                     })
                                                 }
                                             >
@@ -1971,33 +617,19 @@ function ParticipantsList({
                 </Table>
             </div>
 
-            <EditParticipantDialog
-                key={editingParticipation?.id ?? 'none'}
-                participation={editingParticipation}
-                tournament={tournament}
-                event={event}
-                onClose={() => setEditingParticipation(null)}
-            />
-            <ConfirmationDialog
-                variant="destructive"
-                open={deletingParticipation !== null}
-                onOpenChange={(o) => {
-                    if (!o) {
-                        setDeletingParticipation(null);
-                    }
-                }}
-                title={t('Remove participant')}
-                description={t(
-                    deletingParticipation?.playerId
-                        ? 'This will remove :name from this team lineup. The team participation will stay for the remaining players.'
-                        : 'This will permanently delete the participation and any medal record. This action cannot be undone.',
-                ).replace(
-                    ':name',
-                    deletingParticipation?.playerName ?? t('this participant'),
-                )}
-                confirmLabel={t('Remove')}
-                onConfirm={handleDelete}
-                processing={deletingProcessing}
+            {editingParticipation && (
+                <EditParticipantDialog
+                    participation={editingParticipation}
+                    tournamentId={tournament.id}
+                    event={event}
+                    onClose={() => setEditingParticipation(null)}
+                />
+            )}
+            <RemoveParticipantDialog
+                target={removalTarget}
+                tournamentId={tournament.id}
+                eventId={event.id}
+                onClose={() => setRemovalTarget(null)}
             />
             {mediaParticipation && (
                 <ParticipationMediaSheet
@@ -2034,12 +666,12 @@ export default function EventsShow({
     participantCandidates,
     participantFilterOptions = { levels: [] },
 }: {
-    tournament: TournamentRef;
-    event: EventProp;
-    sports: Sport[];
+    tournament: NamedItem;
+    event: EventDetails;
+    sports: NamedItem[];
     eventVariants?: EventVariant[];
     participations?: ParticipationRow[];
-    participantCandidates?: ParticipantCandidateTeam[];
+    participantCandidates?: CandidateTeam[];
     participantFilterOptions?: ParticipantFilterOptions;
 }) {
     const { t } = useTranslation();
@@ -2055,11 +687,12 @@ export default function EventsShow({
         new URLSearchParams(page.url.split('?')[1] ?? ''),
     );
     const tournamentContextQuery = Object.fromEntries(
-        Object.entries(currentQuery).filter(([key]) =>
-            key === 'filter[session_id]' ||
-            key === 'filter[tier_id]' ||
-            key === 'filter[date_from]' ||
-            key === 'filter[date_to]',
+        Object.entries(currentQuery).filter(
+            ([key]) =>
+                key === 'filter[session_id]' ||
+                key === 'filter[tier_id]' ||
+                key === 'filter[date_from]' ||
+                key === 'filter[date_to]',
         ),
     );
     const tournamentEventsUrl = tournamentEvents.url(tournament.id, {
@@ -2130,7 +763,7 @@ export default function EventsShow({
                                     </Badge>
                                 )}
                                 <Badge variant="outline">
-                                    {genderLabel(event.gender_class, t)}
+                                    {eventGenderLabel(event.gender_class, t)}
                                 </Badge>
                                 {event.discipline && (
                                     <Badge variant="outline">
@@ -2243,13 +876,13 @@ export default function EventsShow({
                 eventId={deleteEventOpen ? event.id : null}
                 onClose={() => setDeleteEventOpen(false)}
             />
-            <AddParticipantDialog
+            <AddParticipantsDialog
                 open={addParticipantOpen}
-                onOpenChange={setAddParticipantOpen}
-                tournament={tournament}
+                onClose={() => setAddParticipantOpen(false)}
+                tournamentId={tournament.id}
                 event={event}
-                participantCandidates={participantCandidates}
-                participantFilterOptions={participantFilterOptions}
+                candidateTeams={participantCandidates}
+                filterOptions={participantFilterOptions}
             />
         </>
     );
