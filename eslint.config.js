@@ -43,8 +43,6 @@ const filesStillToSplit = [
     'resources/js/components/teams/team-quick-view.tsx',
     'resources/js/components/two-factor-setup-modal.tsx',
     'resources/js/pages/audit-logs/index.tsx',
-    'resources/js/pages/coaches/create.tsx',
-    'resources/js/pages/coaches/edit.tsx',
     'resources/js/pages/coaches/index.tsx',
     'resources/js/pages/dashboard.tsx',
     'resources/js/pages/events/show.tsx',

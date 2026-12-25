@@ -25,7 +25,7 @@ export function HomeDistrictField({ memberForm }: { memberForm: MemberForm }) {
     }
 
     return (
-        <div className="grid gap-2">
+        <div className="grid content-start gap-2">
             <Label htmlFor="home_district_id">{t('Home district')}</Label>
             <Combobox
                 id="home_district_id"

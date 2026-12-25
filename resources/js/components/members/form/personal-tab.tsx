@@ -1,5 +1,6 @@
 import { Combobox } from '@/components/combobox';
 import { DatePicker } from '@/components/date-picker';
+import { FormGrid } from '@/components/shared/form-grid';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from '@/hooks/use-translation';
@@ -13,10 +14,11 @@ export function PersonalTab({ memberForm }: { memberForm: MemberForm }) {
 
     return (
         <>
-            <div className="grid gap-5 sm:grid-cols-2">
+            <FormGrid>
                 <FormField
                     label={t('Name')}
                     htmlFor="full_name"
+                    wide
                     required
                     error={errors.full_name}
                 >
@@ -31,6 +33,7 @@ export function PersonalTab({ memberForm }: { memberForm: MemberForm }) {
                 <FormField
                     label={t('English name')}
                     htmlFor="full_name_normalized"
+                    wide
                     error={errors.full_name_normalized}
                 >
                     <Input
@@ -43,12 +46,10 @@ export function PersonalTab({ memberForm }: { memberForm: MemberForm }) {
                         placeholder={t('Optional')}
                     />
                 </FormField>
-            </div>
-
-            <div className="grid gap-5 sm:grid-cols-3">
                 <FormField
                     label={t("Father's name")}
                     htmlFor="father_name"
+                    wide
                     error={errors.father_name}
                 >
                     <Input
@@ -87,9 +88,6 @@ export function PersonalTab({ memberForm }: { memberForm: MemberForm }) {
                         searchPlaceholder={t('Search blood groups…')}
                     />
                 </FormField>
-            </div>
-
-            <div className="grid gap-5 sm:grid-cols-3">
                 <FormField
                     label={t('Date of birth')}
                     htmlFor="dob"
@@ -116,6 +114,7 @@ export function PersonalTab({ memberForm }: { memberForm: MemberForm }) {
                 <FormField
                     label={t('Caste')}
                     htmlFor="caste"
+                    wide
                     error={errors.caste}
                 >
                     <Input
@@ -125,7 +124,7 @@ export function PersonalTab({ memberForm }: { memberForm: MemberForm }) {
                         maxLength={100}
                     />
                 </FormField>
-            </div>
+            </FormGrid>
 
             <FormField
                 label={t('Home address')}
