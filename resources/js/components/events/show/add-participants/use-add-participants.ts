@@ -29,7 +29,8 @@ export function useAddParticipants({
     const onlyTeamId = teams.length === 1 ? teams[0].id : null;
     const teamId = isTeamEvent ? (chosenTeamId ?? onlyTeamId) : null;
     const teamChoice = teams.filter((team) => team.id === teamId);
-    const visibleTeams = (teamChoice.length > 0 ? teamChoice : teams)
+    const offeredTeams = teamChoice.length > 0 ? teamChoice : teams;
+    const visibleTeams = offeredTeams
         .map((team) => ({
             ...team,
             members: team.members.filter((member) =>
@@ -39,7 +40,10 @@ export function useAddParticipants({
         // A team event keeps showing its team, even when nobody matches.
         .filter((team) => isTeamEvent || team.members.length > 0);
     const visible = visibleTeams.flatMap((team) => team.members);
-    const selected = visible.filter(({ id }) => selection.ids.has(id));
+    // The filter only changes what is shown, so hidden people stay selected.
+    const selected = offeredTeams
+        .flatMap((team) => team.members)
+        .filter(({ id }) => selection.ids.has(id));
     const canSave = selected.length > 0 && (!isTeamEvent || teamId !== null);
 
     function chooseTeam(id: number): void {

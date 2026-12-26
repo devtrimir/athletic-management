@@ -421,6 +421,25 @@ test('update patches tournament and redirects to show', function () {
     ]);
 });
 
+test('update keeps the main sport while it is still selected', function (): void {
+    $user = tournamentUser('tournaments.update');
+    $tournament = makeTournament($user);
+    [$main, $other] = Sport::factory()->count(2)->create(['organization_id' => $user->organization_id]);
+    $tournament->update(['sport_id' => $main->id]);
+
+    $this->actingAs($user)
+        ->patch(route('tournaments.update', $tournament), ['sport_ids' => [$other->id, $main->id]])
+        ->assertSessionHasNoErrors();
+
+    expect($tournament->refresh()->sport_id)->toBe($main->id);
+
+    $this->actingAs($user)
+        ->patch(route('tournaments.update', $tournament), ['sport_ids' => [$other->id]])
+        ->assertSessionHasNoErrors();
+
+    expect($tournament->refresh()->sport_id)->toBe($other->id);
+});
+
 // ---------------------------------------------------------------------------
 // destroy
 // ---------------------------------------------------------------------------

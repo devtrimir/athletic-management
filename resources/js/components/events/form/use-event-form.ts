@@ -9,19 +9,15 @@ import type { EventFormData, EventVariant } from './types';
 
 /**
  * Values of the event form, and what else changes when a sport, an official
- * event or the kind of event is chosen.
- *
- * With `variantSetsEntryRules`, choosing an official event replaces the event
- * type and the participants. Without it, only empty participants are filled in.
+ * event or the kind of event is chosen. An official event also sets the event
+ * type and the participants.
  */
 export function useEventForm({
     initialValues,
     eventVariants,
-    variantSetsEntryRules = false,
 }: {
     initialValues: EventFormData;
     eventVariants: EventVariant[];
-    variantSetsEntryRules?: boolean;
 }) {
     const { t } = useTranslation();
     const form = useForm<EventFormData>(initialValues);
@@ -34,18 +30,6 @@ export function useEventForm({
 
     function update(values: Partial<EventFormData>): void {
         form.setData({ ...data, ...values });
-    }
-
-    function missingParticipants(
-        variant: EventVariant,
-    ): Partial<EventFormData> {
-        if (data.participants_required !== '') {
-            return {};
-        }
-
-        const { participants_required } = variantEntryRules(variant);
-
-        return { participants_required };
     }
 
     /** Official events of another sport do not stay selected. */
@@ -75,9 +59,7 @@ export function useEventForm({
         update({
             sport_event_variant_id: id,
             ...variantDetails(variant),
-            ...(variantSetsEntryRules
-                ? variantEntryRules(variant)
-                : missingParticipants(variant)),
+            ...variantEntryRules(variant),
         });
     }
 
@@ -88,13 +70,14 @@ export function useEventForm({
         const nextIds = selectedIds.includes(id)
             ? selectedIds.filter((selectedId) => selectedId !== id)
             : [...selectedIds, id];
+        const firstVariant = findVariant(nextIds[0] ?? '');
 
         update({
             sport_event_variant_ids: nextIds,
             sport_event_variant_id: nextIds[0] ?? '',
-            ...(nextIds.length === 1 && {
-                ...variantDetails(variant),
-                ...missingParticipants(variant),
+            ...(firstVariant && {
+                ...variantDetails(firstVariant),
+                ...variantEntryRules(firstVariant),
             }),
         });
     }
@@ -114,9 +97,6 @@ export function useEventForm({
             provisional_reason:
                 data.provisional_reason || t(DEFAULT_PROVISIONAL_REASON),
             ...(selectedVariant && variantDetails(selectedVariant)),
-            ...(selectedVariant &&
-                !variantSetsEntryRules &&
-                missingParticipants(selectedVariant)),
         });
     }
 
