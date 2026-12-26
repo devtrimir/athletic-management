@@ -1,5 +1,6 @@
 import { Pencil, Plus } from 'lucide-react';
 import { DocumentField } from '@/components/shared/promotions/document-field';
+import { InlineRankDialog } from '@/components/shared/promotions/inline-rank-dialog';
 import {
     PromotionDialogFooter,
     PromotionDialogHeader,
@@ -12,7 +13,6 @@ import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { useTranslation } from '@/hooks/use-translation';
 import { resolveRankLabel } from '@/lib/ranks';
 import { EvidencePicker } from './evidence-picker';
-import { InlineRankDialog } from './inline-rank-dialog';
 import type { PromotionRecord, PromotionsContext } from './types';
 import { usePromotionForm } from './use-promotion-form';
 
