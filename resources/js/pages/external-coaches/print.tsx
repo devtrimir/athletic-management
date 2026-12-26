@@ -1,4 +1,5 @@
 import { Head } from '@inertiajs/react';
+import { joinNames } from '@/components/external-coaches/join-names';
 import { ColumnsPrint } from '@/components/print/columns-print';
 import type { PrintColumn } from '@/components/print/columns-print';
 import { useTranslation } from '@/hooks/use-translation';
@@ -30,8 +31,6 @@ type Props = {
     };
     printedAt: string;
 };
-
-const join = (items: Named) => items.map((item) => item.name).join(', ') || '-';
 
 const COLUMNS: PrintColumn<Coach>[] = [
     {
@@ -88,14 +87,14 @@ const COLUMNS: PrintColumn<Coach>[] = [
         weight: 1.8,
 
         label: 'Sports',
-        cell: (coach) => join(coach.sports),
+        cell: (coach) => joinNames(coach.sports),
     },
     {
         key: 'venues',
         weight: 2.2,
 
         label: 'Training venues',
-        cell: (coach) => join(coach.training_venues),
+        cell: (coach) => joinNames(coach.training_venues),
     },
     {
         key: 'experience',

@@ -6,7 +6,7 @@ import InchargeController from '@/actions/App/Http/Controllers/InchargeControlle
 import {
     ListingCell,
     SerialCell,
-    stickyLeftBodyCellClass,
+    StickyLeftCell,
     stickyRightBodyCellClass,
 } from '@/components/data-table/table-primitives';
 import { Button } from '@/components/ui/button';
@@ -79,49 +79,27 @@ function IdentityCells({
 }) {
     return (
         <>
-            <StickyCell
+            <StickyLeftCell
                 left={STICKY_LEFT.sno}
                 rowSpan={rowSpan}
                 className="text-center font-mono text-muted-foreground tabular-nums"
             >
                 {serialNumber}
-            </StickyCell>
-            <StickyCell left={STICKY_LEFT.pno} rowSpan={rowSpan}>
+            </StickyLeftCell>
+            <StickyLeftCell left={STICKY_LEFT.pno} rowSpan={rowSpan}>
                 <ProfileLink inchargeId={incharge.id}>
                     {incharge.pno}
                 </ProfileLink>
-            </StickyCell>
-            <StickyCell left={STICKY_LEFT.rank} rowSpan={rowSpan}>
+            </StickyLeftCell>
+            <StickyLeftCell left={STICKY_LEFT.rank} rowSpan={rowSpan}>
                 {rank}
-            </StickyCell>
-            <StickyCell left={STICKY_LEFT.name} rowSpan={rowSpan}>
+            </StickyLeftCell>
+            <StickyLeftCell left={STICKY_LEFT.name} rowSpan={rowSpan}>
                 <ProfileLink inchargeId={incharge.id} className="font-medium">
                     {incharge.full_name}
                 </ProfileLink>
-            </StickyCell>
+            </StickyLeftCell>
         </>
-    );
-}
-
-function StickyCell({
-    left,
-    rowSpan,
-    className,
-    children,
-}: {
-    left: number;
-    rowSpan: number;
-    className?: string;
-    children: ReactNode;
-}) {
-    return (
-        <ListingCell
-            rowSpan={rowSpan}
-            style={{ left }}
-            className={cn(stickyLeftBodyCellClass, className)}
-        >
-            {children}
-        </ListingCell>
     );
 }
 

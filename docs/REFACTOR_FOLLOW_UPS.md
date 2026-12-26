@@ -135,6 +135,8 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Assignments of an external coach: S.No. starts at 1 again on every page, and the print and the CSV file contain only the current page, without a note.
 - [ ] Assignments of an external coach: most texts have no Hindi text, such as "Player assignments", "Assignment status", "Status timeline", "Active now", "Last update" and the texts of the filters.
 - [ ] Assignments of one player with an external coach: the attendance mode is shown as a code, such as "single_mark" (`pages/external-coaches/player-assignments.tsx`).
+- [ ] External coach list: most texts have no Hindi text, such as "Phone", "Experience", "Active players", the description, the search field and the messages for an empty list.
+- [ ] External coach list: the "Pending invite" badge is cut off on screens up to about 1600 px wide, because the status column only gets the remaining space (`components/external-coaches/list/table-columns.ts`).
 - [ ] External coach form: the browser never checks the phone number, because the pattern is not valid in current browsers (`MOBILE_PATTERN` in `components/external-coaches/form/profile-fields.tsx`). The server does check it.
 - [ ] External coach form: "Status reason" is required for a suspended or blacklisted coach, but the form does not say so before saving. For an unchanged status, the reason is not stored.
 - [ ] External coach form: a saved document is deleted straight away, without asking.
@@ -159,7 +161,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] `FormField` is used far beyond members; move it from `components/members/form/` to `components/shared/`.
 - [ ] `OptionSelect` is used beyond achievements; move it from `components/shared/achievements/` to `components/shared/`.
 - [ ] `genderLabel` is used far beyond coaches; move it from `lib/coach.ts` to its own file.
-- [ ] `useIdSelection` is used by the team, tournament and attendance lists and the event page; move it from `components/teams/show/` to `hooks/`.
+- [ ] `useIdSelection` is used by the team, tournament, attendance and external coach lists and the event page; move it from `components/teams/show/` to `hooks/`.
 - [ ] `ProfileLink` is also used by the reports; move it from `components/teams/show/` to `components/shared/`.
 - [ ] `ExternalTrainingAttendanceController::index` still sends `members`, a list of all athletes that the page does not use.
 - [ ] `computeRowSpans` in `components/coaches/print/helpers.ts` does the same as `rowSpans` in `components/data-table/row-spans.ts`; use one.
@@ -176,6 +178,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] `StoreExternalCoachingAssignmentRequest` and `UpdateExternalCoachingAssignmentRequest` have the same rules and the same code for dates and times.
 - [ ] The assignments list of an external coach has a small table inside every cell (`components/external-coaches/assignments/detail-table.tsx`), unlike the other lists.
 - [ ] `pages/external-coaches/show.tsx` and `player-assignments.tsx` are short enough, but still hold their types and all of their content.
+- [ ] Pinned cells: the team and attendance lists still build theirs by hand; use `StickyLeftCell` from `components/data-table/table-primitives.tsx`.
 
 ## Tests
 
