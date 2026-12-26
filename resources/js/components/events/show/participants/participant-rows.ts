@@ -36,22 +36,9 @@ export function teamRows(
         return participants.map((participant, index) => ({
             ...participant,
             result,
-            resultRowSpan: resultRowSpan(result, index, participants.length),
+            resultRowSpan: index === 0 ? participants.length : 0,
         }));
     });
-}
-
-function resultRowSpan(
-    result: ParticipationRow,
-    index: number,
-    teamSize: number,
-): number {
-    // People without a team do not belong together, so each has cells of their own.
-    if (!result.team) {
-        return 1;
-    }
-
-    return index === 0 ? teamSize : 0;
 }
 
 /** Leaves out participations whose athlete was deleted. */
@@ -68,12 +55,15 @@ function visibleParticipants(
     });
 }
 
+/** People without a team do not belong together, so each is a group with its own result. */
 function groupByTeam(participations: ParticipationRow[]): ParticipationRow[][] {
-    const groups = new Map<number | undefined, ParticipationRow[]>();
+    const groups = new Map<string, ParticipationRow[]>();
 
     participations.forEach((participation) => {
-        const teamId = participation.team?.id;
-        groups.set(teamId, [...(groups.get(teamId) ?? []), participation]);
+        const key = participation.team
+            ? `team-${participation.team.id}`
+            : `participation-${participation.id}`;
+        groups.set(key, [...(groups.get(key) ?? []), participation]);
     });
 
     return [...groups.values()];
