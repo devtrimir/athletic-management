@@ -180,6 +180,9 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Audit logs: entries made between midnight and 5:30 am India time show the date of the day before next to the right time. The date is cut from the UTC timestamp (`formatDate`), while the time is local (`components/audit/list/audit-log-row.tsx`); `formatDateTime` in `lib/dates.ts` handles both.
 - [ ] Audit logs: an entry can only be opened with the mouse, because the row is not a button.
 - [ ] Audit logs: nearly all texts have no Hindi version, such as the title, the headings and the filter names, and the actions, actors and sources are shown as stored.
+- [ ] Game levels: a competition cannot be moved to another level. `CompetitionController::update` allows it, but the dialog always sends the current level (`components/settings/game-levels/editor-dialog.tsx`).
+- [ ] Game levels: the question before deleting says only "Delete", without the name of the level or competition (`item-parts.tsx` in the same folder).
+- [ ] Game levels: every save writes a `FormData` error to the browser console, because the dialog closes before the Inertia form is done with it. The save itself works.
 
 ## Clean-up
 
