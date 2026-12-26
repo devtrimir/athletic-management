@@ -122,6 +122,10 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Coach portal, athlete page: changing between "Attendance" and "Performance" forgets the chosen month.
 - [ ] Coach portal, athlete page: "Attention" still counts a record with a location problem after the reviewer has accepted it (`attendanceNeedsAttention` in `components/external-coaching/athlete/needs-attention.ts`).
 - [ ] Coach portal, athlete page: "Month filter", "Marked", "Attention", "Last", "Updates", "Avg score", "Attendance timeline" and its description have no Hindi text.
+- [ ] Coach portal, dashboard and athlete page: the status of an athlete is always grey, because `athleteStatusBadgeClass` in `lib/external-coaching.ts` expects "active", while the server sends "ACTIVE". "RESIGNED", "DISMISSED", "DECEASED" and "RETIRED" have no colour at all.
+- [ ] Coach portal, dashboard: the status of an athlete is shown as a code, such as "ACTIVE", also in Hindi. The athlete page does translate it.
+- [ ] Coach portal, dashboard: a PNO search without a result says "No assigned athletes", as if the coach had none, and there is no button to clear the search. The three numbers at the top also count only the athletes found.
+- [ ] Coach portal, dashboard: only the latest 50 past athletes are listed, without a note.
 - [ ] Attendance print: the line with the filters says "Under review" where the table says "Pending review". The page has its own labels (`REVIEW_LABELS` in `pages/external-training-attendances/print.tsx`); use `attendanceReviewLabel` for both.
 - [ ] All print pages with `PrintSheet`: in dark mode the letterhead and title are dark on dark on the screen. Paper is not affected.
 - [ ] The text and buttons below every list ("Showing 1-25 of 60 …", "Rows", "Previous", "Next") are always in English (`components/listing-pagination.tsx`).
