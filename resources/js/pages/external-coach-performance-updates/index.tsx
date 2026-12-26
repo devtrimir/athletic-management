@@ -9,10 +9,8 @@ import {
     SearchableOptionList,
 } from '@/components/data-table/filter-pill/option-lists';
 import { TextFilterPill } from '@/components/data-table/filter-pill/text-filter-pill';
-import {
-    ListingLayout,
-    ListingTable,
-} from '@/components/data-table/listing-layout';
+import { ListingLayout } from '@/components/data-table/listing-layout';
+import { ListingTable } from '@/components/data-table/listing-table';
 import {
     listingCellClass,
     listingHeadCellClass,

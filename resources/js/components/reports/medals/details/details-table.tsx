@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { Fragment } from 'react';
-import { ListingTable } from '@/components/data-table/listing-layout';
+import { ListingTable } from '@/components/data-table/listing-table';
 import {
     ListingCell,
     SerialHead,

@@ -1,7 +1,7 @@
 import { router } from '@inertiajs/react';
 import { flexRender, useTable } from '@tanstack/react-table';
 import type { OnChangeFn, RowSelectionState } from '@tanstack/react-table';
-import { ListingTable } from '@/components/data-table/listing-layout';
+import { ListingTable } from '@/components/data-table/listing-table';
 import {
     LeadingColgroup,
     STICKY_LEFT,

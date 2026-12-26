@@ -9,7 +9,7 @@ import {
     teamGroupEndClass,
 } from '@/components/coaches/coach-table-cells';
 import type { CoachTableFeatures } from '@/components/coaches/coach-table-features';
-import { ListingTable } from '@/components/data-table/listing-layout';
+import { ListingTable } from '@/components/data-table/listing-table';
 import {
     TableBody,
     TableCell,
