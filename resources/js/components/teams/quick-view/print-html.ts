@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/escape-html';
 import { printRow, printTable } from '@/lib/print-window';
 import { playerNameWithRank } from './player-name';
 import type { TeamPreview } from './types';
@@ -21,7 +22,7 @@ const PRINT_STYLES = `
 function playersTable(data: TeamPreview, t: Translate, locale: string): string {
     const rows = data.members.map(
         (player) =>
-            `<tr><td class="mono">${player.pno ?? '—'}</td><td>${playerNameWithRank(player, data.ranks, locale)}</td><td>${t(player.role)}</td><td>${player.session_name ?? '—'}</td></tr>`,
+            `<tr><td class="mono">${escapeHtml(player.pno ?? '—')}</td><td>${escapeHtml(playerNameWithRank(player, data.ranks, locale))}</td><td>${escapeHtml(t(player.role))}</td><td>${escapeHtml(player.session_name ?? '—')}</td></tr>`,
     );
 
     return printTable(
@@ -34,7 +35,7 @@ function playersTable(data: TeamPreview, t: Translate, locale: string): string {
 function coachesTable(data: TeamPreview, t: Translate): string {
     const rows = data.coaches.map(
         (coach) =>
-            `<tr><td>${coach.full_name ?? '—'}</td><td class="mono">${coach.pno ?? '—'}</td><td>${t(coach.role)}</td><td>${coach.session_name ?? '—'}</td></tr>`,
+            `<tr><td>${escapeHtml(coach.full_name ?? '—')}</td><td class="mono">${escapeHtml(coach.pno ?? '—')}</td><td>${escapeHtml(t(coach.role))}</td><td>${escapeHtml(coach.session_name ?? '—')}</td></tr>`,
     );
 
     return printTable(
@@ -50,10 +51,10 @@ export function buildPrintHtml(
     locale: string,
 ): string {
     return `<!DOCTYPE html><html><head>
-    <meta charset="utf-8"><title>${data.name}</title>
+    <meta charset="utf-8"><title>${escapeHtml(data.name)}</title>
     <style>${PRINT_STYLES}</style></head><body>
     <div class="header">
-        <h1>${data.name}</h1>
+        <h1>${escapeHtml(data.name)}</h1>
     </div>
     <h2>${t('Team info')}</h2>
     ${printRow(t('Sport'), data.sport?.name)}

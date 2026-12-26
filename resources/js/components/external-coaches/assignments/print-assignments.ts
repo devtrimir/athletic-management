@@ -40,13 +40,14 @@ function printDocument(
     assignments: AssignmentDescription[],
     t: Translate,
 ): string {
+    const name = escapeHtml(coach.name);
     const headings = COLUMN_LABELS.map((label) => `<th>${t(label)}</th>`);
 
     return `<!doctype html><html><head><meta charset="utf-8">
         <title>${t('External coach assignments')}</title>
         <style>${PRINT_STYLES}</style></head><body>
-        <h2>${t('Assignments for')} ${coach.name}</h2>
-        <div class="muted">${t('External coach')}: ${coach.name} (${coach.email})</div>
+        <h2>${t('Assignments for')} ${name}</h2>
+        <div class="muted">${t('External coach')}: ${name} (${escapeHtml(coach.email)})</div>
         <table>
             <thead><tr>${headings.join('')}</tr></thead>
             <tbody>${assignments.map(assignmentRow).join('')}</tbody>

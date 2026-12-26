@@ -1,6 +1,7 @@
 import { genderLabel } from '@/lib/coach';
 import { formatDate } from '@/lib/dates';
-import { printRow, printTable } from '@/lib/print-window';
+import { escapeHtml } from '@/lib/escape-html';
+import { printRow, printTable, printTableRow } from '@/lib/print-window';
 import type { RankOption } from '@/lib/ranks';
 import { resolveRankLabel } from '@/lib/ranks';
 import { playableSportDetails, postingLocation } from './helpers';
@@ -38,30 +39,46 @@ export function buildPrintHtml(
     ranks: RankOption[],
     locale: string,
 ): string {
-    const statusRows = data.status_history.map(
-        (h, index) =>
-            `<tr><td>${index + 1}</td><td>${formatDate(h.effective_on, '—')}</td><td>${t(h.status)}</td><td>${h.reason ?? '—'}</td></tr>`,
+    const statusRows = data.status_history.map((entry, index) =>
+        printTableRow([
+            String(index + 1),
+            formatDate(entry.effective_on, '—'),
+            t(entry.status),
+            entry.reason ?? '—',
+        ]),
     );
 
-    const teamRows = data.team_history.map(
-        (th, index) =>
-            `<tr><td>${index + 1}</td><td>${th.team_name ?? '—'}</td><td>${th.session_name ?? '—'}</td><td>${t(th.role)}</td><td>${formatDate(th.joined_on, '—')}</td><td>${formatDate(th.left_on, t('Present'))}</td></tr>`,
+    const teamRows = data.team_history.map((entry, index) =>
+        printTableRow([
+            String(index + 1),
+            entry.team_name ?? '—',
+            entry.session_name ?? '—',
+            t(entry.role),
+            formatDate(entry.joined_on, '—'),
+            formatDate(entry.left_on, t('Present')),
+        ]),
     );
 
-    const achievementRows = data.achievements.map(
-        (a, index) =>
-            `<tr><td>${index + 1}</td><td>${t(a.level)}</td><td>${a.competition_details}</td><td>${a.event ?? '—'}</td><td>${a.medal_type ? t(a.medal_type) : '—'}</td><td>${formatDate(a.event_date, '—')}</td></tr>`,
+    const achievementRows = data.achievements.map((achievement, index) =>
+        printTableRow([
+            String(index + 1),
+            t(achievement.level),
+            achievement.competition_details,
+            achievement.event ?? '—',
+            achievement.medal_type ? t(achievement.medal_type) : '—',
+            formatDate(achievement.event_date, '—'),
+        ]),
     );
 
     return `<!DOCTYPE html><html><head>
-    <meta charset="utf-8"><title>${data.full_name}</title>
+    <meta charset="utf-8"><title>${escapeHtml(data.full_name)}</title>
     <style>
 ${PRINT_STYLES}
     </style>
     </head><body>
     <div class="header">
-        <h1>${data.full_name}</h1>
-        <span class="meta">${data.pno ? data.pno + ' · ' : ''}${t(data.current_status)}</span>
+        <h1>${escapeHtml(data.full_name)}</h1>
+        <span class="meta">${data.pno ? escapeHtml(data.pno) + ' · ' : ''}${escapeHtml(t(data.current_status))}</span>
     </div>
     <h2>${t('Personal')}</h2>
     ${printRow(t("Father's name"), data.father_name)}
