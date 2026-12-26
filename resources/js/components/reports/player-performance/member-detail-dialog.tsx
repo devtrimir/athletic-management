@@ -1,4 +1,5 @@
 import { MemberPerformanceTab } from '@/components/members/performance/member-performance-tab';
+import { LoadError } from '@/components/shared/load-error';
 import {
     Dialog,
     DialogContent,
@@ -26,10 +27,11 @@ export function MemberDetailDialog({
 }) {
     const { t } = useTranslation();
     const memberSummary = useMemberSummary(ranks);
-    const { data: detail, loading } = useQuickViewData<MemberPerformanceDetail>(
-        url,
-        open,
-    );
+    const {
+        data: detail,
+        error,
+        loading,
+    } = useQuickViewData<MemberPerformanceDetail>(url, open);
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -55,6 +57,8 @@ export function MemberDetailDialog({
                         <Skeleton className="h-64 w-full" />
                     </div>
                 )}
+
+                {error && <LoadError />}
 
                 {!loading && detail && (
                     <MemberPerformanceTab

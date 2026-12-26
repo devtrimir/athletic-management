@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react';
 import { OptionMultiSelect } from '@/components/option-multi-select';
 import { Input } from '@/components/ui/input';
+import { useDebouncedSearch } from '@/hooks/use-listing-filters';
 import type { ListFilterKey, TextFilterKey } from './types';
 import type { MedalFiltersState } from './use-medal-filters';
 
@@ -22,7 +23,10 @@ export function ListFilterField({
     );
 }
 
-/** Text, number or date box for one filter of the report. */
+/**
+ * Text, number or date box for one filter of the report. The report loads again
+ * once the user stops typing.
+ */
 export function TextFilterField({
     state,
     name,
@@ -31,10 +35,14 @@ export function TextFilterField({
     state: MedalFiltersState;
     name: TextFilterKey;
 } & Pick<ComponentProps<typeof Input>, 'type' | 'min' | 'placeholder'>) {
+    const [text, setText] = useDebouncedSearch(state.filters[name], (value) =>
+        state.setFilter(name, value),
+    );
+
     return (
         <Input
-            value={state.filters[name]}
-            onChange={(event) => state.setFilter(name, event.target.value)}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
             className="h-9"
             {...inputProps}
         />

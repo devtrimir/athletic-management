@@ -23,6 +23,7 @@ export function MedalChart({
         { name: t('Gold'), value: medals.gold, color: '#f59e0b' },
         { name: t('Silver'), value: medals.silver, color: '#94a3b8' },
         { name: t('Bronze'), value: medals.bronze, color: '#b45309' },
+        { name: t('Merit'), value: medals.merit, color: '#3b82f6' },
     ];
 
     return (
@@ -38,7 +39,12 @@ export function MedalChart({
             items={items}
             emptyText={t('No medal data yet')}
         >
-            <CountBarChart items={items} barSize={40} nameFontSize={12} />
+            <CountBarChart
+                items={items}
+                barSize={40}
+                nameFontSize={12}
+                valueLabel={t('Medals')}
+            />
         </ChartPanel>
     );
 }

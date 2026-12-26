@@ -104,6 +104,7 @@ export function RelatedMedalsDialog({
                                     exportRelatedMedals(
                                         rows,
                                         title,
+                                        t,
                                         ranks,
                                         locale,
                                     )

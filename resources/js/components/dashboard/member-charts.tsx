@@ -6,14 +6,15 @@ import { CountBarChart, DonutChart } from './charts';
 import type { ChartItem } from './charts';
 import type { MemberStats } from './types';
 
-const LEVEL_LABELS: Record<string, string> = {
-    ZONAL: 'ज़ोनल',
-    NATIONAL: 'राष्ट्रीय',
-    INTERNATIONAL: 'अंतरराष्ट्रीय',
-    AIPSC: 'AIPSC',
-};
-
-const LEVEL_COLORS = ['#6366f1', '#8b5cf6', '#a78bfa', '#c4b5fd'];
+/** One color for each of the six levels. */
+const LEVEL_COLORS = [
+    '#6366f1',
+    '#0ea5e9',
+    '#10b981',
+    '#f59e0b',
+    '#ec4899',
+    '#94a3b8',
+];
 const GENDER_COLORS = ['#3b82f6', '#ec4899', '#10b981'];
 
 /** Turns counts per code into chart items; the colors repeat when they run out. */
@@ -40,11 +41,7 @@ export function MemberCharts({ members }: { members: MemberStats }) {
             color: '#94a3b8',
         },
     ];
-    const levels = chartItems(
-        members.by_level,
-        LEVEL_COLORS,
-        (code) => LEVEL_LABELS[code] ?? code,
-    );
+    const levels = chartItems(members.by_level, LEVEL_COLORS, t);
     const genders = chartItems(members.by_gender, GENDER_COLORS, (code) =>
         genderLabel(code, t),
     );

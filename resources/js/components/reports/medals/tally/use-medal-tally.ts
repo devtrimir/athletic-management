@@ -29,6 +29,7 @@ export function useMedalTally(filters: MedalFiltersState, isOpen: boolean) {
         rows: data?.data ?? [],
         /** What the loaded rows count, which can still differ from `mode`. */
         loadedMode: data?.group_by ?? 'tier',
+        error,
         loading: loading || (!data && !error),
     };
 }

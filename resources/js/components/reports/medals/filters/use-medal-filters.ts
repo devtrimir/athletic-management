@@ -1,9 +1,11 @@
+import { usePage } from '@inertiajs/react';
 import { useCallback, useState } from 'react';
 import { useDebouncedSearch } from '@/hooks/use-listing-filters';
 import {
     emptyFilters,
     isFilterSet,
     medalQuery,
+    rangeLabel,
     readReportQuery,
 } from './medal-query';
 import type {
@@ -13,21 +15,17 @@ import type {
     YearRange,
 } from './types';
 
-function yearRangeLabel({ year_from: from, year_to: to }: YearRange) {
-    if (from && to) {
-        return from === to ? from : `${from} – ${to}`;
-    }
-
-    if (from) {
-        return `≥ ${from}`;
-    }
-
-    return to ? `≤ ${to}` : undefined;
-}
-
-/** Filters and athlete search of the medals report. They start from the page address. */
-export function useMedalFilters() {
-    const [initial] = useState(readReportQuery);
+/**
+ * Filters and athlete search of the medals report. They start from the page
+ * address, which holds only ids, so the server sends the two names.
+ */
+export function useMedalFilters(
+    linkedTournament: TournamentOption | null,
+    linkedEvent: EventOption | null,
+) {
+    // Not from `window`, so the server renders the page with the same filters.
+    const { url } = usePage();
+    const [initial] = useState(() => readReportQuery(url));
     const [filters, setFilters] = useState(initial.filters);
     const [memberSearch, setMemberSearch] = useState(initial.memberSearch);
     const [searchDraft, setSearchDraft] = useDebouncedSearch(
@@ -39,8 +37,8 @@ export function useMedalFilters() {
         year_to: initial.filters.year_to,
     });
     // The filters only hold ids; these keep the names to show.
-    const [tournament, setTournament] = useState<TournamentOption | null>(null);
-    const [event, setEvent] = useState<EventOption | null>(null);
+    const [tournament, setTournament] = useState(linkedTournament);
+    const [event, setEvent] = useState(linkedEvent);
 
     function update(changes: Partial<MedalFilters>): void {
         setFilters((current) => ({ ...current, ...changes }));
@@ -112,7 +110,7 @@ export function useMedalFilters() {
         yearDraft,
         setYearDraft,
         applyYears,
-        yearLabel: yearRangeLabel(filters),
+        yearLabel: rangeLabel(filters.year_from, filters.year_to),
         chooseSessions,
         chooseSports,
         tournament,

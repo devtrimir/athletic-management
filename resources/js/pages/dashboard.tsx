@@ -50,7 +50,11 @@ export default function Dashboard({
                     </Card>
                 )}
 
-                <SummaryCards stats={stats} session={selectedSession} />
+                <SummaryCards
+                    stats={stats}
+                    session={selectedSession}
+                    kind={kind}
+                />
                 <SessionInsights stats={stats} kind={kind} />
                 <QuickLinks permissions={permissions} />
             </div>

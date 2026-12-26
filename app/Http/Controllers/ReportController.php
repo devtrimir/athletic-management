@@ -50,6 +50,38 @@ class ReportController extends Controller
         'achievement-history' => ['name_hi' => 'उपलब्धि इतिहास',       'name_en' => 'Achievement History'],
     ];
 
+    /** Headings of the report columns. Medals are missing, because their code is translated itself. */
+    private const COLUMN_HEADINGS = [
+        'serial_number' => 'S. No.',
+        'member' => 'Member',
+        'members' => 'Members',
+        'pno' => 'PNO',
+        'full_name' => 'Name',
+        'rank' => 'Rank',
+        'current_status' => 'Status',
+        'player_level' => 'Player Level',
+        'effective_on' => 'Effective on',
+        'joining_date' => 'Joining Date',
+        'reason' => 'Reason',
+        'team' => 'Team',
+        'unit' => 'Unit',
+        'tier' => 'Tier',
+        'tournament' => 'Tournament',
+        'event' => 'Event',
+        'session' => 'Session',
+        'medal_type' => 'Medal',
+        'position' => 'Position',
+        'participation_count' => 'Participations',
+        'achievement_count' => 'Achievements',
+        'award_count' => 'Awards',
+        'total_points' => 'Points',
+        'total' => 'Total',
+        'display_only' => 'Display only',
+    ];
+
+    /** Columns that hold a code, such as RESIGNED or NATIONAL. */
+    private const CODE_COLUMNS = ['current_status', 'player_level', 'medal_type'];
+
     public function __construct(
         private readonly MedalTallyReport $medalTally,
         private readonly MedalsByMemberReport $medalsByMember,
@@ -85,12 +117,11 @@ class ReportController extends Controller
 
         $orgId = (int) $request->user()->organization_id;
         $filters = $this->buildFilters($request, $key);
-        $data = $this->runService($key, $orgId, $filters);
 
         if ($key === 'achievement-history') {
             return Inertia::render('reports/achievement-history', [
                 'report' => $this->reportMeta($key),
-                'data' => $data,
+                'data' => $this->achievementHistory->paginate($orgId, $filters, $this->perPage($request)),
                 'filters' => $filters,
                 ...$this->filterOptions($orgId),
                 'tournaments' => Tournament::select(['id', 'name', 'date_from'])
@@ -111,9 +142,12 @@ class ReportController extends Controller
             ]);
         }
 
+        $data = $this->withReadableCodes($this->runService($key, $orgId, $filters));
+
         return Inertia::render('reports/show', [
             'report' => $this->reportMeta($key),
             'data' => $data,
+            'headings' => $this->columnHeadings($data),
             'filters' => $filters,
             ...$this->filterOptions($orgId),
         ]);
@@ -128,7 +162,7 @@ class ReportController extends Controller
 
         $orgId = (int) $request->user()->organization_id;
         $filters = $this->buildFilters($request, $key);
-        $data = $this->runService($key, $orgId, $filters);
+        $data = $this->withReadableCodes($this->runService($key, $orgId, $filters));
         $locale = $request->user()?->locale ?? app()->getLocale();
         $title = $this->reportTitle($key, $locale);
         $filename = Str::slug(self::REPORTS[$key]['name_en']).'-'.now()->format('Y-m-d').'.xlsx';
@@ -146,9 +180,7 @@ class ReportController extends Controller
             $mergeRanges = ['A1:H1'];
         }
 
-        $headings = $key === 'resignation-dismissal-log'
-            ? $this->resignationDismissalExportHeadings($locale)
-            : ($data->isNotEmpty() ? array_keys((array) $data->first()) : []);
+        $headings = array_values($this->columnHeadings($data));
 
         // ponytail: built in the request, about 170 MB for 20,000 rows; queue it like the medals report if reports outgrow that.
         return Excel::download(new ReportExport($data, $headings, $title, $headerRows, $mergeRanges), $filename);
@@ -288,7 +320,7 @@ class ReportController extends Controller
 
         if (in_array($key, ['resignation-dismissal-log', 'new-joiners'], true)) {
             $extra = $request->validate([
-                'from_date' => ['nullable', 'date', 'before_or_equal:today'],
+                'from_date' => ['nullable', 'date'],
                 'to_date' => ['nullable', 'date'],
             ]);
             $filters['from_date'] = $extra['from_date'] ?? null;
@@ -368,15 +400,37 @@ class ReportController extends Controller
     }
 
     /**
-     * @return array<int, string>
+     * Heading of every column, in the language of the user.
+     *
+     * @param  Collection<int, array<string, mixed>>  $data
+     * @return array<string, string>
      */
-    private function resignationDismissalExportHeadings(string $locale): array
+    private function columnHeadings(Collection $data): array
     {
-        if ($locale === 'hi') {
-            return ['क्र.', 'पीएनओ', 'नाम', 'रैंक', 'स्थिति', 'प्रभावी दिनांक', 'कारण', 'इकाई'];
+        $headings = [];
+
+        foreach (array_keys($data->first() ?? []) as $column) {
+            $headings[$column] = __(self::COLUMN_HEADINGS[$column] ?? $column);
         }
 
-        return ['S. No.', 'PNO', 'Name', 'Rank', 'Status', 'Effective On', 'Reason', 'Unit'];
+        return $headings;
+    }
+
+    /**
+     * @param  Collection<int, array<string, mixed>>  $data
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function withReadableCodes(Collection $data): Collection
+    {
+        return $data->map(function (array $row): array {
+            foreach (self::CODE_COLUMNS as $column) {
+                if (isset($row[$column])) {
+                    $row[$column] = __($row[$column]);
+                }
+            }
+
+            return $row;
+        });
     }
 
     /**

@@ -10,7 +10,11 @@ import { useMedalDetails } from '@/components/reports/medals/details/use-medal-d
 import { ActiveFilters } from '@/components/reports/medals/filters/active-filters';
 import { AdvancedFilters } from '@/components/reports/medals/filters/advanced-filters';
 import { reportUrl } from '@/components/reports/medals/filters/medal-query';
-import type { MedalFilterLists } from '@/components/reports/medals/filters/types';
+import type {
+    EventOption,
+    MedalFilterLists,
+    TournamentOption,
+} from '@/components/reports/medals/filters/types';
 import { useMedalFilterOptions } from '@/components/reports/medals/filters/use-medal-filter-options';
 import { useMedalFilterPills } from '@/components/reports/medals/filters/use-medal-filter-pills';
 import { useMedalFilters } from '@/components/reports/medals/filters/use-medal-filters';
@@ -28,8 +32,15 @@ type ReportTab = 'tally' | 'detail';
 
 export default function ReportsMedals({
     initialTab = 'tally',
+    linkedTournament,
+    linkedEvent,
     ...lists
-}: MedalFilterLists & { initialTab?: ReportTab }) {
+}: MedalFilterLists & {
+    initialTab?: ReportTab;
+    /** The tournament and event in the page address. */
+    linkedTournament: TournamentOption | null;
+    linkedEvent: EventOption | null;
+}) {
     const { t } = useTranslation();
     const [tab, setTab] = useState<ReportTab>(initialTab);
     const isTally = tab === 'tally';
@@ -39,7 +50,7 @@ export default function ReportsMedals({
         breadcrumbs: [{ title: t('Reports') }, { title: pageTitle }],
     });
 
-    const filters = useMedalFilters();
+    const filters = useMedalFilters(linkedTournament, linkedEvent);
     const filterOptions = useMedalFilterOptions(lists);
     const filterPills = useMedalFilterPills(filters, filterOptions);
     const [advancedOpen, setAdvancedOpen] = useState(false);
@@ -204,6 +215,7 @@ export default function ReportsMedals({
                 {isTally ? (
                     <ReportBody
                         loading={tally.loading}
+                        error={tally.error}
                         isEmpty={tally.rows.length === 0}
                     >
                         <TallyTable rows={tally.rows} onOpenTier={openTier} />
@@ -211,6 +223,7 @@ export default function ReportsMedals({
                 ) : (
                     <ReportBody
                         loading={detailList.loading}
+                        error={detailList.error}
                         isEmpty={!details || details.data.length === 0}
                     >
                         <DetailsTable

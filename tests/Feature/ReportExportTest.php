@@ -153,6 +153,8 @@ test('resignation dismissal export honours applied filters', function (): void {
             && $rows[0][0] === 1
             && $rows[0][1] === 'PNO-1001'
             && $rows[0][2] === 'Amit Kumar'
+            && $headings[1][4] === 'Status'
+            && $rows[0][4] === 'Resigned'
             && $export->mergeRanges() === ['A1:H1'];
     });
 });

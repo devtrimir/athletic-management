@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Services\Reports;
 
 use App\Support\Reports\MedalsFilters;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -13,15 +15,10 @@ class AchievementHistoryReport
     /**
      * Return all achievements for the organisation, optionally filtered.
      *
-     * Join path: achievements → participations → members + events → tournaments
-     * LEFT JOIN tournament_tiers (tournaments.tier_id may be null)
-     * LEFT JOIN sports (events.sport_id)
-     * LEFT JOIN sport_sessions (tournaments.session_id)
-     *
      * @param  array<string, mixed>  $filters  Keys of MedalsFilters, as lists or as the older single keys.
      * @return Collection<int, array{
      *     member: array{id: int, member_code: string, pno: string|null, full_name: string, rank: string|null, photo_path: string|null},
-     *     tournament: array{id: int, name: string, date_from: string|null, tier_label_hi: string|null, sport_name: string|null},
+     *     tournament: array{id: int, name: string, date_from: string|null, tier_label: string|null, sport_name: string|null},
      *     event: array{id: int, name: string, discipline: string|null},
      *     session: array{name: string},
      *     medal_type: string,
@@ -29,6 +26,30 @@ class AchievementHistoryReport
      * }>
      */
     public function run(int $orgId, array $filters): Collection
+    {
+        return $this->query($orgId, $filters)->get()->map($this->mapRow(...));
+    }
+
+    /**
+     * One page of the same rows, because a list of all achievements only gets longer.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return LengthAwarePaginator<int, array<string, mixed>>
+     */
+    public function paginate(int $orgId, array $filters, int $perPage): LengthAwarePaginator
+    {
+        return $this->query($orgId, $filters)->paginate($perPage)->through($this->mapRow(...));
+    }
+
+    /**
+     * Join path: achievements → participations → members + events → tournaments
+     * LEFT JOIN tournament_tiers (tournaments.tier_id may be null)
+     * LEFT JOIN sports (events.sport_id)
+     * LEFT JOIN sport_sessions (tournaments.session_id)
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    private function query(int $orgId, array $filters): Builder
     {
         $filters = MedalsFilters::withLegacyKeys($filters);
         $sessionIds = $filters['session_ids'] ?? [];
@@ -39,8 +60,9 @@ class AchievementHistoryReport
         $pno = $filters['pno'] ?? null;
         $tournamentIds = $filters['tournament_ids'] ?? [];
         $eventName = $filters['event_name'] ?? null;
+        $tierLabel = app()->getLocale() === 'en' ? 'label_en' : 'label_hi';
 
-        $rows = DB::table('achievements as a')
+        return DB::table('achievements as a')
             ->join('participations as p', 'p.id', '=', 'a.participation_id')
             ->join('members as m', 'm.id', '=', 'p.member_id')
             ->join('events as e', 'e.id', '=', 'p.event_id')
@@ -58,7 +80,7 @@ class AchievementHistoryReport
                 't.id as tournament_id',
                 't.name as tournament_name',
                 't.date_from',
-                'tt.label_hi as tier_label_hi',
+                "tt.{$tierLabel} as tier_label",
                 's.name as sport_name',
                 'e.id as event_id',
                 'e.name as event_name',
@@ -80,9 +102,14 @@ class AchievementHistoryReport
             ->when($eventName, fn ($q) => $q->where('e.name', 'like', "%{$eventName}%"))
             ->orderByDesc('t.date_from')
             ->orderBy('m.full_name')
-            ->get();
+            // Without a fixed order for equal rows, a row could appear on two pages.
+            ->orderBy('a.id');
+    }
 
-        return $rows->map(fn (object $row): array => [
+    /** @return array<string, mixed> */
+    private function mapRow(object $row): array
+    {
+        return [
             'member' => [
                 'id' => $row->member_id,
                 'member_code' => $row->member_code,
@@ -95,7 +122,7 @@ class AchievementHistoryReport
                 'id' => $row->tournament_id,
                 'name' => $row->tournament_name,
                 'date_from' => $row->date_from !== null ? substr((string) $row->date_from, 0, 10) : null,
-                'tier_label_hi' => $row->tier_label_hi,
+                'tier_label' => $row->tier_label,
                 'sport_name' => $row->sport_name,
             ],
             'event' => [
@@ -106,6 +133,6 @@ class AchievementHistoryReport
             'session' => ['name' => $row->session_name ?? ''],
             'medal_type' => $row->medal_type,
             'position' => $row->position,
-        ]);
+        ];
     }
 }

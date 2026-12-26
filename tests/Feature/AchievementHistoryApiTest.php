@@ -111,3 +111,30 @@ test('returns empty data when no achievements exist', function (): void {
 
     expect($response->json('data'))->toBeArray()->toBeEmpty();
 });
+
+test('achievements come in pages', function (): void {
+    $user = ahApiUser('reports.view');
+    ahApiSeed($user);
+    $seeded = Participation::sole();
+    $participations = Participation::factory()->count(10)->create([
+        'member_id' => fn () => Member::factory()->create(['organization_id' => $user->organization_id])->id,
+        'event_id' => $seeded->event_id,
+        'session_id' => $seeded->session_id,
+    ]);
+    $participations->each(fn (Participation $participation) => Achievement::factory()->create(['participation_id' => $participation->id]));
+
+    $first = $this->actingAs($user)
+        ->getJson(route('v1.reports.achievement-history', ['per_page' => 10]))
+        ->assertJsonCount(10, 'data')
+        ->assertJsonPath('total', 11);
+    $second = $this->actingAs($user)
+        ->getJson(route('v1.reports.achievement-history', ['per_page' => 10, 'page' => 2]))
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('from', 11);
+
+    expect($first->json('data.*.member.id'))->not->toContain($second->json('data.0.member.id'));
+
+    $this->actingAs($user)
+        ->get(route('reports.show', 'achievement-history'))
+        ->assertInertia(fn ($page) => $page->has('data.data', 11)->where('data.total', 11));
+});

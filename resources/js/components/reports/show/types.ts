@@ -1,4 +1,4 @@
-import type { NamedOption } from '../filter-options';
+import type { NamedOption, TierOption } from '../filter-options';
 
 export type ReportMeta = {
     key: string;
@@ -13,7 +13,7 @@ export type ReportRow = Record<string, unknown>;
 export type ReportFilterLists = {
     sessions: NamedOption[];
     sports: NamedOption[];
-    tiers: { id: number; label: string }[];
+    tiers: TierOption[];
     units: NamedOption[];
 };
 

@@ -5,11 +5,11 @@ import type { TallyMode } from '../tally/types';
 import type { ReportSection } from './types';
 import type { ExportFormat, ReportExportState } from './use-report-export';
 
-const STATUS_CLASSES = {
-    pending: 'export-status',
-    processing: 'export-status',
-    completed: 'export-status-ready',
-    failed: 'export-status-failed',
+const STATUSES = {
+    pending: { label: 'Waiting', className: 'export-status' },
+    processing: { label: 'Processing', className: 'export-status' },
+    completed: { label: 'Completed', className: 'export-status-ready' },
+    failed: { label: 'Failed', className: 'export-status-failed' },
 };
 
 /** Offered instead of printing when the report is too long for the browser. */
@@ -28,6 +28,7 @@ export function ExportPanel({
 }) {
     const { t } = useTranslation();
     const [format, setFormat] = useState<ExportFormat>('pdf');
+    const status = reportExport && STATUSES[reportExport.status];
     const errorMessage = error ? t(error) : reportExport?.error_message;
 
     return (
@@ -61,9 +62,9 @@ export function ExportPanel({
             >
                 {isStarting ? t('Queuing...') : t('Generate Report')}
             </button>
-            {reportExport && (
-                <span className={STATUS_CLASSES[reportExport.status]}>
-                    {t('Status')}: {t(reportExport.status)}
+            {status && (
+                <span className={status.className}>
+                    {t('Status')}: {t(status.label)}
                 </span>
             )}
             {reportExport?.download_url && (

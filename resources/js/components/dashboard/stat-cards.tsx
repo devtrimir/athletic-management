@@ -10,6 +10,7 @@ const TONE_CLASSES = {
     bronze: 'text-orange-700 dark:text-orange-300',
     gold: 'text-amber-600 dark:text-amber-300',
     inactive: 'text-muted-foreground',
+    merit: 'text-blue-600 dark:text-blue-300',
     silver: 'text-slate-500 dark:text-slate-300',
     total: 'text-foreground',
 };
@@ -23,7 +24,6 @@ export type Metric = {
 
 type CardProps = {
     title: string;
-    sub?: string;
     icon: LucideIcon;
     /** Hex color of the icon; its background is a lighter shade of it. */
     color: string;
@@ -36,24 +36,21 @@ export function MetricsCard({
     icon,
     color,
     metrics,
-}: CardProps & { metrics: Metric[] }) {
+}: CardProps & { sub?: string; metrics: Metric[] }) {
     return (
         <StatCardFrame>
             <div className="mb-4 flex items-start justify-between gap-3">
                 <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">{title}</p>
-                    <SubText>{sub}</SubText>
+                    {sub && (
+                        <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                            {sub}
+                        </p>
+                    )}
                 </div>
                 <CardIcon icon={icon} color={color} className="h-10 w-10" />
             </div>
-            <div
-                className={cn(
-                    'grid gap-2',
-                    metrics.length === 4
-                        ? 'grid-cols-2 sm:grid-cols-4'
-                        : 'grid-cols-3',
-                )}
-            >
+            <div className="grid grid-cols-3 gap-2">
                 {metrics.map((metric) => (
                     <MetricValue key={metric.label} metric={metric} />
                 ))}
@@ -65,7 +62,6 @@ export function MetricsCard({
 /** Card with one large number that opens a list. */
 export function CountCard({
     title,
-    sub,
     icon,
     color,
     count,
@@ -82,7 +78,6 @@ export function CountCard({
                         <p className="mt-1 text-3xl font-bold tracking-tight">
                             {formatCount(count)}
                         </p>
-                        <SubText>{sub}</SubText>
                     </div>
                     <CardIcon icon={icon} color={color} className="h-11 w-11" />
                 </div>
@@ -96,18 +91,6 @@ function StatCardFrame({ children }: { children: ReactNode }) {
         <Card className="relative overflow-hidden py-4 transition-shadow hover:shadow-md">
             <CardContent className="px-5">{children}</CardContent>
         </Card>
-    );
-}
-
-function SubText({ children }: { children?: string }) {
-    if (!children) {
-        return null;
-    }
-
-    return (
-        <p className="mt-0.5 truncate text-xs text-muted-foreground">
-            {children}
-        </p>
     );
 }
 

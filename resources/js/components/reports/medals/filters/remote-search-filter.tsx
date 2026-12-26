@@ -1,7 +1,6 @@
 import { useHttp } from '@inertiajs/react';
 import { Check, ChevronsUpDown, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { MouseEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     Command,
@@ -81,6 +80,7 @@ export function RemoteSearchFilter<Option extends SearchOption>({
         timer.current = setTimeout(() => load(searchUrl(text.trim())), 250);
     }
 
+    const hasSelection = selectedIds.length > 0;
     const isSelected = (option: Option) =>
         selectedIds.includes(String(option.id));
 
@@ -89,47 +89,44 @@ export function RemoteSearchFilter<Option extends SearchOption>({
         setOpen(false);
     }
 
-    /** The clear button is inside the button that opens the list. */
-    function clear(event: MouseEvent): void {
-        event.preventDefault();
-        event.stopPropagation();
-        onSelect(null);
-    }
-
     return (
         <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger asChild>
-                <Button
-                    type="button"
-                    variant="outline"
-                    role="combobox"
-                    disabled={disabled}
-                    className={cn(
-                        'h-8 justify-between px-3 text-xs font-normal',
-                        !selected && 'text-muted-foreground',
-                        className,
-                    )}
-                >
-                    <span className="flex min-w-0 items-center gap-1.5">
-                        <span className="truncate">
+            <div className={cn('relative', className)}>
+                <PopoverTrigger asChild>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        role="combobox"
+                        disabled={disabled}
+                        className={cn(
+                            'h-8 w-full justify-between px-3 text-xs font-normal',
+                            !hasSelection && 'text-muted-foreground',
+                        )}
+                    >
+                        {/* Room for the arrow and the clear button. */}
+                        <span
+                            className={cn(
+                                'truncate',
+                                hasSelection ? 'mr-10' : 'mr-5',
+                            )}
+                        >
                             {selected?.name ?? placeholder}
                         </span>
-                    </span>
-                    <span className="ml-2 flex shrink-0 items-center gap-1">
-                        {selected && (
-                            <button
-                                type="button"
-                                className="rounded-sm p-0.5 opacity-60 hover:bg-muted hover:opacity-100"
-                                onClick={clear}
-                                aria-label={clearLabel}
-                            >
-                                <X className="size-3" />
-                            </button>
-                        )}
-                        <ChevronsUpDown className="size-3.5 opacity-50" />
-                    </span>
-                </Button>
-            </PopoverTrigger>
+                        <ChevronsUpDown className="absolute right-3 size-3.5 opacity-50" />
+                    </Button>
+                </PopoverTrigger>
+                {/* Beside the other button, because buttons cannot be nested. */}
+                {hasSelection && (
+                    <button
+                        type="button"
+                        className="absolute top-1/2 right-8 -translate-y-1/2 rounded-sm p-0.5 opacity-60 hover:bg-muted hover:opacity-100"
+                        onClick={() => onSelect(null)}
+                        aria-label={clearLabel}
+                    >
+                        <X className="size-3" />
+                    </button>
+                )}
+            </div>
             <PopoverContent className="w-[360px] p-0" align="start">
                 <Command shouldFilter={false}>
                     <CommandInput

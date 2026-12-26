@@ -7,6 +7,8 @@ import type { RankOption } from '@/lib/ranks';
 import { resolveRankLabel } from '@/lib/ranks';
 import type { MedalRow } from '../types';
 
+type Translate = (key: string) => string;
+
 const HEADINGS = [
     'Medal',
     'Name',
@@ -43,11 +45,12 @@ const PRINT_STYLES = `
 /** The values of one medal, in the order of HEADINGS. */
 function medalValues(
     row: MedalRow,
+    t: Translate,
     ranks: RankOption[],
     locale: string,
 ): string[] {
     return [
-        row.medal_type,
+        t(row.medal_type),
         row.member.full_name,
         row.member.pno ?? '',
         resolveRankLabel(row.member.rank, ranks, locale),
@@ -65,22 +68,24 @@ function medalValues(
 export function exportRelatedMedals(
     rows: MedalRow[],
     title: string,
+    t: Translate,
     ranks: RankOption[],
     locale: string,
 ): void {
     downloadCsv(
         title,
         HEADINGS,
-        rows.map((row) => medalValues(row, ranks, locale)),
+        rows.map((row) => medalValues(row, t, ranks, locale)),
     );
 }
 
 function printedRow(
     row: MedalRow,
+    t: Translate,
     ranks: RankOption[],
     locale: string,
 ): string {
-    const [medal, ...values] = medalValues(row, ranks, locale);
+    const [medal, ...values] = medalValues(row, t, ranks, locale);
     const color = PRINT_MEDAL_COLORS[row.medal_type];
     const cells = values
         .map((value) => `<td>${escapeHtml(value)}</td>`)
@@ -92,7 +97,7 @@ function printedRow(
 export function printRelatedMedals(
     rows: MedalRow[],
     title: string,
-    t: (key: string) => string,
+    t: Translate,
     ranks: RankOption[],
     locale: string,
 ): void {
@@ -101,7 +106,7 @@ export function printRelatedMedals(
         formatDate(new Date()),
     );
     const headings = HEADINGS.map((heading) => `<th>${t(heading)}</th>`);
-    const tableRows = rows.map((row) => printedRow(row, ranks, locale));
+    const tableRows = rows.map((row) => printedRow(row, t, ranks, locale));
 
     printInNewWindow(`<!DOCTYPE html><html><head>
         <meta charset="utf-8"/>

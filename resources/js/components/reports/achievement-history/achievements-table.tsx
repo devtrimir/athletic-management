@@ -33,10 +33,12 @@ const COLUMNS = [
 
 export function AchievementsTable({
     rows,
+    firstSerial,
     ranks,
     onOpen,
 }: {
     rows: AchievementRow[];
+    firstSerial: number;
     ranks: RankOption[];
     onOpen: (row: AchievementRow) => void;
 }) {
@@ -76,7 +78,7 @@ export function AchievementsTable({
                     <AchievementTableRow
                         key={`${row.member.id}-${row.tournament.id}-${row.event.id}-${index}`}
                         row={row}
-                        number={index + 1}
+                        number={firstSerial + index}
                         ranks={ranks}
                         onOpen={() => onOpen(row)}
                     />
@@ -122,7 +124,7 @@ function AchievementTableRow({
             </ListingCell>
             <ListingCell>{tournament.name}</ListingCell>
             <ListingCell className="text-muted-foreground">
-                {[tournament.tier_label_hi, tournament.sport_name]
+                {[tournament.tier_label, tournament.sport_name]
                     .filter(Boolean)
                     .join(' / ')}
             </ListingCell>

@@ -56,7 +56,7 @@ class MedalsExportController extends Controller
 
             foreach ($rows as $row) {
                 fputcsv($out, [
-                    $row['medal_type'],
+                    __($row['medal_type']),
                     $row['position'],
                     $row['member']['member_code'],
                     $row['member']['pno'],

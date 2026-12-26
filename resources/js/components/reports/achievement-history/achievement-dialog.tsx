@@ -69,7 +69,7 @@ function AchievementDetails({
                 <p>{tournament.name}</p>
                 <DetailLine
                     values={[
-                        tournament.tier_label_hi,
+                        tournament.tier_label,
                         tournament.sport_name,
                         tournament.date_from,
                     ]}

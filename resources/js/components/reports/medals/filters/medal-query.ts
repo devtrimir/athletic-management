@@ -45,16 +45,26 @@ export function isFilterSet(value: string | string[]): boolean {
     return value.length > 0 && value !== ALL;
 }
 
+/** A range as text; undefined without a start and an end. */
+export function rangeLabel(from: string, to: string): string | undefined {
+    if (from && to) {
+        return from === to ? from : `${from} – ${to}`;
+    }
+
+    if (from) {
+        return `≥ ${from}`;
+    }
+
+    return to ? `≤ ${to}` : undefined;
+}
+
 /** Filters and athlete search from the page address, so a report can be linked to. */
-export function readReportQuery(): {
+export function readReportQuery(pageUrl: string): {
     filters: MedalFilters;
     memberSearch: string;
 } {
-    if (typeof window === 'undefined') {
-        return { filters: emptyFilters(), memberSearch: '' };
-    }
-
-    const params = new URLSearchParams(window.location.search);
+    // The page address has no host, but URL needs one.
+    const { searchParams: params } = new URL(pageUrl, 'http://localhost');
     const filters: Record<string, string | string[]> = emptyFilters();
 
     for (const [key, emptyValue] of Object.entries(filters)) {
@@ -72,11 +82,13 @@ export function readReportQuery(): {
     };
 }
 
-/** Lists are written as `key[]`, but `key` is accepted too. */
+/** Lists are written as `key[]`, `key[0]` by the server, or plain `key` in old addresses. */
 function readList(params: URLSearchParams, key: string): string[] {
-    return [...params.getAll(`${key}[]`), ...params.getAll(key)].filter(
-        Boolean,
-    );
+    return [...params]
+        .filter(
+            ([name, value]) => name.replace(/\[\d*\]$/, '') === key && value,
+        )
+        .map(([, value]) => value);
 }
 
 /** The filters that are set, followed by `extra`, as sent to the server. */

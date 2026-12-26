@@ -1930,5 +1930,12 @@
     "athlete": "खिलाड़ी",
     "coach": "प्रशिक्षक",
     "Select the tournament event achievements justifying this promotion.": "इस पदोन्नति का आधार बनने वाली प्रतियोगिता उपलब्धियां चुनें।",
-    "Select the tournament event achievements justifying this cash reward.": "इस नकद पुरस्कार का आधार बनने वाली प्रतियोगिता उपलब्धियां चुनें।"
+    "Select the tournament event achievements justifying this cash reward.": "इस नकद पुरस्कार का आधार बनने वाली प्रतियोगिता उपलब्धियां चुनें।",
+    "With remarks": "टिप्पणी सहित",
+    "Without remarks": "टिप्पणी रहित",
+    "Event gender class": "स्पर्धा लिंग वर्ग",
+    "Waiting": "प्रतीक्षा में",
+    "Processing": "तैयार हो रही है",
+    "Completed": "पूरा",
+    "Display only": "केवल प्रदर्शन हेतु"
 }

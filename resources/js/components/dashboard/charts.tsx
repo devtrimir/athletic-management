@@ -19,8 +19,13 @@ const RING_WIDTH = 28;
 const TOOLTIP_STYLE = {
     borderRadius: '8px',
     fontSize: '12px',
-    border: '1px solid hsl(var(--border))',
+    border: '1px solid var(--border)',
+    backgroundColor: 'var(--popover)',
+    color: 'var(--popover-foreground)',
 };
+
+/** Without it, each line has the color of its bar or slice, which can be unreadable. */
+const TOOLTIP_ITEM_STYLE = { color: 'inherit' };
 
 /** Ring with a legend below it. */
 export function DonutChart({
@@ -50,11 +55,9 @@ export function DonutChart({
                         ))}
                     </Pie>
                     <Tooltip
-                        formatter={(value) => [
-                            formatCount(value as number),
-                            '',
-                        ]}
+                        formatter={(value) => formatCount(value as number)}
                         contentStyle={TOOLTIP_STYLE}
+                        itemStyle={TOOLTIP_ITEM_STYLE}
                     />
                 </PieChart>
             </ResponsiveContainer>
@@ -84,12 +87,12 @@ export function CountBarChart({
     items,
     barSize,
     nameFontSize,
-    valueLabel = '',
+    valueLabel,
 }: {
     items: ChartItem[];
     barSize: number;
     nameFontSize: number;
-    valueLabel?: string;
+    valueLabel: string;
 }) {
     return (
         <ResponsiveContainer width="100%" height={220}>
@@ -107,12 +110,13 @@ export function CountBarChart({
                     tickLine={false}
                 />
                 <Tooltip
-                    cursor={{ fill: 'hsl(var(--accent))' }}
+                    cursor={{ fill: 'var(--accent)' }}
                     formatter={(value) => [
                         formatCount(value as number),
                         valueLabel,
                     ]}
                     contentStyle={TOOLTIP_STYLE}
+                    itemStyle={TOOLTIP_ITEM_STYLE}
                 />
                 <Bar dataKey="value" radius={[4, 4, 0, 0]}>
                     {items.map((item) => (

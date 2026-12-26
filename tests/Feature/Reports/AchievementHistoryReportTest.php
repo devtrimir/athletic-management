@@ -152,10 +152,16 @@ test('tier_id filter scopes to that tier', function (): void {
     ahSetup($org, 'NATIONAL');
     ahSetup($org, 'STATE');
 
+    app()->setLocale('hi');
     $result = app(AchievementHistoryReport::class)->run($org->id, ['tier_id' => $national->id]);
 
     expect($result)->toHaveCount(1);
-    expect($result[0]['tournament']['tier_label_hi'])->toBe('राष्ट्रीय');
+    expect($result[0]['tournament']['tier_label'])->toBe('राष्ट्रीय');
+
+    app()->setLocale('en');
+    $result = app(AchievementHistoryReport::class)->run($org->id, ['tier_id' => $national->id]);
+
+    expect($result[0]['tournament']['tier_label'])->toBe('National');
 });
 
 test('unit_id filter scopes to members in that unit', function (): void {

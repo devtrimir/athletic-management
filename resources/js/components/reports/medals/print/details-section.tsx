@@ -52,7 +52,7 @@ function MedalDetailRow({
                 <span
                     className={`medal-chip medal-chip-${medal.toLowerCase()}`}
                 >
-                    {medal}
+                    {t(medal)}
                 </span>
             </SharedCell>
             <td>{member.full_name}</td>

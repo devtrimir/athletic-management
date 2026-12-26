@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Models\Member;
+use App\Models\MemberStatusHistory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -125,3 +127,19 @@ test('the medal details can be loaded in one page for a whole tournament', funct
         ->assertOk()
         ->assertJsonPath('per_page', 1000);
 });
+
+test('columns and codes of a report are named in the language of the user', function (string $locale, array $expected): void {
+    $user = rcUser('reports.view');
+    $user->update(['locale' => $locale]);
+    $member = Member::factory()->create(['organization_id' => $user->organization_id, 'current_status' => 'RESIGNED']);
+    MemberStatusHistory::factory()->create(['member_id' => $member->id, 'status' => 'RESIGNED', 'effective_on' => '2024-01-10']);
+
+    $this->actingAs($user)
+        ->get(route('reports.show', 'resignation-dismissal-log'))
+        ->assertInertia(fn ($page) => $page
+            ->where('headings.full_name', $expected['name'])
+            ->where('data.0.current_status', $expected['resigned']));
+})->with([
+    ['en', ['name' => 'Name', 'resigned' => 'Resigned']],
+    ['hi', ['name' => 'नाम', 'resigned' => 'त्याग-पत्र']],
+]);

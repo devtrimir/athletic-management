@@ -1,9 +1,24 @@
 import { router } from '@inertiajs/react';
 import * as ReportController from '@/actions/App/Http/Controllers/ReportController';
-import { RESIGNATION_LOG } from './types';
+import { MEDALS_BY_MEMBER, RESIGNATION_LOG } from './types';
 
-const LIST_FILTERS = ['session_id', 'sport_id', 'tier_id', 'unit_id'];
-const TEXT_FILTERS = ['member_name', 'pno'];
+/** The filters each report applies. Any other filter would do nothing. */
+const REPORT_FILTERS: Record<string, string[]> = {
+    'medal-tally': ['session_id', 'sport_id', 'tier_id', 'unit_id'],
+    [MEDALS_BY_MEMBER]: ['session_id', 'sport_id', 'tier_id', 'unit_id'],
+    'team-roster': ['session_id', 'sport_id', 'unit_id'],
+    'unit-headcount': ['unit_id'],
+    'player-level-summary': ['unit_id'],
+    'new-joiners': ['session_id', 'unit_id', 'from_date', 'to_date'],
+    [RESIGNATION_LOG]: [
+        'unit_id',
+        'status',
+        'member_name',
+        'pno',
+        'from_date',
+        'to_date',
+    ],
+};
 
 /** Keeps the given filters and drops the empty ones. */
 function filledFilters(keys: string[], values: Record<string, unknown>) {
@@ -25,10 +40,7 @@ export function useReportFilters(
     reportKey: string,
     filters: Record<string, unknown>,
 ) {
-    const hasTextFilters = reportKey === RESIGNATION_LOG;
-    const keys = hasTextFilters
-        ? [...LIST_FILTERS, ...TEXT_FILTERS]
-        : LIST_FILTERS;
+    const keys = REPORT_FILTERS[reportKey] ?? [];
     const values = filledFilters(keys, filters);
 
     function visit(params: Record<string, string>): void {
@@ -41,10 +53,10 @@ export function useReportFilters(
 
     return {
         values,
-        hasTextFilters,
+        hasFilter: (key: string) => keys.includes(key),
         hasFilters: Object.keys(values).length > 0,
-        setFilter: (key: string, value: string | undefined) =>
-            visit(filledFilters(keys, { ...values, [key]: value })),
+        apply: (changes: Record<string, string | undefined>) =>
+            visit(filledFilters(keys, { ...values, ...changes })),
         clearAll: () => visit({}),
         exportUrl: ReportController.exportMethod.url(reportKey, {
             query: { format: 'xlsx', ...values },

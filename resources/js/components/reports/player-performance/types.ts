@@ -29,6 +29,8 @@ export type RankingSection = {
     dimension_id: number | null;
     summary: LedgerTotals;
     rows: RankingRow[];
+    /** Number of the first row; the group can start on an earlier page. */
+    first_number: number;
     subgroups?: RankingSection[];
 };
 
