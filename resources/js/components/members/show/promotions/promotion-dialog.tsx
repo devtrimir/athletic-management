@@ -100,6 +100,7 @@ export function PromotionDialog({
                     isReward={isReward}
                     isEditing={Boolean(promotion)}
                     selectedCount={promotionForm.selected.length}
+                    errors={promotionForm.otherErrors}
                     isSubmitting={promotionForm.isSubmitting}
                     formId={FORM_ID}
                     onCancel={promotionForm.close}

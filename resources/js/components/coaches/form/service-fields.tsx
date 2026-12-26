@@ -32,7 +32,11 @@ export function ServiceFields({
 
     return (
         <>
-            <FormField label={t('Rank')} htmlFor="rank_master_id">
+            <FormField
+                label={t('Rank')}
+                htmlFor="rank_master_id"
+                error={errors.rank_master_id}
+            >
                 <Combobox
                     id="rank_master_id"
                     value={data.rank_master_id}
@@ -42,7 +46,11 @@ export function ServiceFields({
                     searchPlaceholder={t('Search ranks…')}
                 />
             </FormField>
-            <FormField label={t('Tier / level')} htmlFor="tier_master_id">
+            <FormField
+                label={t('Tier / level')}
+                htmlFor="tier_master_id"
+                error={errors.tier_master_id}
+            >
                 <Combobox
                     id="tier_master_id"
                     value={data.tier_master_id}
@@ -76,7 +84,11 @@ export function ServiceFields({
                     }))
                 }
             />
-            <FormField label={t('NIS info')} htmlFor="nis_master_id">
+            <FormField
+                label={t('NIS info')}
+                htmlFor="nis_master_id"
+                error={errors.nis_master_id}
+            >
                 <Combobox
                     id="nis_master_id"
                     value={data.nis_master_id}

@@ -10,18 +10,6 @@ import type { CoachFormData, CoachFormOptions } from './types';
 
 export type CoachFormState = InertiaFormProps<CoachFormData>;
 
-const FIELDS_WITH_ERROR_MARK: (keyof CoachFormData)[] = [
-    'full_name',
-    'pno',
-    'mobile',
-    'email',
-    'coach_status',
-    'gender',
-    'date_of_birth',
-    'address',
-    'bio',
-];
-
 function SectionHeading() {
     const { t } = useTranslation();
 
@@ -57,7 +45,6 @@ export function CoachForm({
     onSave: () => void;
 }) {
     const { t } = useTranslation();
-    const hasError = FIELDS_WITH_ERROR_MARK.some((field) => form.errors[field]);
 
     function submit(event: FormEvent): void {
         event.preventDefault();
@@ -69,7 +56,7 @@ export function CoachForm({
             <div className="overflow-hidden rounded-xl border bg-card">
                 <div className="border-b px-6 py-3 text-sm font-medium">
                     {t('Coach details')}
-                    {hasError && (
+                    {form.hasErrors && (
                         <span className="ml-2 inline-flex size-1.5 rounded-full bg-destructive" />
                     )}
                 </div>

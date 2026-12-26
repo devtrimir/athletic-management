@@ -1,7 +1,7 @@
-import { router } from '@inertiajs/react';
-import { useState } from 'react';
+import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import { store as storeCoachStatus } from '@/actions/App/Http/Controllers/CoachStatusController';
+import { FormField } from '@/components/members/form/form-field';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -12,7 +12,6 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
     Select,
     SelectContent,
@@ -21,6 +20,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useTranslation } from '@/hooks/use-translation';
+import { todayIsoDate } from '@/lib/dates';
 import type { Coach } from './types';
 
 const COACH_STATUSES = [
@@ -44,33 +44,32 @@ export function CoachStatusDialog({
     onOpenChange: (open: boolean) => void;
 }) {
     const { t } = useTranslation();
-    const today = new Date().toISOString().slice(0, 10);
-    const [status, setStatus] = useState(coach.coach_status ?? 'ACTIVE');
-    const [effectiveOn, setEffectiveOn] = useState(today);
-    const [reason, setReason] = useState('');
+    const form = useForm({
+        status: coach.coach_status ?? 'ACTIVE',
+        effective_on: todayIsoDate(),
+        reason: '',
+    });
+    const { data, setData, errors } = form;
 
-    function submit(event: FormEvent<HTMLFormElement>) {
+    function changeOpen(isOpen: boolean): void {
+        form.clearErrors();
+        onOpenChange(isOpen);
+    }
+
+    function submit(event: FormEvent<HTMLFormElement>): void {
         event.preventDefault();
 
-        router.post(
-            storeCoachStatus.url(coach),
-            {
-                status,
-                effective_on: effectiveOn,
-                reason,
+        form.post(storeCoachStatus.url(coach), {
+            preserveScroll: true,
+            onSuccess: () => {
+                setData('reason', '');
+                changeOpen(false);
             },
-            {
-                preserveScroll: true,
-                onSuccess: () => {
-                    setReason('');
-                    onOpenChange(false);
-                },
-            },
-        );
+        });
     }
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
+        <Dialog open={open} onOpenChange={changeOpen}>
             <DialogContent className="sm:max-w-md">
                 <form onSubmit={submit}>
                     <DialogHeader>
@@ -80,10 +79,18 @@ export function CoachStatusDialog({
                         </DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-4 py-4">
-                        <div className="grid gap-1.5">
-                            <Label>{t('Status')}</Label>
-                            <Select value={status} onValueChange={setStatus}>
-                                <SelectTrigger>
+                        <FormField
+                            label={t('Status')}
+                            htmlFor="coach-status"
+                            error={errors.status}
+                        >
+                            <Select
+                                value={data.status}
+                                onValueChange={(status) =>
+                                    setData('status', status)
+                                }
+                            >
+                                <SelectTrigger id="coach-status">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -94,42 +101,47 @@ export function CoachStatusDialog({
                                     ))}
                                 </SelectContent>
                             </Select>
-                        </div>
-                        <div className="grid gap-1.5">
-                            <Label htmlFor="coach-status-effective-on">
-                                {t('Effective date')}
-                            </Label>
+                        </FormField>
+                        <FormField
+                            label={t('Effective date')}
+                            htmlFor="coach-status-effective-on"
+                            error={errors.effective_on}
+                        >
                             <Input
                                 id="coach-status-effective-on"
                                 type="date"
-                                value={effectiveOn}
+                                value={data.effective_on}
                                 onChange={(event) =>
-                                    setEffectiveOn(event.target.value)
+                                    setData('effective_on', event.target.value)
                                 }
                             />
-                        </div>
-                        <div className="grid gap-1.5">
-                            <Label htmlFor="coach-status-reason">
-                                {t('Reason')}
-                            </Label>
+                        </FormField>
+                        <FormField
+                            label={t('Reason')}
+                            htmlFor="coach-status-reason"
+                            error={errors.reason}
+                        >
                             <Input
                                 id="coach-status-reason"
-                                value={reason}
+                                value={data.reason}
                                 onChange={(event) =>
-                                    setReason(event.target.value)
+                                    setData('reason', event.target.value)
                                 }
                             />
-                        </div>
+                        </FormField>
                     </div>
                     <DialogFooter>
                         <Button
                             type="button"
                             variant="outline"
-                            onClick={() => onOpenChange(false)}
+                            onClick={() => changeOpen(false)}
                         >
                             {t('Cancel')}
                         </Button>
-                        <Button type="submit" disabled={!effectiveOn}>
+                        <Button
+                            type="submit"
+                            disabled={!data.effective_on || form.processing}
+                        >
                             {t('Save status')}
                         </Button>
                     </DialogFooter>

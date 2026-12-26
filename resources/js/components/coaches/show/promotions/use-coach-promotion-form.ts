@@ -43,7 +43,9 @@ export function useCoachPromotionForm({
         }),
     );
     const fromRank = form.data.from_rank || coachRank;
-    const { isSubmitting, save, document } = useSavePromotion({
+    const { isSubmitting, save, otherErrors, document } = useSavePromotion({
+        form,
+        mode,
         url: promotion
             ? update.url({ coach: coach.id, promotion: promotion.id })
             : store.url(coach.id),
@@ -93,6 +95,7 @@ export function useCoachPromotionForm({
         toggleEvidence,
         clearEvidence: () => setSelectedKeys([]),
         document,
+        otherErrors,
         isSubmitting,
         submit,
     };

@@ -57,14 +57,17 @@ export function usePromotionForm(
     );
     const form = useForm(initialData);
     const url = `/members/${memberId}/promotions`;
-    const { isSubmitting, save, resetSave, document } = useSavePromotion({
-        url: promotion ? `${url}/${promotion.id}` : url,
-        isEditing: Boolean(promotion),
-        onSaved: () => {
-            setOpen(false);
-            onSaved();
-        },
-    });
+    const { isSubmitting, save, resetSave, otherErrors, document } =
+        useSavePromotion({
+            form,
+            mode,
+            url: promotion ? `${url}/${promotion.id}` : url,
+            isEditing: Boolean(promotion),
+            onSaved: () => {
+                setOpen(false);
+                onSaved();
+            },
+        });
 
     const optionFilters = {
         mode,
@@ -154,6 +157,7 @@ export function usePromotionForm(
         open,
         changeOpen,
         close: () => setOpen(false),
+        otherErrors,
         isSubmitting,
         submit,
         rankItems: targetRankItems(
