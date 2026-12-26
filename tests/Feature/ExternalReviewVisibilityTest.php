@@ -190,3 +190,31 @@ it('audits the coach submissions too', function (): void {
     expect(AuditLog::query()->where('entity', 'ExternalTrainingAttendance')->where('entity_id', $f['attendance']->id)->where('action', 'created')->exists())->toBeTrue()
         ->and(AuditLog::query()->where('entity', 'ExternalCoachPerformanceUpdate')->where('entity_id', $f['performance']->id)->where('action', 'created')->exists())->toBeTrue();
 });
+
+it('keeps the earlier remarks when the field is not sent', function (string $record, string $route): void {
+    $f = reviewVisibilityFixture();
+    $review = fn (array $payload) => $this->actingAs($f['admin'])
+        ->patch(route($route, $f[$record]), $payload)
+        ->assertSessionHasNoErrors();
+
+    $review(['action' => 'reject', 'review_remarks' => 'Does not match.']);
+    $review(['action' => 'lock']);
+    expect($f[$record]->refresh()->review_remarks)->toBe('Does not match.');
+})->with([
+    'attendance' => ['attendance', 'external-training-attendances.review'],
+    'performance' => ['performance', 'external-coach-performance-updates.review'],
+]);
+
+it('removes the remarks when the reviewer empties the field', function (string $record, string $route): void {
+    $f = reviewVisibilityFixture();
+    $f[$record]->update(['review_remarks' => 'Does not match.']);
+
+    $this->actingAs($f['admin'])
+        ->patch(route($route, $f[$record]), ['action' => 'lock', 'review_remarks' => ''])
+        ->assertSessionHasNoErrors();
+
+    expect($f[$record]->refresh()->review_remarks)->toBeNull();
+})->with([
+    'attendance' => ['attendance', 'external-training-attendances.review'],
+    'performance' => ['performance', 'external-coach-performance-updates.review'],
+]);

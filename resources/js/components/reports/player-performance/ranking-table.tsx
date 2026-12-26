@@ -16,7 +16,12 @@ import {
 import { useTranslation } from '@/hooks/use-translation';
 import type { RankOption } from '@/lib/ranks';
 import { cn } from '@/lib/utils';
-import type { DrilldownRequest, RankingRow, RankingSection } from './types';
+import type {
+    DrilldownRequest,
+    RankingRow,
+    RankingScope,
+    RankingSection,
+} from './types';
 import { useMemberSummary } from './use-member-summary';
 
 const PLACES = [
@@ -61,6 +66,7 @@ function MemberRow({
     row,
     number,
     section,
+    scope,
     ranks,
     onOpenMember,
     onOpenResults,
@@ -68,6 +74,7 @@ function MemberRow({
     row: RankingRow;
     number: number;
     section: RankingSection;
+    scope: RankingScope;
 }) {
     const { t } = useTranslation();
     const memberSummary = useMemberSummary(ranks);
@@ -97,8 +104,10 @@ function MemberRow({
                         onClick={() =>
                             onOpenResults({
                                 title: `${member[key]?.name ?? t(label)} · ${section.label}`,
-                                dimension: key,
-                                dimensionId: member[key]?.id ?? null,
+                                scope: {
+                                    ...scope,
+                                    [key]: member[key]?.id ?? '',
+                                },
                                 metric: 'all',
                                 memberId: member.id,
                             })
@@ -119,8 +128,7 @@ function MemberRow({
                         onClick={() =>
                             onOpenResults({
                                 title: `${member.full_name} · ${t(label)}`,
-                                dimension: section.dimension,
-                                dimensionId: section.dimension_id,
+                                scope,
                                 metric,
                                 memberId: member.id,
                             })
@@ -137,8 +145,13 @@ function MemberRow({
 /** The ranked members of one group or subgroup. */
 export function RankingTable({
     section,
+    scope,
     ...actions
-}: RankingTableActions & { section: RankingSection }) {
+}: RankingTableActions & {
+    section: RankingSection;
+    /** The group and subgroup this table belongs to. */
+    scope: RankingScope;
+}) {
     const { t } = useTranslation();
 
     return (
@@ -187,6 +200,7 @@ export function RankingTable({
                             row={row}
                             number={index + 1}
                             section={section}
+                            scope={scope}
                             {...actions}
                         />
                     ))}

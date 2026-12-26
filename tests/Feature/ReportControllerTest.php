@@ -106,3 +106,22 @@ test('each valid report key returns 200', function (string $key): void {
     'new-joiners',
     'achievement-history',
 ]);
+
+test('medals-by-member page has no limit unless one is asked for', function (): void {
+    $user = rcUser('reports.view');
+
+    $this->actingAs($user)
+        ->get(route('reports.show', 'medals-by-member'))
+        ->assertInertia(fn ($page) => $page->where('filters.limit', null));
+
+    $this->actingAs($user)
+        ->get(route('reports.show', ['key' => 'medals-by-member', 'limit' => 5]))
+        ->assertInertia(fn ($page) => $page->where('filters.limit', 5));
+});
+
+test('the medal details can be loaded in one page for a whole tournament', function (): void {
+    $this->actingAs(rcUser('reports.view'))
+        ->getJson(route('v1.reports.medals.detail', ['per_page' => 1000]))
+        ->assertOk()
+        ->assertJsonPath('per_page', 1000);
+});

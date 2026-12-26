@@ -1,7 +1,14 @@
 import { useTranslation } from '@/hooks/use-translation';
 import { RankingTable } from './ranking-table';
 import type { RankingTableActions } from './ranking-table';
-import type { RankingSection } from './types';
+import type { RankingScope, RankingSection } from './types';
+
+function sectionScope({
+    dimension,
+    dimension_id: id,
+}: RankingSection): RankingScope {
+    return dimension === 'overall' ? {} : { [dimension]: id ?? '' };
+}
 
 /** One group with its totals, and a table for itself or for each subgroup. */
 export function RankingGroup({
@@ -11,18 +18,11 @@ export function RankingGroup({
     const { t } = useTranslation();
     const { onOpenResults } = actions;
     const subgroups = group.subgroups ?? [];
+    const groupScope = sectionScope(group);
 
-    function openResults(
-        section: RankingSection,
-        title: string,
-        metric: string,
-    ): void {
-        onOpenResults({
-            title,
-            dimension: section.dimension,
-            dimensionId: section.dimension_id,
-            metric,
-        });
+    /** A subgroup only counts the results of its group, so it needs both ids. */
+    function subgroupScope(subgroup: RankingSection): RankingScope {
+        return { ...groupScope, ...sectionScope(subgroup) };
     }
 
     return (
@@ -31,7 +31,13 @@ export function RankingGroup({
                 <button
                     type="button"
                     className="text-left text-base font-semibold hover:underline"
-                    onClick={() => openResults(group, group.label, 'all')}
+                    onClick={() =>
+                        onOpenResults({
+                            title: group.label,
+                            scope: groupScope,
+                            metric: 'all',
+                        })
+                    }
                 >
                     {group.label}
                 </button>
@@ -40,11 +46,11 @@ export function RankingGroup({
                         type="button"
                         className="rounded border px-2 py-1 hover:bg-muted"
                         onClick={() =>
-                            openResults(
-                                group,
-                                `${group.label} · ${t('Points')}`,
-                                'points',
-                            )
+                            onOpenResults({
+                                title: `${group.label} · ${t('Points')}`,
+                                scope: groupScope,
+                                metric: 'points',
+                            })
                         }
                     >
                         {t('Points')}: {group.summary.points}
@@ -53,11 +59,11 @@ export function RankingGroup({
                         type="button"
                         className="rounded border px-2 py-1 hover:bg-muted"
                         onClick={() =>
-                            openResults(
-                                group,
-                                `${group.label} · ${t('Achievements')}`,
-                                'achievements',
-                            )
+                            onOpenResults({
+                                title: `${group.label} · ${t('Achievements')}`,
+                                scope: groupScope,
+                                metric: 'achievements',
+                            })
                         }
                     >
                         {t('Achievements')}: {group.summary.achievement_count}
@@ -66,7 +72,7 @@ export function RankingGroup({
             </div>
 
             {subgroups.length === 0 ? (
-                <RankingTable section={group} {...actions} />
+                <RankingTable section={group} scope={groupScope} {...actions} />
             ) : (
                 <div className="space-y-4">
                     {subgroups.map((subgroup) => (
@@ -75,16 +81,20 @@ export function RankingGroup({
                                 type="button"
                                 className="text-left text-sm font-medium hover:underline"
                                 onClick={() =>
-                                    openResults(
-                                        subgroup,
-                                        `${group.label} · ${subgroup.label}`,
-                                        'all',
-                                    )
+                                    onOpenResults({
+                                        title: `${group.label} · ${subgroup.label}`,
+                                        scope: subgroupScope(subgroup),
+                                        metric: 'all',
+                                    })
                                 }
                             >
                                 {subgroup.label}
                             </button>
-                            <RankingTable section={subgroup} {...actions} />
+                            <RankingTable
+                                section={subgroup}
+                                scope={subgroupScope(subgroup)}
+                                {...actions}
+                            />
                         </div>
                     ))}
                 </div>

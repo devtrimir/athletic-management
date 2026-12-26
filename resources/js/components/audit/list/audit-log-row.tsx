@@ -36,7 +36,7 @@ export function AuditLogRow({
                 </ListingCell>
                 <SerialCell number={serial} />
                 <ListingCell>
-                    {formatDate(log.at, '-')}{' '}
+                    {formatDate(new Date(log.at), '-')}{' '}
                     <span className="text-muted-foreground">
                         {new Date(log.at).toLocaleTimeString()}
                     </span>

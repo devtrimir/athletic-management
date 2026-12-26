@@ -73,7 +73,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [x] Tournament list: "Print :n selected" prints only the selected rows of the current page, although the selection is kept across pages. Export does include all of them. Fixed: the rows of all opened pages are printed.
 - [x] Lists: searching for exactly "all" shows everything, because `appendFilters` in `use-listing-filters.ts` reads that word as "no filter". Fixed: no list sends "all" for "no filter" any more, so the word is searched like any other.
 - [ ] Tournament list: "Print listing", "Print :n selected", "Print report", "Excel export", "Quick overview", the two sentences in the export dialog, "tournaments" below the table, and four texts on the print sheet have no Hindi text.
-- [ ] Medals report: the lists behind "All in tournament", "All in event" and "All medals" show, export and print at most 50 medals, although the server allows 100 per page. An athlete without a PNO has no "All medals" button.
+- [x] Medals report: the lists behind "All in tournament", "All in event" and "All medals" show, export and print at most 50 medals, although the server allows 100 per page. An athlete without a PNO has no "All medals" button. Fixed: these lists load up to 1,000 medals, and athletes are found by their id instead of the PNO.
 - [ ] Medals report: "PNO: :pno", "Printed: :date", ":total records" and ":shown / :total records" have no Hindi text. The headings of the exported CSV are always in English, and medal names in the CSV and the print are shown as codes.
 - [ ] Medals report: a tournament or event filter that comes from the page address still applies, but its box says "Search tournament" or "Search event" and has no clear button. This also happens on every change between "Medal Tally" and "Medal Detail", because the page starts again from the address (`tournament` and `event` in `components/reports/medals/filters/use-medal-filters.ts`).
 - [ ] Medals report: most advanced filters are missing from the summary above the table, so a set filter is invisible once the panel is closed. Only posting and gender are shown.
@@ -83,12 +83,12 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Medals report: in English, several advanced filters show codes, such as "M", "MIXED" and "OUT_OF_TURN_PROMOTION".
 - [ ] Medals report: "All Medals", the texts of the tournament and event boxes, most placeholders in "Advanced filters", "Result & Benefit", "With remarks" and "Without remarks" have no Hindi text.
 - [ ] Medals report: when loading fails, it says "No data." instead of naming the problem (`error` of `useQuickViewData` is not shown).
-- [ ] Medals report: a medal with several benefits is listed once per benefit, with the same number, because `MedalsDetailReport` joins the benefits.
+- [x] Medals report: a medal with several benefits is listed once per benefit, with the same number, because `MedalsDetailReport` joins the benefits. Fixed: the medal is listed once with all its benefits. Until now the report looked for the wrong type name (`App\Models\Achievement` instead of `achievement`), so no benefit was shown and the benefit filters found nothing. "Medals by member" had the same join.
 - [ ] Medals print: "Back" always opens the medal tally, also when the print was opened from the details (`backToReport` in `pages/reports/medals/print.tsx`).
 - [ ] Medals print: equal medals, sports, tournaments and sessions share one cell with the text in its middle, so on a long list some printed pages do not show it.
 - [ ] Medals print: an export that is waiting has the status "Under review", because "pending" is translated for another purpose.
 - [ ] Medals print: "Sections", "Medal Details", "Grouping", "tier", "team", "Calculated", "Display only" and the texts for the background export have no Hindi text, and medals are shown as codes.
-- [ ] Player performance ranking: a number or name inside a subgroup opens the results of that subgroup from all groups, so the list can show more than the number says. The drill-down gets only the subgroup, not its group (`openResults` in `components/reports/player-performance/ranking-group.tsx`, `ReportController::playerPerformanceDrilldown`).
+- [x] Player performance ranking: a number or name inside a subgroup opens the results of that subgroup from all groups, so the list can show more than the number says. The drill-down gets only the subgroup, not its group (`openResults` in `components/reports/player-performance/ranking-group.tsx`, `ReportController::playerPerformanceDrilldown`). Fixed: the drill-down gets the group and the subgroup.
 - [ ] Player performance ranking: when loading fails, the member dialog stays empty and the results dialog says "No records found" (`error` of `useQuickViewData` is not shown).
 - [ ] Player performance ranking: S.No. starts at 1 again on every page.
 - [ ] Player performance ranking: the tiers are always in Hindi, and medals are shown as codes in the results.
@@ -100,7 +100,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Same reports: the column headings are the names of the data fields, such as "full_name" and "effective_on", in both languages. Levels, statuses and medals are shown as codes.
 - [ ] Same reports: "Tiers", "Report" and the description below the title have no Hindi text.
 - [ ] Same reports: the date range (new joiners, resignation log) and the status (resignation log) work on the server, but the page has no filter for them.
-- [ ] Medals by member: only the first 50 members are shown and exported, without a note.
+- [x] Medals by member: only the first 50 members are shown and exported, without a note. Fixed: all members are shown and exported.
 - [ ] Dashboard: "Total" of members, coaches and teams opens a list of only the active ones, because these lists show the active ones when no filter is set (`components/dashboard/summary-cards.tsx`).
 - [ ] Dashboard: with an older session chosen, the numbers of members and coaches belong to that session, but their links open the lists of today. With no active member in that session, "Active 0" opens a full list.
 - [ ] Dashboard: "Total" medals includes merit medals, but the card and the chart show only gold, silver and bronze, so the numbers may not add up.
@@ -113,7 +113,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Attendance review list: the print view ignores the columns chosen in the dialog.
 - [ ] Attendance review list: a record without a location shows "- m" as its distance.
 - [ ] Attendance review list: most texts have no Hindi text, such as "Review queue" and its options, "Choose columns", "Export / Print", "Corrected status", "Review action", "This week" and all export columns.
-- [ ] Attendance review: saving without remarks deletes the earlier review remarks, and the form does not show them in its field.
+- [x] Attendance review: saving without remarks deletes the earlier review remarks, and the form does not show them in its field. Fixed: the field starts with the saved remarks, and only emptying it removes them. Reviews of performance updates had the same problem and are fixed too.
 - [ ] Attendance review: the form does not say when remarks are required (reject, manual review, and accept when the location is not valid); only the server error does.
 - [ ] Attendance review: the page does not show when the coach sent the record (`submitted_at`), and has no button to download the photo, although the server sends both.
 - [ ] Attendance review: "Back" opens the list without its filters and page.
@@ -171,8 +171,8 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Training venues: the form and the print show the status as stored ("active", "under_review"), while the list says "Active" and "Under review" (`translateValue`).
 - [ ] Training venues: "under_review" has no Hindi text, although "Under review" has. Many other texts have none either, such as "Add venue", "Venue details", "Latitude", "Longitude", "Allowed radius (meters)", "Coordinates", "Radius" and the descriptions.
 - [ ] Training venue list: on a narrow screen the address column shrinks to about 20 px, because the table may be 1000 px wide and the other columns take 978 (`components/training-venues/list/`).
-- [ ] Change log of athletes, coaches and teams: the "From" and "To" dates do nothing. Only the in-charge page sends them to the server; `filterEntries` in `components/shared/change-log/filters.ts` ignores them.
-- [ ] Change log: a period starts one day too early, and before 5:30 am India time "To" is yesterday, so in-charge changes of today are missing (`isoDay` in the same file uses `toISOString()`).
+- [x] Change log of athletes, coaches and teams: the "From" and "To" dates do nothing. Only the in-charge page sends them to the server; `filterEntries` in `components/shared/change-log/filters.ts` ignores them. Fixed.
+- [x] Change log: a period starts one day too early, and before 5:30 am India time "To" is yesterday, so in-charge changes of today are missing (`isoDay` in the same file uses `toISOString()`). Fixed: a period starts on the right day and lasts until now, so "To" stays empty.
 - [ ] Change log: every word of up to four letters is written in capitals, so "ram kumar" becomes "RAM Kumar" (`humanizeWord` in `components/shared/change-log/humanize.ts`).
 - [ ] Change log of in-charges: the search loads the list again on every key press, and when loading fails it says "No changes match filters." instead of naming the problem.
 - [ ] Change log of in-charges: "Year", "Action" and "Subject" offer only what is in the loaded entries, so older years cannot be chosen until they are loaded.
@@ -180,7 +180,8 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Sport page in the settings: a weight category with only one limit shows as "—-55.00 kg" or "100.00-— kg" instead of "up to 55 kg" or "over 100 kg" (`weightRangeLabel` in `components/settings/sports/show/labels.ts`). This applies to 40 of 182 categories in the local data.
 - [ ] Sport page in the settings: "Find event" leaves out the events of the shown sport, so searching for one of them says "No matching event." It also stops at 20 matches without a note.
 - [ ] Sport page in the settings: the type of an event is shown as stored, and "M" and "F" in "Mixed composition" are not translated.
-- [ ] Audit logs: entries made between midnight and 5:30 am India time show the date of the day before next to the right time. The date is cut from the UTC timestamp (`formatDate`), while the time is local (`components/audit/list/audit-log-row.tsx`); `formatDateTime` in `lib/dates.ts` handles both.
+- [x] Audit logs: entries made between midnight and 5:30 am India time show the date of the day before next to the right time. The date is cut from the UTC timestamp (`formatDate`), while the time is local (`components/audit/list/audit-log-row.tsx`); `formatDateTime` in `lib/dates.ts` handles both. Fixed: date and time use the same time zone.
+- [x] Audit logs and change logs: the time of an entry depends on the time zone of the database server, because the database fills it in (`useCurrent()` on `audit_logs.at`). The change log reads it as UTC (`mapLogs` in `AuditLogBuilder`), the audit log page as India time, so one of the two is always 5:30 hours off. In the local data, entries up to 16.09.2026 are in UTC and later ones in India time. Fixed: the app sets the time in India time, both pages read it that way, and a migration moves the older UTC entries.
 - [ ] Audit logs: an entry can only be opened with the mouse, because the row is not a button.
 - [ ] Audit logs: nearly all texts have no Hindi version, such as the title, the headings and the filter names, and the actions, actors and sources are shown as stored.
 - [ ] Game levels: a competition cannot be moved to another level. `CompetitionController::update` allows it, but the dialog always sends the current level (`components/settings/game-levels/editor-dialog.tsx`).

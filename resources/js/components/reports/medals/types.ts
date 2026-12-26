@@ -1,6 +1,7 @@
 import type { MedalType } from '@/lib/medals';
 
 export type MedalBenefit = {
+    id: number;
     benefit_type: string;
     promoted_from_rank: string | null;
     promoted_to_rank: string | null;
@@ -43,7 +44,7 @@ export type MedalRow = {
         weight_category: string | null;
         gender_class: string | null;
     };
-    benefit: MedalBenefit | null;
+    benefits: MedalBenefit[];
 };
 
 /** Query values of the medals report addresses; a list is sent as `key[]`. */

@@ -14,6 +14,7 @@ use App\Models\TrainingVenue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -289,7 +290,8 @@ class ExternalTrainingAttendanceController extends Controller
             ...$this->reviewData($payload),
             'reviewed_by' => $request->user()->id,
             'reviewed_at' => now(),
-            'review_remarks' => $payload['review_remarks'] ?? null,
+            // Without the field, the earlier remarks stay; an emptied field removes them.
+            ...Arr::only($payload, ['review_remarks']),
         ]);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Attendance review saved.')]);

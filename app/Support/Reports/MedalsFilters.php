@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Reports;
 
+use App\Models\Achievement;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -135,7 +136,7 @@ class MedalsFilters
     {
         $filters = self::withLegacyKeys($filters);
 
-        return $query
+        return self::whereHasBenefit($query, $filters)
             ->when($filters['year_from'] ?? null, fn (Builder $query, int $year): Builder => $query->whereYear('t.date_from', '>=', $year))
             ->when($filters['year_to'] ?? null, fn (Builder $query, int $year): Builder => $query->whereYear('t.date_from', '<=', $year))
             ->when($filters['date_from'] ?? null, fn (Builder $query, string $date): Builder => $query->whereDate('t.date_from', '>=', $date))
@@ -183,11 +184,33 @@ class MedalsFilters
             ->when($filters['position_to'] ?? null, fn (Builder $query, int $position): Builder => $query->where('a.position', '<=', $position))
             ->when(($filters['has_remarks'] ?? null) !== null, fn (Builder $query): Builder => $filters['has_remarks']
                 ? $query->whereNotNull('a.remarks')->where('a.remarks', '<>', '')
-                : $query->where(fn (Builder $query): Builder => $query->whereNull('a.remarks')->orWhere('a.remarks', '')))
-            ->when($filters['benefit_types'] ?? [], fn (Builder $query, array $values): Builder => $query->whereIn('ab.benefit_type', $values))
-            ->when($filters['benefit_date_from'] ?? null, fn (Builder $query, string $date): Builder => $query->whereDate('ab.benefit_date', '>=', $date))
-            ->when($filters['benefit_date_to'] ?? null, fn (Builder $query, string $date): Builder => $query->whereDate('ab.benefit_date', '<=', $date))
-            ->when($filters['order_reference'] ?? null, fn (Builder $query, string $value): Builder => $query->where('ab.order_reference', 'like', "%{$value}%"));
+                : $query->where(fn (Builder $query): Builder => $query->whereNull('a.remarks')->orWhere('a.remarks', '')));
+    }
+
+    /**
+     * Keeps the medals that have one benefit matching all benefit filters.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    private static function whereHasBenefit(Builder $query, array $filters): Builder
+    {
+        $benefitFilters = array_filter(Arr::only($filters, [
+            'benefit_types', 'benefit_date_from', 'benefit_date_to', 'order_reference',
+        ]));
+
+        if ($benefitFilters === []) {
+            return $query;
+        }
+
+        return $query->whereExists(fn (Builder $query): Builder => $query
+            ->selectRaw('1')
+            ->from('achievement_benefits as ab')
+            ->whereColumn('ab.benefitable_id', 'a.id')
+            ->where('ab.benefitable_type', (new Achievement)->getMorphClass())
+            ->when($benefitFilters['benefit_types'] ?? [], fn (Builder $query, array $values): Builder => $query->whereIn('ab.benefit_type', $values))
+            ->when($benefitFilters['benefit_date_from'] ?? null, fn (Builder $query, string $date): Builder => $query->whereDate('ab.benefit_date', '>=', $date))
+            ->when($benefitFilters['benefit_date_to'] ?? null, fn (Builder $query, string $date): Builder => $query->whereDate('ab.benefit_date', '<=', $date))
+            ->when($benefitFilters['order_reference'] ?? null, fn (Builder $query, string $value): Builder => $query->where('ab.order_reference', 'like', "%{$value}%")));
     }
 
     /**

@@ -183,20 +183,20 @@ class ReportController extends Controller
         $orgId = (int) $request->user()->organization_id;
         $filters = $this->buildFilters($request, $key);
         $validated = $request->validate([
-            'dimension' => ['required', 'string', 'in:overall,session,sport,tier,district,unit,member'],
-            'dimension_id' => ['nullable', 'integer'],
+            // The group and subgroup that were opened; an empty id means "without one".
+            'scope' => ['nullable', 'array:session,sport,tier,district,unit,member'],
+            'scope.*' => ['nullable', 'integer'],
             'metric' => ['required', 'string', 'in:all,participations,achievements,awards,points,GOLD,SILVER,BRONZE,MERIT'],
             'member_id' => ['nullable', 'integer'],
         ]);
 
         $rows = $this->playerPerformancePageRows($orgId, $filters);
+        $scope = array_map(
+            fn (mixed $id): ?int => $id === null ? null : (int) $id,
+            $validated['scope'] ?? [],
+        );
         $filtered = $rows
-            ->when(($validated['dimension'] ?? 'overall') !== 'overall', function (Collection $collection) use ($validated): Collection {
-                $dimension = (string) $validated['dimension'];
-                $dimensionId = isset($validated['dimension_id']) ? (int) $validated['dimension_id'] : null;
-
-                return $collection->filter(fn (array $row): bool => $this->dimensionIdForRow($row, $dimension) === $dimensionId);
-            })
+            ->filter(fn (array $row): bool => $this->isInScope($row, $scope))
             ->when(isset($validated['member_id']), fn (Collection $collection) => $collection->filter(
                 fn (array $row): bool => (int) data_get($row, 'member.id', 0) === (int) $validated['member_id']
             ))
@@ -260,7 +260,7 @@ class ReportController extends Controller
 
         if ($key === 'medals-by-member') {
             $extra = $request->validate(['limit' => ['nullable', 'integer', 'min:1', 'max:500']]);
-            $filters['limit'] = isset($extra['limit']) ? (int) $extra['limit'] : 50;
+            $filters['limit'] = isset($extra['limit']) ? (int) $extra['limit'] : null;
         }
 
         if ($key === 'player-performance-ranking') {
@@ -326,7 +326,7 @@ class ReportController extends Controller
     {
         return match ($key) {
             'medal-tally' => $this->medalTally->run($orgId, $filters),
-            'medals-by-member' => $this->medalsByMember->run($orgId, $filters, (int) ($filters['limit'] ?? 50)),
+            'medals-by-member' => $this->medalsByMember->run($orgId, $filters, $filters['limit']),
             'team-roster' => $this->teamRoster->run($orgId, $filters),
             'resignation-dismissal-log' => $this->resignationDismissal->run(
                 $orgId,
@@ -437,6 +437,21 @@ class ReportController extends Controller
             ->where('organization_id', $orgId)
             ->whereIn('id', $memberIds)
             ->get(['id', 'member_code', 'pno', 'full_name', 'full_name', 'player_category', 'player_level', 'current_status']);
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     * @param  array<string, int|null>  $scope  Id by dimension, such as the sport and session of a subgroup.
+     */
+    private function isInScope(array $row, array $scope): bool
+    {
+        foreach ($scope as $dimension => $id) {
+            if ($this->dimensionIdForRow($row, $dimension) !== $id) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

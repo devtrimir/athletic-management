@@ -36,6 +36,7 @@ export function ReviewForm({
     const [correctedStatus, setCorrectedStatus] = useState(
         currentStatus(attendance),
     );
+    const [remarks, setRemarks] = useState(attendance.review_remarks ?? '');
 
     function correctStatus(status: string): void {
         setCorrectedStatus(status);
@@ -54,6 +55,7 @@ export function ReviewForm({
 
         setAction('');
         setCorrectedStatus(currentStatus(shownAttendance));
+        setRemarks(shownAttendance.review_remarks ?? '');
     }
 
     return (
@@ -64,7 +66,6 @@ export function ReviewForm({
                     page.props.attendance as AttendanceDetails | undefined,
                 )
             }
-            resetOnSuccess={['review_remarks']}
             className="space-y-4"
         >
             {({ errors, processing }) => (
@@ -126,6 +127,8 @@ export function ReviewForm({
                             id="review_remarks"
                             name="review_remarks"
                             rows={3}
+                            value={remarks}
+                            onChange={(event) => setRemarks(event.target.value)}
                         />
                     </FormField>
 

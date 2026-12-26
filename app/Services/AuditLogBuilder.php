@@ -1007,8 +1007,7 @@ class AuditLogBuilder
                 }
             }
 
-            $rawAt = $log->getAttributes()['at'];
-            $at = Carbon::parse($rawAt, 'UTC')->timezone(config('app.timezone'));
+            $at = $log->at;
 
             return [
                 'id' => $log->id,
