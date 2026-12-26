@@ -6,7 +6,7 @@ import {
     playerLevelItems,
 } from '@/components/members/form/options';
 import { useTranslation } from '@/hooks/use-translation';
-import { GENDER_CLASSES } from '@/lib/events';
+import { GENDER_CLASSES, genderClassLabel } from '@/lib/events';
 import { MEDAL_TYPES } from '@/lib/medals';
 import type { MedalFilterLists, Tier } from './types';
 
@@ -60,7 +60,18 @@ export function useMedalFilterOptions(lists: MedalFilterLists) {
         playerCategories: playerCategoryItems(t),
         playerLevels: playerLevelItems(t),
         statuses: codeOptions(STATUSES),
-        genderClasses: codeOptions(GENDER_CLASSES),
+        genderClasses: GENDER_CLASSES.map((value) => ({
+            value,
+            label: genderClassLabel(value, t),
+        })),
+        eventTypes: [
+            { value: 'individual', label: t('Individual') },
+            { value: 'team', label: t('Team') },
+        ],
+        remarks: [
+            { value: '1', label: t('With remarks') },
+            { value: '0', label: t('Without remarks') },
+        ],
         benefitTypes: codeOptions(BENEFIT_TYPES),
     };
 }

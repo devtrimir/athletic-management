@@ -37,6 +37,7 @@ export function useMedalDetails(
         perPage,
         setPerPage,
         setPage,
+        error,
         loading: loading || (!data && !error),
     };
 }

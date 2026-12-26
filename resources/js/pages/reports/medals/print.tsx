@@ -1,5 +1,6 @@
 import { Head } from '@inertiajs/react';
 import type { ReactNode } from 'react';
+import ReportsMedalsController from '@/actions/App/Http/Controllers/ReportsMedalsController';
 import { PrintSheet } from '@/components/print/print-sheet';
 import { DetailsSection } from '@/components/reports/medals/print/details-section';
 import { ExportPanel } from '@/components/reports/medals/print/export-panel';
@@ -23,10 +24,14 @@ const SECTION_OPTIONS = [
 ] as const;
 
 /** The history does not have the filters of the report, so pass them on. */
-function backToReport(): void {
+function backToReport(tab: ReportSection): void {
+    const page =
+        tab === 'detail'
+            ? ReportsMedalsController.detail
+            : ReportsMedalsController;
     const query = reportFilterParams().toString();
 
-    window.location.href = `/reports/medals${query ? `?${query}` : ''}`;
+    window.location.href = page.url() + (query && `?${query}`);
 }
 
 export default function MedalsPrint({
@@ -70,7 +75,7 @@ export default function MedalsPrint({
                 ]}
                 orientation={orientation}
                 onOrientationChange={changeOrientation}
-                onBack={backToReport}
+                onBack={() => backToReport(tab)}
                 printDisabled={isTooLong}
                 controls={
                     <>

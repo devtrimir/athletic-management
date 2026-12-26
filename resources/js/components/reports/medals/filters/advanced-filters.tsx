@@ -160,10 +160,7 @@ function ResultFilters({ state, options }: Props) {
                 />
             </div>
             <OptionList
-                options={[
-                    { value: '1', label: t('With remarks') },
-                    { value: '0', label: t('Without remarks') },
-                ]}
+                options={options.remarks}
                 value={state.filters.has_remarks}
                 onSelect={(value) =>
                     state.setFilter('has_remarks', value ?? ALL)

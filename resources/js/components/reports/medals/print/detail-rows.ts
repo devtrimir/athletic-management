@@ -3,6 +3,9 @@ import type { RowSpan } from '@/components/data-table/row-spans';
 import { groupMedals, isTeamMedal } from '../details/medal-groups';
 import type { MedalRow } from '../types';
 
+/** A longer cell could cover a whole printed page without showing its text there. */
+const MAX_SHARED_ROWS = 8;
+
 export type DetailRow = {
     row: MedalRow;
     isTeam: boolean;
@@ -57,15 +60,17 @@ export function detailRows(rows: MedalRow[], otherTier: string): DetailRow[] {
         })),
     );
     const keys = numbered.map((detail) => cellKeys(detail, otherTier));
+    const sharedSpans = (keyOf: (key: (typeof keys)[number]) => string) =>
+        rowSpans(keys.map(keyOf), MAX_SHARED_ROWS);
     const entrySpans = rowSpans(
         numbered.map(({ isTeam, serial }, index) =>
             isTeam ? `team:${serial}` : `row:${index}`,
         ),
     );
-    const medalSpans = rowSpans(keys.map(({ medal }) => medal));
-    const sportSpans = rowSpans(keys.map(({ sport }) => sport));
-    const tournamentSpans = rowSpans(keys.map(({ tournament }) => tournament));
-    const sessionSpans = rowSpans(keys.map(({ session }) => session));
+    const medalSpans = sharedSpans(({ medal }) => medal);
+    const sportSpans = sharedSpans(({ sport }) => sport);
+    const tournamentSpans = sharedSpans(({ tournament }) => tournament);
+    const sessionSpans = sharedSpans(({ session }) => session);
 
     return numbered.map((detail, index) => ({
         ...detail,

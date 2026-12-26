@@ -1,5 +1,7 @@
 import type { MultiSelectOption } from '@/components/option-multi-select';
 import { useTranslation } from '@/hooks/use-translation';
+import { formatDate } from '@/lib/dates';
+import { rangeLabel } from './medal-query';
 import type { MedalFilterOptions } from './use-medal-filter-options';
 import type { MedalFiltersState } from './use-medal-filters';
 
@@ -14,7 +16,11 @@ function chosenNames(options: MultiSelectOption[], values: string[]): string {
         : names.join(', ');
 }
 
-/** Short summary of the main filters that are set. */
+function dateRangeLabel(from: string, to: string): string | undefined {
+    return rangeLabel(formatDate(from), formatDate(to));
+}
+
+/** Short summary of the filters that are set, also those of the closed panel. */
 export function ActiveFilters({
     state: { filters, yearLabel, tournament, event, memberSearch },
     options,
@@ -32,8 +38,41 @@ export function ActiveFilters({
         ['Tier', chosenNames(options.tiers, filters.tier_ids)],
         ['Posting', chosenNames(options.units, filters.unit_ids)],
         ['Medal', chosenNames(options.medals, filters.medal_types)],
-        ['Gender', chosenNames(options.genders, filters.genders)],
         ['Athlete', memberSearch],
+        ['Gender', chosenNames(options.genders, filters.genders)],
+        ['Rank', chosenNames(options.ranks, filters.rank_codes)],
+        ['District', chosenNames(options.districts, filters.district_ids)],
+        [
+            'Player category',
+            chosenNames(options.playerCategories, filters.player_categories),
+        ],
+        [
+            'Player level',
+            chosenNames(options.playerLevels, filters.player_levels),
+        ],
+        ['Status', chosenNames(options.statuses, filters.statuses)],
+        ['Tournament name', filters.tournament_name],
+        ['Venue', filters.venue],
+        ['Date', dateRangeLabel(filters.date_from, filters.date_to)],
+        ['Event name', filters.event_name],
+        ['Event type', chosenNames(options.eventTypes, filters.event_types)],
+        ['Discipline', chosenNames(options.disciplines, filters.disciplines)],
+        [
+            'Weight category',
+            chosenNames(options.weightCategories, filters.weight_categories),
+        ],
+        [
+            'Event gender class',
+            chosenNames(options.genderClasses, filters.event_gender_classes),
+        ],
+        ['Position', rangeLabel(filters.position_from, filters.position_to)],
+        ['Remarks', chosenNames(options.remarks, [filters.has_remarks])],
+        ['Benefit', chosenNames(options.benefitTypes, filters.benefit_types)],
+        [
+            'Benefit date',
+            dateRangeLabel(filters.benefit_date_from, filters.benefit_date_to),
+        ],
+        ['Order reference', filters.order_reference],
     ].filter(([, value]) => value);
 
     return (
