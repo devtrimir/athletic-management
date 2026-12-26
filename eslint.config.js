@@ -26,14 +26,6 @@ const paddingAroundControl = [
 
 const MAX_FILE_LINES = 350;
 
-// Files that were over the limit when it was added. Remove a file once it is
-// split; never add one.
-const filesStillToSplit = [
-    'resources/js/components/data-table/listing-layout.tsx',
-    'resources/js/components/date-picker.tsx',
-    'resources/js/components/two-factor-setup-modal.tsx',
-];
-
 /** @type {import('eslint').Linter.Config[]} */
 export default [
     js.configs.recommended,
@@ -146,7 +138,6 @@ export default [
     },
     {
         files: ['resources/js/**/*.{ts,tsx}'],
-        ignores: filesStillToSplit,
         rules: {
             'max-lines': ['error', { max: MAX_FILE_LINES }],
         },

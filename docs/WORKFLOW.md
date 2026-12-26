@@ -105,7 +105,7 @@ CI must be **fully green** for merge.
 
 ### Frontend file size
 
-No file in `resources/js` may be longer than **350 lines**. ESLint enforces this (`max-lines`). Files that were already longer are listed in `filesStillToSplit` in `eslint.config.js`: remove a file from the list once it is split, and never add one. Generated files and `components/ui` are not checked.
+No file in `resources/js` may be longer than **350 lines**. ESLint enforces this (`max-lines`). There are no exceptions: split a file before it gets longer. Generated files and `components/ui` are not checked.
 
 - A page file holds only the page component: layout and tab switching. Props types, constants, options and form state live in `components/<area>/<page>/`, not in the page.
 - Pages with the same form share it: one form component and one hook, as in `components/members/form/`.

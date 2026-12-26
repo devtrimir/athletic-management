@@ -185,6 +185,9 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Game levels: every save writes a `FormData` error to the browser console, because the dialog closes before the Inertia form is done with it. The save itself works.
 - [ ] Date filter of the lists: the chosen range is shown as "2026-12-01 – 2026-12-31" instead of dd/mm/yyyy, and it is cut off after the first date (`components/data-table/filter-pill/date-range-pill.tsx`).
 - [ ] Filters of the lists: the button that clears a filter is inside the button that opens it, which screen readers handle badly, and its name "Clear …" is not translated (`filter-pill.tsx` in the same folder).
+- [ ] Two-factor setup: none of the texts can be translated, and the copy button has no name for screen readers (`components/two-factor-setup-step.tsx`).
+- [ ] Date fields: a typed date outside the allowed range changes to the first or last allowed day without a message (`components/date-picker.tsx`).
+- [ ] Date fields: the month names in the calendar are always in English (`components/date-picker-popover.tsx`).
 
 ## Clean-up
 
