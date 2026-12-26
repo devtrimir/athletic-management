@@ -155,6 +155,7 @@ export function todayIsoDate(): string {
 export function formatDateTime(
     value: string | null | undefined,
     fallback: string = '',
+    { withYear = true }: { withYear?: boolean } = {},
 ): string {
     if (!value) {
         return fallback;
@@ -169,7 +170,7 @@ export function formatDateTime(
     return new Intl.DateTimeFormat('en-IN', {
         day: '2-digit',
         month: 'short',
-        year: 'numeric',
+        year: withYear ? 'numeric' : undefined,
         hour: '2-digit',
         minute: '2-digit',
     }).format(date);

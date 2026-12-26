@@ -118,6 +118,10 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Coach portal, performance: "Recent updates" shows "Needs correction" without the remarks of the reviewer. They are only on the page of the athlete, and the coach cannot correct the update.
 - [ ] Coach portal, performance: only the latest 50 updates are listed, and the number beside the heading never goes above 50.
 - [ ] Coach portal, performance: most texts have no Hindi text, such as "Recent updates", "Ready for update", "No score", "What was trained today?" and the descriptions.
+- [ ] Coach portal, athlete page: the page always uses the training with the latest start date. When that one has ended but an earlier one is still active, the header shows the ended one, and "Update" and "Mark" open their forms without the athlete (`assignments[0]` in `pages/external-coach/athletes/show.tsx`).
+- [ ] Coach portal, athlete page: changing between "Attendance" and "Performance" forgets the chosen month.
+- [ ] Coach portal, athlete page: "Attention" still counts a record with a location problem after the reviewer has accepted it (`attendanceNeedsAttention` in `components/external-coaching/athlete/needs-attention.ts`).
+- [ ] Coach portal, athlete page: "Month filter", "Marked", "Attention", "Last", "Updates", "Avg score", "Attendance timeline" and its description have no Hindi text.
 - [ ] Attendance print: the line with the filters says "Under review" where the table says "Pending review". The page has its own labels (`REVIEW_LABELS` in `pages/external-training-attendances/print.tsx`); use `attendanceReviewLabel` for both.
 - [ ] All print pages with `PrintSheet`: in dark mode the letterhead and title are dark on dark on the screen. Paper is not affected.
 - [ ] The text and buttons below every list ("Showing 1-25 of 60 …", "Rows", "Previous", "Next") are always in English (`components/listing-pagination.tsx`).
