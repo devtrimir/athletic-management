@@ -21,6 +21,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] **Exporting a report with more than 500 rows gives no file.** `ReportController::export` creates the file in the background and answers with JSON, which the browser shows instead of the report. No route offers the finished file.
 - [x] **The attendance export can put values under the wrong heading.** Fixed in #320: the values now follow the chosen order too.
 - [x] **"Save & next review" carries the choices over to the next attendance record.** Fixed in #323: after a save, the form starts empty with the status of the shown record.
+- [ ] **Coach portal: the performance form keeps everything after a save.** The athlete, score, level and notes stay filled in, so after choosing the next athlete the notes of the one before are easily sent for them. The attendance form solves this with a new key for its fields (`components/external-coaching/attendance/submit/attendance-form.tsx`).
 - [ ] **Locking a corrected attendance record removes the correction.** `ExternalTrainingAttendanceController::reviewData` empties the corrected status on "Lock review", so the status of the coach counts again, and a locked record can no longer be changed.
 
 ## Missing or wrong feedback
@@ -113,6 +114,10 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Coach portal, attendance: the label "Proof photo" belongs to no field, because its `htmlFor` names an id that does not exist.
 - [ ] Coach portal, attendance: athletes whose attendance was already sent today are still offered; only the server rejects them.
 - [ ] Coach portal, attendance: most texts have no Hindi text, such as "Selected athlete", "Training location", "Use current location", "Camera", "Use photo" and all messages about the camera and the location.
+- [ ] Coach portal, performance: the server accepts notes on injuries or fitness and a next focus, but the form has no fields for them.
+- [ ] Coach portal, performance: "Recent updates" shows "Needs correction" without the remarks of the reviewer. They are only on the page of the athlete, and the coach cannot correct the update.
+- [ ] Coach portal, performance: only the latest 50 updates are listed, and the number beside the heading never goes above 50.
+- [ ] Coach portal, performance: most texts have no Hindi text, such as "Recent updates", "Ready for update", "No score", "What was trained today?" and the descriptions.
 - [ ] Attendance print: the line with the filters says "Under review" where the table says "Pending review". The page has its own labels (`REVIEW_LABELS` in `pages/external-training-attendances/print.tsx`); use `attendanceReviewLabel` for both.
 - [ ] All print pages with `PrintSheet`: in dark mode the letterhead and title are dark on dark on the screen. Paper is not affected.
 - [ ] The text and buttons below every list ("Showing 1-25 of 60 …", "Rows", "Previous", "Next") are always in English (`components/listing-pagination.tsx`).
