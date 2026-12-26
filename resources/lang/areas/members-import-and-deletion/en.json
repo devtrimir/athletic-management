@@ -1,7 +1,6 @@
 {
     "Active external coaching programs will be marked as ended/cancelled.": "Active external coaching programs will be marked as ended/cancelled.",
     "Active Team Rosters": "Active Team Rosters",
-    "Archive Member": "Archive Member",
     "Archived Member": "Archived Member",
     "Cannot permanently delete member with historical records": "Cannot permanently delete member with historical records",
     "Cannot permanently purge: member has historical connections (medals, participations, or team records).": "Cannot permanently purge: member has historical connections (medals, participations, or team records).",
@@ -9,7 +8,6 @@
     "Deleting…": "Deleting…",
     "Download error report": "Download error report",
     "Download Extended Template": "Download Extended Template",
-    "Download sample template": "Download sample template",
     "Download Standard Template": "Download Standard Template",
     "Download the sample template and fill in member data. Do not rename, reorder, or delete columns.": "Download the sample template and fill in member data. Do not rename, reorder, or delete columns.",
     "Extended Template": "Extended Template",
@@ -24,14 +22,11 @@
     "No data rows found in the uploaded file. Fill the Members sheet (starting at row 2) and re-upload.": "No data rows found in the uploaded file. Fill the Members sheet (starting at row 2) and re-upload.",
     "Permanent deletion is blocked": "Permanent deletion is blocked",
     "Permanently Delete": "Permanently Delete",
-    "Permanently delete this archived record? This action cannot be undone.": "Permanently delete this archived record? This action cannot be undone.",
     "Permanently purge": "Permanently purge",
-    "Permanently Purge Old Record": "Permanently Purge Old Record",
     "Restoring…": "Restoring…",
     "Sample Template Options": "Sample Template Options",
     "Special Recognitions": "Special Recognitions",
     "Standard Template": "Standard Template",
-    "The import runs in the background — the table updates automatically and a notification appears when it finishes.": "The import runs in the background — the table updates automatically and a notification appears when it finishes.",
     "This athlete has historical records (:medals medals, :participations participations, or past rosters). To preserve official police sports records, permanent purge is disabled. You can restore the athlete instead.": "This athlete has historical records (:medals medals, :participations participations, or past rosters). To preserve official police sports records, permanent purge is disabled. You can restore the athlete instead.",
     "This member is currently archived (soft-deleted). You can restore this member back to active status, or permanently purge this record if there are no historical connections.": "This member is currently archived (soft-deleted). You can restore this member back to active status, or permanently purge this record if there are no historical connections.",
     "This record has no linked tournament participations, medals, or coaching assignments. It can be safely restored or permanently purged.": "This record has no linked tournament participations, medals, or coaching assignments. It can be safely restored or permanently purged.",
@@ -39,7 +34,6 @@
     "To confirm deletion, please type the member :field (:expected):": "To confirm deletion, please type the member :field (:expected):",
     "To permanently delete, type the member :field (:expected):": "To permanently delete, type the member :field (:expected):",
     "Upload and import": "Upload and import",
-    "Upload the filled file. Valid rows are imported; rows with problems are listed in an error report.": "Upload the filled file. Valid rows are imported; rows with problems are listed in an error report.",
     "Will be concluded": "Will be concluded",
     "Zero Connections Found": "Zero Connections Found"
 }
