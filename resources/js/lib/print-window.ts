@@ -1,13 +1,21 @@
+/** Writes the document into a new window; null when the browser blocks it. */
+export function openHtmlWindow(html: string): Window | null {
+    const win = window.open('', '_blank', 'width=900,height=700');
+
+    win?.document.write(html);
+    win?.document.close();
+
+    return win;
+}
+
 /** Writes the document into a new window and opens its print dialog. */
 export function printInNewWindow(html: string): void {
-    const win = window.open('', '_blank', 'width=900,height=700');
+    const win = openHtmlWindow(html);
 
     if (!win) {
         return;
     }
 
-    win.document.write(html);
-    win.document.close();
     // Give the new window time to lay out the page before printing it.
     setTimeout(() => {
         win.focus();
