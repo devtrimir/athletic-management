@@ -8,13 +8,12 @@ import {
     ListingCell,
     stickyRightBodyCellClass,
 } from '@/components/data-table/table-primitives';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { TableRow } from '@/components/ui/table';
 import { useAuthorization } from '@/hooks/use-authorization';
 import { useTranslation } from '@/hooks/use-translation';
-import { translateValue } from '@/lib/external-coaching';
 import type { TrainingVenue } from '../types';
+import { VenueStatusBadge } from '../venue-status-badge';
 
 /** A click anywhere in the row opens the venue. */
 export function VenueRow({
@@ -24,8 +23,6 @@ export function VenueRow({
     venue: TrainingVenue;
     serial: number;
 }) {
-    const { t } = useTranslation();
-
     return (
         <TableRow
             className="cursor-pointer"
@@ -49,14 +46,7 @@ export function VenueRow({
                 {venue.allowed_radius_meters} m
             </ListingCell>
             <ListingCell>
-                <Badge
-                    variant={
-                        venue.status === 'active' ? 'default' : 'secondary'
-                    }
-                    className="px-1.5 py-0 text-[10px]"
-                >
-                    {translateValue(venue.status, t)}
-                </Badge>
+                <VenueStatusBadge status={venue.status} />
             </ListingCell>
             <ListingCell className={stickyRightBodyCellClass}>
                 <RowActions venueId={venue.id} />

@@ -8,6 +8,7 @@ import Heading from '@/components/heading';
 import { VenueDetails } from '@/components/training-venues/show/venue-details';
 import type { TrainingVenue } from '@/components/training-venues/types';
 import { Button } from '@/components/ui/button';
+import { useAuthorization } from '@/hooks/use-authorization';
 import { useTranslation } from '@/hooks/use-translation';
 
 export default function TrainingVenuesShow({
@@ -16,6 +17,7 @@ export default function TrainingVenuesShow({
     trainingVenue: TrainingVenue;
 }) {
     const { t } = useTranslation();
+    const { can } = useAuthorization();
 
     return (
         <>
@@ -33,12 +35,14 @@ export default function TrainingVenuesShow({
                                 {t('Back')}
                             </Link>
                         </Button>
-                        <Button asChild>
-                            <Link href={editVenue.url(venue.id)}>
-                                <Pencil className="size-4" />
-                                {t('Edit')}
-                            </Link>
-                        </Button>
+                        {can('training-venues.update') && (
+                            <Button asChild>
+                                <Link href={editVenue.url(venue.id)}>
+                                    <Pencil className="size-4" />
+                                    {t('Edit')}
+                                </Link>
+                            </Button>
+                        )}
                     </div>
                 </div>
                 <VenueDetails venue={venue} />

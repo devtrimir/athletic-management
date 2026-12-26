@@ -32,6 +32,11 @@ export function useCalendarForm(calendar?: EditableCalendar) {
 
     function submit(event: FormEvent): void {
         event.preventDefault();
+        // A file chosen before "Report arrived" was switched off again is not wanted.
+        form.transform((data) => ({
+            ...data,
+            report_pdf: data.report_arrived ? data.report_pdf : null,
+        }));
 
         if (calendar) {
             form.put(SportsCalendarController.update.url(calendar.id), {

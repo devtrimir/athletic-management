@@ -41,8 +41,8 @@ export default function SportsCalendarsEdit({
                     variant="small"
                     title={t('Edit sports calendar')}
                     description={t(
-                        'Update competition details and report status for the 2026 calendar.',
-                    )}
+                        'Update competition details and report status for the :year calendar.',
+                    ).replace(':year', String(calendar.year))}
                 />
                 <CalendarForm form={form} years={years} calendar={calendar} />
                 <FormActionBar
