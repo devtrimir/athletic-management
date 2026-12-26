@@ -11,7 +11,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { useTranslation } from '@/hooks/use-translation';
-import { eventGenderLabel } from '@/lib/events';
+import { genderClassLabel } from '@/lib/events';
 import type {
     CandidateTeam,
     EventDetails,
@@ -123,7 +123,7 @@ function SubmitLabel({
 
 function EventHeader({ event }: { event: EventDetails }) {
     const { t } = useTranslation();
-    const gender = eventGenderLabel(event.gender_class, t);
+    const gender = genderClassLabel(event.gender_class, t);
     const details = [event.discipline, event.weight_category, gender]
         .filter(Boolean)
         .join(' · ');

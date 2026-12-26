@@ -11,7 +11,7 @@ import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
-import { eventGenderLabel } from '@/lib/events';
+import { genderClassLabel } from '@/lib/events';
 import type { EventDetails } from './types';
 import { useTournamentLinks } from './use-tournament-links';
 
@@ -69,7 +69,7 @@ function EventBadges({ event }: { event: EventDetails }) {
         ? t('Players per team')
         : t('Participants');
     const details = [
-        eventGenderLabel(event.gender_class, t),
+        genderClassLabel(event.gender_class, t),
         event.discipline,
         isTeamEvent ? t('Team event') : t('Individual event'),
         event.weight_category,
@@ -130,13 +130,14 @@ function EventActions({
                 <Trash2 className="mr-1.5 h-4 w-4" />
                 {t('Delete')}
             </Button>
-            <EditEventDialog
-                open={editOpen}
-                onOpenChange={setEditOpen}
-                tournamentId={tournamentId}
-                event={event}
-                options={options}
-            />
+            {editOpen && (
+                <EditEventDialog
+                    onClose={() => setEditOpen(false)}
+                    tournamentId={tournamentId}
+                    event={event}
+                    options={options}
+                />
+            )}
             <DeleteEventDialog
                 tournamentId={tournamentId}
                 eventId={deleteOpen ? event.id : null}

@@ -1,4 +1,3 @@
-import { genderLabel } from '@/lib/coach';
 export function participantRange(
     min: number | null,
     max: number | null,
@@ -28,14 +27,4 @@ export function genderClassLabel(
     t: (key: string) => string,
 ): string {
     return t(GENDER_CLASS_LABELS[value] ?? value);
-}
-
-/** The event page says "Male" and "Female" where the lists say "Men" and "Women". */
-export function eventGenderLabel(
-    value: string,
-    t: (key: string) => string,
-): string {
-    return value === 'M' || value === 'F'
-        ? genderLabel(value, t)
-        : genderClassLabel(value, t);
 }

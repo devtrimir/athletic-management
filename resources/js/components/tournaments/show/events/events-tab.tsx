@@ -67,8 +67,7 @@ export function TournamentEventsTab({
             {editingEvent && (
                 <EditEventDialog
                     key={editingEvent.id}
-                    open
-                    onOpenChange={() => setEditingEvent(null)}
+                    onClose={() => setEditingEvent(null)}
                     tournamentId={tournament.id}
                     event={editingEvent}
                     options={options}

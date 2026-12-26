@@ -5,7 +5,7 @@ type FilterValues = Record<string, string | string[] | null | undefined>;
 
 /**
  * Adds filters as `filter[key]` query params (the shape the Spatie-style
- * controllers read). Empty values and "all" are dropped.
+ * controllers read). Empty values are dropped.
  */
 export function appendFilters(params: URLSearchParams, values: FilterValues) {
     for (const [key, value] of Object.entries(values)) {
@@ -16,7 +16,7 @@ export function appendFilters(params: URLSearchParams, values: FilterValues) {
 
         const text = (value ?? '').trim();
 
-        if (text !== '' && text !== 'all') {
+        if (text !== '') {
             params.set(`filter[${key}]`, text);
         }
     }
