@@ -1,10 +1,10 @@
 import { Link } from '@inertiajs/react';
 import { Eye } from 'lucide-react';
+import { LatestOnlyNote } from '@/components/shared/latest-only-note';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import { show as athletePage } from '@/routes/external-coach/athletes';
-import { LatestOnlyNote } from '../portal/latest-only-note';
 import { Panel } from '../portal/panel';
 import { AssignmentRow } from './assignment-row';
 import type { DashboardAssignment } from './types';

@@ -72,7 +72,7 @@ function VariantRow({
                     variant.max_participants,
                 )}
             </TableCell>
-            <TableCell>{mixedCompositionLabel(variant)}</TableCell>
+            <TableCell>{mixedCompositionLabel(variant, t)}</TableCell>
             <TableCell>
                 {variant.substitute_allowed
                     ? (variant.substitute_limit ?? '—')

@@ -1,6 +1,6 @@
 import { History } from 'lucide-react';
+import { LatestOnlyNote } from '@/components/shared/latest-only-note';
 import { useTranslation } from '@/hooks/use-translation';
-import { LatestOnlyNote } from '../../portal/latest-only-note';
 import { ListPanel } from '../../portal/list-panel';
 import type { PerformanceUpdate } from './types';
 import { UpdateRow } from './update-row';

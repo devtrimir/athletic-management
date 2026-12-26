@@ -1,5 +1,6 @@
 import { Search } from 'lucide-react';
 import { useState } from 'react';
+import { LatestOnlyNote } from '@/components/shared/latest-only-note';
 import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/hooks/use-translation';
 import { EventMatch } from './event-match';
@@ -7,8 +8,8 @@ import type { EventDirectoryItem } from './types';
 
 const MAX_MATCHES = 20;
 
-/** Events whose name or code contains the text, without those of the sport on the page. */
-function findInOtherSports(
+/** Events whose name or code contains the text; those of the sport on the page come first. */
+function findEvents(
     events: EventDirectoryItem[],
     sportId: number,
     query: string,
@@ -17,14 +18,18 @@ function findInOtherSports(
         return [];
     }
 
-    return events
-        .filter(
-            (event) =>
-                event.sport_id !== sportId &&
-                (event.name.toLowerCase().includes(query) ||
-                    event.code?.toLowerCase().includes(query)),
-        )
-        .slice(0, MAX_MATCHES);
+    const matches = events.filter(
+        (event) =>
+            event.name.toLowerCase().includes(query) ||
+            event.code?.toLowerCase().includes(query),
+    );
+    const isOnThisPage = (event: EventDirectoryItem) =>
+        event.sport_id === sportId;
+
+    return [
+        ...matches.filter(isOnThisPage),
+        ...matches.filter((event) => !isOnThisPage(event)),
+    ];
 }
 
 export function EventSearch({
@@ -37,7 +42,8 @@ export function EventSearch({
     const { t } = useTranslation();
     const [search, setSearch] = useState('');
     const query = search.trim().toLowerCase();
-    const matches = findInOtherSports(events, sportId, query);
+    const matches = findEvents(events, sportId, query);
+    const shown = matches.slice(0, MAX_MATCHES);
 
     return (
         <div className="rounded-lg border bg-card/50 p-4">
@@ -66,13 +72,22 @@ export function EventSearch({
             ) : (
                 <div className="space-y-2">
                     <p className="text-sm text-muted-foreground">
-                        {t('Matches in other sports')}
+                        {t('Matching events')}
                     </p>
                     <div className="space-y-2">
-                        {matches.map((event) => (
-                            <EventMatch key={event.id} event={event} />
+                        {shown.map((event) => (
+                            <EventMatch
+                                key={event.id}
+                                event={event}
+                                onThisPage={event.sport_id === sportId}
+                            />
                         ))}
                     </div>
+                    <LatestOnlyNote
+                        shown={shown.length}
+                        total={matches.length}
+                        hint={t('Type more to narrow the search.')}
+                    />
                 </div>
             )}
         </div>
