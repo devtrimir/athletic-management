@@ -137,6 +137,10 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Assignments of one player with an external coach: the attendance mode is shown as a code, such as "single_mark" (`pages/external-coaches/player-assignments.tsx`).
 - [ ] External coach list: most texts have no Hindi text, such as "Phone", "Experience", "Active players", the description, the search field and the messages for an empty list.
 - [ ] External coach list: the "Pending invite" badge is cut off on screens up to about 1600 px wide, because the status column only gets the remaining space (`components/external-coaches/list/table-columns.ts`).
+- [ ] External coaching assignments list: "Pending approval" is partly hidden behind the buttons on screens up to about 1600 px wide, and the heading "Attendance mode" is cut off (`components/external-coaching/assignment/list/table-columns.ts`).
+- [ ] External coaching assignments list: the training days are in the order in which they were saved ("Wed, Mon"), while the details show them in the order of the week (`scheduleLabel` in `components/external-coaching/assignment/list/schedule-label.ts`).
+- [ ] External coaching assignments list: the "Sport" filter offers only active sports, so trainings in an inactive sport cannot be filtered.
+- [ ] External coaching assignments list: some texts have no Hindi text, such as "Start", "End", "Add assignment", the description, the search fields and the message for an empty list.
 - [ ] External coach form: the browser never checks the phone number, because the pattern is not valid in current browsers (`MOBILE_PATTERN` in `components/external-coaches/form/profile-fields.tsx`). The server does check it.
 - [ ] External coach form: "Status reason" is required for a suspended or blacklisted coach, but the form does not say so before saving. For an unchanged status, the reason is not stored.
 - [ ] External coach form: a saved document is deleted straight away, without asking.
@@ -178,6 +182,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] `StoreExternalCoachingAssignmentRequest` and `UpdateExternalCoachingAssignmentRequest` have the same rules and the same code for dates and times.
 - [ ] The assignments list of an external coach has a small table inside every cell (`components/external-coaches/assignments/detail-table.tsx`), unlike the other lists.
 - [ ] `pages/external-coaches/show.tsx` and `player-assignments.tsx` are short enough, but still hold their types and all of their content.
+- [ ] Table headings: the in-charge, attendance, team and tournament lists still build their headings and column widths by hand; use `components/data-table/listing-columns.tsx`.
 - [ ] Pinned cells: the team and attendance lists still build theirs by hand; use `StickyLeftCell` from `components/data-table/table-primitives.tsx`.
 
 ## Tests

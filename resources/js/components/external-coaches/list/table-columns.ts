@@ -1,3 +1,5 @@
+import type { ListingColumn } from '@/components/data-table/listing-columns';
+
 /** Left offsets (px) of the pinned columns; each one is the sum of the widths before it. */
 export const STICKY_LEFT = { checkbox: 0, serial: 36, photo: 80, name: 132 };
 
@@ -5,13 +7,7 @@ export const CHECKBOX_WIDTH = 36;
 export const ACTIONS_WIDTH = 80;
 
 /** The columns between the checkbox and the actions. The status takes the remaining space. */
-export const COLUMNS: {
-    label: string;
-    width?: number;
-    /** Set for pinned columns only. */
-    left?: number;
-    headClass?: string;
-}[] = [
+export const COLUMNS: ListingColumn[] = [
     {
         label: 'S.No.',
         width: 44,

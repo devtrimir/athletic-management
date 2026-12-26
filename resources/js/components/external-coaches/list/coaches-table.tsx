@@ -1,9 +1,13 @@
+import {
+    ActionsHead,
+    ListingColumnHeads,
+    ListingColumnWidths,
+} from '@/components/data-table/listing-columns';
 import { ListingTable } from '@/components/data-table/listing-layout';
 import {
     SelectionHeaderCheckbox,
     listingHeadCellClass,
     stickyLeftHeadCellClass,
-    stickyRightHeadCellClass,
 } from '@/components/data-table/table-primitives';
 import { headerCheckedState } from '@/components/teams/show/use-id-selection';
 import type { IdSelection } from '@/components/teams/show/use-id-selection';
@@ -42,9 +46,7 @@ export function CoachesTable({
         <ListingTable minWidth={1400}>
             <colgroup>
                 <col style={{ width: CHECKBOX_WIDTH }} />
-                {COLUMNS.map(({ label, width }) => (
-                    <col key={label} style={{ width }} />
-                ))}
+                <ListingColumnWidths columns={COLUMNS} />
                 <col style={{ width: ACTIONS_WIDTH }} />
             </colgroup>
             <CoachesTableHeader
@@ -105,28 +107,8 @@ function CoachesTableHeader({
                         label={t('Select all external coaches on this page')}
                     />
                 </TableHead>
-                {COLUMNS.map(({ label, left, headClass }) => (
-                    <TableHead
-                        key={label}
-                        style={{ left }}
-                        className={cn(
-                            listingHeadCellClass,
-                            left !== undefined && stickyLeftHeadCellClass,
-                            headClass,
-                        )}
-                    >
-                        {t(label)}
-                    </TableHead>
-                ))}
-                <TableHead
-                    className={cn(
-                        listingHeadCellClass,
-                        stickyRightHeadCellClass,
-                        'text-right',
-                    )}
-                >
-                    {t('Actions')}
-                </TableHead>
+                <ListingColumnHeads columns={COLUMNS} />
+                <ActionsHead />
             </TableRow>
         </TableHeader>
     );
