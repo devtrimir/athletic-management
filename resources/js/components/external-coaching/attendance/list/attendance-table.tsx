@@ -1,7 +1,6 @@
 import {
     ActionsHead,
     ListingColumnHeads,
-    ListingColumnWidths,
 } from '@/components/data-table/listing-columns';
 import { ListingTable } from '@/components/data-table/listing-table';
 import {
@@ -23,7 +22,7 @@ import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { AttendanceRow } from './attendance-row';
 import { attendanceSpans } from './attendance-spans';
-import { ACTIONS_WIDTH, COLUMNS, COLUMN_COUNT, PINNED } from './table-columns';
+import { COLUMNS, COLUMN_COUNT, PINNED } from './table-columns';
 import type { PaginatedAttendances } from './types';
 
 export function AttendanceTable({
@@ -40,12 +39,7 @@ export function AttendanceTable({
     const spans = attendanceSpans(rows);
 
     return (
-        <ListingTable minWidth={1600} className="table-auto">
-            <colgroup>
-                <col style={{ width: PINNED.checkbox.width }} />
-                <ListingColumnWidths columns={COLUMNS} />
-                <col style={{ width: ACTIONS_WIDTH }} />
-            </colgroup>
+        <ListingTable>
             <AttendanceTableHeader
                 pageIds={rows.map(({ id }) => id)}
                 selection={selection}

@@ -84,17 +84,26 @@ function IdentityCells({
         <>
             <StickyLeftCell
                 left={STICKY_LEFT.sno}
+                width={44}
                 rowSpan={rowSpan}
                 className="text-center font-mono text-muted-foreground tabular-nums"
             >
                 {serialNumber}
             </StickyLeftCell>
-            <StickyLeftCell left={STICKY_LEFT.pno} rowSpan={rowSpan}>
+            <StickyLeftCell
+                left={STICKY_LEFT.pno}
+                width={110}
+                rowSpan={rowSpan}
+            >
                 <ProfileLink inchargeId={incharge.id}>
                     {incharge.pno}
                 </ProfileLink>
             </StickyLeftCell>
-            <StickyLeftCell left={STICKY_LEFT.rank} rowSpan={rowSpan}>
+            <StickyLeftCell
+                left={STICKY_LEFT.rank}
+                width={120}
+                rowSpan={rowSpan}
+            >
                 {rank}
             </StickyLeftCell>
             <StickyLeftCell left={STICKY_LEFT.name} rowSpan={rowSpan}>

@@ -36,11 +36,12 @@ export function AssignmentRow({
         <TableRow className="cursor-pointer" onClick={onView}>
             <StickyLeftCell
                 left={STICKY_LEFT.serial}
+                width={44}
                 className="text-center font-mono text-muted-foreground tabular-nums"
             >
                 {serial}
             </StickyLeftCell>
-            <StickyLeftCell left={STICKY_LEFT.photo}>
+            <StickyLeftCell left={STICKY_LEFT.photo} width={52}>
                 <MemberPhotoPreview
                     photoPath={member?.photo_path}
                     name={member?.full_name ?? ''}

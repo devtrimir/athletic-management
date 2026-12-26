@@ -2,9 +2,9 @@ import { router } from '@inertiajs/react';
 import { flexRender, useTable } from '@tanstack/react-table';
 import type { OnChangeFn, RowSelectionState } from '@tanstack/react-table';
 import { ListingTable } from '@/components/data-table/listing-table';
+import { pinnedStyle } from '@/components/data-table/table-primitives';
 import {
-    columnCellAnimation,
-    columnWidthAnimation,
+    columnAnimation,
     rowAnimationDelay,
     scrollToNewColumn,
     useColumnTransition,
@@ -28,7 +28,7 @@ import {
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { memberProfileUrl } from './helpers';
-import { columnLayout } from './table-columns';
+import { pinnedColumns } from './table-columns';
 import type {
     LevelOption,
     MasterOption,
@@ -85,37 +85,22 @@ export function MembersTable({
         onQuickView,
     });
     const { rendered, phaseOf } = useColumnTransition(columnVisibility);
-    const layout = columnLayout(rendered, phaseOf);
-    const { minWidth, pinnedLeft, tableVisibility } = layout;
+    const pinned = pinnedColumns(rendered, phaseOf);
     const table = useTable({
         features: membersTableFeatures,
         data: members.data,
         columns,
         getRowId: (row) => String(row.id),
-        state: { rowSelection, columnVisibility: tableVisibility },
+        state: { rowSelection, columnVisibility: rendered },
         onRowSelectionChange,
     });
     const rows = table.getRowModel().rows;
+    const pinStyle = (columnId: string) =>
+        pinned[columnId] &&
+        pinnedStyle(pinned[columnId].left, pinned[columnId].width);
 
     return (
-        <ListingTable
-            minWidth={minWidth}
-            className="transition-[min-width] duration-220 ease-out motion-reduce:transition-none"
-        >
-            <colgroup>
-                {layout.columns.map(({ id, width }) => (
-                    <col
-                        key={id}
-                        style={{ width }}
-                        // The flexible column has no width to animate, so it only fades.
-                        className={
-                            width === undefined
-                                ? undefined
-                                : columnWidthAnimation(phaseOf(id))
-                        }
-                    />
-                ))}
-            </colgroup>
+        <ListingTable>
             <TableHeader className="sticky top-0 z-20">
                 {table.getHeaderGroups().map((headerGroup) => (
                     <TableRow
@@ -130,15 +115,13 @@ export function MembersTable({
                                         ? scrollToNewColumn
                                         : undefined
                                 }
-                                style={{ left: pinnedLeft[header.column.id] }}
+                                style={pinStyle(header.column.id)}
                                 className={cn(
                                     headClass(
                                         header.column.id,
-                                        header.column.id in pinnedLeft,
+                                        header.column.id in pinned,
                                     ),
-                                    columnCellAnimation(
-                                        phaseOf(header.column.id),
-                                    ),
+                                    columnAnimation(phaseOf(header.column.id)),
                                 )}
                             >
                                 {flexRender(
@@ -154,7 +137,7 @@ export function MembersTable({
                 {rows.length === 0 && (
                     <TableRow>
                         <TableCell
-                            colSpan={layout.columns.length}
+                            colSpan={table.getVisibleLeafColumns().length}
                             className="py-12 text-center text-muted-foreground"
                         >
                             {hasFilters
@@ -180,7 +163,7 @@ export function MembersTable({
                             <TableCell
                                 key={cell.id}
                                 style={{
-                                    left: pinnedLeft[cell.column.id],
+                                    ...pinStyle(cell.column.id),
                                     animationDelay: rowAnimationDelay(
                                         phaseOf(cell.column.id),
                                         row.index,
@@ -189,11 +172,9 @@ export function MembersTable({
                                 className={cn(
                                     cellClass(
                                         cell.column.id,
-                                        cell.column.id in pinnedLeft,
+                                        cell.column.id in pinned,
                                     ),
-                                    columnCellAnimation(
-                                        phaseOf(cell.column.id),
-                                    ),
+                                    columnAnimation(phaseOf(cell.column.id)),
                                 )}
                             >
                                 {flexRender(

@@ -57,12 +57,7 @@ export function TallyTable({
     const { t } = useTranslation();
 
     return (
-        <ListingTable minWidth={900}>
-            <colgroup>
-                <col style={{ width: 44 }} />
-                <col />
-                <col span={6} style={{ width: '11%' }} />
-            </colgroup>
+        <ListingTable>
             <TableHeader className="sticky top-0 z-20">
                 <TableRow>
                     <SerialHead />

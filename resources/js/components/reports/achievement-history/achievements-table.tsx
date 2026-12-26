@@ -20,15 +20,15 @@ import { cn } from '@/lib/utils';
 import type { AchievementRow } from './types';
 
 const COLUMNS = [
-    { heading: 'S.No.', width: 56 },
-    { heading: 'Photo', width: 64 },
-    { heading: 'Member', width: '16%' },
-    { heading: 'PNO / Rank', width: '15%' },
-    { heading: 'Medal', width: 90 },
-    { heading: 'Tournament', width: undefined },
-    { heading: 'Tier / Sport', width: '15%' },
-    { heading: 'Event', width: '11%' },
-    { heading: 'Session', width: 90 },
+    { heading: 'S.No.' },
+    { heading: 'Photo' },
+    { heading: 'Member' },
+    { heading: 'PNO / Rank' },
+    { heading: 'Medal' },
+    { heading: 'Tournament' },
+    { heading: 'Tier / Sport' },
+    { heading: 'Event' },
+    { heading: 'Session' },
 ];
 
 export function AchievementsTable({
@@ -45,12 +45,7 @@ export function AchievementsTable({
     const { t } = useTranslation();
 
     return (
-        <ListingTable minWidth={1100}>
-            <colgroup>
-                {COLUMNS.map(({ heading, width }) => (
-                    <col key={heading} style={{ width }} />
-                ))}
-            </colgroup>
+        <ListingTable>
             <TableHeader className="sticky top-0 z-10">
                 <TableRow className="hover:bg-transparent">
                     {COLUMNS.map(({ heading }) => (

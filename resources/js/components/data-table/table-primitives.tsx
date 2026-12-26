@@ -5,9 +5,12 @@ import { TableCell, TableHead } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 
-/** Base class for a dense, fixed-layout listing table. Compose with a `min-w-[...]`. */
+/**
+ * Base class for a dense listing table. It is as wide as its content needs, and
+ * each column as wide as its longest cell, up to the maximum in the cell classes.
+ */
 export const listingTableClass =
-    'w-full table-fixed border-separate border-spacing-0 text-xs';
+    'mx-auto w-max border-separate border-spacing-0 text-xs';
 
 /**
  * Centers the headings and cells of a table. Cells across several columns are
@@ -17,11 +20,11 @@ export const centeredCellsClass =
     '[&>thead>tr>th]:text-center [&>tbody>tr>td:not([colspan])]:text-center [&>tbody>tr>td:not([colspan])_.flex]:justify-center [&>tbody>tr>td>[data-slot=avatar]]:mx-auto';
 
 export const listingHeadCellClass =
-    'h-7 overflow-hidden border-r border-b border-table-border bg-card px-1.5 text-[11px] text-ellipsis whitespace-nowrap last:border-r-0';
+    'h-7 max-w-80 overflow-hidden border-r border-b border-table-border bg-card px-2.5 text-[11px] text-ellipsis whitespace-nowrap last:border-r-0 [&:has([role=checkbox])]:pr-2.5';
 
 /** A cell hides what does not fit, so long text and badges wrap (Hindi labels are often longer). */
 export const listingCellClass =
-    'overflow-hidden border-r border-b border-table-border px-1.5 py-0.5 align-middle text-xs break-words last:border-r-0 [&_[data-slot=badge]]:max-w-full [&_[data-slot=badge]]:whitespace-normal';
+    'max-w-80 overflow-hidden border-r border-b border-table-border px-2.5 py-0.5 align-middle text-xs break-words last:border-r-0 [&:has([role=checkbox])]:pr-2.5 [&_[data-slot=badge]]:max-w-full [&_[data-slot=badge]]:whitespace-normal';
 
 /** A body cell in the shared listing style. */
 export function ListingCell({
@@ -54,19 +57,19 @@ export function SerialCell({ number }: { number: number }) {
 const stickyBodyBackgroundClass =
     'bg-card transition-colors group-hover/row:bg-table-hover group-data-[state=selected]/row:bg-table-hover';
 
+/** Pinned columns always take up space, so they get less padding. */
+const pinnedPaddingClass = 'px-1.5 [&:has([role=checkbox])]:pr-1.5';
+
 /** Sticky columns pinned to the left edge while scrolling horizontally. */
-export const stickyLeftHeadCellClass = 'sticky z-20 bg-card';
-export const stickyLeftBodyCellClass = `sticky z-10 ${stickyBodyBackgroundClass}`;
+export const stickyLeftHeadCellClass = `sticky z-20 bg-card ${pinnedPaddingClass}`;
+export const stickyLeftBodyCellClass = `sticky z-10 ${pinnedPaddingClass} ${stickyBodyBackgroundClass}`;
 
 /**
- * A table that sizes itself to its content (`table-auto`) may make a column wider
- * than the offsets assume, and the rows would show through the gap. So the
- * width of a pinned cell is fixed, not only its offset.
+ * Columns size themselves to their content, but the offset of a pinned column
+ * needs the exact width of those before it. So these get a fixed width. The last
+ * pinned column has none after it and can leave its width out.
  */
-export function pinnedStyle(
-    left: number,
-    width?: number | string,
-): CSSProperties {
+export function pinnedStyle(left: number, width?: number): CSSProperties {
     return { left, width, minWidth: width, maxWidth: width };
 }
 
@@ -78,7 +81,7 @@ export function StickyLeftCell({
     ...props
 }: Omit<ComponentProps<typeof TableCell>, 'width'> & {
     left: number;
-    /** Only needed in a table that sizes itself to its content. */
+    /** Needed when another pinned column follows. */
     width?: number;
 }) {
     return (

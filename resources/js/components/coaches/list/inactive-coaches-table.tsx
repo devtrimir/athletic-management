@@ -7,15 +7,15 @@ import type {
 import { MapPinned, ShieldCheck, UserCheck } from 'lucide-react';
 import { useMemo } from 'react';
 import {
-    CoachColgroupCol,
     CoachIdentity,
     CoachPnoLink,
     CoachSportsCell,
     IconText,
-    LeadingColgroup,
+    AFTER_SERIAL,
     SelectionHeaderCheckbox,
     SelectionRowCheckbox,
-    STICKY_LEFT,
+    PINNED_SELECT,
+    PINNED_SERIAL,
 } from '@/components/coaches/coach-table-cells';
 import { coachTableFeatures } from '@/components/coaches/coach-table-features';
 import { SortableHeaderLabel } from '@/components/coaches/coach-table-toolbar';
@@ -26,10 +26,10 @@ import type { Coach, PaginatedCoaches } from './types';
 
 const columnHelper = createColumnHelper<typeof coachTableFeatures, Coach>();
 
-const STICKY_COLUMNS = {
-    select: STICKY_LEFT.select,
-    sno: STICKY_LEFT.sno,
-    full_name: STICKY_LEFT.coach,
+const PINNED_COLUMNS = {
+    select: PINNED_SELECT,
+    sno: PINNED_SERIAL,
+    full_name: { left: AFTER_SERIAL },
 };
 
 export function InactiveCoachesTable({
@@ -220,22 +220,7 @@ export function InactiveCoachesTable({
     return (
         <CoachTableGrid
             table={table}
-            minWidth={1320}
-            columnWidths={
-                <>
-                    <LeadingColgroup />
-                    <CoachColgroupCol />
-                    <col className="w-[100px]" />
-                    <col className="w-[100px]" />
-                    <col className="w-40" />
-                    <col className="w-[90px]" />
-                    <col className="w-20" />
-                    <col className="w-[140px]" />
-                    <col className="w-[110px]" />
-                    <col />
-                </>
-            }
-            stickyLeft={STICKY_COLUMNS}
+            pinnedColumns={PINNED_COLUMNS}
             hasActiveFilters={hasActiveFilters}
         />
     );

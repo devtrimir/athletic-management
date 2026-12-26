@@ -1,9 +1,6 @@
 import { InfiniteScroll } from '@inertiajs/react';
 import { useState } from 'react';
-import {
-    ListingColumnHeads,
-    ListingColumnWidths,
-} from '@/components/data-table/listing-columns';
+import { ListingColumnHeads } from '@/components/data-table/listing-columns';
 import {
     ListingCell,
     centeredCellsClass,
@@ -33,7 +30,7 @@ export function AuditLogsTable({
         <div
             scroll-region=""
             style={{ height: '100%' }}
-            className="h-full min-h-0 overflow-auto rounded-xl border bg-card [&_[data-slot=table-container]]:overflow-visible"
+            className="mx-auto h-full min-h-0 w-fit max-w-full [scrollbar-gutter:stable] overflow-auto rounded-xl border bg-card [&_[data-slot=table-container]]:overflow-visible"
         >
             <InfiniteScroll
                 data="logs"
@@ -46,12 +43,7 @@ export function AuditLogsTable({
                     </p>
                 }
             >
-                <Table
-                    className={`${listingTableClass} ${centeredCellsClass} min-w-[1100px]`}
-                >
-                    <colgroup>
-                        <ListingColumnWidths columns={COLUMNS} />
-                    </colgroup>
+                <Table className={`${listingTableClass} ${centeredCellsClass}`}>
                     <TableHeader className="sticky top-0 z-20">
                         <TableRow className="hover:bg-transparent">
                             <ListingColumnHeads columns={COLUMNS} />

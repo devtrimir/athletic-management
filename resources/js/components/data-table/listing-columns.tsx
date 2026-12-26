@@ -10,19 +10,12 @@ import {
 
 export type ListingColumn = {
     label: string;
-    /** In px, or a share like '13%'. A column without a width takes the remaining space. */
-    width?: number | string;
+    /** In px. Only for pinned columns; the others size themselves to their content. */
+    width?: number;
     /** For columns pinned to the left edge only: total width (px) of the columns before it. */
     left?: number;
     headClass?: string;
 };
-
-/** The `<col>` elements of the columns, for use inside a `<colgroup>`. */
-export function ListingColumnWidths({ columns }: { columns: ListingColumn[] }) {
-    return columns.map(({ label, width }) => (
-        <col key={label} style={{ width }} />
-    ));
-}
 
 export function ListingColumnHeads({ columns }: { columns: ListingColumn[] }) {
     const { t } = useTranslation();

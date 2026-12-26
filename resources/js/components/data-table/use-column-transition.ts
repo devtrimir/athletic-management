@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { cn } from '@/lib/utils';
 import type { ColumnVisibility } from './use-column-visibility';
 
 export type ColumnPhase = 'entering' | 'leaving' | undefined;
@@ -54,31 +55,28 @@ export function useColumnTransition(visibility: ColumnVisibility) {
     return { rendered, phaseOf };
 }
 
-export function columnWidthAnimation(phase: ColumnPhase): string | undefined {
-    if (phase === 'entering') {
-        return 'motion-safe:animate-column-open';
+/** For the heading and every cell, because the widest one decides the width of the column. */
+export function columnAnimation(phase: ColumnPhase): string | undefined {
+    if (!phase) {
+        return undefined;
     }
 
-    return phase === 'leaving' ? 'motion-safe:animate-column-close' : undefined;
+    return cn(
+        // Wrapped badges would make the rows jump while the column is narrow.
+        'motion-safe:[&_[data-slot=badge]]:whitespace-nowrap',
+        phase === 'entering'
+            ? 'motion-safe:animate-column-in'
+            : 'motion-safe:animate-column-out',
+    );
 }
 
-export function columnCellAnimation(phase: ColumnPhase): string | undefined {
-    if (phase === 'entering') {
-        return 'motion-safe:animate-column-cell-in';
-    }
-
-    return phase === 'leaving'
-        ? 'motion-safe:animate-column-cell-out'
-        : undefined;
-}
-
-/** The cells of a new column appear from top to bottom. */
+/** The column opens at once, and its cells appear from top to bottom. */
 export function rowAnimationDelay(
     phase: ColumnPhase,
     rowIndex: number,
 ): string | undefined {
     return phase === 'entering'
-        ? `${(rowIndex % ROWS_IN_WAVE) * ROW_DELAY}ms`
+        ? `0ms, ${(rowIndex % ROWS_IN_WAVE) * ROW_DELAY}ms`
         : undefined;
 }
 

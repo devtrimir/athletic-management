@@ -81,20 +81,36 @@
     --animate-apple-rise: apple-rise 900ms var(--ease-apple) both;
 
     /* Showing and hiding table columns, see use-column-transition.ts. */
-    --animate-column-open: column-open 220ms ease-out;
-    --animate-column-close: column-close 220ms ease-out forwards;
-    --animate-column-cell-in: column-cell-in 750ms ease-out backwards;
-    --animate-column-cell-out: column-cell-out 150ms ease-out forwards;
+    --animate-column-in:
+        column-open 220ms ease-out, column-cell-in 750ms ease-out backwards;
+    --animate-column-out:
+        column-close 220ms ease-out forwards,
+        column-cell-out 150ms ease-out forwards;
 
+    /* The text must not wrap in a narrow column, or the rows would grow and shrink. */
     @keyframes column-open {
         from {
-            width: 1px;
+            min-width: 0;
+            max-width: 0;
+            padding-inline: 0;
+            white-space: nowrap;
+        }
+
+        99% {
+            white-space: nowrap;
         }
     }
 
     @keyframes column-close {
+        from {
+            white-space: nowrap;
+        }
+
         to {
-            width: 1px;
+            min-width: 0;
+            max-width: 0;
+            padding-inline: 0;
+            white-space: nowrap;
         }
     }
 

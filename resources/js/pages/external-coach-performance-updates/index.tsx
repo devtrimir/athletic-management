@@ -186,18 +186,7 @@ export default function ExternalCoachPerformanceUpdatesIndex({
                     />
                 }
             >
-                <ListingTable minWidth={1100}>
-                    <colgroup>
-                        <col className="w-11" />
-                        <col className="w-[110px]" />
-                        <col />
-                        <col className="w-[200px]" />
-                        <col className="w-[150px]" />
-                        <col className="w-[80px]" />
-                        <col className="w-[120px]" />
-                        <col className="w-[130px]" />
-                        <col className="w-[64px]" />
-                    </colgroup>
+                <ListingTable>
                     <TableHeader className="sticky top-0 z-20">
                         <TableRow className="hover:bg-transparent">
                             {[

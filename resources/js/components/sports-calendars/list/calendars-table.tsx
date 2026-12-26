@@ -22,17 +22,7 @@ export function CalendarsTable({
     const { t } = useTranslation();
 
     return (
-        <ListingTable minWidth={1000}>
-            <colgroup>
-                <col style={{ width: 56 }} />
-                <col style={{ width: 64 }} />
-                <col />
-                <col style={{ width: '19%' }} />
-                <col style={{ width: '19%' }} />
-                <col style={{ width: '15%' }} />
-                <col style={{ width: 130 }} />
-                <col style={{ width: 64 }} />
-            </colgroup>
+        <ListingTable>
             <CalendarsTableHeader />
             <TableBody>
                 {calendars.data.map((calendar, index) => (

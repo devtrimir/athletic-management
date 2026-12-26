@@ -1,7 +1,6 @@
 import {
     ActionsHead,
     ListingColumnHeads,
-    ListingColumnWidths,
 } from '@/components/data-table/listing-columns';
 import { ListingTable } from '@/components/data-table/listing-table';
 import {
@@ -12,7 +11,7 @@ import {
 } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { AssignmentRow } from './assignment-row';
-import { ACTIONS_WIDTH, COLUMNS, TABLE_MIN_WIDTH } from './table-columns';
+import { COLUMNS } from './table-columns';
 import type { ListedAssignment, PaginatedAssignments } from './types';
 
 export function AssignmentsTable({
@@ -27,11 +26,7 @@ export function AssignmentsTable({
     const { t } = useTranslation();
 
     return (
-        <ListingTable minWidth={TABLE_MIN_WIDTH}>
-            <colgroup>
-                <ListingColumnWidths columns={COLUMNS} />
-                <col style={{ width: ACTIONS_WIDTH }} />
-            </colgroup>
+        <ListingTable>
             <TableHeader className="sticky top-0 z-20">
                 <TableRow className="hover:bg-transparent">
                     <ListingColumnHeads columns={COLUMNS} />

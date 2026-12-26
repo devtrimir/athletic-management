@@ -239,7 +239,6 @@ export function useMemberColumns({
                     postingLocation(row.original),
                 ),
         }),
-        columnHelper.display({ id: 'filler' }),
         columnHelper.display({
             id: 'actions',
             header: heading('actions'),

@@ -37,7 +37,7 @@ export function CoachRow({
             className="cursor-pointer"
             onClick={() => router.visit(coachUrl)}
         >
-            <StickyLeftCell left={STICKY_LEFT.checkbox}>
+            <StickyLeftCell left={STICKY_LEFT.checkbox} width={36}>
                 <SelectionRowCheckbox
                     checked={isSelected}
                     onCheckedChange={onToggle}
@@ -46,11 +46,12 @@ export function CoachRow({
             </StickyLeftCell>
             <StickyLeftCell
                 left={STICKY_LEFT.serial}
+                width={44}
                 className="text-center font-mono text-muted-foreground tabular-nums"
             >
                 {serial}
             </StickyLeftCell>
-            <StickyLeftCell left={STICKY_LEFT.photo}>
+            <StickyLeftCell left={STICKY_LEFT.photo} width={52}>
                 <MemberAvatar photoPath={coach.photo_path} name={coach.name} />
             </StickyLeftCell>
             <StickyLeftCell left={STICKY_LEFT.name}>
