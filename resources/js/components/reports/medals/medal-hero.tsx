@@ -34,7 +34,7 @@ export function MedalHero({ row, rank }: { row: MedalRow; rank: string }) {
     return (
         <div
             className={cn(
-                'flex items-center gap-4 border-b px-6 py-4',
+                'flex items-center gap-4 border-b py-4 pr-12 pl-6',
                 classes.strip,
             )}
         >

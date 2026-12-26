@@ -38,7 +38,7 @@ export function PromotionDialogHeader({
     const title = isReward ? rewardTitle : promotionTitle;
 
     return (
-        <DialogHeader className="shrink-0 border-b bg-muted/20 px-6 py-4">
+        <DialogHeader className="shrink-0 border-b bg-muted/20 py-4 pr-12 pl-6">
             <div className="flex items-center gap-3">
                 <div
                     className={`flex size-10 items-center justify-center rounded-lg ${iconClass}`}
