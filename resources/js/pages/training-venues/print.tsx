@@ -3,7 +3,7 @@ import { ColumnsPrint } from '@/components/print/columns-print';
 import { PRINT_COLUMNS } from '@/components/training-venues/print/print-columns';
 import type { VenuesPrintProps } from '@/components/training-venues/print/types';
 import { useTranslation } from '@/hooks/use-translation';
-import { translateValue } from '@/lib/external-coaching';
+import { translateValue } from '@/lib/translate-value';
 
 export default function TrainingVenuesPrint({
     venues,

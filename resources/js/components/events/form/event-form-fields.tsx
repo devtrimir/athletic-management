@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Combobox } from '@/components/combobox';
-import { FormField } from '@/components/members/form/form-field';
 import { namedItems } from '@/components/members/form/options';
+import { FormField } from '@/components/shared/form-field';
 import { FormGrid } from '@/components/shared/form-grid';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

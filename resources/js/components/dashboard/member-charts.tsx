@@ -1,6 +1,6 @@
 import { Activity, ShieldCheck, Swords } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
-import { genderLabel } from '@/lib/coach';
+import { genderLabel } from '@/lib/gender';
 import { ChartPanel } from './chart-panel';
 import { CountBarChart, DonutChart } from './charts';
 import type { ChartItem } from './charts';

@@ -1,8 +1,8 @@
 import type { ChangeEvent } from 'react';
-import { FormField } from '@/components/members/form/form-field';
 import type { ConfidentialDocument } from '@/components/shared/confidential-document-preview';
 import { ConfidentialDocumentUpload } from '@/components/shared/confidential-document-upload';
 import { documentProblem } from '@/components/shared/document-problem';
+import { FormField } from '@/components/shared/form-field';
 import { StoredDocument } from '@/components/shared/stored-document';
 import { UploadProgress } from '@/components/shared/upload-progress';
 import { Button } from '@/components/ui/button';

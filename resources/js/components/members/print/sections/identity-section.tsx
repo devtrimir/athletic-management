@@ -4,8 +4,8 @@ import { DetailsTable } from '@/components/print/profile/details-table';
 import { PrintIdentity } from '@/components/print/profile/print-identity';
 import { Badge } from '@/components/ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
-import { genderLabel } from '@/lib/coach';
 import { formatDate } from '@/lib/dates';
+import { genderLabel } from '@/lib/gender';
 import { printValue } from '@/lib/print-values';
 import { PrintSection } from '../print-section';
 

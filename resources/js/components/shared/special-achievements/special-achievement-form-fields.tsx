@@ -1,8 +1,8 @@
 import { DatePicker } from '@/components/date-picker';
 import InputError from '@/components/input-error';
-import { FormField } from '@/components/members/form/form-field';
 import { FieldRow } from '@/components/shared/achievements/achievement-dialog';
 import { ConfidentialDocumentUpload } from '@/components/shared/confidential-document-upload';
+import { FormField } from '@/components/shared/form-field';
 import { UploadProgress } from '@/components/shared/upload-progress';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';

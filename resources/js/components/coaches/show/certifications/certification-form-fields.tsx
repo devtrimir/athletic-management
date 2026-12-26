@@ -1,8 +1,8 @@
 import { DatePicker } from '@/components/date-picker';
 import InputError from '@/components/input-error';
-import { FormField } from '@/components/members/form/form-field';
 import type { ConfidentialDocument } from '@/components/shared/confidential-document-preview';
 import { ConfidentialDocumentUpload } from '@/components/shared/confidential-document-upload';
+import { FormField } from '@/components/shared/form-field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useTranslation } from '@/hooks/use-translation';

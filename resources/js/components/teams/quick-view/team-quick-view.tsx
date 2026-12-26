@@ -3,7 +3,7 @@ import TeamPreviewController from '@/actions/App/Http/Controllers/Api/V1/TeamPre
 import TeamController from '@/actions/App/Http/Controllers/TeamController';
 import { index as exportTeamsUrl } from '@/actions/App/Http/Controllers/TeamExportController';
 import { QuickViewSheet } from '@/components/shared/quick-view-sheet';
-import { useQuickViewData } from '@/hooks/use-quick-view-data';
+import { useFetchedData } from '@/hooks/use-fetched-data';
 import { useTranslation } from '@/hooks/use-translation';
 import { printInNewWindow } from '@/lib/print-window';
 import { buildPrintHtml } from './print-html';
@@ -32,7 +32,7 @@ export function TeamQuickView({
     const inSession = {
         query: sessionId ? { 'filter[session_id]': sessionId } : {},
     };
-    const { data, error, loading } = useQuickViewData<TeamPreview>(
+    const { data, error, loading } = useFetchedData<TeamPreview>(
         teamId !== null ? TeamPreviewController.url(teamId, inSession) : null,
         open,
     );

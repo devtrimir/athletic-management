@@ -20,7 +20,7 @@ import {
 import { coachTableFeatures } from '@/components/coaches/coach-table-features';
 import { SortableHeaderLabel } from '@/components/coaches/coach-table-toolbar';
 import { useTranslation } from '@/hooks/use-translation';
-import { genderLabel } from '@/lib/coach';
+import { genderLabel } from '@/lib/gender';
 import { CoachTableGrid } from './coach-table-grid';
 import type { Coach, PaginatedCoaches } from './types';
 

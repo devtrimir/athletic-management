@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import MedalsDetailController from '@/actions/App/Http/Controllers/Api/V1/MedalsDetailController';
 import type { PaginatedListing } from '@/components/listing-pagination';
-import { useQuickViewData } from '@/hooks/use-quick-view-data';
+import { useFetchedData } from '@/hooks/use-fetched-data';
 import type { MedalType } from '@/lib/medals';
 import type { MedalFiltersState } from '../filters/use-medal-filters';
 import type { MedalRow } from '../types';
@@ -20,7 +20,7 @@ export function useMedalDetails(
     const [perPage, setPerPage] = useState(25);
     const [page, setPage] = useState(1);
     const query = buildQuery({ per_page: perPage, page });
-    const { data, error, loading } = useQuickViewData<MedalDetails>(
+    const { data, error, loading } = useFetchedData<MedalDetails>(
         MedalsDetailController.url({ query }),
         isOpen,
         { keepOldData: true },

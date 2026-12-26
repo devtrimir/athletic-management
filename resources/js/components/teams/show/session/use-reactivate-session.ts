@@ -2,10 +2,10 @@ import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { activate } from '@/actions/App/Http/Controllers/TeamSessionStatusController';
+import { useIdSelection } from '@/hooks/use-id-selection';
 import { useTranslation } from '@/hooks/use-translation';
 import { firstErrorMessage, matchesSearch } from '../helpers';
 import type { CoachAssignmentRow, TeamMemberRow } from '../types';
-import { useIdSelection } from '../use-id-selection';
 
 /** State for marking a session active, with or without its removed people. */
 export function useReactivateSession({

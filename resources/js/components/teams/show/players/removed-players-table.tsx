@@ -11,12 +11,12 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { headerCheckedState } from '@/hooks/use-id-selection';
+import type { IdSelection } from '@/hooks/use-id-selection';
 import { useTranslation } from '@/hooks/use-translation';
 import type { RankOption } from '@/lib/ranks';
 import { memberPostingLocation, memberProfileSummary } from '../member-details';
 import type { TeamMemberRow } from '../types';
-import { headerCheckedState } from '../use-id-selection';
-import type { IdSelection } from '../use-id-selection';
 import { useMemberName } from '../use-member-name';
 import { DeletedMemberIcon } from './member-badges';
 

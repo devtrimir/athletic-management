@@ -4,6 +4,7 @@ import {
     SerialCell,
     SerialHead,
 } from '@/components/data-table/table-primitives';
+import { ProfileLink } from '@/components/shared/profile-link';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -14,12 +15,12 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { headerCheckedState } from '@/hooks/use-id-selection';
+import type { IdSelection } from '@/hooks/use-id-selection';
 import { useTranslation } from '@/hooks/use-translation';
 import { coachRoleLabel } from '@/lib/coach';
-import { PlayerCoachTag, ProfileLink } from '../profile-link';
+import { PlayerCoachTag } from '../player-coach-tag';
 import type { CoachAssignmentRow } from '../types';
-import { headerCheckedState } from '../use-id-selection';
-import type { IdSelection } from '../use-id-selection';
 
 type Coach = NonNullable<CoachAssignmentRow['coach']>;
 

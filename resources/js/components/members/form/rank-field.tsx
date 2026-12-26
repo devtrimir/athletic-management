@@ -1,8 +1,8 @@
 import { Combobox } from '@/components/combobox';
+import { FormField } from '@/components/shared/form-field';
 import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/hooks/use-translation';
 import type { RankOption } from '@/lib/ranks';
-import { FormField } from './form-field';
 import { OTHER_VALUE, rankItems } from './options';
 import type { OtherChoice } from './use-other-choice';
 

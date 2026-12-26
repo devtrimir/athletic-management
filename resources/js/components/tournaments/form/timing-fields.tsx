@@ -1,5 +1,5 @@
 import { DatePicker } from '@/components/date-picker';
-import { FormField } from '@/components/members/form/form-field';
+import { FormField } from '@/components/shared/form-field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from '@/hooks/use-translation';

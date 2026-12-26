@@ -1,6 +1,6 @@
 import { Combobox } from '@/components/combobox';
 import { DatePicker } from '@/components/date-picker';
-import { FormField } from '@/components/members/form/form-field';
+import { FormField } from '@/components/shared/form-field';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/hooks/use-translation';

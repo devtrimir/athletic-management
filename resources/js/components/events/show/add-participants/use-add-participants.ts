@@ -1,7 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { store as storeParticipants } from '@/actions/App/Http/Controllers/EventParticipantController';
-import { useIdSelection } from '@/components/teams/show/use-id-selection';
+import { useIdSelection } from '@/hooks/use-id-selection';
 import type { CandidateTeam, EventDetails } from '../types';
 import { EMPTY_FILTER, matchesFilter } from './candidate-filter';
 import type { CandidateFilter } from './candidate-filter';

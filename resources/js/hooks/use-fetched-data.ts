@@ -2,11 +2,11 @@ import { useHttp } from '@inertiajs/react';
 import { startTransition, useEffect, useState } from 'react';
 
 /**
- * Loads the details for a quick-view panel each time it opens. A list that
+ * Loads data for a panel, dialog or list each time it opens. A list that
  * loads again for every filter can keep its old data until the answer comes, and
  * start with the data the page was rendered with.
  */
-export function useQuickViewData<T>(
+export function useFetchedData<T>(
     url: string | null,
     open: boolean,
     {

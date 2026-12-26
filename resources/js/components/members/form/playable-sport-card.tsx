@@ -1,12 +1,12 @@
 import { Trash2, Users } from 'lucide-react';
 import { Combobox } from '@/components/combobox';
+import { FormField } from '@/components/shared/form-field';
 import { FormGrid } from '@/components/shared/form-grid';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from '@/hooks/use-translation';
-import { FormField } from './form-field';
 import type { PlayableSportFormData, SportOption } from './types';
 
 export function PlayableSportCard({

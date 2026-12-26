@@ -5,6 +5,7 @@ import { CoachQuickView } from '@/components/coaches/quick-view/coach-quick-view
 import { TabSkeleton } from '@/components/shared/tab-skeleton';
 import { COACH_ROLES } from '@/components/teams/team-roles';
 import { Button } from '@/components/ui/button';
+import type { IdSelection } from '@/hooks/use-id-selection';
 import { useTranslation } from '@/hooks/use-translation';
 import { coachRoleLabel } from '@/lib/coach';
 import { uniqueSessions } from '../helpers';
@@ -12,7 +13,6 @@ import { matchesRosterFilter } from '../roster-filter';
 import type { RosterFilter } from '../roster-filter';
 import { RosterFilterBar } from '../roster-filter-bar';
 import type { CoachAssignmentRow } from '../types';
-import type { IdSelection } from '../use-id-selection';
 import { CoachesTable } from './coaches-table';
 import { RemoveCoachesDialog } from './remove-coaches-dialog';
 import { useRemoveCoaches } from './use-remove-coaches';

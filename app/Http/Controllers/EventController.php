@@ -152,7 +152,6 @@ class EventController extends Controller
                             'id' => $p->team->id,
                             'name' => $p->team->name,
                         ] : null,
-                        'lineup_members' => [],
                         'achievement' => $p->achievement ? [
                             'medal_type' => $p->achievement->medal_type,
                             'position' => $p->achievement->position,

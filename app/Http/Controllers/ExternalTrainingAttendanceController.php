@@ -8,7 +8,6 @@ use App\Exports\ReportExport;
 use App\Http\Requests\ExternalTrainingAttendances\ReviewExternalTrainingAttendanceRequest;
 use App\Models\ExternalCoach;
 use App\Models\ExternalTrainingAttendance;
-use App\Models\Member;
 use App\Models\Sport;
 use App\Models\TrainingVenue;
 use Illuminate\Database\Eloquent\Builder;
@@ -132,7 +131,6 @@ class ExternalTrainingAttendanceController extends Controller
                 'low_accuracy_only' => $filters['lowAccuracyOnly'] ? '1' : null,
                 'ids' => $filters['ids'],
             ],
-            'members' => Member::query()->orderBy('full_name')->get(['id', 'member_code', 'pno', 'full_name']),
             'externalCoaches' => ExternalCoach::query()->orderBy('name')->get(['id', 'name']),
             'trainingVenues' => TrainingVenue::query()->orderBy('name')->get(['id', 'name']),
             'sports' => Sport::query()->orderBy('name')->get(['id', 'name']),

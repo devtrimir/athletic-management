@@ -1,5 +1,5 @@
-import { FormField } from '@/components/members/form/form-field';
 import { OptionMultiSelect } from '@/components/option-multi-select';
+import { FormField } from '@/components/shared/form-field';
 import { useTranslation } from '@/hooks/use-translation';
 import type { ExternalCoachFormOptions } from './types';
 import type { ExternalCoachFormState } from './use-external-coach-form';

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import AchievementHistoryController from '@/actions/App/Http/Controllers/Api/V1/AchievementHistoryController';
-import { useQuickViewData } from '@/hooks/use-quick-view-data';
+import { useFetchedData } from '@/hooks/use-fetched-data';
 import type { AchievementPage } from './types';
 
 const NO_FILTERS = {
@@ -46,7 +46,7 @@ export function useAchievementHistory(
     const query = Object.fromEntries(
         Object.entries(filters).filter(([, value]) => value !== ''),
     );
-    const { data, error } = useQuickViewData<AchievementPage>(
+    const { data, error } = useFetchedData<AchievementPage>(
         AchievementHistoryController.url({
             query: { ...query, page, per_page: perPage },
         }),

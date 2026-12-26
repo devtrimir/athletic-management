@@ -1,9 +1,9 @@
 import { GraduationCap } from 'lucide-react';
-import type { FilterOption } from '@/components/shared/filter-select';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useTranslation } from '@/hooks/use-translation';
-import { genderLabel } from '@/lib/coach';
+import type { FilterOption } from '@/lib/filter-option';
+import { genderLabel } from '@/lib/gender';
 import { cn } from '@/lib/utils';
 import type { ParticipantCandidate } from '../types';
 

@@ -1,6 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
-import { translateValue } from '@/lib/external-coaching';
+import { translateValue } from '@/lib/translate-value';
 
 /** Active venues stand out from the others. */
 export function VenueStatusBadge({ status }: { status: string }) {

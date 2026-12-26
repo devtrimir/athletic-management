@@ -1,6 +1,6 @@
 import { Combobox } from '@/components/combobox';
 import type { ComboboxItem } from '@/components/combobox';
-import { FormField } from '@/components/members/form/form-field';
+import { FormField } from '@/components/shared/form-field';
 import { PostingFields } from '@/components/shared/posting-fields';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from '@/hooks/use-translation';

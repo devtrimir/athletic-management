@@ -6,7 +6,6 @@ import MemberImportController from '@/actions/App/Http/Controllers/MemberImportC
 import { useTranslation } from '@/hooks/use-translation';
 import { showImportToast } from './import-toast';
 import type { FinishedEvent, ImportSession, RowEvent } from './types';
-import { useImportChannelLog } from './use-import-channel-log';
 
 /**
  * Uploads the file and follows its import. Uploading starts a background job
@@ -28,14 +27,10 @@ export function useMemberImport(organizationId: number, open: boolean) {
         openRef.current = open;
     }, [session, open]);
 
-    useImportChannelLog(organizationId);
-
     useEcho<RowEvent>(
         `organization.${organizationId}`,
         '.MemberImportRowProcessed',
         (event) => {
-            console.log('[import] row event received', event);
-
             setSession((prev) => {
                 if (
                     !prev ||
@@ -68,8 +63,6 @@ export function useMemberImport(organizationId: number, open: boolean) {
         `organization.${organizationId}`,
         '.MemberImportFinished',
         (event) => {
-            console.log('[import] finished event received', event);
-
             const active = sessionRef.current;
             const isActiveImport = active?.importId === event.import_id;
 
@@ -106,24 +99,12 @@ export function useMemberImport(organizationId: number, open: boolean) {
     }
 
     function submit() {
-        console.log('[import] uploading', importForm.data.file?.name);
-
         importForm.post(MemberImportController.store.url(), {
             forceFormData: true,
             onSuccess: (page) => {
                 const importId = page.flash?.import_id;
 
-                console.log(
-                    '[import] upload accepted, flash import_id =',
-                    importId,
-                );
-
                 if (typeof importId !== 'number') {
-                    console.warn(
-                        '[import] no numeric import_id in flash — session not started',
-                        page.flash,
-                    );
-
                     return;
                 }
 

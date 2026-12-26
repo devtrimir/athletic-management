@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useIdSelection } from '@/components/teams/show/use-id-selection';
+import { useIdSelection } from '@/hooks/use-id-selection';
 import type { ExternalCoachesIndexProps } from './types';
 
 /**

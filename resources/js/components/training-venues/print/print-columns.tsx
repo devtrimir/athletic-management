@@ -1,5 +1,5 @@
 import type { PrintColumn } from '@/components/print/columns-print';
-import { translateValue } from '@/lib/external-coaching';
+import { translateValue } from '@/lib/translate-value';
 import type { PrintedVenue } from './types';
 
 export const PRINT_COLUMNS: PrintColumn<PrintedVenue>[] = [

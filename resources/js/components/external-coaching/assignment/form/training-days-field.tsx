@@ -1,6 +1,7 @@
-import { FormField } from '@/components/members/form/form-field';
+import { FormField } from '@/components/shared/form-field';
 import { useTranslation } from '@/hooks/use-translation';
-import { translateValue, WEEKDAYS } from '@/lib/external-coaching';
+import { WEEKDAYS } from '@/lib/external-coaching';
+import { translateValue } from '@/lib/translate-value';
 import { cn } from '@/lib/utils';
 
 export function TrainingDaysField({

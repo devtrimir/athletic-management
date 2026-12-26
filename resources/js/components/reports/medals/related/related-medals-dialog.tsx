@@ -10,7 +10,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useQuickViewData } from '@/hooks/use-quick-view-data';
+import { useFetchedData } from '@/hooks/use-fetched-data';
 import { useTranslation } from '@/hooks/use-translation';
 import type { RankOption } from '@/lib/ranks';
 import type { MedalQuery, MedalRow } from '../types';
@@ -44,7 +44,7 @@ export function RelatedMedalsDialog({
 }: Props) {
     const { t } = useTranslation();
     const { locale } = usePage().props;
-    const { data, loading } = useQuickViewData<{
+    const { data, loading } = useFetchedData<{
         data: MedalRow[];
         total: number;
     }>(

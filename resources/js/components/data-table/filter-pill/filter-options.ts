@@ -1,4 +1,4 @@
-import type { FilterOption } from '@/components/shared/filter-select';
+import type { FilterOption } from '@/lib/filter-option';
 
 /** Turns `{ id, name }` records into filter options. */
 export function namedOptions(

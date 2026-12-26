@@ -1,6 +1,6 @@
 import { Info } from 'lucide-react';
 import { Combobox } from '@/components/combobox';
-import { FormField } from '@/components/members/form/form-field';
+import { FormField } from '@/components/shared/form-field';
 import { useTranslation } from '@/hooks/use-translation';
 import type { EventVariant } from './types';
 import type { EventFormState } from './use-event-form';

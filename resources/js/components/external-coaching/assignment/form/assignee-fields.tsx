@@ -1,6 +1,6 @@
 import { Combobox } from '@/components/combobox';
 import { MemberPicker } from '@/components/member-picker';
-import { FormField } from '@/components/members/form/form-field';
+import { FormField } from '@/components/shared/form-field';
 import { useTranslation } from '@/hooks/use-translation';
 import type {
     AssignmentFormOptions,

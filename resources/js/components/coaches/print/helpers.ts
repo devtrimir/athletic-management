@@ -224,28 +224,6 @@ export function promotionEvidenceTableRows(
     return Array.from(rows.values());
 }
 
-export function computeRowSpans<T>(
-    rows: T[],
-    keyFn: (row: T) => string,
-): number[] {
-    const spans = new Array(rows.length).fill(1);
-    let i = 0;
-
-    while (i < rows.length) {
-        let j = i + 1;
-
-        while (j < rows.length && keyFn(rows[j]) === keyFn(rows[i])) {
-            spans[j] = 0;
-            j++;
-        }
-
-        spans[i] = j - i;
-        i = j;
-    }
-
-    return spans;
-}
-
 /** Rows with the same key, in the order in which each key first appears. */
 export function groupRowsBy<T>(
     rows: T[],

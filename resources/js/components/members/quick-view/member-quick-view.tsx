@@ -3,7 +3,7 @@ import MemberPreviewController from '@/actions/App/Http/Controllers/Api/V1/Membe
 import MemberController from '@/actions/App/Http/Controllers/MemberController';
 import { index as exportMembersUrl } from '@/actions/App/Http/Controllers/MemberExportController';
 import { QuickViewSheet } from '@/components/shared/quick-view-sheet';
-import { useQuickViewData } from '@/hooks/use-quick-view-data';
+import { useFetchedData } from '@/hooks/use-fetched-data';
 import { useTranslation } from '@/hooks/use-translation';
 import { printInNewWindow } from '@/lib/print-window';
 import { AchievementsSection } from './achievements-section';
@@ -27,7 +27,7 @@ export function MemberQuickView({
 }) {
     const { t } = useTranslation();
     const { locale } = usePage().props as { locale: string };
-    const preview = useQuickViewData<MemberPreview>(
+    const preview = useFetchedData<MemberPreview>(
         memberId !== null ? MemberPreviewController.url(memberId) : null,
         open,
     );

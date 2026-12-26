@@ -7,7 +7,7 @@ import {
     listingHeadCellClass,
 } from '@/components/data-table/table-primitives';
 import { MemberPhotoPreview } from '@/components/members/member-photo-preview';
-import { ProfileLink } from '@/components/teams/show/profile-link';
+import { ProfileLink } from '@/components/shared/profile-link';
 import {
     TableBody,
     TableCell,

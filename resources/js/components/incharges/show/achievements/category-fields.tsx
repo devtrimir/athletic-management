@@ -1,6 +1,6 @@
-import { FormField } from '@/components/members/form/form-field';
 import { FieldRow } from '@/components/shared/achievements/achievement-dialog';
-import { OptionSelect } from '@/components/shared/achievements/option-select';
+import { FormField } from '@/components/shared/form-field';
+import { OptionSelect } from '@/components/shared/option-select';
 import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/hooks/use-translation';
 import type { InchargeAchievementForm } from './use-incharge-achievement-form';

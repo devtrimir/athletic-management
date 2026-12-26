@@ -1,5 +1,5 @@
 import InchargeController from '@/actions/App/Http/Controllers/InchargeController';
-import { ProfileLink } from '../show/profile-link';
+import { ProfileLink } from '@/components/shared/profile-link';
 
 /** Name or PNO that opens the in-charge's profile. Older records have no profile to open. */
 export function InchargeLink({

@@ -1,10 +1,6 @@
 import { useMemo } from 'react';
-import {
-    computeRowSpans,
-    formatTournamentDateRange,
-    humanize,
-    tierLabel,
-} from '../helpers';
+import { rowSpans } from '@/components/data-table/row-spans';
+import { formatTournamentDateRange, humanize, tierLabel } from '../helpers';
 import { Section } from '../shared';
 import type { CoachAchievementsData } from '../types';
 
@@ -24,14 +20,16 @@ export function CoachAchievementsSection({
 
     const teamAchievementRowSpans = useMemo(
         () =>
-            computeRowSpans(achievements, (group) =>
-                [
-                    group.tournament.name,
-                    group.tournament.venue,
-                    formatTournamentDateRange(group.tournament),
-                    group.session.name,
-                    group.team.name,
-                ].join('|'),
+            rowSpans(
+                achievements.map((group) =>
+                    [
+                        group.tournament.name,
+                        group.tournament.venue,
+                        formatTournamentDateRange(group.tournament),
+                        group.session.name,
+                        group.team.name,
+                    ].join('|'),
+                ),
             ),
         [achievements],
     );
@@ -121,7 +119,7 @@ export function CoachAchievementsSection({
                                     <td className="border p-1.5 text-center text-xs font-medium text-muted-foreground print:p-1">
                                         {index + 1}
                                     </td>
-                                    {teamAchievementRowSpans[index] > 0 && (
+                                    {teamAchievementRowSpans[index] && (
                                         <td
                                             className="border p-1.5 text-center align-middle print:p-1"
                                             rowSpan={
@@ -133,7 +131,7 @@ export function CoachAchievementsSection({
                                             </div>
                                         </td>
                                     )}
-                                    {teamAchievementRowSpans[index] > 0 && (
+                                    {teamAchievementRowSpans[index] && (
                                         <td
                                             className="border p-1.5 align-middle text-xs break-words text-foreground print:p-1 print:text-[9px]"
                                             rowSpan={
@@ -143,7 +141,7 @@ export function CoachAchievementsSection({
                                             {group.tournament.venue || '—'}
                                         </td>
                                     )}
-                                    {teamAchievementRowSpans[index] > 0 && (
+                                    {teamAchievementRowSpans[index] && (
                                         <td
                                             className="border p-1.5 align-middle text-xs whitespace-nowrap text-foreground print:p-1 print:text-[9px]"
                                             rowSpan={
@@ -155,7 +153,7 @@ export function CoachAchievementsSection({
                                             ) || '—'}
                                         </td>
                                     )}
-                                    {teamAchievementRowSpans[index] > 0 && (
+                                    {teamAchievementRowSpans[index] && (
                                         <td
                                             className="border p-1.5 align-middle text-xs whitespace-nowrap text-foreground print:p-1 print:text-[9px]"
                                             rowSpan={
@@ -169,7 +167,7 @@ export function CoachAchievementsSection({
                                             ) || '—'}
                                         </td>
                                     )}
-                                    {teamAchievementRowSpans[index] > 0 && (
+                                    {teamAchievementRowSpans[index] && (
                                         <td
                                             className="border p-1.5 text-center align-middle text-xs whitespace-nowrap text-foreground print:p-1 print:text-[9px]"
                                             rowSpan={
@@ -179,7 +177,7 @@ export function CoachAchievementsSection({
                                             {group.session.name}
                                         </td>
                                     )}
-                                    {teamAchievementRowSpans[index] > 0 && (
+                                    {teamAchievementRowSpans[index] && (
                                         <td
                                             className="border p-1.5 text-center align-middle text-xs font-medium text-foreground print:p-1 print:text-[9px]"
                                             rowSpan={

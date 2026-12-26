@@ -1,6 +1,7 @@
 import { statusLabel } from '@/components/members/show/helpers';
 import { formatDate } from '@/lib/dates';
-import { attendanceModeLabel, translateValue } from '@/lib/external-coaching';
+import { attendanceModeLabel } from '@/lib/external-coaching';
+import { translateValue } from '@/lib/translate-value';
 import type { CoachAssignment } from './types';
 
 type Translate = (key: string) => string;

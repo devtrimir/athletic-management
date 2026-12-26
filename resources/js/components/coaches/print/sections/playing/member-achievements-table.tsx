@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
+import { rowSpans } from '@/components/data-table/row-spans';
 import { teamOrIndividualLabel } from '@/lib/coach';
 import {
-    computeRowSpans,
     formatTournamentDateRange,
     groupRowsBy,
     resultLabel,
@@ -68,9 +68,8 @@ export function MemberAchievementsTable({
             }
         >
             {groups.map(({ key, rows }) => {
-                const kindSpans = computeRowSpans(
-                    rows,
-                    (record) => record.event_kind,
+                const kindSpans = rowSpans(
+                    rows.map((record) => record.event_kind),
                 );
 
                 return (
@@ -94,7 +93,7 @@ export function MemberAchievementsTable({
                                 <TextCell className="font-medium">
                                     {record.event.name}
                                 </TextCell>
-                                {kindSpans[index] > 0 && (
+                                {kindSpans[index] && (
                                     <TextCell
                                         rowSpan={kindSpans[index]}
                                         className="whitespace-nowrap"

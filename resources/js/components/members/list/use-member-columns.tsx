@@ -17,10 +17,10 @@ import {
     MemberAvatar,
     MemberIdentity,
     SportCell,
-    genderLabel,
     postingLocation,
 } from '@/components/members/member-table-cells';
 import { useTranslation } from '@/hooks/use-translation';
+import { genderLabel } from '@/lib/gender';
 import { normalizePlayerCategory } from '@/lib/player-category';
 import { resolveRankLabel } from '@/lib/ranks';
 import { levelLabel, memberProfileUrl } from './helpers';
@@ -151,7 +151,7 @@ export function useMemberColumns({
                 iconValue(
                     UserCheck,
                     'text-fuchsia-600 dark:text-fuchsia-300',
-                    genderLabel(row.original.gender, t),
+                    row.original.gender && genderLabel(row.original.gender, t),
                 ),
         }),
         columnHelper.display({

@@ -3,8 +3,8 @@ import { formatDate, formatTime } from '@/lib/dates';
 import {
     attendanceReviewLabel,
     flagReasonLabel,
-    translateValue,
 } from '@/lib/external-coaching';
+import { translateValue } from '@/lib/translate-value';
 import { COLUMN_GROUPS } from '../list/export-columns';
 
 /** A record with only the chosen columns, under the keys of COLUMN_GROUPS. */

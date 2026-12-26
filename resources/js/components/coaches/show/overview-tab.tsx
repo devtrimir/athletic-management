@@ -1,7 +1,7 @@
 import { DetailItem } from '@/components/shared/detail-item';
 import { useTranslation } from '@/hooks/use-translation';
-import { genderLabel } from '@/lib/coach';
 import { formatDate } from '@/lib/dates';
+import { genderLabel } from '@/lib/gender';
 import { LinkedAthleteCard } from './linked-athlete-card';
 import type { Coach } from './types';
 

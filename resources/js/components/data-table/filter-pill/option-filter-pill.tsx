@@ -1,4 +1,4 @@
-import type { FilterOption } from '@/components/shared/filter-select';
+import type { FilterOption } from '@/lib/filter-option';
 import { FilterPill } from './filter-pill';
 import { OptionList, SearchableOptionList } from './option-lists';
 

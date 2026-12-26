@@ -8,11 +8,11 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { headerCheckedState } from '@/hooks/use-id-selection';
+import type { IdSelection } from '@/hooks/use-id-selection';
 import { useTranslation } from '@/hooks/use-translation';
 import type { RankOption } from '@/lib/ranks';
 import type { TeamMemberRow } from '../types';
-import { headerCheckedState } from '../use-id-selection';
-import type { IdSelection } from '../use-id-selection';
 import { PlayerRow } from './player-row';
 
 /** In the current session an empty or zero date means the player has not left. */

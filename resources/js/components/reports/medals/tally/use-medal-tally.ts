@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import MedalsPivotController from '@/actions/App/Http/Controllers/Api/V1/MedalsPivotController';
-import { useQuickViewData } from '@/hooks/use-quick-view-data';
+import { useFetchedData } from '@/hooks/use-fetched-data';
 import type { MedalFiltersState } from '../filters/use-medal-filters';
 import type { TallyMode, TallyRow } from './types';
 
@@ -10,7 +10,7 @@ export function useMedalTally(filters: MedalFiltersState, isOpen: boolean) {
     const query = filters.buildQuery(
         mode === 'team' ? { group_by: 'team' } : {},
     );
-    const { data, error, loading } = useQuickViewData<{
+    const { data, error, loading } = useFetchedData<{
         data: TallyRow[];
         group_by: TallyMode;
     }>(MedalsPivotController.url({ query }), isOpen, { keepOldData: true });

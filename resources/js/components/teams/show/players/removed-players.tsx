@@ -4,11 +4,11 @@ import { toast } from 'sonner';
 import { activate } from '@/actions/App/Http/Controllers/TeamSessionStatusController';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import type { IdSelection } from '@/hooks/use-id-selection';
 import { useTranslation } from '@/hooks/use-translation';
 import type { RankOption } from '@/lib/ranks';
 import { firstErrorMessage } from '../helpers';
 import type { TeamMemberRow } from '../types';
-import type { IdSelection } from '../use-id-selection';
 import { RemovedPlayersTable } from './removed-players-table';
 
 /** Players removed from the session, who can be restored to the roster. */

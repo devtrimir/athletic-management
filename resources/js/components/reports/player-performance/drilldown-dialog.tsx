@@ -7,7 +7,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useQuickViewData } from '@/hooks/use-quick-view-data';
+import { useFetchedData } from '@/hooks/use-fetched-data';
 import { useTranslation } from '@/hooks/use-translation';
 import { DrilldownTable } from './drilldown-table';
 import type { DrilldownRow } from './types';
@@ -24,7 +24,7 @@ export function DrilldownDialog({
     onOpenChange: (open: boolean) => void;
 }) {
     const { t } = useTranslation();
-    const { data, error, loading } = useQuickViewData<{
+    const { data, error, loading } = useFetchedData<{
         rows: DrilldownRow[];
     }>(url, open);
 

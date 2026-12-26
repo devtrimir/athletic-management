@@ -3,7 +3,8 @@ import { ColumnsPrint } from '@/components/print/columns-print';
 import type { PrintColumn } from '@/components/print/columns-print';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
-import { attendanceModeLabel, translateValue } from '@/lib/external-coaching';
+import { attendanceModeLabel } from '@/lib/external-coaching';
+import { translateValue } from '@/lib/translate-value';
 
 type Assignment = {
     id: number;

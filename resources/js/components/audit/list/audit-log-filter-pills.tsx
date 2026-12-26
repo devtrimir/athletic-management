@@ -2,7 +2,7 @@ import { DateRangePill } from '@/components/data-table/filter-pill/date-range-pi
 import { dateRangePresets } from '@/components/data-table/filter-pill/date-range-presets';
 import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
 import { fieldLabel } from '@/components/shared/change-log/humanize';
-import { translateValue } from '@/lib/external-coaching';
+import { translateValue } from '@/lib/translate-value';
 import type { AuditLogFilterLists } from './types';
 import type { AuditLogFiltersState } from './use-audit-log-filters';
 

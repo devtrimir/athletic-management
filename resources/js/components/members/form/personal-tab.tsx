@@ -1,10 +1,10 @@
 import { Combobox } from '@/components/combobox';
 import { DatePicker } from '@/components/date-picker';
+import { FormField } from '@/components/shared/form-field';
 import { FormGrid } from '@/components/shared/form-grid';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from '@/hooks/use-translation';
-import { FormField } from './form-field';
 import { bloodGroupItems, genderItems } from './options';
 import type { MemberForm } from './use-member-form';
 

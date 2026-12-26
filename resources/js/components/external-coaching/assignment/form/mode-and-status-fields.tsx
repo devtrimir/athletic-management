@@ -1,12 +1,12 @@
-import { FormField } from '@/components/members/form/form-field';
-import { OptionSelect } from '@/components/shared/achievements/option-select';
+import { FormField } from '@/components/shared/form-field';
+import { OptionSelect } from '@/components/shared/option-select';
 import { LongTextField } from '@/components/shared/text-fields';
 import { useTranslation } from '@/hooks/use-translation';
 import {
     attendanceModeHint,
     attendanceModeLabel,
-    translateValue,
 } from '@/lib/external-coaching';
+import { translateValue } from '@/lib/translate-value';
 import type { AssignmentFormOptions } from './types';
 import type { AssignmentFormState } from './use-assignment-form';
 
