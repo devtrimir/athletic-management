@@ -203,7 +203,7 @@ export default function ReportsMedals({
                         details && (
                             <ListingPagination
                                 paginator={details}
-                                itemLabel="player rows"
+                                itemLabel={t('player rows')}
                                 rowsPerPage={detailList.perPage}
                                 onPageChange={detailList.setPage}
                                 onRowsPerPageChange={detailList.setPerPage}

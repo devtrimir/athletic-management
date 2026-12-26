@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 
 export type PaginationLink = {
@@ -56,17 +57,22 @@ function cleanPaginationLabel(label: string): string {
 
 export function ListingPagination({
     paginator,
-    itemLabel = 'records',
+    itemLabel,
     rowsPerPage,
     onPageChange,
     onRowsPerPageChange = changeRowsPerPage,
     className,
 }: ListingPaginationProps) {
+    const { t } = useTranslation();
     const hasMultiplePages = (paginator.last_page ?? 1) > 1;
-    const summary =
-        paginator.from !== null
-            ? `Showing ${paginator.from}-${paginator.to ?? paginator.from} of ${paginator.total} ${itemLabel}`
-            : `Showing 0 of ${paginator.total} ${itemLabel}`;
+    const shown =
+        paginator.from === null
+            ? '0'
+            : `${paginator.from}-${paginator.to ?? paginator.from}`;
+    const summary = t('Showing :shown of :total :items')
+        .replace(':shown', shown)
+        .replace(':total', String(paginator.total))
+        .replace(':items', itemLabel ?? t('records'));
 
     function openPage(url: string | null) {
         if (!url) {
@@ -94,7 +100,7 @@ export function ListingPagination({
 
                 {rowsPerPage && (
                     <div className="flex items-center gap-2 text-xs">
-                        <span>Rows</span>
+                        <span>{t('Rows')}</span>
                         <div className="flex items-center gap-1">
                             {ROWS_PER_PAGE_OPTIONS.map((option) => (
                                 <button
@@ -118,7 +124,7 @@ export function ListingPagination({
 
             {hasMultiplePages && (
                 <nav
-                    aria-label="Pagination"
+                    aria-label={t('Pagination')}
                     className="flex max-w-full items-center gap-1 overflow-x-auto pb-1 sm:pb-0"
                 >
                     {paginator.links.map((link, index) => (
