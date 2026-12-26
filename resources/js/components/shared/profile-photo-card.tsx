@@ -87,7 +87,10 @@ export function ProfilePhotoCard({
                                 type="button"
                                 className="h-full w-full cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 onClick={() => setLightboxOpen(true)}
-                                aria-label={`View photo of ${name}`}
+                                aria-label={t('View photo of :name').replace(
+                                    ':name',
+                                    name,
+                                )}
                             >
                                 <img
                                     src={photoUrl}

@@ -1,15 +1,16 @@
+import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
+import { PrintEmptyText } from '@/components/print/profile/print-table';
+import type { PrintColumn } from '@/components/print/profile/print-table';
+import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import { hasPrintableValue } from '@/lib/print-values';
 import { resolveRankLabel } from '@/lib/ranks';
 import type { RankOption } from '@/lib/ranks';
 import { hasPromotionFields, hasRewardFields } from '../helpers';
 import { DeferredPrintSection } from '../print-section';
-import { PrintEmptyText } from '../print-table';
-import type { PrintColumn } from '../print-table';
 import { PromotionRecordsTable } from '../promotion-records-table';
 import type { PrintPromotion } from '../types';
-import { usePrintText } from '../use-print-text';
 
 const DATE_CELL =
     'p-3 align-top text-xs leading-4 break-words text-foreground print:p-2 print:text-[9px]';
@@ -39,7 +40,8 @@ function RankChange({
     record: PrintPromotion;
     ranks: RankOption[];
 }) {
-    const { text, locale } = usePrintText();
+    const { t } = useTranslation();
+    const { locale } = usePage().props;
 
     return (
         <>
@@ -48,7 +50,7 @@ function RankChange({
             </div>
             {hasPrintableValue(record.from_rank) && (
                 <div className="mt-1 text-xs leading-4 break-words text-muted-foreground print:text-[9px]">
-                    {text('From rank')}:{' '}
+                    {t('From rank')}:{' '}
                     {resolveRankLabel(record.from_rank, ranks, locale)}
                 </div>
             )}
@@ -97,23 +99,23 @@ export function PromotionsSection({
     promotions: PrintPromotion[];
     ranks: RankOption[];
 }) {
-    const { text } = usePrintText();
+    const { t } = useTranslation();
     const promotionRows = promotions.filter(hasPromotionFields);
     const rewardRows = promotions.filter(hasRewardFields);
 
     return (
         <DeferredPrintSection
-            title={text('Promotions / rewards')}
+            title={t('Promotions / rewards')}
             data="promotions"
         >
             {promotions.length === 0 ? (
-                <PrintEmptyText>{text('No promotions yet.')}</PrintEmptyText>
+                <PrintEmptyText>{t('No promotions yet.')}</PrintEmptyText>
             ) : (
                 <div className="space-y-4">
-                    <RecordGroup title={text('Promotions')}>
+                    <RecordGroup title={t('Promotions')}>
                         {promotionRows.length === 0 ? (
                             <PrintEmptyText>
-                                {text('No promotions yet.')}
+                                {t('No promotions yet.')}
                             </PrintEmptyText>
                         ) : (
                             <PromotionRecordsTable
@@ -130,10 +132,10 @@ export function PromotionsSection({
                             />
                         )}
                     </RecordGroup>
-                    <RecordGroup title={text('Rewards')}>
+                    <RecordGroup title={t('Rewards')}>
                         {rewardRows.length === 0 ? (
                             <PrintEmptyText>
-                                {text('No rewards yet.')}
+                                {t('No rewards yet.')}
                             </PrintEmptyText>
                         ) : (
                             <PromotionRecordsTable

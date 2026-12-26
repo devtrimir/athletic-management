@@ -231,7 +231,7 @@ class CoachPromotionController extends Controller
         foreach (collect($evidences)->unique(fn (array $evidence): string => $this->rewardEvidenceKey($evidence))->values() as $evidence) {
             $key = $this->rewardEvidenceKey($evidence);
 
-            abort_if(! isset($availableKeys[$key]) || $this->tournamentEvidenceAlreadyUsed($coach, $promotion, $evidence), 422, 'Invalid or already rewarded coach reward evidence.');
+            abort_if(! isset($availableKeys[$key]) || $this->tournamentEvidenceAlreadyUsed($coach, $promotion, $evidence), 422, __('Invalid or already rewarded coach reward evidence.'));
 
             CoachPromotionEvidence::create([
                 'organization_id' => $coach->organization_id,

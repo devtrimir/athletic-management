@@ -8,6 +8,7 @@ import { useTranslation } from '@/hooks/use-translation';
 
 export default function Edit({ sport }: { sport: EditableSport }) {
     const { t } = useTranslation();
+    const title = t('Edit :name').replace(':name', sport.name);
 
     setLayoutProps({
         breadcrumbs: [
@@ -24,13 +25,13 @@ export default function Edit({ sport }: { sport: EditableSport }) {
 
     return (
         <>
-            <Head title={`Edit ${sport.name}`} />
-            <h1 className="sr-only">Edit {sport.name}</h1>
+            <Head title={title} />
+            <h1 className="sr-only">{title}</h1>
 
             <FormPage>
                 <Heading
                     variant="small"
-                    title={`${t('Edit')} ${sport.name}`}
+                    title={title}
                     description={t('Update sport discipline details')}
                 />
                 <SportForm sport={sport} />

@@ -1,13 +1,13 @@
 import type { MemberTeamRow } from '@/components/members/member-teams-tab';
 import type { Member } from '@/components/members/show/types';
+import { DetailsTable } from '@/components/print/profile/details-table';
 import { PrintIdentity } from '@/components/print/profile/print-identity';
 import { Badge } from '@/components/ui/badge';
+import { useTranslation } from '@/hooks/use-translation';
 import { genderLabel } from '@/lib/coach';
 import { formatDate } from '@/lib/dates';
 import { printValue } from '@/lib/print-values';
-import { DetailsTable } from '../details-table';
 import { PrintSection } from '../print-section';
-import { usePrintText } from '../use-print-text';
 
 export function IdentitySection({
     member,
@@ -16,7 +16,7 @@ export function IdentitySection({
     member: Member;
     teams: MemberTeamRow[];
 }) {
-    const { t, text } = usePrintText();
+    const { t } = useTranslation();
     const currentTeamNames = teams
         .filter((row) => !row.left_on)
         .map((row) => row.team?.name)
@@ -24,7 +24,7 @@ export function IdentitySection({
         .join(', ');
 
     return (
-        <PrintSection title={text('Identity and personal details')}>
+        <PrintSection title={t('Identity and personal details')}>
             <PrintIdentity
                 name={member.full_name}
                 photoPath={member.photo_path}

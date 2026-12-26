@@ -8,6 +8,7 @@ import { useTranslation } from '@/hooks/use-translation';
 
 export default function Edit({ district }: { district: District }) {
     const { t } = useTranslation();
+    const title = t('Edit :name').replace(':name', district.name);
 
     setLayoutProps({
         breadcrumbs: [
@@ -24,15 +25,13 @@ export default function Edit({ district }: { district: District }) {
 
     return (
         <>
-            <Head title={`${t('Edit')} ${district.name}`} />
-            <h1 className="sr-only">
-                {t('Edit')} {district.name}
-            </h1>
+            <Head title={title} />
+            <h1 className="sr-only">{title}</h1>
 
             <FormPage>
                 <Heading
                     variant="small"
-                    title={`${t('Edit')} ${district.name}`}
+                    title={title}
                     description={t('Update district details')}
                 />
                 <DistrictForm district={district} />

@@ -2,9 +2,6 @@ import type { ReactNode } from 'react';
 import { useTranslation } from '@/hooks/use-translation';
 import { hasPrintableValue } from '@/lib/print-values';
 
-/** Translates the headings, for a printed record that has its own wording. */
-export type TranslateLabel = (label: string) => string;
-
 export type PrintColumn<Row> = {
     label: string;
     value: (row: Row, index: number) => ReactNode;
@@ -33,16 +30,13 @@ export function PrintEmptyText({ children }: { children: ReactNode }) {
 export function PrintTableFrame<Row>({
     columns,
     bodyClassName = 'print:text-[10px]',
-    translateLabel,
     children,
 }: {
     columns: PrintColumn<Row>[];
     bodyClassName?: string;
-    translateLabel?: TranslateLabel;
     children: ReactNode;
 }) {
     const { t } = useTranslation();
-    const translate = translateLabel ?? t;
 
     return (
         <div className="overflow-hidden rounded-md border print:rounded-sm">
@@ -54,7 +48,7 @@ export function PrintTableFrame<Row>({
                                 key={column.label}
                                 className={column.headClassName ?? 'p-2'}
                             >
-                                {translate(column.label)}
+                                {t(column.label)}
                             </th>
                         ))}
                     </tr>
@@ -88,12 +82,10 @@ export function PrintTable<Row extends { id: number | string }>({
     columns,
     rows,
     emptyText,
-    translateLabel,
 }: {
     columns: PrintColumn<Row>[];
     rows: Row[];
     emptyText: string;
-    translateLabel?: TranslateLabel;
 }) {
     if (rows.length === 0) {
         return <PrintEmptyText>{emptyText}</PrintEmptyText>;
@@ -102,7 +94,7 @@ export function PrintTable<Row extends { id: number | string }>({
     const shownColumns = visibleColumns(columns, rows);
 
     return (
-        <PrintTableFrame columns={shownColumns} translateLabel={translateLabel}>
+        <PrintTableFrame columns={shownColumns}>
             {rows.map((row, index) => (
                 <tr key={row.id} className="border-t print:align-top">
                     <PrintCells

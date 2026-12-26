@@ -4,6 +4,8 @@ import { useTranslation } from '@/hooks/use-translation';
 import type { ImportRow } from './types';
 
 function ResultIcon({ row }: { row: ImportRow }) {
+    const { t } = useTranslation();
+
     switch (row.result) {
         case 'created':
         case 'updated':
@@ -14,7 +16,7 @@ function ResultIcon({ row }: { row: ImportRow }) {
             return (
                 <Minus
                     className="size-4 shrink-0 text-amber-600 dark:text-amber-400"
-                    aria-label="Skipped"
+                    aria-label={t('Skipped')}
                 />
             );
         case 'failed':

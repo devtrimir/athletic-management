@@ -56,7 +56,7 @@ export default function AchievementHistory({
                     achievements && (
                         <ListingPagination
                             paginator={achievements}
-                            itemLabel="achievements"
+                            itemLabel={t('achievements')}
                             rowsPerPage={history.perPage}
                             onPageChange={history.openPage}
                             onRowsPerPageChange={history.changePerPage}

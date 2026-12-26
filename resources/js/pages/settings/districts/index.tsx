@@ -41,9 +41,9 @@ export default function Index({ districts }: { districts: District[] }) {
 
     return (
         <>
-            <Head title="Districts" />
+            <Head title={t('Districts')} />
 
-            <h1 className="sr-only">Districts</h1>
+            <h1 className="sr-only">{t('Districts')}</h1>
 
             <SettingsListing
                 title={t('Districts')}

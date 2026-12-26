@@ -1,11 +1,12 @@
+import { usePage } from '@inertiajs/react';
 import { evidenceSelectionKey } from '@/components/members/show/promotions/evidence';
+import { PrintCells } from '@/components/print/profile/print-table';
+import type { PrintColumn } from '@/components/print/profile/print-table';
+import { useTranslation } from '@/hooks/use-translation';
 import { formatDateRange } from '@/lib/dates';
 import { printValue } from '@/lib/print-values';
 import { genderClassLabel, tierLabel } from './helpers';
-import { PrintCells } from './print-table';
-import type { PrintColumn } from './print-table';
 import type { PrintEvidence } from './types';
-import { usePrintText } from './use-print-text';
 
 type Translate = (key: string) => string;
 
@@ -14,30 +15,25 @@ const NARROW_HEAD = 'border p-1.5 whitespace-nowrap';
 const CELL = 'border p-1.5 align-top';
 const NARROW_CELL = 'border p-1.5 align-top whitespace-nowrap';
 
-function resultLabel(
-    { achievement }: PrintEvidence,
-    text: Translate,
-    t: Translate,
-) {
+function resultLabel({ achievement }: PrintEvidence, t: Translate) {
     if (achievement?.medal_type) {
         return printValue(achievement.medal_type, t);
     }
 
     return achievement?.position != null
-        ? `${text('Position')}: ${achievement.position}`
+        ? `${t('Position')}: ${achievement.position}`
         : null;
 }
 
-function eventTypeLabel({ event }: PrintEvidence, text: Translate): string {
+function eventTypeLabel({ event }: PrintEvidence, t: Translate): string {
     if (!event?.event_type) {
         return '—';
     }
 
-    return text(event.event_type === 'team' ? 'Team' : 'Individual');
+    return t(event.event_type === 'team' ? 'Team' : 'Individual');
 }
 
 function evidenceColumns(
-    text: Translate,
     t: Translate,
     locale: string,
 ): PrintColumn<PrintEvidence>[] {
@@ -68,7 +64,7 @@ function evidenceColumns(
         },
         {
             label: 'Event type',
-            value: (row) => eventTypeLabel(row, text),
+            value: (row) => eventTypeLabel(row, t),
             headClassName: `w-16 ${NARROW_HEAD}`,
             cellClassName: NARROW_CELL,
         },
@@ -93,7 +89,7 @@ function evidenceColumns(
         },
         {
             label: 'Result',
-            value: (row) => resultLabel(row, text, t),
+            value: (row) => resultLabel(row, t),
             headClassName: NARROW_HEAD,
             cellClassName:
                 'border p-1.5 align-top font-medium whitespace-nowrap',
@@ -109,8 +105,9 @@ function evidenceColumns(
 
 /** Results cited for a promotion or reward, one row per event. */
 export function EvidenceTable({ evidences }: { evidences: PrintEvidence[] }) {
-    const { t, text, locale } = usePrintText();
-    const columns = evidenceColumns(text, t, locale);
+    const { t } = useTranslation();
+    const { locale } = usePage().props;
+    const columns = evidenceColumns(t, locale);
     const evidenceByEvent = new Map(
         evidences.map((evidence) => [evidenceSelectionKey(evidence), evidence]),
     );
@@ -121,7 +118,7 @@ export function EvidenceTable({ evidences }: { evidences: PrintEvidence[] }) {
                 <tr>
                     {columns.map((column) => (
                         <th key={column.label} className={column.headClassName}>
-                            {text(column.label)}
+                            {t(column.label)}
                         </th>
                     ))}
                 </tr>

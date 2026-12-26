@@ -2,6 +2,7 @@ import { Head, router, setLayoutProps, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import * as ReportController from '@/actions/App/Http/Controllers/ReportController';
 import { ListingLayout } from '@/components/data-table/listing-layout';
+import { ListingPagination } from '@/components/listing-pagination';
 import type { MemberOption } from '@/components/member-picker';
 import { PointsUpdatesListener } from '@/components/points/points-updates-listener';
 import { DrilldownDialog } from '@/components/reports/player-performance/drilldown-dialog';
@@ -9,7 +10,6 @@ import { MemberDetailDialog } from '@/components/reports/player-performance/memb
 import { RankingFilterPills } from '@/components/reports/player-performance/ranking-filter-pills';
 import type { RankingFilterLists } from '@/components/reports/player-performance/ranking-filter-pills';
 import { RankingGroup } from '@/components/reports/player-performance/ranking-group';
-import { RankingPagination } from '@/components/reports/player-performance/ranking-pagination';
 import { SummaryCards } from '@/components/reports/player-performance/summary-cards';
 import type {
     DrilldownRequest,
@@ -100,7 +100,12 @@ export default function PlayerPerformanceRanking({
                 filters={<RankingFilterPills state={filters} lists={lists} />}
                 hasFilters={filters.hasFilters}
                 onClearFilters={filters.clearAll}
-                footer={<RankingPagination page={data.pagination} />}
+                footer={
+                    <ListingPagination
+                        paginator={data.pagination}
+                        itemLabel={t('players')}
+                    />
+                }
             >
                 <div className="h-full space-y-4 overflow-y-auto pr-1">
                     <SummaryCards summary={data.summary} />

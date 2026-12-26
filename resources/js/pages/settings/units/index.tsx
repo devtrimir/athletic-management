@@ -77,9 +77,9 @@ export default function Index({ units }: { units: Unit[] }) {
 
     return (
         <>
-            <Head title="Units" />
+            <Head title={t('Units')} />
 
-            <h1 className="sr-only">Units</h1>
+            <h1 className="sr-only">{t('Units')}</h1>
 
             <SettingsListing
                 title={t('Units')}

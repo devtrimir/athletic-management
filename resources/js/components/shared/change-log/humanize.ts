@@ -8,12 +8,14 @@ export function fieldLabel(field: string, t: (key: string) => string): string {
         return translated;
     }
 
-    return field
+    const readable = field
         .replace(/_/g, ' ')
         .replace(/([a-z])([A-Z])/g, '$1 $2')
         .replace(/\s+/g, ' ')
         .trim()
         .replace(/\b\w/g, (char) => char.toUpperCase());
+
+    return t(readable);
 }
 
 /** Abbreviations in stored codes, such as the rank HEAD_CONSTABLE_PAC. */

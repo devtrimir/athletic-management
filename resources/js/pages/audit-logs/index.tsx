@@ -33,8 +33,12 @@ export default function AuditLogsIndex({
                 onClearFilters={filterState.clear}
                 footer={
                     <p className="shrink-0 text-xs text-muted-foreground">
-                        {logs.data.length} {t('of')}{' '}
-                        {logs.total ?? logs.data.length} {t('entries')}
+                        {t('Showing :shown of :total')
+                            .replace(':shown', String(logs.data.length))
+                            .replace(
+                                ':total',
+                                String(logs.total ?? logs.data.length),
+                            )}
                     </p>
                 }
             >

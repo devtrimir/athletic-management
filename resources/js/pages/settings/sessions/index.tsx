@@ -38,9 +38,9 @@ export default function Index({ sessions }: { sessions: SportSession[] }) {
 
     return (
         <>
-            <Head title="Sport sessions" />
+            <Head title={t('Sport sessions')} />
 
-            <h1 className="sr-only">Sport sessions</h1>
+            <h1 className="sr-only">{t('Sport sessions')}</h1>
 
             <SettingsListing
                 title={t('Sport sessions')}

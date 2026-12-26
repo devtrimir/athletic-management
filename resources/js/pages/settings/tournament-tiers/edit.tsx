@@ -8,6 +8,7 @@ import { useTranslation } from '@/hooks/use-translation';
 
 export default function Edit({ tier }: { tier: Tier }) {
     const { t } = useTranslation();
+    const title = t('Edit :name').replace(':name', tier.label_en);
 
     setLayoutProps({
         breadcrumbs: [
@@ -24,15 +25,13 @@ export default function Edit({ tier }: { tier: Tier }) {
 
     return (
         <>
-            <Head title={`${t('Edit')} ${tier.label_en}`} />
-            <h1 className="sr-only">
-                {t('Edit')} {tier.label_en}
-            </h1>
+            <Head title={title} />
+            <h1 className="sr-only">{title}</h1>
 
             <FormPage>
                 <Heading
                     variant="small"
-                    title={`${t('Edit')} ${tier.label_en}`}
+                    title={title}
                     description={t('Update tournament tier details')}
                 />
                 <TierForm tier={tier} />

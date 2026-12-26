@@ -1,19 +1,19 @@
+import { PrintTable } from '@/components/print/profile/print-table';
 import { specialAchievementColumns } from '@/components/print/profile/special-achievement-columns';
 import type { SpecialAchievementRow } from '@/components/shared/special-achievements/types';
+import { useTranslation } from '@/hooks/use-translation';
 import { DeferredPrintSection } from '../print-section';
-import { PrintTable } from '../print-table';
-import { usePrintText } from '../use-print-text';
 
 export function SpecialAchievementsSection({
     records,
 }: {
     records: SpecialAchievementRow[];
 }) {
-    const { t, text } = usePrintText();
+    const { t } = useTranslation();
 
     return (
         <DeferredPrintSection
-            title={text('Special achievements')}
+            title={t('Special achievements')}
             data="specialAchievements"
         >
             <PrintTable

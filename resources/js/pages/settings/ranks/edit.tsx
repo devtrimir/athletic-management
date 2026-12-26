@@ -8,6 +8,7 @@ import { useTranslation } from '@/hooks/use-translation';
 
 export default function Edit({ rank }: { rank: Rank }) {
     const { t } = useTranslation();
+    const title = t('Edit :name').replace(':name', rank.name);
 
     setLayoutProps({
         breadcrumbs: [
@@ -24,7 +25,7 @@ export default function Edit({ rank }: { rank: Rank }) {
             <FormPage>
                 <Heading
                     variant="small"
-                    title={`${t('Edit')} ${rank.name}`}
+                    title={title}
                     description={t('Update rank reference details')}
                 />
                 <RankForm rank={rank} />

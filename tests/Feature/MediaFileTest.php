@@ -175,7 +175,8 @@ test('upload is rejected when participation already has 20 files', function () {
 
     $this->actingAs($user)
         ->postJson(mfUploadRoute($participation), ['file' => $file])
-        ->assertStatus(422);
+        ->assertStatus(422)
+        ->assertJson(['message' => __('You can upload at most :max files.', ['max' => 20])]);
 });
 
 test('user without media.upload permission gets 403 on upload', function () {

@@ -8,6 +8,7 @@ import { useTranslation } from '@/hooks/use-translation';
 
 export default function Edit({ session }: { session: SportSession }) {
     const { t } = useTranslation();
+    const title = t('Edit :name').replace(':name', session.name);
 
     setLayoutProps({
         breadcrumbs: [
@@ -24,13 +25,13 @@ export default function Edit({ session }: { session: SportSession }) {
 
     return (
         <>
-            <Head title={`Edit ${session.name}`} />
-            <h1 className="sr-only">Edit {session.name}</h1>
+            <Head title={title} />
+            <h1 className="sr-only">{title}</h1>
 
             <FormPage>
                 <Heading
                     variant="small"
-                    title={`${t('Edit')} ${session.name}`}
+                    title={title}
                     description={t('Update sport session details')}
                 />
                 <SessionForm session={session} />

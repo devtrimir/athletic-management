@@ -2,6 +2,7 @@ import { Clock, X } from 'lucide-react';
 import { FormField } from '@/components/members/form/form-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useTranslation } from '@/hooks/use-translation';
 
 /** Optional time of the day as HH:mm, with a button to empty it. */
 export function TimeField({
@@ -17,6 +18,8 @@ export function TimeField({
     error?: string;
     onChange: (value: string) => void;
 }) {
+    const { t } = useTranslation();
+
     return (
         <FormField label={label} htmlFor={id} error={error}>
             <div className="flex min-w-0 items-center overflow-hidden rounded-md border bg-background shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50">
@@ -38,7 +41,7 @@ export function TimeField({
                         size="icon"
                         className="h-9 w-9 shrink-0 rounded-none text-muted-foreground hover:text-foreground"
                         onClick={() => onChange('')}
-                        aria-label={`Clear ${label}`}
+                        aria-label={t('Clear :name').replace(':name', label)}
                     >
                         <X className="size-4" />
                     </Button>

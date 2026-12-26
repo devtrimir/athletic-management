@@ -85,7 +85,7 @@ class ReportsMedalsController extends Controller
     private function render(Request $request, string $initialTab): Response
     {
         abort_unless($request->user()->can('reports.view'), 403);
-        abort_if(! in_array($initialTab, ['tally', 'detail'], true), 400, 'Invalid medal tab.');
+        abort_if(! in_array($initialTab, ['tally', 'detail'], true), 400, __('Invalid medal tab.'));
 
         $orgId = (int) $request->user()->organization_id;
 

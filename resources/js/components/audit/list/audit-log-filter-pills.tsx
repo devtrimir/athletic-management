@@ -1,6 +1,7 @@
 import { DateRangePill } from '@/components/data-table/filter-pill/date-range-pill';
 import { dateRangePresets } from '@/components/data-table/filter-pill/date-range-presets';
 import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
+import { fieldLabel } from '@/components/shared/change-log/humanize';
 import { translateValue } from '@/lib/external-coaching';
 import type { AuditLogFilterLists } from './types';
 import type { AuditLogFiltersState } from './use-audit-log-filters';
@@ -26,7 +27,10 @@ export function auditLogFilterPills(
         <OptionFilterPill
             key="entity"
             label={t('Record type')}
-            options={entities.map((value) => ({ value, label: value }))}
+            options={entities.map((value) => ({
+                value,
+                label: fieldLabel(value, t),
+            }))}
             value={filters.entity}
             onChange={(entity) => apply({ entity: entity ?? null })}
             searchPlaceholder={searchPlaceholder(entities)}

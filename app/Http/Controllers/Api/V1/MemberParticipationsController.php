@@ -27,7 +27,7 @@ class MemberParticipationsController extends Controller
         $toDate = isset($data['to_date']) ? Carbon::parse($data['to_date'])->endOfDay() : null;
 
         if ($fromDate !== null && $toDate !== null && $fromDate->diffInDays($toDate) > 365) {
-            abort(422, 'Date range must not exceed 365 days.');
+            abort(422, __('Date range must not exceed 365 days.'));
         }
 
         $participations = Participation::forMember($member)
