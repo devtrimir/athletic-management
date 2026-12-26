@@ -19,10 +19,11 @@ export function ModeAndStatusFields({
     const { t } = useTranslation();
 
     return (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <>
             <FormField
                 label={t('Attendance mode')}
                 htmlFor="attendance_mode"
+                wide
                 error={errors.attendance_mode}
             >
                 <OptionSelect
@@ -57,6 +58,6 @@ export function ModeAndStatusFields({
                     onChange={(value) => setField('status', value)}
                 />
             </FormField>
-        </div>
+        </>
     );
 }

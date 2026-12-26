@@ -39,11 +39,12 @@ export function AssigneeFields({
     }
 
     return (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <>
             <FormField
                 label={t('Member')}
                 htmlFor="member_id"
                 required
+                wide
                 error={errors.member_id}
             >
                 <MemberPicker
@@ -59,6 +60,7 @@ export function AssigneeFields({
                 label={t('External coach')}
                 htmlFor="external_coach_id"
                 required
+                wide
                 error={errors.external_coach_id}
             >
                 <Combobox
@@ -83,6 +85,7 @@ export function AssigneeFields({
                 label={t('Training venue')}
                 htmlFor="training_venue_id"
                 required
+                wide
                 error={errors.training_venue_id}
             >
                 <Combobox
@@ -102,6 +105,7 @@ export function AssigneeFields({
                 label={t('Sport')}
                 htmlFor="sport_id"
                 required
+                wide
                 error={errors.sport_id}
             >
                 <Combobox
@@ -114,6 +118,6 @@ export function AssigneeFields({
                     emptyMessage={t('No sport found.')}
                 />
             </FormField>
-        </div>
+        </>
     );
 }

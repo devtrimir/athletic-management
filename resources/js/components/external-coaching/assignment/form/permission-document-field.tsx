@@ -21,6 +21,7 @@ export function PermissionDocumentField({
     return (
         <FormField
             label={t('Document file')}
+            wide
             error={errors.permission_document}
         >
             {storedDocument && !file && (

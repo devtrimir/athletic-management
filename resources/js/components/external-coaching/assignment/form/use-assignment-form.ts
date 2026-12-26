@@ -7,6 +7,9 @@ import { useTranslation } from '@/hooks/use-translation';
 import { scheduleProblems } from './schedule-problems';
 import type { AssignmentFormData, EditableAssignment } from './types';
 
+/** Connects the save button of the FormActionBar to the form. */
+export const ASSIGNMENT_FORM_ID = 'external-coaching-assignment-form';
+
 function idValue(id: number | undefined): string {
     return String(id ?? '');
 }
