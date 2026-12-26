@@ -1,7 +1,8 @@
 import type { ComponentProps } from 'react';
-import { hasValue, promotionEvidenceTableRows } from '../../helpers';
+import { hasPrintableValue } from '@/lib/print-values';
+import { DetailStack } from '../../detail-stack';
+import { promotionEvidenceTableRows } from '../../helpers';
 import { PromotionEvidenceTable } from '../../promotion-evidence-table';
-import { DetailStack } from '../../shared';
 import type { CoachPromotion } from '../../types';
 
 /** Second row of a promotion or reward: its remarks and evidence. Left out when both are empty. */
@@ -23,7 +24,7 @@ export function RecordDetailsRow({
     const evidenceRows = promotionEvidenceTableRows(record, locale, t);
     const hasEvidence = evidenceRows.length > 0;
 
-    if (!hasEvidence && !items.some((item) => hasValue(item.value))) {
+    if (!hasEvidence && !items.some((item) => hasPrintableValue(item.value))) {
         return null;
     }
 

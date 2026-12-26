@@ -1,9 +1,14 @@
+import {
+    ActionsHead,
+    ListingColumnHeads,
+    ListingColumnWidths,
+} from '@/components/data-table/listing-columns';
 import { ListingTable } from '@/components/data-table/listing-table';
 import {
     SelectionHeaderCheckbox,
     listingHeadCellClass,
+    pinnedStyle,
     stickyLeftHeadCellClass,
-    stickyRightHeadCellClass,
 } from '@/components/data-table/table-primitives';
 import {
     TableBody,
@@ -18,7 +23,7 @@ import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { AttendanceRow } from './attendance-row';
 import { attendanceSpans } from './attendance-spans';
-import { COLUMNS, COLUMN_COUNT, PINNED } from './table-columns';
+import { ACTIONS_WIDTH, COLUMNS, COLUMN_COUNT, PINNED } from './table-columns';
 import type { PaginatedAttendances } from './types';
 
 export function AttendanceTable({
@@ -37,13 +42,9 @@ export function AttendanceTable({
     return (
         <ListingTable minWidth={1600} className="table-auto" centered>
             <colgroup>
-                <col className="w-9" />
-                <col className="w-[52px]" />
-                <col className="w-[96px]" />
-                {COLUMNS.map(({ label, widthClass }) => (
-                    <col key={label} className={widthClass} />
-                ))}
-                <col className="w-[104px]" />
+                <col style={{ width: PINNED.checkbox.width }} />
+                <ListingColumnWidths columns={COLUMNS} />
+                <col style={{ width: ACTIONS_WIDTH }} />
             </colgroup>
             <AttendanceTableHeader
                 pageIds={rows.map(({ id }) => id)}
@@ -85,14 +86,20 @@ function AttendanceTableHeader({
 }) {
     const { t } = useTranslation();
     const checkedState = headerCheckedState(pageIds, selection.ids);
-    const pinnedClass = cn(listingHeadCellClass, stickyLeftHeadCellClass);
 
     return (
         <TableHeader className="sticky top-0 z-20">
             <TableRow className="hover:bg-transparent">
                 <TableHead
-                    style={PINNED.checkbox}
-                    className={cn(pinnedClass, 'print:hidden')}
+                    style={pinnedStyle(
+                        PINNED.checkbox.left,
+                        PINNED.checkbox.width,
+                    )}
+                    className={cn(
+                        listingHeadCellClass,
+                        stickyLeftHeadCellClass,
+                        'print:hidden',
+                    )}
                 >
                     <SelectionHeaderCheckbox
                         checked={checkedState === true}
@@ -101,32 +108,8 @@ function AttendanceTableHeader({
                         label={t('Select all visible attendances')}
                     />
                 </TableHead>
-                <TableHead
-                    style={PINNED.serial}
-                    className={cn(pinnedClass, 'text-center')}
-                >
-                    {t('S.No.')}
-                </TableHead>
-                <TableHead style={PINNED.date} className={pinnedClass}>
-                    {t('Date')}
-                </TableHead>
-                {COLUMNS.map(({ label, headClass }) => (
-                    <TableHead
-                        key={label}
-                        className={cn(listingHeadCellClass, headClass)}
-                    >
-                        {t(label)}
-                    </TableHead>
-                ))}
-                <TableHead
-                    className={cn(
-                        listingHeadCellClass,
-                        stickyRightHeadCellClass,
-                        'text-right',
-                    )}
-                >
-                    {t('Actions')}
-                </TableHead>
+                <ListingColumnHeads columns={COLUMNS} />
+                <ActionsHead />
             </TableRow>
         </TableHeader>
     );

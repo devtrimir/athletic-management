@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, CSSProperties, ReactNode } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { TableCell, TableHead } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
@@ -50,15 +50,32 @@ const stickyBodyBackgroundClass =
 export const stickyLeftHeadCellClass = 'sticky z-20 bg-card';
 export const stickyLeftBodyCellClass = `sticky z-10 ${stickyBodyBackgroundClass}`;
 
+/**
+ * A table that sizes itself to its content (`table-auto`) may make a column wider
+ * than the offsets assume, and the rows would show through the gap. So the
+ * width of a pinned cell is fixed, not only its offset.
+ */
+export function pinnedStyle(
+    left: number,
+    width?: number | string,
+): CSSProperties {
+    return { left, width, minWidth: width, maxWidth: width };
+}
+
 /** A body cell pinned to the left edge. `left` is the total width (px) of the columns before it. */
 export function StickyLeftCell({
     left,
+    width,
     className,
     ...props
-}: ComponentProps<typeof TableCell> & { left: number }) {
+}: Omit<ComponentProps<typeof TableCell>, 'width'> & {
+    left: number;
+    /** Only needed in a table that sizes itself to its content. */
+    width?: number;
+}) {
     return (
         <ListingCell
-            style={{ left }}
+            style={pinnedStyle(left, width)}
             className={cn(stickyLeftBodyCellClass, className)}
             {...props}
         />

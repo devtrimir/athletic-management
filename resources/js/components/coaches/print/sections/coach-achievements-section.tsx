@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { rowSpans } from '@/components/data-table/row-spans';
+import { PrintSection } from '@/components/print/profile/print-section';
 import { formatTournamentDateRange, humanize, tierLabel } from '../helpers';
-import { Section } from '../shared';
 import type { CoachAchievementsData } from '../types';
 
 export function CoachAchievementsSection({
@@ -39,7 +39,7 @@ export function CoachAchievementsSection({
     }
 
     return (
-        <Section title={t('Achievements')}>
+        <PrintSection title={t('Achievements')}>
             <div className="mb-3 grid grid-cols-2 gap-2 rounded-md border bg-muted/20 p-3 text-xs sm:grid-cols-6 print:grid-cols-6 print:p-2 print:text-[9px]">
                 {(['GOLD', 'SILVER', 'BRONZE', 'MERIT'] as const).map(
                     (medal) => (
@@ -241,6 +241,6 @@ export function CoachAchievementsSection({
                     </table>
                 </div>
             </div>
-        </Section>
+        </PrintSection>
     );
 }

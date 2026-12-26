@@ -1,6 +1,7 @@
 import { formatDate } from '@/lib/dates';
 import { escapeHtml } from '@/lib/escape-html';
 import { playerCategoryLabel } from '@/lib/player-category';
+import { openHtmlWindow } from '@/lib/print-window';
 import { resolveRankLabel } from '@/lib/ranks';
 import type { RankOption } from '@/lib/ranks';
 import { displayPostingLocation, statusLabel } from './helpers';
@@ -120,14 +121,12 @@ export function printMember(
         .join('');
     const name = escapeHtml(member.full_name);
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>${name}</title><style>body{font-family:sans-serif;padding:20px}table{border-collapse:collapse;width:100%}@media print{@page{size:landscape}}</style></head><body><h2 style="margin-bottom:12px">${name}</h2><table><thead><tr>${headers}</tr></thead><tbody><tr>${cells}</tr></tbody></table></body></html>`;
-    const win = window.open('', '_blank', 'width=900,height=600');
+    const win = openHtmlWindow(html);
 
     if (!win) {
         return;
     }
 
-    win.document.write(html);
-    win.document.close();
     win.onload = () => {
         win.print();
         win.close();

@@ -4,10 +4,17 @@ import { escapeHtml } from './escape-html';
 export function openHtmlWindow(html: string): Window | null {
     const win = window.open('', '_blank', 'width=900,height=700');
 
-    win?.document.write(html);
-    win?.document.close();
+    if (win) {
+        writeHtml(win, html);
+    }
 
     return win;
+}
+
+/** For a window that was opened before its content was loaded. */
+export function writeHtml(win: Window, html: string): void {
+    win.document.write(html);
+    win.document.close();
 }
 
 /** Writes the document into a new window and opens its print dialog. */

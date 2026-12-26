@@ -1,4 +1,4 @@
-import { Section } from '../shared';
+import { PrintSection } from '@/components/print/profile/print-section';
 import type {
     MemberPlayingAchievementRecord,
     PlayingAchievementRecord,
@@ -25,7 +25,9 @@ export function CoachPlayingAchievementsSection({
         source === 'member' ? t('Derived from member record') : t('Legacy');
 
     return (
-        <Section title={`${t('Playing career achievements')} (${sourceLabel})`}>
+        <PrintSection
+            title={`${t('Playing career achievements')} (${sourceLabel})`}
+        >
             {source === 'member' ? (
                 <MemberAchievementsTable
                     records={records as MemberPlayingAchievementRecord[]}
@@ -39,6 +41,6 @@ export function CoachPlayingAchievementsSection({
                     t={t}
                 />
             )}
-        </Section>
+        </PrintSection>
     );
 }

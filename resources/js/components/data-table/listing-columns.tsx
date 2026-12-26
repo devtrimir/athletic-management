@@ -3,14 +3,15 @@ import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import {
     listingHeadCellClass,
+    pinnedStyle,
     stickyLeftHeadCellClass,
     stickyRightHeadCellClass,
 } from './table-primitives';
 
 export type ListingColumn = {
     label: string;
-    /** In px. A column without a width takes the remaining space. */
-    width?: number;
+    /** In px, or a share like '13%'. A column without a width takes the remaining space. */
+    width?: number | string;
     /** For columns pinned to the left edge only: total width (px) of the columns before it. */
     left?: number;
     headClass?: string;
@@ -26,10 +27,10 @@ export function ListingColumnWidths({ columns }: { columns: ListingColumn[] }) {
 export function ListingColumnHeads({ columns }: { columns: ListingColumn[] }) {
     const { t } = useTranslation();
 
-    return columns.map(({ label, left, headClass }) => (
+    return columns.map(({ label, width, left, headClass }) => (
         <TableHead
             key={label}
-            style={{ left }}
+            style={left === undefined ? undefined : pinnedStyle(left, width)}
             className={cn(
                 listingHeadCellClass,
                 left !== undefined && stickyLeftHeadCellClass,

@@ -1,8 +1,11 @@
-import { ListingTable } from '@/components/data-table/listing-table';
 import {
-    listingHeadCellClass,
-    stickyRightHeadCellClass,
-} from '@/components/data-table/table-primitives';
+    ActionsHead,
+    ListingColumnHeads,
+    ListingColumnWidths,
+} from '@/components/data-table/listing-columns';
+import type { ListingColumn } from '@/components/data-table/listing-columns';
+import { ListingTable } from '@/components/data-table/listing-table';
+import { listingHeadCellClass } from '@/components/data-table/table-primitives';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     TableBody,
@@ -14,7 +17,6 @@ import {
 import { headerCheckedState } from '@/hooks/use-id-selection';
 import type { IdSelection } from '@/hooks/use-id-selection';
 import { useTranslation } from '@/hooks/use-translation';
-import { cn } from '@/lib/utils';
 import { TournamentRow } from './tournament-row';
 import type { ListedTournament, PaginatedTournaments } from './types';
 
@@ -22,7 +24,7 @@ const CHECKBOX_WIDTH = 40;
 const ACTIONS_WIDTH = 136;
 
 /** The columns between the checkbox and the actions. The name takes the remaining space. */
-const COLUMNS: { label: string; width?: number }[] = [
+const COLUMNS: ListingColumn[] = [
     { label: 'S.No.', width: 48 },
     { label: 'Name' },
     { label: 'Tier', width: 90 },
@@ -59,9 +61,7 @@ export function TournamentsTable({
         <ListingTable minWidth={1843} centered>
             <colgroup>
                 <col style={{ width: CHECKBOX_WIDTH }} />
-                {COLUMNS.map(({ label, width }) => (
-                    <col key={label} style={{ width }} />
-                ))}
+                <ListingColumnWidths columns={COLUMNS} />
                 <col style={{ width: ACTIONS_WIDTH }} />
             </colgroup>
             <TableHeader className="sticky top-0 z-10">
@@ -75,19 +75,8 @@ export function TournamentsTable({
                             aria-label={t('Select all on page')}
                         />
                     </TableHead>
-                    {COLUMNS.map(({ label }) => (
-                        <TableHead key={label} className={listingHeadCellClass}>
-                            {t(label)}
-                        </TableHead>
-                    ))}
-                    <TableHead
-                        className={cn(
-                            listingHeadCellClass,
-                            stickyRightHeadCellClass,
-                        )}
-                    >
-                        {t('Actions')}
-                    </TableHead>
+                    <ListingColumnHeads columns={COLUMNS} />
+                    <ActionsHead />
                 </TableRow>
             </TableHeader>
             <TableBody>

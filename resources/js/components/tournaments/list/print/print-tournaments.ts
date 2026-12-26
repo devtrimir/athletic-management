@@ -1,5 +1,6 @@
 import { formatDateRange } from '@/lib/dates';
 import { escapeHtml } from '@/lib/escape-html';
+import { openHtmlWindow } from '@/lib/print-window';
 import { tournamentStatus } from '../../tournament-status';
 import { tournamentSports } from '../types';
 import type { ListedTournament } from '../types';
@@ -21,20 +22,13 @@ const COLUMNS = [
     { label: 'Medals', width: 10 },
 ];
 
-/** Opens the list in a new tab, which prints itself once the logo has loaded. */
+/** Opens the list in a new window, which prints itself once the logo has loaded. */
 export function printTournaments(
     tournaments: ListedTournament[],
     organisationName: string,
     t: Translate,
 ): void {
-    const printWindow = window.open('', '_blank');
-
-    if (!printWindow) {
-        return;
-    }
-
-    printWindow.document.write(printDocument(tournaments, organisationName, t));
-    printWindow.document.close();
+    openHtmlWindow(printDocument(tournaments, organisationName, t));
 }
 
 function text(value: string | number | null | undefined): string {

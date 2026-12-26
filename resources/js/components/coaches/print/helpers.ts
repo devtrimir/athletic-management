@@ -1,14 +1,11 @@
 import { formatDate, formatDateRange } from '@/lib/dates';
+import { hasPrintableValue } from '@/lib/print-values';
 import type {
     Coach,
     CoachPromotion,
     PromotionEvidenceTableRow,
     TournamentTierInfo,
 } from './types';
-
-export function hasValue(value: unknown): boolean {
-    return value !== null && value !== undefined && value !== '';
-}
 
 export function humanize(value: string | null | undefined): string {
     if (!value) {
@@ -105,7 +102,7 @@ export function hasAnyValue<T>(
     items: T[],
     extractor: (item: T) => unknown,
 ): boolean {
-    return items.some((item) => hasValue(extractor(item)));
+    return items.some((item) => hasPrintableValue(extractor(item)));
 }
 
 export function genderClassLabel(

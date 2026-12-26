@@ -1,4 +1,5 @@
 import { escapeHtml } from '@/lib/escape-html';
+import { writeHtml } from '@/lib/print-window';
 import { COLUMN_LABELS } from './describe-assignment';
 import type { AssignmentDescription, DetailRow } from './describe-assignment';
 import type { AssignedCoach } from './types';
@@ -26,8 +27,7 @@ export function writeAssignmentsPrint(
     assignments: AssignmentDescription[],
     t: Translate,
 ): void {
-    printWindow.document.write(printDocument(coach, assignments, t));
-    printWindow.document.close();
+    writeHtml(printWindow, printDocument(coach, assignments, t));
 }
 
 function printDocument(

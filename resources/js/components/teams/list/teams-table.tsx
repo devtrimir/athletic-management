@@ -1,13 +1,17 @@
+import {
+    ActionsHead,
+    ListingColumnHeads,
+    ListingColumnWidths,
+} from '@/components/data-table/listing-columns';
 import { ListingTable } from '@/components/data-table/listing-table';
 import {
+    ListingCell,
     SelectionHeaderCheckbox,
     SelectionRowCheckbox,
-    listingCellClass,
+    StickyLeftCell,
     listingHeadCellClass,
-    stickyLeftBodyCellClass,
     stickyLeftHeadCellClass,
     stickyRightBodyCellClass,
-    stickyRightHeadCellClass,
 } from '@/components/data-table/table-primitives';
 import {
     TableBody,
@@ -18,6 +22,13 @@ import {
 } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
+import {
+    ACTIONS_WIDTH,
+    CHECKBOX_WIDTH,
+    COLUMNS,
+    COLUMN_COUNT,
+    STICKY_LEFT,
+} from './table-columns';
 import type { RowActions } from './team-cells';
 import {
     ActionsCell,
@@ -27,9 +38,6 @@ import {
     StaffCell,
 } from './team-cells';
 import type { PaginatedTeams } from './types';
-
-/** Left offsets (px) of the pinned select / S.No / Team columns. */
-const STICKY_LEFT = { select: 0, sno: 36, team: 80 };
 
 export function TeamsTable({
     teams,
@@ -55,19 +63,14 @@ export function TeamsTable({
     return (
         <ListingTable minWidth={1400}>
             <colgroup>
-                <col className="w-9" />
-                <col className="w-11" />
-                <col />
-                <col className="w-[13%]" />
-                <col className="w-[18%]" />
-                <col className="w-[31%]" />
-                <col className="w-[130px]" />
-                <col className="w-[152px]" />
+                <col style={{ width: CHECKBOX_WIDTH }} />
+                <ListingColumnWidths columns={COLUMNS} />
+                <col style={{ width: ACTIONS_WIDTH }} />
             </colgroup>
             <TableHeader className="sticky top-0 z-20">
                 <TableRow className="hover:bg-transparent">
                     <TableHead
-                        style={{ left: STICKY_LEFT.select }}
+                        style={{ left: STICKY_LEFT.checkbox }}
                         className={cn(
                             listingHeadCellClass,
                             stickyLeftHeadCellClass,
@@ -80,53 +83,15 @@ export function TeamsTable({
                             label={t('Select all on page')}
                         />
                     </TableHead>
-                    <TableHead
-                        style={{ left: STICKY_LEFT.sno }}
-                        className={cn(
-                            listingHeadCellClass,
-                            stickyLeftHeadCellClass,
-                            'text-center',
-                        )}
-                    >
-                        {t('S.No.')}
-                    </TableHead>
-                    <TableHead
-                        style={{ left: STICKY_LEFT.team }}
-                        className={cn(
-                            listingHeadCellClass,
-                            stickyLeftHeadCellClass,
-                        )}
-                    >
-                        {t('Team')}
-                    </TableHead>
-                    <TableHead className={listingHeadCellClass}>
-                        {t('Location')}
-                    </TableHead>
-                    <TableHead className={listingHeadCellClass}>
-                        {t('Team Prabhari')}
-                    </TableHead>
-                    <TableHead className={listingHeadCellClass}>
-                        {t('Players')}
-                    </TableHead>
-                    <TableHead className={listingHeadCellClass}>
-                        {t('Staff')}
-                    </TableHead>
-                    <TableHead
-                        className={cn(
-                            listingHeadCellClass,
-                            stickyRightHeadCellClass,
-                            'text-right',
-                        )}
-                    >
-                        {t('Actions')}
-                    </TableHead>
+                    <ListingColumnHeads columns={COLUMNS} />
+                    <ActionsHead />
                 </TableRow>
             </TableHeader>
             <TableBody>
                 {teams.data.length === 0 && (
                     <TableRow>
                         <TableCell
-                            colSpan={8}
+                            colSpan={COLUMN_COUNT}
                             className="py-12 text-center text-muted-foreground"
                         >
                             {hasActiveFilters
@@ -144,62 +109,43 @@ export function TeamsTable({
                         className="cursor-pointer"
                         onClick={() => actions.onQuickView(team.id)}
                     >
-                        <TableCell
-                            style={{ left: STICKY_LEFT.select }}
-                            className={cn(
-                                listingCellClass,
-                                stickyLeftBodyCellClass,
-                            )}
-                        >
+                        <StickyLeftCell left={STICKY_LEFT.checkbox}>
                             <SelectionRowCheckbox
                                 checked={selectedIds.has(team.id)}
                                 onCheckedChange={() => onToggleRow(team.id)}
                                 label={t('Select row')}
                             />
-                        </TableCell>
-                        <TableCell
-                            style={{ left: STICKY_LEFT.sno }}
-                            className={cn(
-                                listingCellClass,
-                                stickyLeftBodyCellClass,
-                                'text-center font-mono text-muted-foreground tabular-nums',
-                            )}
+                        </StickyLeftCell>
+                        <StickyLeftCell
+                            left={STICKY_LEFT.serial}
+                            className="text-center font-mono text-muted-foreground tabular-nums"
                         >
                             {(teams.from ?? 1) + index}
-                        </TableCell>
-                        <TableCell
-                            style={{ left: STICKY_LEFT.team }}
-                            className={cn(
-                                listingCellClass,
-                                stickyLeftBodyCellClass,
-                                'font-medium',
-                            )}
+                        </StickyLeftCell>
+                        <StickyLeftCell
+                            left={STICKY_LEFT.team}
+                            className="font-medium"
                         >
                             {team.name}
-                        </TableCell>
-                        <TableCell className={listingCellClass}>
+                        </StickyLeftCell>
+                        <ListingCell>
                             <LocationCell team={team} />
-                        </TableCell>
-                        <TableCell className={listingCellClass}>
+                        </ListingCell>
+                        <ListingCell>
                             <InchargeCell
                                 team={team}
                                 onOpen={() => actions.onOpenIncharge(team)}
                             />
-                        </TableCell>
-                        <TableCell className={listingCellClass}>
+                        </ListingCell>
+                        <ListingCell>
                             <PlayersCell team={team} />
-                        </TableCell>
-                        <TableCell className={listingCellClass}>
+                        </ListingCell>
+                        <ListingCell>
                             <StaffCell team={team} />
-                        </TableCell>
-                        <TableCell
-                            className={cn(
-                                listingCellClass,
-                                stickyRightBodyCellClass,
-                            )}
-                        >
+                        </ListingCell>
+                        <ListingCell className={stickyRightBodyCellClass}>
                             <ActionsCell team={team} {...actions} />
-                        </TableCell>
+                        </ListingCell>
                     </TableRow>
                 ))}
             </TableBody>

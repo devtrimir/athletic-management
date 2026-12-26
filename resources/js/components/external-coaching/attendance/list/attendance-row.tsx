@@ -8,7 +8,7 @@ import type { RowSpan } from '@/components/data-table/row-spans';
 import {
     ListingCell,
     SelectionRowCheckbox,
-    stickyLeftBodyCellClass,
+    StickyLeftCell,
     stickyRightBodyCellClass,
 } from '@/components/data-table/table-primitives';
 import { MemberPhotoPreview } from '@/components/members/member-photo-preview';
@@ -17,7 +17,6 @@ import { TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import { metersLabel } from '@/lib/external-coaching';
-import { cn } from '@/lib/utils';
 import {
     AttendanceStatusBadge,
     EntrySourceBadge,
@@ -51,34 +50,25 @@ export function AttendanceRow({
             data-attendance-id={attendance.id}
             data-state={isSelected ? 'selected' : undefined}
         >
-            <ListingCell
-                style={PINNED.checkbox}
-                className={cn(stickyLeftBodyCellClass, 'print:hidden')}
-            >
+            <StickyLeftCell {...PINNED.checkbox} className="print:hidden">
                 <SelectionRowCheckbox
                     checked={isSelected}
                     onCheckedChange={onToggle}
                     label={t('Select attendance')}
                 />
-            </ListingCell>
-            <ListingCell
-                style={PINNED.serial}
-                className={cn(
-                    stickyLeftBodyCellClass,
-                    'text-center font-mono text-muted-foreground tabular-nums',
-                )}
+            </StickyLeftCell>
+            <StickyLeftCell
+                {...PINNED.serial}
+                className="text-center font-mono text-muted-foreground tabular-nums"
             >
                 {serial}
-            </ListingCell>
-            <ListingCell
-                style={PINNED.date}
-                className={cn(
-                    stickyLeftBodyCellClass,
-                    'font-medium whitespace-nowrap',
-                )}
+            </StickyLeftCell>
+            <StickyLeftCell
+                {...PINNED.date}
+                className="font-medium whitespace-nowrap"
             >
                 {formatDate(attendance.attendance_date)}
-            </ListingCell>
+            </StickyLeftCell>
             <SharedCell rowSpan={spans.source}>
                 <EntrySourceBadge attendance={attendance} small />
             </SharedCell>

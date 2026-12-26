@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
+import { PrintSection } from '@/components/print/profile/print-section';
 import type { RankOption } from '@/lib/ranks';
 import { hasPromotionFields, hasRewardFields } from '../helpers';
-import { Section } from '../shared';
 import type { CoachPromotion } from '../types';
 import { PromotionsTable } from './promotions/promotions-table';
 import { RewardsTable } from './promotions/rewards-table';
@@ -23,7 +23,7 @@ export function CoachPromotionsSection({
     const rewardRows = promotions.filter(hasRewardFields);
 
     return (
-        <Section title={t('Promotions / rewards')}>
+        <PrintSection title={t('Promotions / rewards')}>
             {promotions.length === 0 ? (
                 <EmptyText>{t('No promotions yet.')}</EmptyText>
             ) : (
@@ -55,7 +55,7 @@ export function CoachPromotionsSection({
                     </RecordGroup>
                 </div>
             )}
-        </Section>
+        </PrintSection>
     );
 }
 
