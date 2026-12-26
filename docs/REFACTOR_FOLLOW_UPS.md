@@ -7,7 +7,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 
 ## Fix first
 
-- [ ] **Print windows insert text without escaping HTML**, so a name or remark that contains HTML could run as code. Use `escapeHtml` from `resources/js/lib/escape-html.ts`. Affected: `components/coaches/show/coach-export.ts`, `components/members/show/member-export.ts`, the quick view prints of members and coaches (`print-html.ts`, `lib/print-window.ts`), and `components/reports/medals/related/related-medals-output.ts`.
+- [ ] **Print windows insert text without escaping HTML**, so a name or remark that contains HTML could run as code. Use `escapeHtml` from `resources/js/lib/escape-html.ts`. Affected: `components/coaches/show/coach-export.ts`, `components/members/show/member-export.ts`, the quick view prints of members and coaches (`print-html.ts`, `lib/print-window.ts`), `components/reports/medals/related/related-medals-output.ts`, and the name and email of the coach in `components/external-coaches/assignments/print-assignments.ts`.
 - [x] **In-charge achievements send the raw form**, and dates in dd/mm/yyyy are rejected. Typing a position also emptied every other field. Fixed by using the shared achievement form.
 - [ ] **A coach record with both a promotion and a reward cannot be saved** from the edit dialog. It opens as a reward and sends an empty rank, which the server rejects. No reason is shown.
 - [ ] **Registering a player as a coach can fail or lose the link.** `CoachController::create` fills in both the unit and the district when the player has both, and the server rejects that. A player without a PNO is shown as linked and the PNO field is locked, but `store` drops the link. The home district is also preferred over the posting district.
@@ -131,6 +131,10 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Assignment form: the reason of a cancellation and the remarks on completion are stored, but the form has no fields for them.
 - [ ] Assignment form: a permission document can be replaced but not removed, and a wrong type or more than 5 MB is noticed only after the upload.
 - [ ] Assignment form: 32 texts have no Hindi text, such as "Start date", "End time", "Search coach", "Permission document" and all messages about the dates and times. "Clear Start time" on the buttons beside the times is never translated.
+- [ ] Assignments of an external coach: "Active now" belongs to the player, not to the assignment. A completed assignment says "Yes" when the same player has another training that runs today, and the filter "Active now" lists it too (`ExternalCoachController::assignments`).
+- [ ] Assignments of an external coach: S.No. starts at 1 again on every page, and the print and the CSV file contain only the current page, without a note.
+- [ ] Assignments of an external coach: most texts have no Hindi text, such as "Player assignments", "Assignment status", "Status timeline", "Active now", "Last update" and the texts of the filters.
+- [ ] Assignments of one player with an external coach: the attendance mode is shown as a code, such as "single_mark" (`pages/external-coaches/player-assignments.tsx`).
 - [ ] Attendance print: the line with the filters says "Under review" where the table says "Pending review". The page has its own labels (`REVIEW_LABELS` in `pages/external-training-attendances/print.tsx`); use `attendanceReviewLabel` for both.
 - [ ] All print pages with `PrintSheet`: in dark mode the letterhead and title are dark on dark on the screen. Paper is not affected.
 - [ ] The text and buttons below every list ("Showing 1-25 of 60 …", "Rows", "Previous", "Next") are always in English (`components/listing-pagination.tsx`).
@@ -159,13 +163,15 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] `useQuickViewData` also loads the medals report and its related lists; give it a general name.
 - [ ] Medal badges have six different sets of colours: events (`components/events/show/participants/medal-badge.tsx`), the medals report (`components/reports/medals/medal-badge.tsx`), the achievement history (`components/reports/achievement-history/medal-badge.tsx`), members, coaches, and the shared achievement tables. With one set, one badge is enough.
 - [ ] `EventController::show` still sends `lineup_members`, which is always empty and no longer used by the page.
-- [ ] `filesStillToSplit` in `eslint.config.js` has six outdated entries: five team files that no longer exist, and `pages/teams/print.tsx`, which is now short.
+- [x] `filesStillToSplit` in `eslint.config.js` had six outdated entries: five team files that no longer exist, and `pages/teams/print.tsx`, which is now short. Removed.
 - [ ] `ReportsMedalsController::print` still sends `detailCounts` and `detailTotal`, which the page does not use.
 - [ ] The ranking report has its own page buttons (`components/reports/player-performance/ranking-pagination.tsx`), because `ListingPagination` has no Hindi text. Once it has, use it here too.
 - [ ] `PrintDocument` (`components/print/print-document.tsx`) is nearly the same as `PrintSheet`; use one.
 - [ ] The coach print has its own `Section` and `DetailsTable` (`components/coaches/print/shared.tsx`), nearly the same as those in `components/print/profile/`.
 - [ ] Four forms start with the same heading and "Back" button: external coaching assignments, external coaches, sports calendars and training venues. Share it when the others are split; they can also use `FormCard` and `StoredDocument` from `components/shared/`.
 - [ ] `StoreExternalCoachingAssignmentRequest` and `UpdateExternalCoachingAssignmentRequest` have the same rules and the same code for dates and times.
+- [ ] The assignments list of an external coach has a small table inside every cell (`components/external-coaches/assignments/detail-table.tsx`), unlike the other lists.
+- [ ] `pages/external-coaches/show.tsx` and `player-assignments.tsx` are short enough, but still hold their types and all of their content.
 
 ## Tests
 

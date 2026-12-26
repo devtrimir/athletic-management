@@ -33,14 +33,8 @@ const filesStillToSplit = [
     'resources/js/components/data-table/listing-layout.tsx',
     'resources/js/components/date-picker.tsx',
     'resources/js/components/shared/change-log.tsx',
-    'resources/js/components/teams/add-member-dialog.tsx',
-    'resources/js/components/teams/backfill-members-dialog.tsx',
-    'resources/js/components/teams/coach-quick-view.tsx',
-    'resources/js/components/teams/team-incharge-panel.tsx',
-    'resources/js/components/teams/team-quick-view.tsx',
     'resources/js/components/two-factor-setup-modal.tsx',
     'resources/js/pages/audit-logs/index.tsx',
-    'resources/js/pages/external-coaches/assignments.tsx',
     'resources/js/pages/external-coaches/create.tsx',
     'resources/js/pages/external-coaches/index.tsx',
     'resources/js/pages/external-coaching-assignments/index.tsx',
@@ -48,7 +42,6 @@ const filesStillToSplit = [
     'resources/js/pages/settings/sports/show.tsx',
     'resources/js/pages/sports-calendars/form.tsx',
     'resources/js/pages/sports-calendars/index.tsx',
-    'resources/js/pages/teams/print.tsx',
     'resources/js/pages/training-venues/index.tsx',
 ];
 
