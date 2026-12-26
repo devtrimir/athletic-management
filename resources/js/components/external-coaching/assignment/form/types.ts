@@ -1,17 +1,23 @@
 import type { MemberOption } from '@/components/member-picker';
 import type { ConfidentialDocument } from '@/components/shared/confidential-document-preview';
 
-export type NamedOption = { id: number; name: string };
+type NamedOption = { id: number; name: string };
+
+export type VenueOption = NamedOption & { status: string };
+
+export type SportOption = NamedOption & { is_active: boolean };
 
 export type CoachOption = NamedOption & {
     email: string | null;
     phone: string | null;
+    status: string;
 };
 
+/** Active ones, and those the edited assignment already has even if they are inactive. */
 export type AssignmentFormOptions = {
     externalCoaches: CoachOption[];
-    trainingVenues: NamedOption[];
-    sports: NamedOption[];
+    trainingVenues: VenueOption[];
+    sports: SportOption[];
     statuses: string[];
     attendanceModes: string[];
 };

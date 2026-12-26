@@ -11,6 +11,7 @@ use App\Models\ExternalCoachingAssignment;
 use App\Models\Sport;
 use App\Models\TrainingVenue;
 use Carbon\Carbon;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -113,7 +114,7 @@ class ExternalCoachingAssignmentController extends Controller
 
         return Inertia::render('external-coaching-assignments/edit', [
             'assignment' => $this->assignmentPayload($externalCoachingAssignment),
-            ...$this->formOptions((int) $request->user()->organization_id),
+            ...$this->formOptions((int) $request->user()->organization_id, $externalCoachingAssignment),
         ]);
     }
 
@@ -289,15 +290,21 @@ class ExternalCoachingAssignmentController extends Controller
         ]);
     }
 
-    private function formOptions(int $organizationId): array
+    private function formOptions(int $organizationId, ?ExternalCoachingAssignment $assignment = null): array
     {
         return [
-            'externalCoaches' => ExternalCoach::query()->where('organization_id', $organizationId)->where('status', 'active')->orderBy('name')->get(['id', 'name', 'email', 'phone']),
-            'trainingVenues' => TrainingVenue::query()->where('organization_id', $organizationId)->where('status', 'active')->orderBy('name')->get(['id', 'name']),
-            'sports' => Sport::query()->where('organization_id', $organizationId)->where('is_active', true)->orderBy('name')->get(['id', 'name']),
+            'externalCoaches' => ExternalCoach::query()->where('organization_id', $organizationId)->where($this->activeOrCurrent('status', 'active', $assignment?->external_coach_id))->orderBy('name')->get(['id', 'name', 'email', 'phone', 'status']),
+            'trainingVenues' => TrainingVenue::query()->where('organization_id', $organizationId)->where($this->activeOrCurrent('status', 'active', $assignment?->training_venue_id))->orderBy('name')->get(['id', 'name', 'status']),
+            'sports' => Sport::query()->where('organization_id', $organizationId)->where($this->activeOrCurrent('is_active', true, $assignment?->sport_id))->orderBy('name')->get(['id', 'name', 'is_active']),
             'statuses' => $this->assignmentStatuses($organizationId),
             'attendanceModes' => ['single_mark', 'check_in_check_out'],
         ];
+    }
+
+    /** Offers active records, and the current one of the assignment, so that the form can show and keep it. */
+    private function activeOrCurrent(string $column, string|bool $activeValue, ?int $currentId): Closure
+    {
+        return fn (Builder $query): Builder => $query->where($column, $activeValue)->orWhere('id', $currentId);
     }
 
     /**

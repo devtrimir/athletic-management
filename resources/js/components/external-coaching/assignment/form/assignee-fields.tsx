@@ -2,7 +2,12 @@ import { Combobox } from '@/components/combobox';
 import { MemberPicker } from '@/components/member-picker';
 import { FormField } from '@/components/members/form/form-field';
 import { useTranslation } from '@/hooks/use-translation';
-import type { AssignmentFormOptions, CoachOption, NamedOption } from './types';
+import type {
+    AssignmentFormOptions,
+    CoachOption,
+    SportOption,
+    VenueOption,
+} from './types';
 import type { AssignmentFormState } from './use-assignment-form';
 
 // Outside of the component, because MemberPicker expects the same object each time.
@@ -22,9 +27,15 @@ export function AssigneeFields({
 }) {
     const { t } = useTranslation();
 
-    // The server offers only active coaches, venues and sports.
-    function activeItem({ id, name }: NamedOption) {
-        return { value: String(id), label: name, badge: t('Active') };
+    function choice(option: CoachOption | VenueOption | SportOption) {
+        const isActive =
+            'status' in option ? option.status === 'active' : option.is_active;
+
+        return {
+            value: String(option.id),
+            label: option.name,
+            badge: t(isActive ? 'Active' : 'Inactive'),
+        };
     }
 
     return (
@@ -57,7 +68,7 @@ export function AssigneeFields({
                         setField('external_coach_id', value)
                     }
                     items={externalCoaches.map((coach) => ({
-                        ...activeItem(coach),
+                        ...choice(coach),
                         description: coachContact(coach),
                     }))}
                     placeholder={t('Search coach')}
@@ -80,7 +91,7 @@ export function AssigneeFields({
                     onValueChange={(value) =>
                         setField('training_venue_id', value)
                     }
-                    items={trainingVenues.map(activeItem)}
+                    items={trainingVenues.map(choice)}
                     placeholder={t('Search venue')}
                     searchPlaceholder={t('Search by venue name')}
                     emptyMessage={t('No venue found.')}
@@ -97,7 +108,7 @@ export function AssigneeFields({
                     id="sport_id"
                     value={data.sport_id}
                     onValueChange={(value) => setField('sport_id', value)}
-                    items={sports.map(activeItem)}
+                    items={sports.map(choice)}
                     placeholder={t('Search sport')}
                     searchPlaceholder={t('Search by sport name')}
                     emptyMessage={t('No sport found.')}

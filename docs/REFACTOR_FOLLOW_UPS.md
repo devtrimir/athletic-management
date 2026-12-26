@@ -24,7 +24,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [x] **Coach portal: the performance form keeps everything after a save.** Fixed in #325: after a save, the athlete, score, level and notes are empty again.
 - [ ] **Locking a corrected attendance record removes the correction.** `ExternalTrainingAttendanceController::reviewData` empties the corrected status on "Lock review", so the status of the coach counts again, and a locked record can no longer be changed.
 - [ ] **Assignment form: removing all training days is not saved.** The form sends nothing for an empty list, so `ExternalCoachingAssignmentController::update` keeps the old days and still reports success.
-- [ ] **A training cannot be changed or completed once its athlete, coach, venue or sport is no longer active.** `UpdateExternalCoachingAssignmentRequest` accepts only active ones, also when they stay the same. The form then shows the coach, venue or sport as empty.
+- [x] **A training could not be changed or completed once its athlete, coach, venue or sport was no longer active.** Fixed in #331: only a new choice has to be active, and the form marks the current one as inactive.
 
 ## Missing or wrong feedback
 

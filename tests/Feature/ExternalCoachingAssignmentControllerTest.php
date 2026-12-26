@@ -13,6 +13,7 @@ use App\Models\TrainingVenue;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
 
 function externalAssignmentPayload(array $overrides = []): array
 {
@@ -41,6 +42,17 @@ function externalAssignmentFixture(int $organizationId): array
         'externalCoach' => ExternalCoach::factory()->create(['organization_id' => $organizationId, 'status' => 'active']),
         'trainingVenue' => TrainingVenue::factory()->create(['organization_id' => $organizationId, 'status' => 'active']),
         'sport' => Sport::factory()->create(['organization_id' => $organizationId, 'is_active' => true]),
+    ];
+}
+
+/** @return array{member_id: int, external_coach_id: int, training_venue_id: int, sport_id: int} */
+function externalAssignmentIds(array $fixture): array
+{
+    return [
+        'member_id' => $fixture['member']->id,
+        'external_coach_id' => $fixture['externalCoach']->id,
+        'training_venue_id' => $fixture['trainingVenue']->id,
+        'sport_id' => $fixture['sport']->id,
     ];
 }
 
@@ -355,6 +367,76 @@ test('assignment rejects inactive coach inactive venue and inactive member', fun
             'sport_id' => $fixture['sport']->id,
         ]))
         ->assertSessionHasErrors(['member_id', 'external_coach_id', 'training_venue_id']);
+});
+
+dataset('records that are no longer active', [
+    'member' => ['member', 'member_id', ['current_status' => 'INACTIVE']],
+    'external coach' => ['externalCoach', 'external_coach_id', ['status' => 'inactive']],
+    'training venue' => ['trainingVenue', 'training_venue_id', ['status' => 'inactive']],
+    'sport' => ['sport', 'sport_id', ['is_active' => false]],
+]);
+
+test('an assignment can still be completed when one of its records is no longer active', function (string $record, string $field, array $inactive): void {
+    $user = rcUser('external-coaching-assignments.view', 'external-coaching-assignments.update');
+    $fixture = externalAssignmentFixture((int) $user->organization_id);
+    $ids = externalAssignmentIds($fixture);
+    $assignment = ExternalCoachingAssignment::factory()->create(['organization_id' => $user->organization_id, 'status' => 'active', ...$ids]);
+    $fixture[$record]->update($inactive);
+
+    $this->actingAs($user)
+        ->put(route('external-coaching-assignments.update', $assignment), externalAssignmentPayload([...$ids, 'status' => 'completed']))
+        ->assertSessionHasNoErrors();
+
+    expect($assignment->refresh())
+        ->status->toBe('completed')
+        ->{$field}->toBe($ids[$field]);
+})->with('records that are no longer active');
+
+test('an assignment cannot be changed to another record that is not active', function (string $record, string $field, array $inactive): void {
+    $user = rcUser('external-coaching-assignments.view', 'external-coaching-assignments.update');
+    $ids = externalAssignmentIds(externalAssignmentFixture((int) $user->organization_id));
+    $assignment = ExternalCoachingAssignment::factory()->create(['organization_id' => $user->organization_id, 'status' => 'active', ...$ids]);
+    $other = externalAssignmentFixture((int) $user->organization_id)[$record];
+    $other->update($inactive);
+
+    $this->actingAs($user)
+        ->put(route('external-coaching-assignments.update', $assignment), externalAssignmentPayload([...$ids, $field => $other->id]))
+        ->assertSessionHasErrors($field);
+
+    expect($assignment->refresh()->{$field})->toBe($ids[$field]);
+})->with('records that are no longer active');
+
+test('the edit form offers the inactive records of the assignment, but no other inactive ones', function (): void {
+    $user = rcUser('external-coaching-assignments.view', 'external-coaching-assignments.update', 'external-coaching-assignments.create');
+    $fixture = externalAssignmentFixture((int) $user->organization_id);
+    $assignment = ExternalCoachingAssignment::factory()->create(['organization_id' => $user->organization_id, ...externalAssignmentIds($fixture)]);
+    $other = externalAssignmentFixture((int) $user->organization_id);
+
+    foreach ([$fixture, $other] as $records) {
+        $records['externalCoach']->update(['status' => 'inactive']);
+        $records['trainingVenue']->update(['status' => 'inactive']);
+        $records['sport']->update(['is_active' => false]);
+    }
+
+    $this->actingAs($user)
+        ->get(route('external-coaching-assignments.edit', $assignment))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('externalCoaches', 1)
+            ->where('externalCoaches.0.id', $fixture['externalCoach']->id)
+            ->where('externalCoaches.0.status', 'inactive')
+            ->has('trainingVenues', 1)
+            ->where('trainingVenues.0.id', $fixture['trainingVenue']->id)
+            ->where('trainingVenues.0.status', 'inactive')
+            ->has('sports', 1)
+            ->where('sports.0.id', $fixture['sport']->id)
+            ->where('sports.0.is_active', false));
+
+    $this->actingAs($user)
+        ->get(route('external-coaching-assignments.create'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('externalCoaches', 0)
+            ->has('trainingVenues', 0)
+            ->has('sports', 0));
 });
 
 test('assignment route binding does not expose another organization records', function (): void {

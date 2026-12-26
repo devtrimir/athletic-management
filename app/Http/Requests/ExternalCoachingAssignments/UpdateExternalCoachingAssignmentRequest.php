@@ -34,10 +34,10 @@ class UpdateExternalCoachingAssignmentRequest extends FormRequest
         $orgId = (int) $this->user()->organization_id;
 
         return [
-            'member_id' => ['required', 'integer', Rule::exists('members', 'id')->where('organization_id', $orgId)->where('current_status', 'ACTIVE')],
-            'external_coach_id' => ['required', 'integer', Rule::exists('external_coaches', 'id')->where('organization_id', $orgId)->where('status', 'active')],
-            'training_venue_id' => ['required', 'integer', Rule::exists('training_venues', 'id')->where('organization_id', $orgId)->where('status', 'active')],
-            'sport_id' => ['required', 'integer', Rule::exists('sports', 'id')->where('organization_id', $orgId)->where('is_active', true)],
+            'member_id' => ['required', 'integer', Rule::when($this->isChanged('member_id'), [Rule::exists('members', 'id')->where('organization_id', $orgId)->where('current_status', 'ACTIVE')])],
+            'external_coach_id' => ['required', 'integer', Rule::when($this->isChanged('external_coach_id'), [Rule::exists('external_coaches', 'id')->where('organization_id', $orgId)->where('status', 'active')])],
+            'training_venue_id' => ['required', 'integer', Rule::when($this->isChanged('training_venue_id'), [Rule::exists('training_venues', 'id')->where('organization_id', $orgId)->where('status', 'active')])],
+            'sport_id' => ['required', 'integer', Rule::when($this->isChanged('sport_id'), [Rule::exists('sports', 'id')->where('organization_id', $orgId)->where('is_active', true)])],
             'sport_event_id' => ['nullable', 'integer', Rule::exists('sport_events', 'id')],
             'start_date' => ['required', Rule::date()->format('Y-m-d')],
             'end_date' => ['required', Rule::date()->format('Y-m-d'), 'after_or_equal:start_date'],
@@ -82,6 +82,18 @@ class UpdateExternalCoachingAssignmentRequest extends FormRequest
                 }
             },
         ];
+    }
+
+    /**
+     * Only a new choice has to be active. The current one is accepted as it is, because a
+     * training must still be completed or corrected after its coach, for example, has left.
+     */
+    private function isChanged(string $field): bool
+    {
+        $assignment = $this->route('external_coaching_assignment');
+
+        return ! $assignment instanceof ExternalCoachingAssignment
+            || $this->integer($field) !== (int) $assignment->getAttribute($field);
     }
 
     private function hasPostedAttendance(?ExternalCoachingAssignment $assignment): bool
