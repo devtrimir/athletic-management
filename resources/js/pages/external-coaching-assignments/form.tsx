@@ -424,6 +424,9 @@ export function AssignmentForm({
 
         form.transform((data) => ({
             ...data,
+            // Form data leaves out an empty list, and the server would keep the old days.
+            training_days:
+                data.training_days.length > 0 ? data.training_days : null,
             start_date: normalizedStartDate,
             end_date: normalizedEndDate,
             training_start_time: normalizedStartTime,

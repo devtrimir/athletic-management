@@ -369,6 +369,19 @@ test('assignment rejects inactive coach inactive venue and inactive member', fun
         ->assertSessionHasErrors(['member_id', 'external_coach_id', 'training_venue_id']);
 });
 
+test('all training days of an assignment can be removed', function (): void {
+    $user = rcUser('external-coaching-assignments.view', 'external-coaching-assignments.update');
+    $ids = externalAssignmentIds(externalAssignmentFixture((int) $user->organization_id));
+    $assignment = ExternalCoachingAssignment::factory()->create(['organization_id' => $user->organization_id, 'training_days' => ['monday', 'friday'], ...$ids]);
+
+    // The form sends an empty value, because form data cannot hold an empty list.
+    $this->actingAs($user)
+        ->put(route('external-coaching-assignments.update', $assignment), externalAssignmentPayload([...$ids, 'training_days' => '']))
+        ->assertSessionHasNoErrors();
+
+    expect($assignment->refresh()->training_days)->toBeNull();
+});
+
 dataset('records that are no longer active', [
     'member' => ['member', 'member_id', ['current_status' => 'INACTIVE']],
     'external coach' => ['externalCoach', 'external_coach_id', ['status' => 'inactive']],
