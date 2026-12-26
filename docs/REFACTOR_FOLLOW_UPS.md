@@ -183,6 +183,8 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Game levels: a competition cannot be moved to another level. `CompetitionController::update` allows it, but the dialog always sends the current level (`components/settings/game-levels/editor-dialog.tsx`).
 - [ ] Game levels: the question before deleting says only "Delete", without the name of the level or competition (`item-parts.tsx` in the same folder).
 - [ ] Game levels: every save writes a `FormData` error to the browser console, because the dialog closes before the Inertia form is done with it. The save itself works.
+- [ ] Date filter of the lists: the chosen range is shown as "2026-12-01 – 2026-12-31" instead of dd/mm/yyyy, and it is cut off after the first date (`components/data-table/filter-pill/date-range-pill.tsx`).
+- [ ] Filters of the lists: the button that clears a filter is inside the button that opens it, which screen readers handle badly, and its name "Clear …" is not translated (`filter-pill.tsx` in the same folder).
 
 ## Clean-up
 
@@ -219,6 +221,8 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] The text fields of the sports calendar form can use `TextField` from `components/shared/text-fields.tsx`.
 - [ ] The change log pages of athletes, coaches and teams send all entries at once; only the in-charge page loads them in parts. No page uses the audit log addresses of athletes and coaches (`MemberAuditLogController`, `CoachAuditLogController`), and these do not filter.
 - [ ] Most settings pages are short enough, but still hold their types and constants in the page file, such as `pages/settings/sports/index.tsx`.
+- [ ] `components/teams/add-coach-dialog.tsx` builds the date of today by hand; use `todayIsoDate` from `lib/dates.ts`.
+- [ ] `FilterOption` is used by all lists; move it from `components/shared/filter-select.tsx` to a file of its own. The achievement and ranking filters still have their own copy.
 
 ## Tests
 
