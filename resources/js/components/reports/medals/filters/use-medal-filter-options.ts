@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react';
-import { namedOptions } from '@/components/data-table/filter-pill';
+import { namedOptions } from '@/components/data-table/filter-pill/filter-options';
 import {
     genderItems,
     playerCategoryItems,

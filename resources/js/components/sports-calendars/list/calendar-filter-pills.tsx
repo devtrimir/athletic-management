@@ -1,4 +1,4 @@
-import { OptionFilterPill } from '@/components/data-table/filter-pill';
+import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
 import { useTranslation } from '@/hooks/use-translation';
 import { yearOptions } from '../year-options';
 import type { CalendarFiltersState } from './use-calendar-filters';

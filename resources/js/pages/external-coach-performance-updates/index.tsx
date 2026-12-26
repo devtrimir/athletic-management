@@ -1,14 +1,14 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { Eye, Printer } from 'lucide-react';
 
+import { DateRangePill } from '@/components/data-table/filter-pill/date-range-pill';
+import { dateRangePresets } from '@/components/data-table/filter-pill/date-range-presets';
+import { FilterPill } from '@/components/data-table/filter-pill/filter-pill';
 import {
-    DateRangePill,
-    FilterPill,
     OptionList,
     SearchableOptionList,
-    TextFilterPill,
-    dateRangePresets,
-} from '@/components/data-table/filter-pill';
+} from '@/components/data-table/filter-pill/option-lists';
+import { TextFilterPill } from '@/components/data-table/filter-pill/text-filter-pill';
 import {
     ListingLayout,
     ListingTable,

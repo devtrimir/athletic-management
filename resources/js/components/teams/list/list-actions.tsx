@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import { Download, Plus, Printer } from 'lucide-react';
 import { create } from '@/actions/App/Http/Controllers/TeamController';
 import { Combobox } from '@/components/combobox';
-import { namedOptions } from '@/components/data-table/filter-pill';
+import { namedOptions } from '@/components/data-table/filter-pill/filter-options';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import type { TeamsIndexProps } from './types';

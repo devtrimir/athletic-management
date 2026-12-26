@@ -1,13 +1,11 @@
-import {
-    DateRangePill,
-    FilterPill,
-    OptionFilterPill,
-    OptionList,
-    TextFilterPill,
-    isoDate,
-    namedOptions,
-} from '@/components/data-table/filter-pill';
+import { DateRangePill } from '@/components/data-table/filter-pill/date-range-pill';
+import { namedOptions } from '@/components/data-table/filter-pill/filter-options';
+import { FilterPill } from '@/components/data-table/filter-pill/filter-pill';
+import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
+import { OptionList } from '@/components/data-table/filter-pill/option-lists';
+import { TextFilterPill } from '@/components/data-table/filter-pill/text-filter-pill';
 import { useTranslation } from '@/hooks/use-translation';
+import { isoDate } from '@/lib/dates';
 import { REVIEW_QUEUES, activeQueue, queueFilters } from './review-queue';
 import type { AttendanceFiltersState } from './use-attendance-filters';
 

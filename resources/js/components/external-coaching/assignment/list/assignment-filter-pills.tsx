@@ -1,10 +1,8 @@
-import {
-    DateRangePill,
-    OptionFilterPill,
-    TextFilterPill,
-    dateRangePresets,
-    namedOptions,
-} from '@/components/data-table/filter-pill';
+import { DateRangePill } from '@/components/data-table/filter-pill/date-range-pill';
+import { dateRangePresets } from '@/components/data-table/filter-pill/date-range-presets';
+import { namedOptions } from '@/components/data-table/filter-pill/filter-options';
+import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
+import { TextFilterPill } from '@/components/data-table/filter-pill/text-filter-pill';
 import { useTranslation } from '@/hooks/use-translation';
 import { translateValue } from '@/lib/external-coaching';
 import type { AssignmentFilterLists } from './types';

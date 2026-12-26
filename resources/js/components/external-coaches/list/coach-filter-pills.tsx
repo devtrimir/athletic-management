@@ -1,8 +1,6 @@
 import type { ReactNode } from 'react';
-import {
-    OptionFilterPill,
-    namedOptions,
-} from '@/components/data-table/filter-pill';
+import { namedOptions } from '@/components/data-table/filter-pill/filter-options';
+import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
 import type { ExternalCoachFilterLists } from './types';
 import type { ExternalCoachFiltersState } from './use-external-coach-filters';
 

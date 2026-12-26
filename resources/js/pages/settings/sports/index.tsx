@@ -2,10 +2,8 @@ import { Head, Link } from '@inertiajs/react';
 import { Eye, Plus } from 'lucide-react';
 import { useMemo } from 'react';
 import SportController from '@/actions/App/Http/Controllers/Settings/SportController';
-import {
-    OptionFilterPill,
-    activeStatusOptions,
-} from '@/components/data-table/filter-pill';
+import { activeStatusOptions } from '@/components/data-table/filter-pill/filter-options';
+import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
 import { ListingCell } from '@/components/data-table/table-primitives';
 import {
     ActiveBadge,

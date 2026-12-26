@@ -143,12 +143,17 @@ export function formatTimeRange(
     return from && to ? `${from}${separator}${to}` : fallback;
 }
 
-/** Today as YYYY-MM-DD in the time zone of the user; toISOString() alone would use UTC. */
-export function todayIsoDate(): string {
-    const now = new Date();
-    const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
+/** YYYY-MM-DD in local time (toISOString() would use UTC and shift the day for IST). */
+export function isoDate(date: Date): string {
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
 
-    return local.toISOString().slice(0, 10);
+    return `${date.getFullYear()}-${month}-${day}`;
+}
+
+/** Today as YYYY-MM-DD in the time zone of the user. */
+export function todayIsoDate(): string {
+    return isoDate(new Date());
 }
 
 /** Timestamp as date and time in the time zone of the user, e.g. "05 Dec 2026, 05:30 pm". */
