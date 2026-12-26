@@ -1,10 +1,10 @@
 import { Combobox } from '@/components/combobox';
 import { DatePicker } from '@/components/date-picker';
 import type { ConnectedTeamInfo } from '@/components/members/remove-member-sport-dialog';
+import { FormField } from '@/components/shared/form-field';
 import { FormGrid } from '@/components/shared/form-grid';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from '@/hooks/use-translation';
-import { FormField } from './form-field';
 import { playerCategoryItems, playerLevelItems } from './options';
 import { PlayableSportsField } from './playable-sports-field';
 import type { MemberForm } from './use-member-form';

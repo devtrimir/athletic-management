@@ -1,6 +1,5 @@
 import { Search } from 'lucide-react';
 import InputError from '@/components/input-error';
-import type { FilterOption } from '@/components/shared/filter-select';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -11,6 +10,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useTranslation } from '@/hooks/use-translation';
+import type { FilterOption } from '@/lib/filter-option';
 import { PLAYER_CATEGORIES, playerCategoryLabel } from '@/lib/player-category';
 import { RoleFilterButtons } from '../role-filter-buttons';
 import { countCandidatesBy } from './candidate-filter';

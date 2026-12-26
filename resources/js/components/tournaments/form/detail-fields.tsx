@@ -1,6 +1,6 @@
 import { Combobox } from '@/components/combobox';
-import { FormField } from '@/components/members/form/form-field';
 import { namedItems } from '@/components/members/form/options';
+import { FormField } from '@/components/shared/form-field';
 import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/hooks/use-translation';
 import type { TournamentFormOptions } from './types';

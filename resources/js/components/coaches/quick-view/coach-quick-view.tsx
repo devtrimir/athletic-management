@@ -2,7 +2,7 @@ import CoachPreviewController from '@/actions/App/Http/Controllers/Api/V1/CoachP
 import CoachController from '@/actions/App/Http/Controllers/CoachController';
 import { index as exportCoachesUrl } from '@/actions/App/Http/Controllers/CoachExportController';
 import { QuickViewSheet } from '@/components/shared/quick-view-sheet';
-import { useQuickViewData } from '@/hooks/use-quick-view-data';
+import { useFetchedData } from '@/hooks/use-fetched-data';
 import { useTranslation } from '@/hooks/use-translation';
 import { printInNewWindow } from '@/lib/print-window';
 import { PlayingAchievementsSection } from './playing-achievements-section';
@@ -27,7 +27,7 @@ export function CoachQuickView({
     onClose: () => void;
 }) {
     const { t } = useTranslation();
-    const { data, error, loading } = useQuickViewData<CoachPreview>(
+    const { data, error, loading } = useFetchedData<CoachPreview>(
         coachId !== null ? CoachPreviewController.url(coachId) : null,
         open,
     );

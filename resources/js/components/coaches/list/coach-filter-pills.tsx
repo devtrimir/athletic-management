@@ -3,7 +3,7 @@ import { namedOptions } from '@/components/data-table/filter-pill/filter-options
 import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
 import { TextFilterPill } from '@/components/data-table/filter-pill/text-filter-pill';
 import { bloodGroupItems } from '@/components/members/form/options';
-import { genderLabel } from '@/lib/coach';
+import { genderLabel } from '@/lib/gender';
 import type { CoachFilterLists } from './types';
 import type { CoachFiltersState } from './use-coach-filters';
 

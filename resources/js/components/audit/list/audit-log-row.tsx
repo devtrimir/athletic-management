@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
-import { translateValue } from '@/lib/external-coaching';
+import { translateValue } from '@/lib/translate-value';
 import { AuditLogDetails } from './audit-log-details';
 import { COLUMNS } from './table-columns';
 import type { AuditLogEntry } from './types';

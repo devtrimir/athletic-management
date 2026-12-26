@@ -1,4 +1,4 @@
-import { FormField } from '@/components/members/form/form-field';
+import { FormField } from '@/components/shared/form-field';
 import { SportsMultiSelect } from '@/components/sports-multi-select';
 import { Badge } from '@/components/ui/badge';
 import { useTranslation } from '@/hooks/use-translation';

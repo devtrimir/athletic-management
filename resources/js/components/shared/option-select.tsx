@@ -6,8 +6,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useTranslation } from '@/hooks/use-translation';
-
-type Option = { value: string; label: string };
+import type { FilterOption } from '@/lib/filter-option';
 
 // A select item cannot have an empty value, so "None" needs one of its own.
 const NONE = 'none';
@@ -26,7 +25,7 @@ export function OptionSelect({
 }: {
     id?: string;
     value: string;
-    options: Option[];
+    options: FilterOption[];
     optional?: boolean;
     emptyLabel?: string;
     /** Shown while the value is empty. */

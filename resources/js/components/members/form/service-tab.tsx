@@ -1,9 +1,9 @@
 import { DatePicker } from '@/components/date-picker';
+import { FormField } from '@/components/shared/form-field';
 import { FormGrid } from '@/components/shared/form-grid';
 import { PostingFields } from '@/components/shared/posting-fields';
 import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/hooks/use-translation';
-import { FormField } from './form-field';
 import { HomeDistrictField } from './home-district-field';
 import { RankField } from './rank-field';
 import type { MemberForm } from './use-member-form';

@@ -9,8 +9,6 @@ import {
     listingHeadCellClass,
     stickyLeftHeadCellClass,
 } from '@/components/data-table/table-primitives';
-import { headerCheckedState } from '@/components/teams/show/use-id-selection';
-import type { IdSelection } from '@/components/teams/show/use-id-selection';
 import {
     TableBody,
     TableCell,
@@ -18,6 +16,8 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { headerCheckedState } from '@/hooks/use-id-selection';
+import type { IdSelection } from '@/hooks/use-id-selection';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { CoachRow } from './coach-row';

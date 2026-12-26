@@ -1,4 +1,4 @@
-import type { FilterOption } from '@/components/shared/filter-select';
+import type { FilterOption } from '@/lib/filter-option';
 import type { CoachAchievementGroup } from './types';
 
 /** An empty value means the filter is off. */

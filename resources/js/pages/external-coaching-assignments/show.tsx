@@ -15,8 +15,8 @@ import { formatDateRange, formatTimeRange } from '@/lib/dates';
 import {
     attendanceModeLabel,
     sortedTrainingDays,
-    translateValue,
 } from '@/lib/external-coaching';
+import { translateValue } from '@/lib/translate-value';
 import { fileSizeLabel } from '@/lib/utils';
 
 type Assignment = {

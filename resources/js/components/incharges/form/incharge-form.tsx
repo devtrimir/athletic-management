@@ -1,5 +1,5 @@
-import { FormField } from '@/components/members/form/form-field';
 import { RankField } from '@/components/members/form/rank-field';
+import { FormField } from '@/components/shared/form-field';
 import { FormGrid } from '@/components/shared/form-grid';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';

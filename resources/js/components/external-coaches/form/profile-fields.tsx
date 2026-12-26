@@ -1,5 +1,5 @@
-import { FormField } from '@/components/members/form/form-field';
-import { OptionSelect } from '@/components/shared/achievements/option-select';
+import { FormField } from '@/components/shared/form-field';
+import { OptionSelect } from '@/components/shared/option-select';
 import { LongTextField, TextField } from '@/components/shared/text-fields';
 import { useTranslation } from '@/hooks/use-translation';
 import type { ExternalCoachFormState } from './use-external-coach-form';

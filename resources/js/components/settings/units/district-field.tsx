@@ -1,6 +1,6 @@
 import { X } from 'lucide-react';
 import { Combobox } from '@/components/combobox';
-import { FormField } from '@/components/members/form/form-field';
+import { FormField } from '@/components/shared/form-field';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 

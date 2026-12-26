@@ -1,15 +1,16 @@
 import { Info, Pencil } from 'lucide-react';
 import { show } from '@/actions/App/Http/Controllers/MemberController';
 import { SerialCell } from '@/components/data-table/table-primitives';
+import { ProfileLink } from '@/components/shared/profile-link';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { TableCell, TableRow } from '@/components/ui/table';
+import type { IdSelection } from '@/hooks/use-id-selection';
 import { useTranslation } from '@/hooks/use-translation';
 import type { RankOption } from '@/lib/ranks';
 import { memberPostingLocation, memberProfileSummary } from '../member-details';
-import { PlayerCoachTag, ProfileLink } from '../profile-link';
+import { PlayerCoachTag } from '../player-coach-tag';
 import type { TeamMemberRow } from '../types';
-import type { IdSelection } from '../use-id-selection';
 import { useMemberName } from '../use-member-name';
 import { MemberRoleTag, MemberStatusTag } from './member-badges';
 

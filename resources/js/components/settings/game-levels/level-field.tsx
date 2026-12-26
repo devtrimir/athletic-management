@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { FormField } from '@/components/members/form/form-field';
-import { OptionSelect } from '@/components/shared/achievements/option-select';
+import { FormField } from '@/components/shared/form-field';
+import { OptionSelect } from '@/components/shared/option-select';
 import { useTranslation } from '@/hooks/use-translation';
 import type { GameLevel } from './types';
 

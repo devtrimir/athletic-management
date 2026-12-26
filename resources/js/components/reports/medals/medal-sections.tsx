@@ -1,6 +1,6 @@
 import { useTranslation } from '@/hooks/use-translation';
-import { genderLabel } from '@/lib/coach';
 import { formatDate, formatDateRange } from '@/lib/dates';
+import { genderLabel } from '@/lib/gender';
 import { DetailField, DetailSection, ViewAllButton } from './detail-section';
 import type { MedalBenefit, MedalRow } from './types';
 

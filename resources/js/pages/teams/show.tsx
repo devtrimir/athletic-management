@@ -44,10 +44,10 @@ import type {
     TeamSessionStatus,
 } from '@/components/teams/show/types';
 import { useAutoPrint } from '@/components/teams/show/use-auto-print';
-import { useIdSelection } from '@/components/teams/show/use-id-selection';
 import { useTeamShortcuts } from '@/components/teams/show/use-team-shortcuts';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
+import { useIdSelection } from '@/hooks/use-id-selection';
 import { useTranslation } from '@/hooks/use-translation';
 import { openInNewTab } from '@/lib/open-in-new-tab';
 import type { RankOption } from '@/lib/ranks';

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Combobox } from '@/components/combobox';
 import { DatePicker } from '@/components/date-picker';
-import { FormField } from '@/components/members/form/form-field';
 import { bloodGroupItems } from '@/components/members/form/options';
+import { FormField } from '@/components/shared/form-field';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -12,7 +12,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useTranslation } from '@/hooks/use-translation';
-import { genderLabel } from '@/lib/coach';
+import { genderLabel } from '@/lib/gender';
 import type { CoachFormState } from './coach-form';
 import type { CoachFormOptions } from './types';
 

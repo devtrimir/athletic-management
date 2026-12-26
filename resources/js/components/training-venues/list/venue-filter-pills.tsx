@@ -1,7 +1,7 @@
 import { namedOptions } from '@/components/data-table/filter-pill/filter-options';
 import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
 import { useTranslation } from '@/hooks/use-translation';
-import { translateValue } from '@/lib/external-coaching';
+import { translateValue } from '@/lib/translate-value';
 import type { VenueFilterLists } from './types';
 import type { VenueFiltersState } from './use-venue-filters';
 

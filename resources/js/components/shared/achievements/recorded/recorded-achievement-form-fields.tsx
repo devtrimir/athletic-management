@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { Combobox } from '@/components/combobox';
 import { DatePicker } from '@/components/date-picker';
-import { FormField } from '@/components/members/form/form-field';
 import { FieldRow } from '@/components/shared/achievements/achievement-dialog';
-import { OptionSelect } from '@/components/shared/achievements/option-select';
+import { FormField } from '@/components/shared/form-field';
+import { OptionSelect } from '@/components/shared/option-select';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from '@/hooks/use-translation';

@@ -1,3 +1,5 @@
+import { translateValue } from './translate-value';
+
 /** Values of the training days, in the order they are shown. */
 export const WEEKDAYS = [
     'monday',
@@ -26,31 +28,6 @@ const ATTENDANCE_MODE_HINTS: Record<string, string> = {
     check_in_check_out:
         'The coach records check-in and check-out; the session duration is calculated.',
 };
-
-/** "pending_approval" -> "Pending approval". */
-export function humanize(value: string): string {
-    const text = value.replaceAll('_', ' ');
-
-    return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-/**
- * Translates a raw value key ("pending_approval", "monday", "single_mark")
- * through the language files. Without an entry for the key, the readable
- * text ("Pending approval") is translated instead.
- */
-export function translateValue(
-    value: string | null | undefined,
-    t: (key: string) => string,
-): string {
-    if (!value) {
-        return '-';
-    }
-
-    const translated = t(value);
-
-    return translated !== value ? translated : t(humanize(value));
-}
 
 export const attendanceModeLabel = translateValue;
 

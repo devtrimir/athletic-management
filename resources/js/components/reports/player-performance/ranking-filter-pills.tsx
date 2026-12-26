@@ -9,6 +9,7 @@ import {
 import { TextFilterPill } from '@/components/data-table/filter-pill/text-filter-pill';
 import { MembersMultiSelect } from '@/components/members-multi-select';
 import { useTranslation } from '@/hooks/use-translation';
+import type { FilterOption } from '@/lib/filter-option';
 import { tierOptions } from '../filter-options';
 import type { NamedOption, TierOption } from '../filter-options';
 import { DEFAULT_CHOICES } from './use-ranking-filters';
@@ -18,8 +19,6 @@ import type {
     RankingFiltersState,
 } from './use-ranking-filters';
 
-type Option = { value: string; label: string };
-
 export type RankingFilterLists = {
     sessions: NamedOption[];
     sports: NamedOption[];
@@ -28,7 +27,7 @@ export type RankingFilterLists = {
     units: NamedOption[];
 };
 
-const GROUP_OPTIONS: Option[] = [
+const GROUP_OPTIONS: FilterOption[] = [
     { value: 'sport', label: 'Sport' },
     { value: 'session', label: 'Session' },
     { value: 'tier', label: 'Tier' },
@@ -37,7 +36,7 @@ const GROUP_OPTIONS: Option[] = [
     { value: 'member', label: 'Member' },
 ];
 
-const CHOICES: { key: ChoiceKey; label: string; options: Option[] }[] = [
+const CHOICES: { key: ChoiceKey; label: string; options: FilterOption[] }[] = [
     {
         key: 'limit',
         label: 'Top',
@@ -68,7 +67,7 @@ const CHOICES: { key: ChoiceKey; label: string; options: Option[] }[] = [
 
 /** The name of a single selected option, or how many are selected. */
 function selectionLabel(
-    options: Option[],
+    options: FilterOption[],
     selected: string[],
 ): string | undefined {
     if (selected.length > 1) {
@@ -87,7 +86,7 @@ function ListPill({
     state: RankingFiltersState;
     filterKey: ListKey;
     label: string;
-    options: Option[];
+    options: FilterOption[];
 }) {
     const { t } = useTranslation();
     const selected = state.filters[filterKey];
@@ -118,7 +117,7 @@ function ChoicePill({
     state: RankingFiltersState;
     filterKey: ChoiceKey;
     label: string;
-    options: Option[];
+    options: FilterOption[];
 }) {
     const fallback = DEFAULT_CHOICES[filterKey];
     const value = state.filters[filterKey];

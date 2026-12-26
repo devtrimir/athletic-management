@@ -1,6 +1,7 @@
-import { achievementsByPeriod, genderLabel } from '@/lib/coach';
+import { achievementsByPeriod } from '@/lib/coach';
 import { formatDate } from '@/lib/dates';
 import { escapeHtml } from '@/lib/escape-html';
+import { genderLabel } from '@/lib/gender';
 import { printRow, printTable, printTableRow } from '@/lib/print-window';
 import {
     legacyAchievementCells,

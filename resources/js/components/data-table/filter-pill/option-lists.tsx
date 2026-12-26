@@ -1,5 +1,4 @@
 import { Check } from 'lucide-react';
-import type { FilterOption } from '@/components/shared/filter-select';
 import {
     Command,
     CommandEmpty,
@@ -8,6 +7,7 @@ import {
     CommandItem,
     CommandList,
 } from '@/components/ui/command';
+import type { FilterOption } from '@/lib/filter-option';
 import { cn } from '@/lib/utils';
 
 type SingleChoice = {

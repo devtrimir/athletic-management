@@ -1,8 +1,8 @@
 import { InfoRow } from '@/components/shared/info-row';
 import { QuickViewSection } from '@/components/shared/quick-view-section';
 import { useTranslation } from '@/hooks/use-translation';
-import { genderLabel } from '@/lib/coach';
 import { formatDate } from '@/lib/dates';
+import { genderLabel } from '@/lib/gender';
 import type { MemberPreview } from './types';
 
 export function PersonalSection({ data }: { data: MemberPreview }) {

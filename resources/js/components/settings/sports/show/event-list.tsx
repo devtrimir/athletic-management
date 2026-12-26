@@ -1,7 +1,7 @@
 import { ActiveBadge } from '@/components/settings/settings-listing';
 import { Badge } from '@/components/ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
-import { translateValue } from '@/lib/external-coaching';
+import { translateValue } from '@/lib/translate-value';
 import { eventAnchor } from './labels';
 import type { SportEvent } from './types';
 import { VariantsTable } from './variants-table';

@@ -18,7 +18,7 @@ import { useTeamFilters } from '@/components/teams/list/use-team-filters';
 import { useTeamPrint } from '@/components/teams/list/use-team-print';
 import { viewedSession } from '@/components/teams/list/viewed-session';
 import { TeamQuickView } from '@/components/teams/quick-view/team-quick-view';
-import { useIdSelection } from '@/components/teams/show/use-id-selection';
+import { useIdSelection } from '@/hooks/use-id-selection';
 import { useTranslation } from '@/hooks/use-translation';
 
 export default function TeamsIndex({

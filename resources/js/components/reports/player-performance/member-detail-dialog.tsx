@@ -8,7 +8,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useQuickViewData } from '@/hooks/use-quick-view-data';
+import { useFetchedData } from '@/hooks/use-fetched-data';
 import { useTranslation } from '@/hooks/use-translation';
 import type { RankOption } from '@/lib/ranks';
 import type { MemberPerformanceDetail } from './types';
@@ -31,7 +31,7 @@ export function MemberDetailDialog({
         data: detail,
         error,
         loading,
-    } = useQuickViewData<MemberPerformanceDetail>(url, open);
+    } = useFetchedData<MemberPerformanceDetail>(url, open);
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>

@@ -1,7 +1,7 @@
 import { X } from 'lucide-react';
 import InputError from '@/components/input-error';
 import { MemberPicker } from '@/components/member-picker';
-import { FormField } from '@/components/members/form/form-field';
+import { FormField } from '@/components/shared/form-field';
 import type { RosterTeam } from '@/components/teams/show/types';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';

@@ -1,5 +1,5 @@
 import type { EditableEvent } from '@/components/events/form/types';
-import type { FilterOption } from '@/components/shared/filter-select';
+import type { FilterOption } from '@/lib/filter-option';
 
 /** The event on the event page. */
 export type EventDetails = EditableEvent & {

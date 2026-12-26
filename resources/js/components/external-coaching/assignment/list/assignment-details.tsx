@@ -5,8 +5,8 @@ import {
     attendanceModeHint,
     attendanceModeLabel,
     sortedTrainingDays,
-    translateValue,
 } from '@/lib/external-coaching';
+import { translateValue } from '@/lib/translate-value';
 import type { ListedAssignment } from './types';
 
 /** All details of one assignment, for the quick view. */

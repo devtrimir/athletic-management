@@ -1,7 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import { store as storeCoachStatus } from '@/actions/App/Http/Controllers/CoachStatusController';
-import { FormField } from '@/components/members/form/form-field';
+import { FormField } from '@/components/shared/form-field';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,

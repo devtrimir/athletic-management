@@ -1,4 +1,4 @@
-import { FormField } from '@/components/members/form/form-field';
+import { FormField } from '@/components/shared/form-field';
 import { SelectField } from '@/components/shared/select-field';
 import { useTranslation } from '@/hooks/use-translation';
 import { toOptions } from './to-options';

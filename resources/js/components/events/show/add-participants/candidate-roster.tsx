@@ -1,8 +1,8 @@
 import { Check } from 'lucide-react';
-import type { FilterOption } from '@/components/shared/filter-select';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from '@/hooks/use-translation';
+import type { FilterOption } from '@/lib/filter-option';
 import type { CandidateTeam, ParticipantCandidate } from '../types';
 import { CandidateCard } from './candidate-card';
 import { isFilterActive } from './candidate-filter';

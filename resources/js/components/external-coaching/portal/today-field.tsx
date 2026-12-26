@@ -1,5 +1,5 @@
 import { DatePicker } from '@/components/date-picker';
-import { FormField } from '@/components/members/form/form-field';
+import { FormField } from '@/components/shared/form-field';
 import { useTranslation } from '@/hooks/use-translation';
 
 /** Coaches can report only for today, so the date is shown but cannot be changed. */

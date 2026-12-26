@@ -5,8 +5,8 @@ import {
     bulkDestroy,
     destroy,
 } from '@/actions/App/Http/Controllers/TeamCoachController';
+import type { IdSelection } from '@/hooks/use-id-selection';
 import { useTranslation } from '@/hooks/use-translation';
-import type { IdSelection } from '../use-id-selection';
 
 type RemovalRequest = {
     coachIds: number[];

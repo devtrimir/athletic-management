@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
-import { FormField } from '@/components/members/form/form-field';
-import { OptionSelect } from '@/components/shared/achievements/option-select';
+import { FormField } from '@/components/shared/form-field';
+import { OptionSelect } from '@/components/shared/option-select';
 import type { TextFieldProps } from '@/components/shared/text-fields';
 
 type SelectFieldProps<Name extends string> = TextFieldProps<Name> &

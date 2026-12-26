@@ -1,6 +1,6 @@
-import { genderLabel } from '@/lib/coach';
 import { formatDate } from '@/lib/dates';
 import { escapeHtml } from '@/lib/escape-html';
+import { genderLabel } from '@/lib/gender';
 import { printRow, printTable, printTableRow } from '@/lib/print-window';
 import type { RankOption } from '@/lib/ranks';
 import { resolveRankLabel } from '@/lib/ranks';

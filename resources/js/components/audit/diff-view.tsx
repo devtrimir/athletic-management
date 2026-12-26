@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from '@/hooks/use-translation';
-import { humanize } from '@/lib/external-coaching';
+import { humanize } from '@/lib/translate-value';
 import { cn } from '@/lib/utils';
 
 type Diff = Record<string, unknown>;

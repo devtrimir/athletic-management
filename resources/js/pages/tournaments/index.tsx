@@ -2,7 +2,6 @@ import { Head, setLayoutProps } from '@inertiajs/react';
 import { useState } from 'react';
 import { ListingLayout } from '@/components/data-table/listing-layout';
 import { ListingPagination } from '@/components/listing-pagination';
-import { useIdSelection } from '@/components/teams/show/use-id-selection';
 import { ExportTournamentsDialog } from '@/components/tournaments/list/export-tournaments-dialog';
 import { ListActions } from '@/components/tournaments/list/list-actions';
 import { printTournaments } from '@/components/tournaments/list/print/print-tournaments';
@@ -15,6 +14,7 @@ import type {
 } from '@/components/tournaments/list/types';
 import { useSeenTournaments } from '@/components/tournaments/list/use-seen-tournaments';
 import { useTournamentFilters } from '@/components/tournaments/list/use-tournament-filters';
+import { useIdSelection } from '@/hooks/use-id-selection';
 import { useOrganisationName } from '@/hooks/use-organisation-name';
 import { useTranslation } from '@/hooks/use-translation';
 

@@ -72,22 +72,6 @@ export const LEVEL_BADGE_CLASS: Record<string, string> = {
         'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300',
 };
 
-export function genderLabel(
-    value: string | null | undefined,
-    t: (key: string) => string,
-): string {
-    switch (value) {
-        case 'M':
-            return t('Male');
-        case 'F':
-            return t('Female');
-        case 'O':
-            return t('Other gender');
-        default:
-            return value ?? '';
-    }
-}
-
 export function postingLocation(member: Member): string | null {
     return member.current_unit?.name ?? member.posting_district?.name ?? null;
 }

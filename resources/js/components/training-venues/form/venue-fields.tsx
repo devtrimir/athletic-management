@@ -1,8 +1,8 @@
-import { FormField } from '@/components/members/form/form-field';
-import { OptionSelect } from '@/components/shared/achievements/option-select';
+import { FormField } from '@/components/shared/form-field';
+import { OptionSelect } from '@/components/shared/option-select';
 import { LongTextField, TextField } from '@/components/shared/text-fields';
 import { useTranslation } from '@/hooks/use-translation';
-import { translateValue } from '@/lib/external-coaching';
+import { translateValue } from '@/lib/translate-value';
 import type { VenueFormState } from './use-venue-form';
 
 /** The database keeps seven decimals; the browser refuses more than the step allows. */

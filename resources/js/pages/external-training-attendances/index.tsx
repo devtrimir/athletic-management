@@ -11,8 +11,8 @@ import type {
 import { useAttendanceFilters } from '@/components/external-coaching/attendance/list/use-attendance-filters';
 import { useRememberListAddress } from '@/components/external-coaching/attendance/list-address';
 import { ListingPagination } from '@/components/listing-pagination';
-import { useIdSelection } from '@/components/teams/show/use-id-selection';
 import { Badge } from '@/components/ui/badge';
+import { useIdSelection } from '@/hooks/use-id-selection';
 import { useTranslation } from '@/hooks/use-translation';
 
 export default function ExternalTrainingAttendanceIndex({

@@ -5,9 +5,8 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import type { FilterOption } from '@/lib/filter-option';
 import { cn } from '@/lib/utils';
-
-export type FilterOption = { value: string; label: string };
 
 /** Select has no empty value, so "all" stands in for it. */
 const ALL = '_all';

@@ -1,5 +1,5 @@
-import { FormField } from '@/components/members/form/form-field';
-import { OptionSelect } from '@/components/shared/achievements/option-select';
+import { FormField } from '@/components/shared/form-field';
+import { OptionSelect } from '@/components/shared/option-select';
 import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/hooks/use-translation';
 import { MEDAL_POSITIONS, MEDAL_TYPES } from '@/lib/medals';

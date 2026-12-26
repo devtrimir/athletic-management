@@ -1,8 +1,8 @@
 import { Users } from 'lucide-react';
-import { FormField } from '@/components/members/form/form-field';
-import { OptionSelect } from '@/components/shared/achievements/option-select';
 import { FormCard } from '@/components/shared/form-card';
+import { FormField } from '@/components/shared/form-field';
 import { FormGrid } from '@/components/shared/form-grid';
+import { OptionSelect } from '@/components/shared/option-select';
 import { SelectField } from '@/components/shared/select-field';
 import { TextField } from '@/components/shared/text-fields';
 import { useTranslation } from '@/hooks/use-translation';

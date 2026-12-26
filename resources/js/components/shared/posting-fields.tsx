@@ -1,6 +1,6 @@
 import { Combobox } from '@/components/combobox';
-import { FormField } from '@/components/members/form/form-field';
 import { namedItems } from '@/components/members/form/options';
+import { FormField } from '@/components/shared/form-field';
 import { useTranslation } from '@/hooks/use-translation';
 
 type NamedOption = { id: number; name: string };

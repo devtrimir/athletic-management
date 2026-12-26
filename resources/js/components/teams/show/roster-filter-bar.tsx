@@ -1,9 +1,9 @@
 import { Search } from 'lucide-react';
 import { FilterSelect } from '@/components/shared/filter-select';
-import type { FilterOption } from '@/components/shared/filter-select';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/hooks/use-translation';
+import type { FilterOption } from '@/lib/filter-option';
 import { EMPTY_ROSTER_FILTER, isRosterFilterActive } from './roster-filter';
 import type { RosterFilter } from './roster-filter';
 

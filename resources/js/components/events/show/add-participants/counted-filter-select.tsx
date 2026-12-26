@@ -1,4 +1,3 @@
-import type { FilterOption } from '@/components/shared/filter-select';
 import {
     Select,
     SelectContent,
@@ -7,6 +6,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useTranslation } from '@/hooks/use-translation';
+import type { FilterOption } from '@/lib/filter-option';
 import { cn } from '@/lib/utils';
 
 /** Select has no empty value, so "all" stands in for it. */

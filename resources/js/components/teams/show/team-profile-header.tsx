@@ -1,5 +1,5 @@
 import { useTranslation } from '@/hooks/use-translation';
-import { translateValue } from '@/lib/external-coaching';
+import { translateValue } from '@/lib/translate-value';
 import type { SessionView } from './helpers';
 import { TeamHeaderActions } from './team-header-actions';
 import type { Session, Team, TeamSessionStatus } from './types';

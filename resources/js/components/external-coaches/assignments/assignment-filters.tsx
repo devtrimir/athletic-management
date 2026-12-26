@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import { assignments } from '@/actions/App/Http/Controllers/ExternalCoachController';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
-import { translateValue } from '@/lib/external-coaching';
+import { translateValue } from '@/lib/translate-value';
 import type { AssignmentFilters as Filters } from './types';
 
 const FIELD_CLASS =

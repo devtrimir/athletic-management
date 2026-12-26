@@ -1,5 +1,5 @@
 import { PrintIdentity } from '@/components/print/profile/print-identity';
-import { genderLabel } from '@/lib/coach';
+import { genderLabel } from '@/lib/gender';
 import { formatDate, humanize, rankLabel } from '../helpers';
 import { DetailsTable, Section } from '../shared';
 import type { Coach } from '../types';

@@ -1,6 +1,6 @@
-import { FormField } from '@/components/members/form/form-field';
 import { CheckboxField } from '@/components/shared/checkbox-field';
 import type { ConfidentialDocument } from '@/components/shared/confidential-document-preview';
+import { FormField } from '@/components/shared/form-field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from '@/hooks/use-translation';
