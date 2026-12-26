@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useAppearance } from '@/hooks/use-appearance';
 import { useClipboard } from '@/hooks/use-clipboard';
+import { useTranslation } from '@/hooks/use-translation';
 
 /** First step of the two-factor setup: the QR code and the key to type instead. */
 export function TwoFactorSetupStep({
@@ -19,6 +20,8 @@ export function TwoFactorSetupStep({
     onNextStep: () => void;
     errors: string[];
 }) {
+    const { t } = useTranslation();
+
     if (errors.length > 0) {
         return <AlertError errors={errors} />;
     }
@@ -42,7 +45,7 @@ export function TwoFactorSetupStep({
             <div className="relative flex w-full items-center justify-center">
                 <div className="absolute inset-0 top-1/2 h-px w-full bg-border" />
                 <span className="relative bg-card px-2 py-1">
-                    or, enter the code manually
+                    {t('or, enter the code manually')}
                 </span>
             </div>
 
@@ -80,8 +83,10 @@ function QrCode({ svg }: { svg: string }) {
 }
 
 function SetupKey({ value }: { value: string }) {
+    const { t } = useTranslation();
     const [copiedText, copy] = useClipboard();
-    const CopyIcon = copiedText === value ? Check : Copy;
+    const isCopied = copiedText === value;
+    const CopyIcon = isCopied ? Check : Copy;
 
     return (
         <>
@@ -89,9 +94,12 @@ function SetupKey({ value }: { value: string }) {
                 type="text"
                 readOnly
                 value={value}
+                aria-label={t('Setup key')}
                 className="h-full w-full bg-background p-3 text-foreground outline-none"
             />
             <button
+                type="button"
+                aria-label={isCopied ? t('Copied') : t('Copy setup key')}
                 onClick={() => copy(value)}
                 className="border-l border-border px-3 hover:bg-muted"
             >
