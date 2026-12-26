@@ -11,7 +11,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
-import { ACTIONS_WIDTH, COLUMNS } from './table-columns';
+import { ACTIONS_WIDTH, COLUMNS, TABLE_MIN_WIDTH } from './table-columns';
 import type { PaginatedVenues } from './types';
 import { VenueRow } from './venue-row';
 
@@ -19,7 +19,7 @@ export function VenuesTable({ venues }: { venues: PaginatedVenues }) {
     const { t } = useTranslation();
 
     return (
-        <ListingTable minWidth={1000}>
+        <ListingTable minWidth={TABLE_MIN_WIDTH}>
             <colgroup>
                 <ListingColumnWidths columns={COLUMNS} />
                 <col style={{ width: ACTIONS_WIDTH }} />

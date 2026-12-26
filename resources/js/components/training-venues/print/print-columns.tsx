@@ -1,4 +1,5 @@
 import type { PrintColumn } from '@/components/print/columns-print';
+import { translateValue } from '@/lib/external-coaching';
 import type { PrintedVenue } from './types';
 
 export const PRINT_COLUMNS: PrintColumn<PrintedVenue>[] = [
@@ -31,6 +32,6 @@ export const PRINT_COLUMNS: PrintColumn<PrintedVenue>[] = [
         key: 'status',
         weight: 1,
         label: 'Status',
-        cell: (venue, t) => t(venue.status),
+        cell: (venue, t) => translateValue(venue.status, t),
     },
 ];
