@@ -1,5 +1,6 @@
 import { Form, Link } from '@inertiajs/react';
 import { Save } from 'lucide-react';
+import { Fragment, useState } from 'react';
 import { store } from '@/actions/App/Http/Controllers/ExternalCoach/ExternalCoachPerformanceUpdateController';
 import { FormField } from '@/components/members/form/form-field';
 import { Button } from '@/components/ui/button';
@@ -30,14 +31,25 @@ export function PerformanceForm({
     performanceLevels: string[];
 }) {
     const { t } = useTranslation();
+    const [fieldsKey, setFieldsKey] = useState(0);
+
+    /**
+     * Inertia keeps this page after a save. Without this, the notes for one
+     * athlete would still be filled in for the next. A new key empties the fields.
+     */
+    function startNewUpdate(): void {
+        onAssignmentChange('');
+        setFieldsKey((key) => key + 1);
+    }
 
     return (
         <Form
             {...store.form()}
+            onSuccess={startNewUpdate}
             className="h-fit min-w-0 space-y-5 overflow-hidden rounded-lg border bg-card p-4 shadow-sm sm:p-5"
         >
             {({ errors, processing }) => (
-                <>
+                <Fragment key={fieldsKey}>
                     <div className="border-b pb-4">
                         <h2 className="text-sm font-semibold">
                             {t('Submit update')}
@@ -125,7 +137,7 @@ export function PerformanceForm({
                             {t('Submit update')}
                         </Button>
                     </div>
-                </>
+                </Fragment>
             )}
         </Form>
     );
