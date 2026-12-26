@@ -7,10 +7,10 @@ namespace App\Http\Controllers;
 use App\Exports\ReportExport;
 use App\Models\Achievement;
 use App\Models\Participation;
-use App\Models\Rank;
 use App\Models\SportSession;
 use App\Models\Tournament;
 use App\Support\Organisation;
+use App\Support\RankLabels;
 use App\Support\Tournaments\TournamentProfileData;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -29,9 +29,6 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class TournamentExportController extends Controller
 {
-    /** @var Collection<string, Rank>|null */
-    private ?Collection $rankLookup = null;
-
     private const EVENT_REPORT_TYPE_DETAIL = 'detail';
 
     private const EVENT_REPORT_TYPE_MEDAL_LOG = 'medal_log';
@@ -58,6 +55,8 @@ class TournamentExportController extends Controller
         'medals_count' => 'Medals',
         'created_at' => 'Created On',
     ];
+
+    public function __construct(private readonly RankLabels $ranks) {}
 
     public function index(Request $request): BinaryFileResponse
     {
@@ -1090,7 +1089,7 @@ class TournamentExportController extends Controller
             ),
             'name' => $name,
             'pno' => $pno,
-            'rank' => (string) ($this->resolveRankLabel(trim((string) ($player['rank'] ?? ''))) ?? ''),
+            'rank' => (string) ($this->ranks->label(trim((string) ($player['rank'] ?? ''))) ?? ''),
             'posting_location' => trim((string) (
                 $player['posting_location']
                 ?? data_get($player, 'current_unit.name')
@@ -1098,35 +1097,6 @@ class TournamentExportController extends Controller
                 ?? ''
             )),
         ];
-    }
-
-    /**
-     * Resolve a free-text rank value against the ranks master. Always returns
-     * the stored rank name; falls back to the raw value when no master row matches.
-     */
-    private function resolveRankLabel(?string $value): ?string
-    {
-        if ($value === null || trim($value) === '') {
-            return $value;
-        }
-
-        $this->rankLookup ??= Rank::active()
-            ->get(['code', 'name', 'short_name'])
-            ->reduce(function (Collection $carry, Rank $rank): Collection {
-                foreach (array_filter([$rank->code, $rank->name, $rank->short_name]) as $key) {
-                    $carry->put(mb_strtolower(trim((string) $key)), $rank);
-                }
-
-                return $carry;
-            }, new Collection);
-
-        $rank = $this->rankLookup->get(mb_strtolower(trim($value)));
-
-        if (! $rank instanceof Rank) {
-            return $value;
-        }
-
-        return $rank->name ?? $value;
     }
 
     /**
