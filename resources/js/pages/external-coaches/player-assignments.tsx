@@ -13,7 +13,8 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
-import { formatDate } from '@/lib/dates';
+import { formatDate, formatDateTime } from '@/lib/dates';
+import { attendanceModeLabel, metersLabel } from '@/lib/external-coaching';
 
 type Member = {
     id: number;
@@ -159,7 +160,7 @@ export default function ExternalCoachPlayerAssignments({
                                             <SerialCell number={index + 1} />
                                             <TableCell>{assignment.sport?.name ?? '-'}</TableCell>
                                             <TableCell>{assignment.training_venue?.name ?? '-'}</TableCell>
-                                            <TableCell>{assignment.attendance_mode}</TableCell>
+                                            <TableCell>{attendanceModeLabel(assignment.attendance_mode, t)}</TableCell>
                                             <TableCell>{`${formatDate(assignment.start_date, '-')}`} → {`${formatDate(assignment.end_date, '-')}`}</TableCell>
                                             <TableCell>
                                                 <Badge variant="outline">{t(assignment.status)}</Badge>
@@ -242,9 +243,9 @@ export default function ExternalCoachPlayerAssignments({
                                                 </Badge>
                                             </TableCell>
                                             <TableCell>
-                                                {attendance.distance_from_venue_meters ?? '-'}
+                                                {metersLabel(attendance.distance_from_venue_meters)}
                                             </TableCell>
-                                            <TableCell>{attendance.submitted_at}</TableCell>
+                                            <TableCell>{formatDateTime(attendance.submitted_at, '-')}</TableCell>
                                             <TableCell>
                                                 {attendance.review_remarks ??
                                                     attendance.coach_remarks ??

@@ -1,0 +1,85 @@
+import { rowSpans } from '@/components/data-table/row-spans';
+import type { RowSpan } from '@/components/data-table/row-spans';
+import { groupMedals, isTeamMedal } from '../details/medal-groups';
+import type { MedalRow } from '../types';
+
+/** A longer cell could cover a whole printed page without showing its text there. */
+const MAX_SHARED_ROWS = 8;
+
+export type DetailRow = {
+    row: MedalRow;
+    isTeam: boolean;
+    serial: number;
+    /** Set on the first row of each tier. */
+    tierHeading: string | null;
+    spans: {
+        /** Serial number and event. */
+        entry: RowSpan;
+        medal: RowSpan;
+        sport: RowSpan;
+        tournament: RowSpan;
+        session: RowSpan;
+    };
+};
+
+/** What rows must have in common to share a cell; each key narrows the one before. */
+function cellKeys(
+    { row, isTeam, serial }: Omit<DetailRow, 'spans'>,
+    otherTier: string,
+) {
+    const { tournament, sport, medal_type: medal } = row;
+    const session = JSON.stringify([
+        tournament.tier_label ?? otherTier,
+        row.session_name,
+    ]);
+    const tournamentKey = JSON.stringify([
+        session,
+        medal,
+        tournament.name,
+        tournament.date_from,
+        tournament.date_to,
+    ]);
+
+    return {
+        session,
+        // A team's medal stands alone; equal medals of other athletes share a cell.
+        medal: isTeam ? `team:${serial}` : JSON.stringify([session, medal]),
+        tournament: tournamentKey,
+        sport: JSON.stringify([tournamentKey, sport.name]),
+    };
+}
+
+/** The rows of the details table, with the cells that several rows share. */
+export function detailRows(rows: MedalRow[], otherTier: string): DetailRow[] {
+    const numbered = groupMedals(rows, 1, otherTier).flatMap((group) =>
+        group.rows.map((row, index) => ({
+            row,
+            isTeam: isTeamMedal(row),
+            serial: group.serial,
+            tierHeading: index === 0 ? group.tierHeading : null,
+        })),
+    );
+    const keys = numbered.map((detail) => cellKeys(detail, otherTier));
+    const sharedSpans = (keyOf: (key: (typeof keys)[number]) => string) =>
+        rowSpans(keys.map(keyOf), MAX_SHARED_ROWS);
+    const entrySpans = rowSpans(
+        numbered.map(({ isTeam, serial }, index) =>
+            isTeam ? `team:${serial}` : `row:${index}`,
+        ),
+    );
+    const medalSpans = sharedSpans(({ medal }) => medal);
+    const sportSpans = sharedSpans(({ sport }) => sport);
+    const tournamentSpans = sharedSpans(({ tournament }) => tournament);
+    const sessionSpans = sharedSpans(({ session }) => session);
+
+    return numbered.map((detail, index) => ({
+        ...detail,
+        spans: {
+            entry: entrySpans[index],
+            medal: medalSpans[index],
+            sport: sportSpans[index],
+            tournament: tournamentSpans[index],
+            session: sessionSpans[index],
+        },
+    }));
+}

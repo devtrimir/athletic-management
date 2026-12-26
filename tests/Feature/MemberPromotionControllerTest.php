@@ -9,35 +9,18 @@ use App\Models\Member;
 use App\Models\MemberPromotion;
 use App\Models\Organization;
 use App\Models\Participation;
-use App\Models\Permission;
 use App\Models\Rank;
-use App\Models\Role;
 use App\Models\Tournament;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
-function promotionUser(): User
+function memberPromotionUser(): User
 {
-    $org = Organization::factory()->create();
-    $user = User::factory()->create(['organization_id' => $org->id]);
-    $role = Role::factory()->create(['organization_id' => $org->id]);
-    DB::table('user_role')->insert(['user_id' => $user->id, 'role_id' => $role->id, 'organization_id' => $org->id]);
-
-    foreach (['members.view', 'members.manageBenefits', 'media.upload'] as $code) {
-        $permission = Permission::firstOrCreate(
-            ['code' => $code],
-            ['group' => explode('.', $code)[0], 'name_hi' => $code, 'name_en' => $code],
-        );
-
-        DB::table('role_permission')->insert(['role_id' => $role->id, 'permission_id' => $permission->id]);
-    }
-
-    return $user;
+    return rcUser('members.view', 'members.manageBenefits', 'media.upload');
 }
 
 function promotionFixtures(Member $member): array
@@ -78,7 +61,7 @@ function promotionRanks(Organization $organization): array
 }
 
 test('member show exposes promotions tab data', function () {
-    $user = promotionUser();
+    $user = memberPromotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     promotionRanks($member->organization);
     [$participation, $achievement] = promotionFixtures($member);
@@ -114,7 +97,7 @@ test('member show exposes promotions tab data', function () {
 });
 
 test('member preview promotion rows include event evidence details', function () {
-    $user = promotionUser();
+    $user = memberPromotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     promotionRanks($member->organization);
 
@@ -190,7 +173,7 @@ test('member preview promotion rows include event evidence details', function ()
 });
 
 test('member promotion records evidence and appears in database', function () {
-    $user = promotionUser();
+    $user = memberPromotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     [$fromRank, $toRank] = promotionRanks($member->organization);
     $member->update(['rank' => $fromRank->code]);
@@ -225,7 +208,7 @@ test('member promotion records evidence and appears in database', function () {
 });
 
 test('member promotion rejects legacy achievement evidence', function () {
-    $user = promotionUser();
+    $user = memberPromotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     [$fromRank, $toRank] = promotionRanks($member->organization);
     $member->update(['rank' => $fromRank->code]);
@@ -244,7 +227,7 @@ test('member promotion rejects legacy achievement evidence', function () {
 });
 
 test('cash reward only record does not change member rank or promotion date', function () {
-    $user = promotionUser();
+    $user = memberPromotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     [$fromRank] = promotionRanks($member->organization);
     $member->update(['rank' => $fromRank->code, 'initial_rank' => 'HEAD_CONSTABLE', 'promotion_date' => null]);
@@ -279,7 +262,7 @@ test('cash reward only record does not change member rank or promotion date', fu
 });
 
 test('removing a cash reward does not change the rank or promotion date', function () {
-    $user = promotionUser();
+    $user = memberPromotionUser();
     $member = Member::factory()->create([
         'organization_id' => $user->organization_id,
         'initial_rank' => 'CONSTABLE',
@@ -304,7 +287,7 @@ test('removing a cash reward does not change the rank or promotion date', functi
 });
 
 test('member promotion created from coach page redirects back to coach', function () {
-    $user = promotionUser();
+    $user = memberPromotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     [, $toRank] = promotionRanks($member->organization);
     [$participation] = promotionFixtures($member);
@@ -323,7 +306,7 @@ test('member promotion created from coach page redirects back to coach', functio
 });
 
 test('member promotion requires promotion date and target rank', function () {
-    $user = promotionUser();
+    $user = memberPromotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     [$participation] = promotionFixtures($member);
 
@@ -337,7 +320,7 @@ test('member promotion requires promotion date and target rank', function () {
 });
 
 test('cash reward requires amount, date, and reference', function () {
-    $user = promotionUser();
+    $user = memberPromotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     [$participation] = promotionFixtures($member);
 
@@ -352,7 +335,7 @@ test('cash reward requires amount, date, and reference', function () {
 });
 
 test('member promotion updates cash reward fields', function () {
-    $user = promotionUser();
+    $user = memberPromotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     [$fromRank, $toRank] = promotionRanks($member->organization);
     $member->update(['rank' => $fromRank->code]);
@@ -406,7 +389,7 @@ test('member promotion updates cash reward fields', function () {
 });
 
 test('cash reward validation explains when selected event has no achievement', function () {
-    $user = promotionUser();
+    $user = memberPromotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     $tournament = Tournament::factory()->forOrganization($member->organization)->create();
     $event = Event::factory()->forTournament($tournament)->create();
@@ -420,12 +403,12 @@ test('cash reward validation explains when selected event has no achievement', f
     ]);
 
     $response->assertInvalid([
-        'benefitable_type' => 'Cash reward can only be added for an event that has a recorded achievement.',
+        'benefitable_type' => __('Cash reward can only be added for an event that has a recorded achievement.'),
     ]);
 });
 
 test('achievement benefit rejects legacy achievement source from coach page', function () {
-    $user = promotionUser();
+    $user = memberPromotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     [$participation] = promotionFixtures($member);
 
@@ -445,8 +428,8 @@ test('achievement benefit rejects legacy achievement source from coach page', fu
 test('member promotion accepts an uploaded document and stores it privately', function () {
     Storage::fake('local');
 
-    $user = promotionUser();
-    $viewer = promotionUser();
+    $user = memberPromotionUser();
+    $viewer = memberPromotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     [$fromRank, $toRank] = promotionRanks($member->organization);
     $member->update(['rank' => $fromRank->code]);

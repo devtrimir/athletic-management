@@ -165,6 +165,11 @@ class MemberAchievementContextController extends Controller
             ];
         });
 
+        $isContextCreated = $storeResult['created_context']['tournament_created'] || $storeResult['created_context']['event_created'];
+        $savedMessage = $isContextCreated
+            ? __('Achievement context auto-created and recorded.')
+            : __('Achievement saved.');
+
         $autoMappedMessage = '';
         if ($storeResult['team_auto_resolved'] && $storeResult['team'] !== null) {
             $autoMappedMessage = ' '.__(
@@ -175,11 +180,7 @@ class MemberAchievementContextController extends Controller
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => __(
-                $storeResult['created_context']['tournament_created'] || $storeResult['created_context']['event_created']
-                    ? 'Achievement context auto-created and recorded.'.$autoMappedMessage
-                    : 'Achievement saved.'.$autoMappedMessage,
-            ),
+            'message' => $savedMessage.$autoMappedMessage,
         ]);
 
         return to_route('members.events', $member);

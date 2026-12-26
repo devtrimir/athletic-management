@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Exports\ReportExport;
-use App\Jobs\ExportReportJob;
 use App\Models\District;
 use App\Models\Member;
 use App\Models\Rank;
@@ -29,7 +28,6 @@ use App\Services\Reports\UnitHeadcountReport;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -52,6 +50,38 @@ class ReportController extends Controller
         'achievement-history' => ['name_hi' => 'उपलब्धि इतिहास',       'name_en' => 'Achievement History'],
     ];
 
+    /** Headings of the report columns. Medals are missing, because their code is translated itself. */
+    private const COLUMN_HEADINGS = [
+        'serial_number' => 'S. No.',
+        'member' => 'Member',
+        'members' => 'Members',
+        'pno' => 'PNO',
+        'full_name' => 'Name',
+        'rank' => 'Rank',
+        'current_status' => 'Status',
+        'player_level' => 'Player Level',
+        'effective_on' => 'Effective on',
+        'joining_date' => 'Joining Date',
+        'reason' => 'Reason',
+        'team' => 'Team',
+        'unit' => 'Unit',
+        'tier' => 'Tier',
+        'tournament' => 'Tournament',
+        'event' => 'Event',
+        'session' => 'Session',
+        'medal_type' => 'Medal',
+        'position' => 'Position',
+        'participation_count' => 'Participations',
+        'achievement_count' => 'Achievements',
+        'award_count' => 'Awards',
+        'total_points' => 'Points',
+        'total' => 'Total',
+        'display_only' => 'Display only',
+    ];
+
+    /** Columns that hold a code, such as RESIGNED or NATIONAL. */
+    private const CODE_COLUMNS = ['current_status', 'player_level', 'medal_type'];
+
     public function __construct(
         private readonly MedalTallyReport $medalTally,
         private readonly MedalsByMemberReport $medalsByMember,
@@ -71,9 +101,8 @@ class ReportController extends Controller
         abort_unless($request->user()->can('reports.view'), 403);
 
         $reports = array_map(
-            static fn (string $key, array $meta) => ['key' => $key, ...$meta],
+            $this->reportMeta(...),
             array_keys(self::REPORTS),
-            array_values(self::REPORTS),
         );
 
         return Inertia::render('reports/index', [
@@ -88,12 +117,11 @@ class ReportController extends Controller
 
         $orgId = (int) $request->user()->organization_id;
         $filters = $this->buildFilters($request, $key);
-        $data = $this->runService($key, $orgId, $filters);
 
         if ($key === 'achievement-history') {
             return Inertia::render('reports/achievement-history', [
-                'report' => ['key' => $key, ...self::REPORTS[$key]],
-                'data' => $data,
+                'report' => $this->reportMeta($key),
+                'data' => $this->achievementHistory->paginate($orgId, $filters, $this->perPage($request)),
                 'filters' => $filters,
                 ...$this->filterOptions($orgId),
                 'tournaments' => Tournament::select(['id', 'name', 'date_from'])
@@ -106,7 +134,7 @@ class ReportController extends Controller
 
         if ($key === 'player-performance-ranking') {
             return Inertia::render('reports/player-performance-ranking', [
-                'report' => ['key' => $key, ...self::REPORTS[$key]],
+                'report' => $this->reportMeta($key),
                 'data' => $this->playerPerformancePage->run($orgId, $filters),
                 'filters' => $filters,
                 'selected_members' => $this->selectedMembers($orgId, $filters),
@@ -114,15 +142,18 @@ class ReportController extends Controller
             ]);
         }
 
+        $data = $this->withReadableCodes($this->runService($key, $orgId, $filters));
+
         return Inertia::render('reports/show', [
-            'report' => ['key' => $key, ...self::REPORTS[$key]],
+            'report' => $this->reportMeta($key),
             'data' => $data,
+            'headings' => $this->columnHeadings($data),
             'filters' => $filters,
             ...$this->filterOptions($orgId),
         ]);
     }
 
-    public function export(Request $request, string $key): BinaryFileResponse|JsonResponse
+    public function export(Request $request, string $key): BinaryFileResponse
     {
         abort_unless($request->user()->can('reports.view'), 403);
         abort_unless(array_key_exists($key, self::REPORTS), 404);
@@ -131,20 +162,12 @@ class ReportController extends Controller
 
         $orgId = (int) $request->user()->organization_id;
         $filters = $this->buildFilters($request, $key);
-        $data = $this->runService($key, $orgId, $filters);
+        $data = $this->withReadableCodes($this->runService($key, $orgId, $filters));
         $locale = $request->user()?->locale ?? app()->getLocale();
         $title = $this->reportTitle($key, $locale);
         $filename = Str::slug(self::REPORTS[$key]['name_en']).'-'.now()->format('Y-m-d').'.xlsx';
         $headerRows = [];
         $mergeRanges = [];
-
-        if ($data->count() > 500) {
-            $uuid = (string) Str::uuid();
-            Cache::put("export:{$uuid}", ['status' => 'queued'], now()->addMinutes(30));
-            ExportReportJob::dispatch($uuid, $orgId, $key, $filters, $title);
-
-            return response()->json(['status' => 'queued', 'job_id' => $uuid], 202);
-        }
 
         if ($key === 'resignation-dismissal-log') {
             $data = $data->values()->map(
@@ -157,10 +180,9 @@ class ReportController extends Controller
             $mergeRanges = ['A1:H1'];
         }
 
-        $headings = $key === 'resignation-dismissal-log'
-            ? $this->resignationDismissalExportHeadings($locale)
-            : ($data->isNotEmpty() ? array_keys((array) $data->first()) : []);
+        $headings = array_values($this->columnHeadings($data));
 
+        // ponytail: built in the request, about 170 MB for 20,000 rows; queue it like the medals report if reports outgrow that.
         return Excel::download(new ReportExport($data, $headings, $title, $headerRows, $mergeRanges), $filename);
     }
 
@@ -193,20 +215,20 @@ class ReportController extends Controller
         $orgId = (int) $request->user()->organization_id;
         $filters = $this->buildFilters($request, $key);
         $validated = $request->validate([
-            'dimension' => ['required', 'string', 'in:overall,session,sport,tier,district,unit,member'],
-            'dimension_id' => ['nullable', 'integer'],
+            // The group and subgroup that were opened; an empty id means "without one".
+            'scope' => ['nullable', 'array:session,sport,tier,district,unit,member'],
+            'scope.*' => ['nullable', 'integer'],
             'metric' => ['required', 'string', 'in:all,participations,achievements,awards,points,GOLD,SILVER,BRONZE,MERIT'],
             'member_id' => ['nullable', 'integer'],
         ]);
 
         $rows = $this->playerPerformancePageRows($orgId, $filters);
+        $scope = array_map(
+            fn (mixed $id): ?int => $id === null ? null : (int) $id,
+            $validated['scope'] ?? [],
+        );
         $filtered = $rows
-            ->when(($validated['dimension'] ?? 'overall') !== 'overall', function (Collection $collection) use ($validated): Collection {
-                $dimension = (string) $validated['dimension'];
-                $dimensionId = isset($validated['dimension_id']) ? (int) $validated['dimension_id'] : null;
-
-                return $collection->filter(fn (array $row): bool => $this->dimensionIdForRow($row, $dimension) === $dimensionId);
-            })
+            ->filter(fn (array $row): bool => $this->isInScope($row, $scope))
             ->when(isset($validated['member_id']), fn (Collection $collection) => $collection->filter(
                 fn (array $row): bool => (int) data_get($row, 'member.id', 0) === (int) $validated['member_id']
             ))
@@ -270,7 +292,7 @@ class ReportController extends Controller
 
         if ($key === 'medals-by-member') {
             $extra = $request->validate(['limit' => ['nullable', 'integer', 'min:1', 'max:500']]);
-            $filters['limit'] = isset($extra['limit']) ? (int) $extra['limit'] : 50;
+            $filters['limit'] = isset($extra['limit']) ? (int) $extra['limit'] : null;
         }
 
         if ($key === 'player-performance-ranking') {
@@ -298,7 +320,7 @@ class ReportController extends Controller
 
         if (in_array($key, ['resignation-dismissal-log', 'new-joiners'], true)) {
             $extra = $request->validate([
-                'from_date' => ['nullable', 'date', 'before_or_equal:today'],
+                'from_date' => ['nullable', 'date'],
                 'to_date' => ['nullable', 'date'],
             ]);
             $filters['from_date'] = $extra['from_date'] ?? null;
@@ -336,7 +358,7 @@ class ReportController extends Controller
     {
         return match ($key) {
             'medal-tally' => $this->medalTally->run($orgId, $filters),
-            'medals-by-member' => $this->medalsByMember->run($orgId, $filters, (int) ($filters['limit'] ?? 50)),
+            'medals-by-member' => $this->medalsByMember->run($orgId, $filters, $filters['limit']),
             'team-roster' => $this->teamRoster->run($orgId, $filters),
             'resignation-dismissal-log' => $this->resignationDismissal->run(
                 $orgId,
@@ -351,6 +373,16 @@ class ReportController extends Controller
             'new-joiners' => $this->newJoiners->run($orgId, $filters),
             'achievement-history' => $this->achievementHistory->run($orgId, $filters),
         };
+    }
+
+    /** @return array{key: string, name: string, name_hi: string, name_en: string} */
+    private function reportMeta(string $key): array
+    {
+        return [
+            'key' => $key,
+            'name' => $this->reportTitle($key, app()->getLocale()),
+            ...self::REPORTS[$key],
+        ];
     }
 
     private function reportTitle(string $key, string $locale): string
@@ -368,15 +400,37 @@ class ReportController extends Controller
     }
 
     /**
-     * @return array<int, string>
+     * Heading of every column, in the language of the user.
+     *
+     * @param  Collection<int, array<string, mixed>>  $data
+     * @return array<string, string>
      */
-    private function resignationDismissalExportHeadings(string $locale): array
+    private function columnHeadings(Collection $data): array
     {
-        if ($locale === 'hi') {
-            return ['क्र.', 'पीएनओ', 'नाम', 'रैंक', 'स्थिति', 'प्रभावी दिनांक', 'कारण', 'इकाई'];
+        $headings = [];
+
+        foreach (array_keys($data->first() ?? []) as $column) {
+            $headings[$column] = __(self::COLUMN_HEADINGS[$column] ?? $column);
         }
 
-        return ['S. No.', 'PNO', 'Name', 'Rank', 'Status', 'Effective On', 'Reason', 'Unit'];
+        return $headings;
+    }
+
+    /**
+     * @param  Collection<int, array<string, mixed>>  $data
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function withReadableCodes(Collection $data): Collection
+    {
+        return $data->map(function (array $row): array {
+            foreach (self::CODE_COLUMNS as $column) {
+                if (isset($row[$column])) {
+                    $row[$column] = __($row[$column]);
+                }
+            }
+
+            return $row;
+        });
     }
 
     /**
@@ -437,6 +491,21 @@ class ReportController extends Controller
             ->where('organization_id', $orgId)
             ->whereIn('id', $memberIds)
             ->get(['id', 'member_code', 'pno', 'full_name', 'full_name', 'player_category', 'player_level', 'current_status']);
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     * @param  array<string, int|null>  $scope  Id by dimension, such as the sport and session of a subgroup.
+     */
+    private function isInScope(array $row, array $scope): bool
+    {
+        foreach ($scope as $dimension => $id) {
+            if ($this->dimensionIdForRow($row, $dimension) !== $id) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

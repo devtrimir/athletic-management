@@ -2,10 +2,8 @@ import { Head, Link } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useMemo } from 'react';
 import DistrictController from '@/actions/App/Http/Controllers/Settings/DistrictController';
-import {
-    OptionFilterPill,
-    distinctOptions,
-} from '@/components/data-table/filter-pill';
+import { distinctOptions } from '@/components/data-table/filter-pill/filter-options';
+import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
 import { ListingCell } from '@/components/data-table/table-primitives';
 import {
     SettingsListing,
@@ -43,9 +41,9 @@ export default function Index({ districts }: { districts: District[] }) {
 
     return (
         <>
-            <Head title="Districts" />
+            <Head title={t('Districts')} />
 
-            <h1 className="sr-only">Districts</h1>
+            <h1 className="sr-only">{t('Districts')}</h1>
 
             <SettingsListing
                 title={t('Districts')}

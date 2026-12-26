@@ -1,0 +1,21 @@
+import { show } from '@/actions/App/Http/Controllers/InchargeController';
+import {
+    achievements,
+    changelog,
+    specialAchievements,
+    teams,
+} from '@/actions/App/Http/Controllers/InchargeProfileTabController';
+
+export const INCHARGE_SHOW_TABS = [
+    { value: 'overview', label: 'Overview', route: show },
+    { value: 'achievements', label: 'Achievements', route: achievements },
+    { value: 'teams', label: 'Teams', route: teams },
+    {
+        value: 'special-achievements',
+        label: 'Special achievements',
+        route: specialAchievements,
+    },
+    { value: 'changelog', label: 'Changelog', route: changelog },
+] as const;
+
+export type InchargeShowTab = (typeof INCHARGE_SHOW_TABS)[number]['value'];

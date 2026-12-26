@@ -244,7 +244,7 @@ class MemberPromotionController extends Controller
                 'participation' => in_array($evidence['id'], $participationIds, true),
             };
 
-            abort_if(! $isAllowed, 422, 'Invalid promotion evidence.');
+            abort_if(! $isAllowed, 422, __('Invalid promotion evidence.'));
 
             PromotionEvidence::create([
                 'organization_id' => $member->organization_id,

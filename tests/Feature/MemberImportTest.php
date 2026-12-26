@@ -500,7 +500,7 @@ test('an upload with no data rows completes with zero counts so the client can w
 
     expect(session('inertia.flash_data.toast'))->toBe([
         'type' => 'info',
-        'message' => 'Import queued. The members table will update automatically when it finishes.',
+        'message' => __('Import queued. The members table will update automatically when it finishes.'),
     ])->and(session('inertia.flash_data.import_id'))->toBe(
         Import::withoutGlobalScopes()->firstOrFail()->id,
     );
@@ -930,7 +930,9 @@ test('a row with both unit and posting district is rejected', function () {
 
     $record = Import::withoutGlobalScopes()->firstOrFail();
     expect($record->rowErrors())->toHaveCount(1)
-        ->and($record->rowErrors()[0]['errors'][0])->toContain('unit');
+        ->and($record->rowErrors()[0]['errors'])->toBe([
+            __('Posting district and unit cannot both be filled — a member is posted at a unit or a district, not both.'),
+        ]);
 });
 
 test('template download supports type=extended query param', function () {

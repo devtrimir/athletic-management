@@ -27,6 +27,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -316,6 +317,7 @@ class CoachController extends Controller
                 ...$filters,
             ],
             'perPage' => $coaches->perPage(),
+            'firstTeamNumber' => $this->firstTeamNumber($coaches, $statusScope),
             'sort' => is_string($request->query('sort')) ? $request->query('sort') : null,
             'activeCoachCount' => $this->coachStatusScopeQuery('active')->count(),
             'inactiveCoachCount' => $this->coachStatusScopeQuery('inactive')->count(),
@@ -374,6 +376,35 @@ class CoachController extends Controller
             ->values();
 
         return response($this->buildPrintHtml($coaches, $sportsById, $columns, $filters, $statusScope, $orientation));
+    }
+
+    /**
+     * The active tab numbers the teams, but its pages hold a number of coaches.
+     * So the teams shown on the earlier pages are counted, page by page.
+     *
+     * @param  LengthAwarePaginator<int, Coach>  $coaches
+     */
+    private function firstTeamNumber(LengthAwarePaginator $coaches, string $statusScope): int
+    {
+        if ($statusScope !== 'active' || $coaches->onFirstPage()) {
+            return 1;
+        }
+
+        $earlierCoachIds = $this->listingQuery($statusScope)
+            ->limit(($coaches->currentPage() - 1) * $coaches->perPage())
+            ->pluck('id');
+        $assignments = CoachAssignment::query()
+            ->current()
+            ->whereIn('coach_id', $earlierCoachIds)
+            ->with('team:id')
+            ->get(['id', 'coach_id', 'team_id']);
+
+        return 1 + $earlierCoachIds
+            ->chunk($coaches->perPage())
+            ->sum(fn (Collection $coachIds): int => $assignments
+                ->whereIn('coach_id', $coachIds)
+                ->unique(fn (CoachAssignment $assignment): int => $assignment->team->id ?? 0)
+                ->count());
     }
 
     private function listingQuery(string $statusScope): QueryBuilder
@@ -820,7 +851,9 @@ class CoachController extends Controller
             'full_name' => $member->full_name,
             'pno' => $member->pno,
             'rank_master_id' => $member->rank ? (Rank::where('code', $member->rank)->orWhere('name', $member->rank)->orWhere('short_name', $member->rank)->value('id')) : null,
-            'district_id' => $member->home_district_id ?? $member->posting_district_id,
+            'district_id' => $member->current_unit_id
+                ? null // A coach is posted at a unit or in a district, not both.
+                : ($member->posting_district_id ?? $member->home_district_id),
             'unit_id' => $member->current_unit_id,
             'gender' => $member->gender,
             'date_of_birth' => $member->dob?->toDateString(),
@@ -852,22 +885,17 @@ class CoachController extends Controller
             $payload['display_name'] = $payload['full_name'];
             $payload['coach_status'] = $payload['coach_status'] ?? 'ACTIVE';
 
-            if (! empty($payload['member_id']) && ! empty($payload['pno'])) {
-                $member = Member::where('organization_id', $payload['organization_id'])
-                    ->where('id', $payload['member_id'])
-                    ->where('pno', $payload['pno'])
-                    ->first();
+            // The link is kept only when the PNO is the player's; both may be empty.
+            $member = Member::where('organization_id', $payload['organization_id'])
+                ->find($payload['member_id'] ?? null);
 
-                if ($member) {
-                    $payload['pno'] = $member->pno;
-                } else {
-                    $payload['member_id'] = null;
-                }
-            } else {
-                $payload['member_id'] = null;
+            if ($member && (string) $member->pno !== (string) ($payload['pno'] ?? '')) {
+                $member = null;
             }
 
-            if (! empty($payload['member_id'])) {
+            $payload['member_id'] = $member?->id;
+
+            if ($member) {
                 // A member can have at most one linked coach. If an older
                 // coach (e.g. one left archived via "Proceed as New Coach")
                 // still points at this member, clear that stale link first
@@ -886,7 +914,7 @@ class CoachController extends Controller
 
             if (array_key_exists('sports', $payload)) {
                 $coach->sports()->sync($this->buildSyncPayload((array) $payload['sports']));
-            } elseif (isset($member)) {
+            } elseif ($member) {
                 $this->syncSportsFromMember($coach, $member);
             }
 

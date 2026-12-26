@@ -17,6 +17,7 @@ use Illuminate\Support\Carbon;
  * @property string $code
  * @property string $label_hi
  * @property string $label_en
+ * @property-read string $label
  * @property int $weight
  * @property Carbon $created_at
  * @property Carbon $updated_at

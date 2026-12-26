@@ -2,10 +2,8 @@ import { Head, Link } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useMemo } from 'react';
 import UnitTypeController from '@/actions/App/Http/Controllers/Settings/UnitTypeController';
-import {
-    OptionFilterPill,
-    activeStatusOptions,
-} from '@/components/data-table/filter-pill';
+import { activeStatusOptions } from '@/components/data-table/filter-pill/filter-options';
+import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
 import { ListingCell } from '@/components/data-table/table-primitives';
 import {
     ActiveBadge,
@@ -46,9 +44,9 @@ export default function Index({ unitTypes }: { unitTypes: UnitType[] }) {
 
     return (
         <>
-            <Head title="Unit Types" />
+            <Head title={t('Unit Types')} />
 
-            <h1 className="sr-only">Unit Types</h1>
+            <h1 className="sr-only">{t('Unit Types')}</h1>
 
             <SettingsListing
                 title={t('Unit Types')}

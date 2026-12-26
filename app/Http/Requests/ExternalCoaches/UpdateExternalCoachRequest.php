@@ -45,8 +45,17 @@ class UpdateExternalCoachRequest extends FormRequest
             'emergency_contact' => ['nullable', 'string', 'max:50'],
             'remarks' => ['nullable', 'string', 'max:4000'],
             'status' => ['required', Rule::in(['pending_invite', 'active', 'inactive', 'suspended', 'blacklisted'])],
-            'status_reason' => ['nullable', 'string', 'max:4000', Rule::requiredIf(fn (): bool => in_array($this->string('status')->toString(), ['suspended', 'blacklisted'], true))],
+            'status_reason' => ['nullable', 'string', 'max:4000', Rule::requiredIf(fn (): bool => $this->isNewlyBarred())],
         ];
+    }
+
+    /** The reason is stored with the change of the status, so an unchanged status needs none. */
+    private function isNewlyBarred(): bool
+    {
+        $status = $this->string('status')->toString();
+
+        return in_array($status, ['suspended', 'blacklisted'], true)
+            && $this->route('external_coach')?->status !== $status;
     }
 
     /**

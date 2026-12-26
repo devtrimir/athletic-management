@@ -90,6 +90,8 @@ class AthleteController extends Controller
                 'performance_score',
                 'training_summary',
                 'improvement_notes',
+                'injury_or_fitness_notes',
+                'next_focus',
                 'review_status',
                 'review_remarks',
             ]);
@@ -172,7 +174,7 @@ class AthleteController extends Controller
             return 0;
         }
 
-        return today()->betweenIncluded($assignment->start_date, $assignment->end_date) ? 2 : 1;
+        return $assignment->isCurrentlyActive() ? 2 : 1;
     }
 
     /**

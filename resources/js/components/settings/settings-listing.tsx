@@ -1,10 +1,8 @@
 import { Form, Link } from '@inertiajs/react';
 import { Pencil, Trash2 } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
-import {
-    ListingLayout,
-    ListingTable,
-} from '@/components/data-table/listing-layout';
+import { ListingLayout } from '@/components/data-table/listing-layout';
+import { ListingTable } from '@/components/data-table/listing-table';
 import {
     ListingCell,
     SerialCell,

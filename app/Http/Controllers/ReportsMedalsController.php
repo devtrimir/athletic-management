@@ -6,9 +6,11 @@ namespace App\Http\Controllers;
 
 use App\Concerns\HasReportFilters;
 use App\Models\District;
+use App\Models\Event;
 use App\Models\Rank;
 use App\Models\Sport;
 use App\Models\SportSession;
+use App\Models\Tournament;
 use App\Models\TournamentTier;
 use App\Models\Unit;
 use App\Services\Reports\MedalsDetailReport;
@@ -58,7 +60,6 @@ class ReportsMedalsController extends Controller
             : $this->tallyReport->run($orgId, $filters);
         $detailPaginator = $this->detailReport->run($orgId, $filters, 10000);
         $detailRows = $detailPaginator->items();
-        $detailCounts = $this->detailReport->countByType($orgId, $filters);
         $ranks = Rank::active()
             ->ordered()
             ->get(['code', 'name', 'short_name']);
@@ -71,8 +72,6 @@ class ReportsMedalsController extends Controller
             'printSections' => $printSections,
             'tallyRows' => $tallyRows->values(),
             'detailRows' => array_values($detailRows),
-            'detailCounts' => $detailCounts,
-            'detailTotal' => array_sum($detailCounts),
             'reportMeta' => [
                 'title' => $tab === 'detail' ? 'Medal Details' : 'Medal Tally',
                 'printedAt' => now()->timezone('Asia/Kolkata')->format('d M Y, h:i A').' IST',
@@ -83,7 +82,7 @@ class ReportsMedalsController extends Controller
     private function render(Request $request, string $initialTab): Response
     {
         abort_unless($request->user()->can('reports.view'), 403);
-        abort_if(! in_array($initialTab, ['tally', 'detail'], true), 400, 'Invalid medal tab.');
+        abort_if(! in_array($initialTab, ['tally', 'detail'], true), 400, __('Invalid medal tab.'));
 
         $orgId = (int) $request->user()->organization_id;
 
@@ -120,6 +119,8 @@ class ReportsMedalsController extends Controller
 
         return Inertia::render('reports/medals', [
             'initialTab' => $initialTab,
+            'linkedTournament' => $this->linkedTournament($request, $orgId),
+            'linkedEvent' => $this->linkedEvent($request, $orgId),
             'defaultYearFrom' => null,
             'defaultYearTo' => null,
             'defaultSessionId' => null,
@@ -151,5 +152,20 @@ class ReportsMedalsController extends Controller
                 ->pluck('e.weight_category')
                 ->values(),
         ]);
+    }
+
+    /** The address holds only the id of the chosen tournament, but the page shows its name. */
+    private function linkedTournament(Request $request, int $orgId): ?Tournament
+    {
+        return Tournament::query()
+            ->where('organization_id', $orgId)
+            ->find((int) $request->input('tournament_ids.0'), ['id', 'name', 'date_from']);
+    }
+
+    private function linkedEvent(Request $request, int $orgId): ?Event
+    {
+        return Event::query()
+            ->whereRelation('tournament', 'organization_id', $orgId)
+            ->find((int) $request->input('event_ids.0'), ['id', 'name']);
     }
 }

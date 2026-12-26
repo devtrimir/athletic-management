@@ -11,6 +11,7 @@ This folder is the source of truth for **how we build**. Domain / data analysis 
 | [TASKS.md](TASKS.md) | Master backlog. Every phase from `PHASED_REQUIREMENTS.md` decomposed into atomic, reviewable tasks with IDs. |
 | [phases/](phases/) | One file per phase (`PNN-<slug>.md`) with the per-task plan, acceptance, and a checklist the agent ticks off as it works. |
 | [phases/journal/](phases/journal/) | One file per task: plan + summary + revisions + approval. Append-only history. |
+| [REFACTOR_FOLLOW_UPS.md](REFACTOR_FOLLOW_UPS.md) | Older problems found during the frontend refactor, to be fixed together in one branch afterwards. |
 | [adr/](adr/) | Architecture Decision Records. One file per non-obvious choice. Append-only. |
 | [STACK.md](STACK.md) | Pinned package versions and upgrade notes. Single place to check "what version are we on". |
 

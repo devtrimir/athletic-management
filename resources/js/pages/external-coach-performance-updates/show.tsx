@@ -2,6 +2,7 @@ import { Form, Head, Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 
 import InputError from '@/components/input-error';
+import { LabelledValue } from '@/components/shared/labelled-value';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -14,6 +15,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from '@/hooks/use-translation';
+import { translateValue } from '@/lib/translate-value';
 
 type Update = {
     id: number;
@@ -50,6 +52,13 @@ export default function ExternalCoachPerformanceUpdatesShow({
     reviewActions,
 }: Props) {
     const { t } = useTranslation();
+    const notes: [string, string | null][] = [
+        ['Training summary', update.training_summary],
+        ['Improvement notes', update.improvement_notes],
+        ['Injury or fitness notes', update.injury_or_fitness_notes],
+        ['Next focus', update.next_focus],
+        ['Review remarks', update.review_remarks],
+    ];
 
     return (
         <>
@@ -68,7 +77,7 @@ export default function ExternalCoachPerformanceUpdatesShow({
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
                             <Badge variant="outline">
-                                {t(update.review_status)}
+                                {translateValue(update.review_status, t)}
                             </Badge>
                             <Button asChild variant="outline" size="sm">
                                 <Link href="/external-coach-performance-updates">
@@ -98,7 +107,10 @@ export default function ExternalCoachPerformanceUpdatesShow({
                             </dt>
                             <dd>
                                 {update.performance_level
-                                    ? t(update.performance_level)
+                                    ? translateValue(
+                                          update.performance_level,
+                                          t,
+                                      )
                                     : '-'}
                             </dd>
                         </div>
@@ -110,18 +122,17 @@ export default function ExternalCoachPerformanceUpdatesShow({
                         </div>
                     </dl>
 
-                    <div className="space-y-3 text-sm">
-                        <p>{update.training_summary}</p>
-                        <p className="text-muted-foreground">
-                            {update.improvement_notes ?? ''}
-                        </p>
-                        <p className="text-muted-foreground">
-                            {update.injury_or_fitness_notes ?? ''}
-                        </p>
-                        <p className="text-muted-foreground">
-                            {update.next_focus ?? ''}
-                        </p>
-                        <p>{update.review_remarks ?? ''}</p>
+                    <div className="space-y-3">
+                        {notes.map(
+                            ([label, note]) =>
+                                note && (
+                                    <LabelledValue
+                                        key={label}
+                                        label={t(label)}
+                                        value={note}
+                                    />
+                                ),
+                        )}
                     </div>
                 </section>
 
@@ -147,7 +158,7 @@ export default function ExternalCoachPerformanceUpdatesShow({
                                                 key={action}
                                                 value={action}
                                             >
-                                                {t(action)}
+                                                {translateValue(action, t)}
                                             </SelectItem>
                                         ))}
                                     </SelectContent>
@@ -163,6 +174,7 @@ export default function ExternalCoachPerformanceUpdatesShow({
                                     id="review_remarks"
                                     name="review_remarks"
                                     rows={4}
+                                    defaultValue={update.review_remarks ?? ''}
                                 />
                                 <InputError message={errors.review_remarks} />
                             </div>

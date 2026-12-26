@@ -204,7 +204,8 @@ test('external coach dashboard paginates large assigned athlete lists', function
         ->assertInertia(fn (Assert $page) => $page
             ->has('assignments.data', 1)
             ->where('assignments.data.0.member.pno', 'PNO-12')
-            ->where('summary.active_assignments', 1)
+            // The numbers at the top are for all athletes, not only for the ones found.
+            ->where('summary.active_assignments', 12)
             ->where('filters.pno', 'PNO-12')
             ->etc());
 });
@@ -497,6 +498,23 @@ test('suspending or blacklisting an external coach requires a reason', function 
         ->assertSessionHasErrors(['status_reason']);
 });
 
+test('a suspended coach can be edited without a new reason, but a new suspension needs one', function () {
+    $user = rcUser('external-coaches.view', 'external-coaches.update', 'external-coaches.manage-status');
+    $coach = ExternalCoach::factory()->create(['organization_id' => $user->organization_id, 'status' => 'suspended']);
+    $save = fn (array $changes) => $this->actingAs($user)->put(route('external-coaches.update', $coach), [
+        'name' => $coach->name,
+        'email' => $coach->email,
+        'status' => 'suspended',
+        ...$changes,
+    ]);
+
+    $save(['city' => 'Lucknow'])->assertSessionHasNoErrors();
+    expect($coach->refresh()->city)->toBe('Lucknow')
+        ->and($coach->statusHistory()->count())->toBe(0);
+
+    $save(['status' => 'blacklisted'])->assertSessionHasErrors(['status_reason']);
+});
+
 test('external coach route binding does not expose other organization records', function () {
     $user = rcUser('external-coaches.view');
     $otherOrg = Organization::factory()->create();
@@ -699,11 +717,57 @@ test('external coach assignments page filters by activity and player search', fu
         ->get(route('external-coaches.assignments', $coach))
         ->assertInertia(fn (Assert $page) => $page
             ->where('activeAssignmentsCount', 1)
-            ->where('activeAssignmentMemberIds', [$running->id]));
+            ->where('assignments.data.0.is_active_now', false)
+            ->where('assignments.data.1.is_active_now', true)
+            ->missing('allAssignments'));
 
     $this->actingAs($user)
         ->get(route('external-coaches.player-assignments', [$coach, $running, 'month' => now()->format('Y-m')]))
         ->assertOk();
+});
+
+test('a finished assignment is not active now, even while the player has another training that runs today', function () {
+    $user = rcUser('external-coaches.view');
+    $coach = ExternalCoach::factory()->create(['organization_id' => $user->organization_id]);
+    $player = Member::factory()->create(['organization_id' => $user->organization_id]);
+    $dates = ['start_date' => now()->subWeek()->toDateString(), 'end_date' => now()->addWeek()->toDateString()];
+    [$finished, $running] = collect(['completed', 'active'])->map(fn (string $status) => ExternalCoachingAssignment::factory()->create([
+        'organization_id' => $user->organization_id,
+        'external_coach_id' => $coach->id,
+        'member_id' => $player->id,
+        'status' => $status,
+        ...$dates,
+    ]));
+
+    $ids = fn (string $active) => collect(
+        $this->actingAs($user)
+            ->get(route('external-coaches.assignments', [$coach, 'active' => $active]))
+            ->viewData('page')['props']['assignments']['data'],
+    )->pluck('id')->all();
+
+    expect($ids('active'))->toBe([$running->id])
+        ->and($ids('inactive'))->toBe([$finished->id]);
+});
+
+test('the print and the csv file of the assignments get all pages', function () {
+    $user = rcUser('external-coaches.view');
+    $coach = ExternalCoach::factory()->create(['organization_id' => $user->organization_id]);
+    ExternalCoachingAssignment::factory()->count(12)->create([
+        'organization_id' => $user->organization_id,
+        'external_coach_id' => $coach->id,
+        'member_id' => Member::factory()->create(['organization_id' => $user->organization_id])->id,
+        'sport_id' => Sport::factory()->create(['organization_id' => $user->organization_id])->id,
+        'training_venue_id' => TrainingVenue::factory()->create(['organization_id' => $user->organization_id])->id,
+        'status' => 'active',
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('external-coaches.assignments', [$coach, 'per_page' => 10]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('assignments.data', 10)
+            ->reloadOnly('allAssignments', fn (Assert $reload) => $reload
+                ->has('allAssignments', 12)
+                ->has('allAssignments.0.is_active_now')));
 });
 
 test('a combined document must be a pdf', function () {

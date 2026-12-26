@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -28,6 +29,17 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureMorphMap();
         $this->configureDefaults();
+        $this->loadAreaTranslations();
+    }
+
+    /**
+     * The texts are split by area of the app, one folder with a file per language each.
+     */
+    protected function loadAreaTranslations(): void
+    {
+        foreach (File::directories(lang_path('areas')) as $directory) {
+            $this->loadJsonTranslationsFrom($directory);
+        }
     }
 
     protected function configureMorphMap(): void

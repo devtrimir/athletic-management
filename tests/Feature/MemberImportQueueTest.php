@@ -54,6 +54,6 @@ test('upload flashes a queued notice with the import id', function () {
 
     expect(session('inertia.flash_data.toast'))->toBe([
         'type' => 'info',
-        'message' => 'Import queued. The members table will update automatically when it finishes.',
+        'message' => __('Import queued. The members table will update automatically when it finishes.'),
     ])->and(session('inertia.flash_data.import_id'))->toBe($record->id);
 });

@@ -1,0 +1,242 @@
+import { createColumnHelper, useTable } from '@tanstack/react-table';
+import type {
+    OnChangeFn,
+    RowSelectionState,
+    SortingState,
+} from '@tanstack/react-table';
+import { MapPinned, ShieldCheck, UserCheck } from 'lucide-react';
+import { useMemo } from 'react';
+import {
+    CoachColgroupCol,
+    CoachIdentity,
+    CoachPnoLink,
+    CoachSportsCell,
+    IconText,
+    LeadingColgroup,
+    SelectionHeaderCheckbox,
+    SelectionRowCheckbox,
+    STICKY_LEFT,
+} from '@/components/coaches/coach-table-cells';
+import { coachTableFeatures } from '@/components/coaches/coach-table-features';
+import { SortableHeaderLabel } from '@/components/coaches/coach-table-toolbar';
+import { useTranslation } from '@/hooks/use-translation';
+import { genderLabel } from '@/lib/gender';
+import { CoachTableGrid } from './coach-table-grid';
+import type { Coach, PaginatedCoaches } from './types';
+
+const columnHelper = createColumnHelper<typeof coachTableFeatures, Coach>();
+
+const STICKY_COLUMNS = {
+    select: STICKY_LEFT.select,
+    sno: STICKY_LEFT.sno,
+    full_name: STICKY_LEFT.coach,
+};
+
+export function InactiveCoachesTable({
+    coaches,
+    hasActiveFilters,
+    sorting,
+    onSortingChange,
+    rowSelection,
+    onRowSelectionChange,
+}: {
+    coaches: PaginatedCoaches;
+    hasActiveFilters: boolean;
+    sorting: SortingState;
+    onSortingChange: OnChangeFn<SortingState>;
+    rowSelection: RowSelectionState;
+    onRowSelectionChange: OnChangeFn<RowSelectionState>;
+}) {
+    const { t } = useTranslation();
+    const columns = useMemo(
+        () =>
+            columnHelper.columns([
+                columnHelper.display({
+                    id: 'select',
+                    enableHiding: false,
+                    header: ({ table }) => (
+                        <SelectionHeaderCheckbox
+                            checked={table.getIsAllPageRowsSelected()}
+                            indeterminate={
+                                !table.getIsAllPageRowsSelected() &&
+                                table.getIsSomePageRowsSelected()
+                            }
+                            onCheckedChange={(checked) =>
+                                table.toggleAllPageRowsSelected(checked)
+                            }
+                            label={t('Select all')}
+                        />
+                    ),
+                    cell: ({ row }) => (
+                        <SelectionRowCheckbox
+                            checked={row.getIsSelected()}
+                            onCheckedChange={(checked) =>
+                                row.toggleSelected(checked)
+                            }
+                            label={t('Select row')}
+                        />
+                    ),
+                }),
+                columnHelper.display({
+                    id: 'sno',
+                    enableHiding: false,
+                    header: t('S.No.'),
+                    cell: ({ row }) => (coaches.from ?? 1) + row.index,
+                }),
+                columnHelper.accessor('full_name', {
+                    id: 'full_name',
+                    enableHiding: false,
+                    header: ({ column }) => (
+                        <SortableHeaderLabel
+                            label={t('Coach')}
+                            column={column}
+                        />
+                    ),
+                    cell: ({ row }) => {
+                        const coach = row.original;
+
+                        return (
+                            <CoachIdentity
+                                id={coach.id}
+                                name={coach.full_name}
+                                rank={
+                                    coach.rank_master?.name ??
+                                    coach.rank_master?.short_name ??
+                                    null
+                                }
+                                photoPath={coach.photo_path}
+                                memberId={coach.member_id}
+                                member={coach.member}
+                            />
+                        );
+                    },
+                }),
+                columnHelper.accessor('pno', {
+                    id: 'pno',
+                    header: ({ column }) => (
+                        <SortableHeaderLabel label={t('PNO')} column={column} />
+                    ),
+                    cell: ({ row }) => (
+                        <CoachPnoLink
+                            id={row.original.id}
+                            pno={row.original.pno}
+                        />
+                    ),
+                }),
+                columnHelper.accessor('mobile', {
+                    id: 'mobile',
+                    enableSorting: false,
+                    header: t('Mobile'),
+                    cell: ({ getValue }) => getValue() ?? '-',
+                }),
+                columnHelper.accessor('email', {
+                    id: 'email',
+                    enableSorting: false,
+                    header: t('Email'),
+                    cell: ({ getValue }) => getValue() ?? '-',
+                }),
+                columnHelper.display({
+                    id: 'gender',
+                    header: t('Gender'),
+                    cell: ({ row }) =>
+                        row.original.gender ? (
+                            <IconText
+                                icon={UserCheck}
+                                iconClassName="text-fuchsia-600 dark:text-fuchsia-300"
+                            >
+                                {genderLabel(row.original.gender, t)}
+                            </IconText>
+                        ) : (
+                            '-'
+                        ),
+                }),
+                columnHelper.display({
+                    id: 'blood_group',
+                    header: t('Blood'),
+                    cell: ({ row }) =>
+                        row.original.blood_group ? (
+                            <IconText
+                                icon={ShieldCheck}
+                                iconClassName="text-rose-600 dark:text-rose-300"
+                            >
+                                {row.original.blood_group}
+                            </IconText>
+                        ) : (
+                            '-'
+                        ),
+                }),
+                columnHelper.display({
+                    id: 'sports',
+                    header: t('Sports'),
+                    cell: ({ row }) => <CoachSportsCell coach={row.original} />,
+                }),
+                columnHelper.display({
+                    id: 'nis',
+                    header: t('NIS'),
+                    cell: ({ row }) =>
+                        row.original.nis_master?.name ??
+                        row.original.nis_master?.short_name ??
+                        '-',
+                }),
+                columnHelper.display({
+                    id: 'posting',
+                    header: t('Posting'),
+                    cell: ({ row }) => {
+                        const posting = [
+                            row.original.unit?.name,
+                            row.original.district?.name,
+                        ]
+                            .filter(Boolean)
+                            .join(' - ');
+
+                        return posting ? (
+                            <IconText
+                                icon={MapPinned}
+                                iconClassName="text-emerald-600 dark:text-emerald-300"
+                            >
+                                {posting}
+                            </IconText>
+                        ) : (
+                            '-'
+                        );
+                    },
+                }),
+            ]),
+        [t, coaches.from],
+    );
+
+    const table = useTable({
+        features: coachTableFeatures,
+        data: coaches.data,
+        columns,
+        getRowId: (row) => String(row.id),
+        manualSorting: true,
+        enableMultiSort: false,
+        state: { sorting, rowSelection },
+        onSortingChange,
+        onRowSelectionChange,
+    });
+
+    return (
+        <CoachTableGrid
+            table={table}
+            minWidth={1320}
+            columnWidths={
+                <>
+                    <LeadingColgroup />
+                    <CoachColgroupCol />
+                    <col className="w-[100px]" />
+                    <col className="w-[100px]" />
+                    <col className="w-40" />
+                    <col className="w-[90px]" />
+                    <col className="w-20" />
+                    <col className="w-[140px]" />
+                    <col className="w-[110px]" />
+                    <col />
+                </>
+            }
+            stickyLeft={STICKY_COLUMNS}
+            hasActiveFilters={hasActiveFilters}
+        />
+    );
+}

@@ -64,15 +64,15 @@ function mfUploadRoute(Participation $participation): string
     return route('participations.media.store', $participation);
 }
 
-function mfDeleteRoute(Participation $participation, MediaFile $file): string
+function mfDeleteRoute(MediaFile $file): string
 {
-    return route('participations.media.destroy', [$participation, $file]);
+    return route('media.destroy', $file);
 }
 
 // ── Upload ────────────────────────────────────────────────────────────────────
 
 test('authenticated user with media.upload can upload a jpeg', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
     $user = mfUser('media.upload', 'members.view');
     $participation = mfParticipation($user);
@@ -94,7 +94,7 @@ test('authenticated user with media.upload can upload a jpeg', function () {
 });
 
 test('authenticated user with media.upload can upload a png', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
     $user = mfUser('media.upload', 'members.view');
     $participation = mfParticipation($user);
@@ -107,7 +107,7 @@ test('authenticated user with media.upload can upload a png', function () {
 });
 
 test('authenticated user with media.upload can upload a webp', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
     $user = mfUser('media.upload', 'members.view');
     $participation = mfParticipation($user);
@@ -120,7 +120,7 @@ test('authenticated user with media.upload can upload a webp', function () {
 });
 
 test('pdf upload is rejected with 422', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
     $user = mfUser('media.upload', 'members.view');
     $participation = mfParticipation($user);
@@ -136,7 +136,7 @@ test('pdf upload is rejected with 422', function () {
 });
 
 test('file larger than 10 MB is rejected with 422', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
     $user = mfUser('media.upload', 'members.view');
     $participation = mfParticipation($user);
@@ -151,7 +151,7 @@ test('file larger than 10 MB is rejected with 422', function () {
 });
 
 test('upload is rejected when participation already has 20 files', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
     $user = mfUser('media.upload', 'members.view');
     $participation = mfParticipation($user);
@@ -175,11 +175,12 @@ test('upload is rejected when participation already has 20 files', function () {
 
     $this->actingAs($user)
         ->postJson(mfUploadRoute($participation), ['file' => $file])
-        ->assertStatus(422);
+        ->assertStatus(422)
+        ->assertJson(['message' => __('You can upload at most :max files.', ['max' => 20])]);
 });
 
 test('user without media.upload permission gets 403 on upload', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
     $user = mfUser('members.view'); // no media.upload
     $participation = mfParticipation($user);
@@ -199,7 +200,7 @@ test('unauthenticated user gets 401 on upload', function () {
 });
 
 test('user from a different org gets 403 on upload (cross-org)', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
     $attacker = mfUser('media.upload', 'members.view');
     $victim = mfUser('media.upload', 'members.view');
@@ -214,7 +215,7 @@ test('user from a different org gets 403 on upload (cross-org)', function () {
 });
 
 test('uploaded file is physically stored on disk', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
     $user = mfUser('media.upload', 'members.view');
     $participation = mfParticipation($user);
@@ -228,13 +229,13 @@ test('uploaded file is physically stored on disk', function () {
 
     $path = MediaFile::latest('id')->first()?->path;
     expect($path)->not->toBeNull();
-    Storage::disk('public')->assertExists($path);
+    Storage::disk('local')->assertExists($path);
 });
 
 // ── Delete ────────────────────────────────────────────────────────────────────
 
 test('user with media.delete can delete a media file', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
     $user = mfUser('media.delete', 'members.view');
     $participation = mfParticipation($user);
@@ -242,18 +243,18 @@ test('user with media.delete can delete a media file', function () {
         'uploaded_by' => $user->id,
     ]);
 
-    Storage::disk('public')->put($mediaFile->path, 'fake-content');
+    Storage::disk('local')->put($mediaFile->path, 'fake-content');
 
     $this->actingAs($user)
-        ->deleteJson(mfDeleteRoute($participation, $mediaFile))
+        ->deleteJson(mfDeleteRoute($mediaFile))
         ->assertStatus(204);
 
     $this->assertDatabaseMissing('media_files', ['id' => $mediaFile->id]);
-    Storage::disk('public')->assertMissing($mediaFile->path);
+    Storage::disk('local')->assertMissing($mediaFile->path);
 });
 
 test('user without media.delete permission gets 403 on delete', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
     $user = mfUser('media.upload', 'members.view'); // upload but no delete
     $participation = mfParticipation($user);
@@ -262,7 +263,7 @@ test('user without media.delete permission gets 403 on delete', function () {
     ]);
 
     $this->actingAs($user)
-        ->deleteJson(mfDeleteRoute($participation, $mediaFile))
+        ->deleteJson(mfDeleteRoute($mediaFile))
         ->assertStatus(403);
 
     $this->assertDatabaseHas('media_files', ['id' => $mediaFile->id]);
@@ -271,7 +272,7 @@ test('user without media.delete permission gets 403 on delete', function () {
 // ── Member media API ──────────────────────────────────────────────────────────
 
 test('member media API returns grouped structure', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
     $user = mfUser('members.view');
     $participation = mfParticipation($user);
@@ -305,7 +306,7 @@ test('member media API returns 403 for cross-org access', function () {
 });
 
 test('member media API filter by tournament_id works', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
     $user = mfUser('members.view');
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
@@ -327,7 +328,7 @@ test('member media API filter by tournament_id works', function () {
 });
 
 test('team participation media appears on member media API', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
     $user = mfUser('members.view');
     $tournament = Tournament::factory()->create(['organization_id' => $user->organization_id]);
@@ -354,10 +355,9 @@ test('team participation media appears on member media API', function () {
 
     $participation = Participation::create([
         'event_id' => $event->id,
-        'member_id' => null,
+        'member_id' => $member->id,
         'team_id' => $team->id,
         'session_id' => $session->id,
-        'lineup_member_ids' => [$member->id],
     ]);
 
     MediaFile::factory()->forParticipation($participation)->create([
@@ -371,8 +371,8 @@ test('team participation media appears on member media API', function () {
     expect($response->json('total'))->toBe(1);
 });
 
-test('media upload for team participation does not require a direct member link', function () {
-    Storage::fake('public');
+test('media can be uploaded for a team participation', function () {
+    Storage::fake('local');
 
     $user = mfUser('media.upload', 'members.view', 'tournaments.update');
     $tournament = Tournament::factory()->create(['organization_id' => $user->organization_id]);
@@ -399,10 +399,9 @@ test('media upload for team participation does not require a direct member link'
 
     $participation = Participation::create([
         'event_id' => $event->id,
-        'member_id' => null,
+        'member_id' => $member->id,
         'team_id' => $team->id,
         'session_id' => $session->id,
-        'lineup_member_ids' => [$member->id],
     ]);
 
     $file = UploadedFile::fake()->image('team-photo.jpg', 100, 100)->size(500);

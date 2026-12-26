@@ -249,7 +249,7 @@ See [phases/P02-members.md](phases/P02-members.md) for the full breakdown.
 
 ## Phase 5M — Participation & Member Media
 
-> Parallel sprint with P2B. Polymorphic `media_files` table attaches photos to `Participation` and `Achievement`. All member media traces back to a participation or achievement — no free-floating galleries. Storage paths are deterministically structured: `org_{id}/tournaments/{tid}/events/{eid}/members/{mid}/` so every file is unique by player × event × tournament.
+> Parallel sprint with P2B. Polymorphic `media_files` table attaches photos to `Participation` and `Achievement`. Photos belong to a participation, or directly to a member with a required tag (P5M-T06). Files are private: `members/{member_code}/{uuid}.{ext}` on the `local` disk, shown and downloaded only through `MediaFileController`, which logs every download.
 
 ### PR 1 — Schema + Model `feat/p5m-t01-schema`
 - [ ] **P5M-T01** Migration `media_files` (org-scoped, polymorphic `mediable_type/id`, `disk`, `path` unique, `original_name`, `mime_type`, `size_bytes`, `caption_hi`, `uploaded_by` FK) + `MediaFile` model + `HasMedia` trait (added to `Participation` and `Achievement`) + `MediaFileFactory` + RBAC permissions `media:upload` + `media:delete` in `config/rbac.php` (assigned to `admin` + `data_entry`)
@@ -262,6 +262,10 @@ See [phases/P02-members.md](phases/P02-members.md) for the full breakdown.
 
 ### PR 4 — Frontend: Member Media tab `feat/p5m-t04-member-media-tab`
 - [ ] **P5M-T04** New **"मीडिया"** tab in `Members/Show.tsx` — lazy-loaded via `useHttp`; accordion grouped by tournament → event; thumbnail grid per event; lightbox on click; download + delete actions; animated skeleton empty-state while loading — all strings via `t()`
+
+### Member media library `feat/member-media-library`
+- [~] **P5M-T06** Upload photos straight to a member with a required tag; private storage for all member photos; select and download several photos as a ZIP; uploads, downloads and deletions in the member change log; gallery modal. After deploying, run `php artisan media:move-to-private` once (try `--dry-run` first) to move older photos off the public disk
+- [~] **P5M-T07** Small WebP thumbnails (640 px) for grids and lists, made on upload or on first view
 
 ---
 
@@ -374,8 +378,8 @@ This is the largest single phase — broken into 6 logical sub-sprints.
 - [x] **P7-T08** Service: NewJoinersReport
 - [x] **P7-T09** Service: AchievementHistoryReport
 - [x] **P7-T10** `ReportController` Inertia (`Index`, `Show`)
-- [x] **P7-T11** `ExportReportJob` (XLSX via `maatwebsite/excel`)
-- [ ] **P7-T12** `ExportReportJob` (PDF via DomPDF with Noto Sans Devanagari embedded)
+- [x] **P7-T11** Report export (XLSX via `maatwebsite/excel`), downloaded directly; see the update in ADR 0002
+- [ ] **P7-T12** Report export (PDF via DomPDF with Noto Sans Devanagari embedded)
 - [ ] **P7-T13** API mirror: `GET /api/v1/reports/{key}`
 - [ ] **P7-T14** `Pages/Reports/Index.tsx` gallery + `Pages/Reports/Show.tsx` (filter + table + Recharts + export buttons)
 - [ ] **P7-T15** Pest Feature: numbers match SQL-counted ground truth
@@ -411,7 +415,7 @@ This is the largest single phase — broken into 6 logical sub-sprints.
 
 ## Phase 9 — Bilingual UI Polish + Localization Coverage
 
-- [ ] **P9-T01** Audit all JSX → extract literals to `resources/lang/{hi,en}.json`
+- [ ] **P9-T01** Audit all JSX → extract literals to `resources/lang/areas/<area>/{hi,en}.json`
 - [ ] **P9-T02** `resources/lang/hi/validation.php` + `lang/en/validation.php`
 - [ ] **P9-T03** Add ESLint rule: fail on JSX text literals
 - [ ] **P9-T04** Sidebar / menu / page titles bilingual

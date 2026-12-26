@@ -8,98 +8,103 @@ use App\Http\Requests\StoreMediaFileRequest;
 use App\Http\Resources\MediaFileResource;
 use App\Models\MediaFile;
 use App\Models\Participation;
-use App\Models\User;
-use App\Services\MediaPathService;
+use App\Services\AuditLogger;
+use App\Services\MediaStorageService;
+use App\Services\MediaThumbnailService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MediaFileController extends Controller
 {
-    public function __construct(private readonly MediaPathService $pathService) {}
+    private const HEADERS = ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff'];
 
-    /**
-     * List all media for a participation.
-     *
-     * GET /participations/{participation}/media
-     */
-    public function index(Request $request, Participation $participation): JsonResponse
+    /** List all photos of a participation. */
+    public function index(Participation $participation): JsonResponse
     {
-        $this->authorizeParticipationMedia($request->user(), $participation);
+        Gate::authorize('view', $participation->member);
 
-        $media = $participation->media()->with('uploader:id,name')->latest()->get();
+        $media = $participation->media()->with(['uploader:id,name', 'mediable.event.tournament'])->latest()->get();
 
         return response()->json(MediaFileResource::collection($media));
     }
 
-    /**
-     * Upload one image for a participation.
-     *
-     * POST /participations/{participation}/media
-     */
-    public function store(StoreMediaFileRequest $request, Participation $participation): JsonResponse
+    /** Upload one photo for a participation. */
+    public function store(StoreMediaFileRequest $request, Participation $participation, MediaStorageService $storage): JsonResponse
     {
-        $this->authorizeParticipationMedia($request->user(), $participation);
+        Gate::authorize('view', $participation->member);
 
-        $existing = $participation->media()->count();
-
-        if ($existing >= StoreMediaFileRequest::MAX_FILES_PER_CONTEXT) {
+        if ($participation->media()->count() >= StoreMediaFileRequest::MAX_FILES_PER_CONTEXT) {
             return response()->json([
-                'message' => __('validation.max_files', ['max' => StoreMediaFileRequest::MAX_FILES_PER_CONTEXT]),
+                'message' => __('You can upload at most :max files.', ['max' => StoreMediaFileRequest::MAX_FILES_PER_CONTEXT]),
             ], 422);
         }
 
-        $file = $request->file('file');
-        $path = $this->pathService->buildPath($participation, $file);
-
-        Storage::disk('public')->putFileAs(
-            dirname($path),
-            $file,
-            basename($path),
+        $mediaFile = $storage->store(
+            $participation->member,
+            $participation,
+            $request->file('file'),
+            $request->user(),
+            $request->safe()->only('caption'),
         );
-
-        $mediaFile = MediaFile::create([
-            'organization_id' => $participation->member?->organization_id ?? $participation->event->tournament->organization_id,
-            'mediable_type' => Participation::class,
-            'mediable_id' => $participation->id,
-            'disk' => 'public',
-            'path' => $path,
-            'original_name' => $file->getClientOriginalName(),
-            'mime_type' => $file->getMimeType() ?? 'image/jpeg',
-            'size_bytes' => $file->getSize(),
-            'caption' => $request->input('caption'),
-            'uploaded_by' => $request->user()->id,
-        ]);
-
-        $mediaFile->load('uploader');
 
         return response()->json(new MediaFileResource($mediaFile), 201);
     }
 
-    /**
-     * Delete a media file.
-     *
-     * DELETE /participations/{participation}/media/{mediaFile}
-     */
-    public function destroy(Participation $participation, MediaFile $mediaFile): JsonResponse
+    /** Show a full-size photo inside the application. */
+    public function show(Request $request, MediaFile $mediaFile): StreamedResponse
+    {
+        $this->authorizeDisplay($request, $mediaFile);
+
+        return Storage::disk($mediaFile->disk)->response($mediaFile->path, $mediaFile->original_name, self::HEADERS);
+    }
+
+    /** Show the small version of a photo, or the photo itself when it has none. */
+    public function thumbnail(Request $request, MediaFile $mediaFile, MediaThumbnailService $thumbnails): StreamedResponse
+    {
+        $this->authorizeDisplay($request, $mediaFile);
+
+        // Kept by the browser for an hour, so going back to the tab does not load them all again.
+        return Storage::disk($mediaFile->disk)->response(
+            $thumbnails->pathFor($mediaFile) ?? $mediaFile->path,
+            headers: [...self::HEADERS, 'Cache-Control' => 'private, max-age=3600'],
+        );
+    }
+
+    public function download(MediaFile $mediaFile, AuditLogger $audit): StreamedResponse
+    {
+        Gate::authorize('view', $mediaFile);
+        $this->ensureStored($mediaFile);
+
+        $audit->log('downloaded', $mediaFile, $mediaFile->auditSummary());
+
+        return Storage::disk($mediaFile->disk)->download($mediaFile->path, $mediaFile->original_name, self::HEADERS);
+    }
+
+    public function destroy(MediaFile $mediaFile, MediaStorageService $storage): JsonResponse
     {
         Gate::authorize('delete', $mediaFile);
 
-        Storage::disk($mediaFile->disk)->delete($mediaFile->path);
-        $mediaFile->delete();
+        $storage->delete($mediaFile);
 
         return response()->json(null, 204);
     }
 
-    private function authorizeParticipationMedia(User $user, Participation $participation): void
+    /**
+     * Browsers say what a request is for. Opening the address in its own tab is refused,
+     * so taking a photo out of the application goes through the logged download.
+     */
+    private function authorizeDisplay(Request $request, MediaFile $mediaFile): void
     {
-        if ($participation->member_id !== null) {
-            Gate::authorize('view', $participation->member);
+        Gate::authorize('view', $mediaFile);
+        abort_unless($request->header('Sec-Fetch-Dest', 'image') === 'image', 403);
+        $this->ensureStored($mediaFile);
+    }
 
-            return;
-        }
-
-        Gate::authorize('update', $participation->event->tournament);
+    private function ensureStored(MediaFile $mediaFile): void
+    {
+        abort_unless(Storage::disk($mediaFile->disk)->exists($mediaFile->path), 404);
     }
 }

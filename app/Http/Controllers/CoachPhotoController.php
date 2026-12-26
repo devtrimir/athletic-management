@@ -32,7 +32,7 @@ class CoachPhotoController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Photo updated.')]);
 
-        return to_route('coaches.show', $coach);
+        return back(fallback: route('coaches.show', $coach));
     }
 
     public function destroy(Coach $coach): RedirectResponse
@@ -46,6 +46,6 @@ class CoachPhotoController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Photo removed.')]);
 
-        return to_route('coaches.show', $coach);
+        return back(fallback: route('coaches.show', $coach));
     }
 }

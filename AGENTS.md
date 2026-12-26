@@ -52,6 +52,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Use descriptive names for variables and methods. For example, `isRegisteredForDiscounts`, not `discount()`.
 - Check for existing components to reuse before writing a new one.
 - Translation completeness: before finishing any task, audit every translation key the change touches (labels, buttons, table headers, validation messages) against the application's selected language (English/Hindi). If a key is missing or untranslated for the active locale, add or fix it in the relevant `resources/lang` files so the UI never shows raw keys.
+- Text files: the texts are in `resources/lang/areas/<area>/hi.json` and `en.json`, one folder per area of the app. Put a text used in one area in the folder of that area, and a text used in several areas in one of the `common` folders (names of codes, such as `GOLD`, go in `values`). Each text is in only one file per language, and no file is longer than 350 lines; split the area when it grows past that. New folders are loaded automatically.
 
 ## Verification Scripts
 

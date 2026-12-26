@@ -51,7 +51,10 @@ test('duplicate org-sport-session-unit-name combination is rejected', function (
     $org = Organization::factory()->create();
     $sport = Sport::factory()->create(['organization_id' => $org->id]);
     $session = SportSession::factory()->create(['organization_id' => $org->id]);
-    $unit = Unit::factory()->create(['organization_id' => $org->id]);
+    $unit = Unit::factory()->create([
+        'organization_id' => $org->id,
+        'district_id' => District::factory(),
+    ]);
 
     Team::factory()->create([
         'organization_id' => $org->id,
@@ -115,7 +118,8 @@ test('factory forOrganization state creates consistent related records', functio
 });
 
 test('district based teams allow duplicate name across different districts only', function () {
-    $org = Organization::factory()->create();
+    $user = rcUser('teams.create');
+    $org = $user->organization;
     $sport = Sport::factory()->create(['organization_id' => $org->id]);
     $session = SportSession::factory()->create(['organization_id' => $org->id]);
     $districtA = District::factory()->create();
@@ -141,13 +145,14 @@ test('district based teams allow duplicate name across different districts only'
         'name' => 'जिला टीम',
     ]);
 
-    expect(fn () => Team::factory()->create([
-        'organization_id' => $org->id,
-        'sport_id' => $sport->id,
-        'session_id' => $session->id,
-        'location_type' => 'district',
-        'district_id' => $districtA->id,
-        'unit_id' => null,
-        'name' => 'जिला टीम',
-    ]))->toThrow(QueryException::class);
+    // The database cannot reject this one, because the unit is empty. The form does.
+    $this->actingAs($user)
+        ->post(route('teams.store'), [
+            'sport_id' => $sport->id,
+            'session_id' => $session->id,
+            'location_type' => 'district',
+            'district_id' => $districtA->id,
+            'name' => 'जिला टीम',
+        ])
+        ->assertSessionHasErrors('name');
 });

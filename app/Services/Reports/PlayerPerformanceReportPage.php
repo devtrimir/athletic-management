@@ -99,23 +99,8 @@ class PlayerPerformanceReportPage
                     $subgroups = collect($group['subgroups'])
                         ->map(function (array $subgroup) use ($allowedKeys, $groupKey): ?array {
                             $subgroupKey = (string) $subgroup['key'];
-                            $rows = collect($subgroup['rows'] ?? [])
-                                ->filter(fn (array $row): bool => in_array(
-                                    "{$groupKey}:{$subgroupKey}:".data_get($row, 'member.id'),
-                                    $allowedKeys,
-                                    true,
-                                ))
-                                ->values()
-                                ->all();
 
-                            if ($rows === []) {
-                                return null;
-                            }
-
-                            return [
-                                ...$subgroup,
-                                'rows' => $rows,
-                            ];
+                            return $this->sectionForPage($subgroup, "{$groupKey}:{$subgroupKey}", $allowedKeys);
                         })
                         ->filter()
                         ->values()
@@ -132,27 +117,38 @@ class PlayerPerformanceReportPage
                     ];
                 }
 
-                $rows = collect($group['rows'] ?? [])
-                    ->filter(fn (array $row): bool => in_array(
-                        "{$groupKey}:".data_get($row, 'member.id'),
-                        $allowedKeys,
-                        true,
-                    ))
-                    ->values()
-                    ->all();
-
-                if ($rows === []) {
-                    return null;
-                }
-
-                return [
-                    ...$group,
-                    'rows' => $rows,
-                ];
+                return $this->sectionForPage($group, $groupKey, $allowedKeys);
             })
             ->filter()
             ->values()
             ->all();
+    }
+
+    /**
+     * The rows of one group or subgroup that are on this page.
+     *
+     * @param  array<string, mixed>  $section
+     * @param  list<string>  $allowedKeys
+     * @return array<string, mixed>|null
+     */
+    private function sectionForPage(array $section, string $sectionKey, array $allowedKeys): ?array
+    {
+        $rows = collect($section['rows'] ?? [])->filter(fn (array $row): bool => in_array(
+            "{$sectionKey}:".data_get($row, 'member.id'),
+            $allowedKeys,
+            true,
+        ));
+
+        if ($rows->isEmpty()) {
+            return null;
+        }
+
+        return [
+            ...$section,
+            'rows' => $rows->values()->all(),
+            // A section can go on from the page before, and so do its numbers.
+            'first_number' => $rows->keys()->first() + 1,
+        ];
     }
 
     /**
@@ -415,7 +411,7 @@ class PlayerPerformanceReportPage
             ],
             'tier' => [
                 'key' => (string) data_get($row, 'tournament.tier.id', '0'),
-                'label' => (string) (data_get($row, 'tournament.tier.label_hi') ?? '—'),
+                'label' => (string) (data_get($row, 'tournament.tier.label') ?? '—'),
                 'dimension' => 'tier',
                 'dimension_id' => data_get($row, 'tournament.tier.id'),
             ],
@@ -439,7 +435,7 @@ class PlayerPerformanceReportPage
             ],
             default => [
                 'key' => 'overall',
-                'label' => 'Overall',
+                'label' => __('Overall'),
                 'dimension' => 'overall',
                 'dimension_id' => null,
             ],

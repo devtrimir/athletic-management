@@ -1,14 +1,11 @@
 import { formatDate, formatDateRange } from '@/lib/dates';
+import { hasPrintableValue } from '@/lib/print-values';
 import type {
     Coach,
     CoachPromotion,
     PromotionEvidenceTableRow,
     TournamentTierInfo,
 } from './types';
-
-export function hasValue(value: unknown): boolean {
-    return value !== null && value !== undefined && value !== '';
-}
 
 export function humanize(value: string | null | undefined): string {
     if (!value) {
@@ -21,6 +18,21 @@ export function humanize(value: string | null | undefined): string {
         .trim()
         .toLowerCase()
         .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+/** The medal, or the position of a result without one. */
+export function resultLabel(
+    {
+        medal_type: medal,
+        position,
+    }: { medal_type: string | null; position: number | null },
+    t: (key: string) => string,
+): string | null {
+    if (medal) {
+        return humanize(medal);
+    }
+
+    return position ? `${t('Position')}: ${position}` : null;
 }
 
 export { formatDate };
@@ -90,7 +102,7 @@ export function hasAnyValue<T>(
     items: T[],
     extractor: (item: T) => unknown,
 ): boolean {
-    return items.some((item) => hasValue(extractor(item)));
+    return items.some((item) => hasPrintableValue(extractor(item)));
 }
 
 export function genderClassLabel(
@@ -209,53 +221,29 @@ export function promotionEvidenceTableRows(
     return Array.from(rows.values());
 }
 
-export function computeRowSpans<T>(
+/** Rows with the same key, in the order in which each key first appears. */
+export function groupRowsBy<T>(
     rows: T[],
-    keyFn: (row: T) => string,
-): number[] {
-    const spans = new Array(rows.length).fill(1);
-    let i = 0;
-
-    while (i < rows.length) {
-        let j = i + 1;
-
-        while (j < rows.length && keyFn(rows[j]) === keyFn(rows[i])) {
-            spans[j] = 0;
-            j++;
-        }
-
-        spans[i] = j - i;
-        i = j;
-    }
-
-    return spans;
-}
-
-export function groupPromotionEvidenceRows(
-    rows: PromotionEvidenceTableRow[],
-): { key: string; rows: PromotionEvidenceTableRow[] }[] {
-    const groups: { key: string; rows: PromotionEvidenceTableRow[] }[] = [];
-    const groupIndexByKey = new Map<string, number>();
+    keyOf: (row: T) => string,
+): { key: string; rows: T[] }[] {
+    const groups = new Map<string, T[]>();
 
     for (const row of rows) {
-        const key = [
-            row.session,
-            row.tournament,
-            row.venue,
-            row.date,
-            row.tier,
-        ].join('|');
+        const key = keyOf(row);
+        const group = groups.get(key);
 
-        const existingIndex = groupIndexByKey.get(key);
-
-        if (existingIndex !== undefined) {
-            groups[existingIndex].rows.push(row);
-            continue;
+        if (group) {
+            group.push(row);
+        } else {
+            groups.set(key, [row]);
         }
-
-        groupIndexByKey.set(key, groups.length);
-        groups.push({ key, rows: [row] });
     }
 
-    return groups;
+    return Array.from(groups, ([key, group]) => ({ key, rows: group }));
+}
+
+export function groupPromotionEvidenceRows(rows: PromotionEvidenceTableRow[]) {
+    return groupRowsBy(rows, (row) =>
+        [row.session, row.tournament, row.venue, row.date, row.tier].join('|'),
+    );
 }

@@ -382,6 +382,40 @@ test('all training days of an assignment can be removed', function (): void {
     expect($assignment->refresh()->training_days)->toBeNull();
 });
 
+test('the permission document of an assignment can be removed', function (): void {
+    Storage::fake('local');
+    $user = rcUser('external-coaching-assignments.view', 'external-coaching-assignments.update');
+    $ids = externalAssignmentIds(externalAssignmentFixture((int) $user->organization_id));
+    $path = 'external-coaching/assignments/order.pdf';
+    Storage::disk('local')->put($path, 'order');
+    $assignment = ExternalCoachingAssignment::factory()->create([
+        'organization_id' => $user->organization_id,
+        'permission_document_path' => $path,
+        'permission_document_original_name' => 'order.pdf',
+        ...$ids,
+    ]);
+    $save = fn (string $remove) => $this->actingAs($user)
+        ->put(route('external-coaching-assignments.update', $assignment), externalAssignmentPayload([...$ids, 'remove_permission_document' => $remove]))
+        ->assertSessionHasNoErrors();
+
+    $save('0');
+    Storage::disk('local')->assertExists($path);
+
+    $save('1');
+    Storage::disk('local')->assertMissing($path);
+    expect($assignment->refresh()->permission_document_path)->toBeNull()
+        ->and($assignment->permission_document_original_name)->toBeNull();
+});
+
+test('the list can be filtered by a sport that is no longer active', function (): void {
+    $user = rcUser('external-coaching-assignments.view');
+    $sport = Sport::factory()->create(['organization_id' => $user->organization_id, 'is_active' => false]);
+
+    $this->actingAs($user)
+        ->get(route('external-coaching-assignments.index'))
+        ->assertInertia(fn ($page) => $page->where('sports.0.id', $sport->id)->etc());
+});
+
 dataset('records that are no longer active', [
     'member' => ['member', 'member_id', ['current_status' => 'INACTIVE']],
     'external coach' => ['externalCoach', 'external_coach_id', ['status' => 'inactive']],

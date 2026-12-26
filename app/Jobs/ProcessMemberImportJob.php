@@ -19,13 +19,14 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Traits\Localizable;
 use Maatwebsite\Excel\Exceptions\SheetNotFoundException;
 use Maatwebsite\Excel\Facades\Excel;
 use Throwable;
 
 class ProcessMemberImportJob implements ShouldBeUnique, ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable, InteractsWithQueue, Localizable, Queueable, SerializesModels;
 
     public int $tries = 3;
 
@@ -34,10 +35,15 @@ class ProcessMemberImportJob implements ShouldBeUnique, ShouldQueue
 
     public int $uniqueFor = 3600;
 
+    /** Language of the uploader; the worker itself always runs in the default one. */
+    public ?string $locale = null;
+
     public function __construct(
         public readonly Import $import,
         public readonly string $filePath,
-    ) {}
+    ) {
+        $this->locale = app()->getLocale();
+    }
 
     public function uniqueId(): string
     {
@@ -45,6 +51,11 @@ class ProcessMemberImportJob implements ShouldBeUnique, ShouldQueue
     }
 
     public function handle(): void
+    {
+        $this->withLocale($this->locale, fn () => $this->importFile());
+    }
+
+    private function importFile(): void
     {
         $absolutePath = Storage::path($this->filePath);
 

@@ -6,7 +6,10 @@ use App\Auth\Rbac;
 use App\Models\User;
 use App\Support\Organisation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Lang;
+use Inertia\Inertia;
 use Inertia\Middleware;
+use Inertia\OnceProp;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -51,29 +54,49 @@ class HandleInertiaRequests extends Middleware
                     : [],
             ],
             'locale' => fn (): string => app()->getLocale(),
-            'translations' => fn (): array => $this->loadTranslations(),
             'flash' => fn (): array => [
                 'toast' => $request->session()->get('flash.toast'),
                 'import_id' => $request->session()->get('flash.import_id'),
             ],
-            'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'sidebarState' => $this->sidebarState($request),
         ];
     }
 
     /**
-     * Load translation strings for the current locale from resources/lang/{locale}.json.
+     * The texts are large, so the browser gets them once and keeps them. The key holds the
+     * language, because the browser needs the other texts after a change of language.
+     *
+     * @return array<string, OnceProp>
+     */
+    public function shareOnce(Request $request): array
+    {
+        return [
+            ...parent::shareOnce($request),
+            'translations' => Inertia::once(fn (): array => $this->loadTranslations())
+                ->as('translations-'.app()->getLocale()),
+        ];
+    }
+
+    /**
+     * Saved size of the sidebar. 'false' is what the cookie held for a hidden sidebar before the icon rail was added.
+     */
+    private function sidebarState(Request $request): string
+    {
+        return match ($request->cookie('sidebar_state')) {
+            'rail' => 'rail',
+            'rail-opening' => 'rail-opening',
+            'hidden', 'false' => 'hidden',
+            default => 'expanded',
+        };
+    }
+
+    /**
+     * All texts of the current locale, from every folder in resources/lang/areas.
      *
      * @return array<string, string>
      */
     private function loadTranslations(): array
     {
-        $locale = app()->getLocale();
-        $path = lang_path("{$locale}.json");
-
-        if (! file_exists($path)) {
-            return [];
-        }
-
-        return json_decode((string) file_get_contents($path), true) ?? [];
+        return Lang::getLoader()->load(app()->getLocale(), '*', '*');
     }
 }

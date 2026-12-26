@@ -18,6 +18,8 @@ export function PrintSheet({
     orientation,
     onOrientationChange,
     controls,
+    onBack = () => window.history.back(),
+    printDisabled = false,
     children,
 }: {
     title: string;
@@ -27,6 +29,9 @@ export function PrintSheet({
     onOrientationChange: (orientation: PrintOrientation) => void;
     /** Extra controls (e.g. column toggles) shown in the screen-only bar. */
     controls?: ReactNode;
+    /** Goes to the previous page unless given. */
+    onBack?: () => void;
+    printDisabled?: boolean;
     children: ReactNode;
 }) {
     const { t } = useTranslation();
@@ -36,7 +41,7 @@ export function PrintSheet({
         <>
             <style>{`
                 @media print { @page { size: A4 ${orientation}; margin: 10mm; } }
-                .print-root { -webkit-print-color-adjust: exact; print-color-adjust: exact; position: relative; padding: 16px 22px 24px; max-width: 1200px; margin: 0 auto; font-family: Arial, 'Helvetica Neue', sans-serif; color: #111827; line-height: 1.4; }
+                .print-root { -webkit-print-color-adjust: exact; print-color-adjust: exact; position: relative; padding: 16px 22px 24px; max-width: 1200px; min-height: 100vh; margin: 0 auto; background: #fff; font-family: Arial, 'Helvetica Neue', sans-serif; color: #111827; line-height: 1.4; }
                 .print-root::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; background: url('${LETTERHEAD_LOGO_SRC}') center 58% / 360px auto no-repeat; opacity: 0.06; }
                 .print-root > * { position: relative; z-index: 1; }
                 .print-controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-bottom: 16px; padding: 14px; border: 1px solid #d9e2ec; border-radius: 12px; background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%); box-shadow: 0 2px 10px #0206170d; }
@@ -47,6 +52,7 @@ export function PrintSheet({
                 .print-label { font-weight: 600; }
                 .print-actions { display: inline-flex; gap: 8px; align-items: center; }
                 .print-button { font-weight: 600; border: 1px solid #0f172a; background: #0f172a; color: #fff; border-radius: 10px; padding: 9px 14px; cursor: pointer; box-shadow: 0 5px 16px #0f172a1f; }
+                .print-button:disabled { cursor: not-allowed; opacity: 0.55; box-shadow: none; }
                 .print-button-secondary { background: #fff; color: #0f172a; border-color: #cbd5e1; box-shadow: none; }
                 .letterhead { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 8px; padding: 2px 0 12px; border-bottom: 3px solid #0f172a; text-align: center; }
                 .letterhead-logo { width: 72px; height: 72px; object-fit: contain; }
@@ -66,7 +72,7 @@ export function PrintSheet({
                 @media print {
                     html, body, #app { margin: 0 !important; padding: 0 !important; width: 100% !important; min-height: 0 !important; background: #fff !important; }
                     .print-controls { display: none !important; }
-                    .print-root { padding: 0; max-width: none; width: 100%; }
+                    .print-root { padding: 0; max-width: none; width: 100%; min-height: 0; }
                     .print-root table { font-size: 10px; }
                 }
             `}</style>
@@ -103,6 +109,7 @@ export function PrintSheet({
                         <button
                             type="button"
                             className="print-button"
+                            disabled={printDisabled}
                             onClick={() => window.print()}
                         >
                             {t('Print')}
@@ -110,7 +117,7 @@ export function PrintSheet({
                         <button
                             type="button"
                             className="print-button print-button-secondary"
-                            onClick={() => window.history.back()}
+                            onClick={onBack}
                         >
                             {t('Back')}
                         </button>

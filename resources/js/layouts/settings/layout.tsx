@@ -138,13 +138,13 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
     ];
 
     return (
-        <div className="py-6">
+        <div className="flex flex-1 flex-col py-6">
             <Heading
                 title={t('Settings')}
                 description={t('Manage your profile and account settings')}
             />
 
-            <div className="flex flex-col lg:flex-row lg:gap-4">
+            <div className="flex flex-1 flex-col lg:flex-row lg:gap-4">
                 <aside className="w-full shrink-0 lg:sticky lg:top-6 lg:flex lg:max-h-[calc(100svh-12rem)] lg:w-44 lg:flex-col lg:self-start">
                     <Button
                         type="button"
@@ -182,8 +182,11 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
 
                 <Separator className="my-6 lg:hidden" />
 
-                <div className="min-w-0 flex-1">
-                    <section className="space-y-10">{children}</section>
+                {/* A page with a save bar fills the height, so that the bar stays at the bottom. */}
+                <div className="flex min-w-0 flex-1 flex-col">
+                    <section className="space-y-10 has-data-[slot=form-action-bar]:flex has-data-[slot=form-action-bar]:flex-1 has-data-[slot=form-action-bar]:flex-col">
+                        {children}
+                    </section>
                 </div>
             </div>
         </div>

@@ -33,3 +33,17 @@ export function resolveRankLabel(
 
     return match.name;
 }
+
+/** Rank name for an exact code. Use resolveRankLabel for free-text rank values. */
+export function rankLabel(
+    rankCode: string | null | undefined,
+    ranks: RankOption[],
+): string {
+    if (!rankCode) {
+        return '';
+    }
+
+    const rank = ranks.find((option) => option.code === rankCode);
+
+    return rank?.name ?? rankCode;
+}

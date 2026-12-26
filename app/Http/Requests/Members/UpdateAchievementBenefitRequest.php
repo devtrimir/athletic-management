@@ -36,9 +36,9 @@ class UpdateAchievementBenefitRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'cash_amount.numeric' => 'Enter the cash amount using digits only, without commas or currency symbols.',
-            'cash_amount.min' => 'The cash amount must be zero or more.',
-            'cash_amount.max' => 'The cash amount may not be greater than 99999999.99.',
+            'cash_amount.numeric' => __('Enter the cash amount using digits only, without commas or currency symbols.'),
+            'cash_amount.min' => __('The cash amount must be zero or more.'),
+            'cash_amount.max' => __('The cash amount may not be greater than 99999999.99.'),
         ];
     }
 }

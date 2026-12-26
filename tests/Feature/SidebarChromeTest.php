@@ -20,6 +20,23 @@ test('sidebar layout renders the compact page header and locale switcher in the 
         fn ($page) => $page
             ->component('dashboard')
             ->where('locale', 'en')
-            ->has('sidebarOpen'),
+            ->where('sidebarState', 'expanded'),
     );
 });
+
+test('sidebar opens in the size saved in the cookie', function (string $cookie, string $state): void {
+    $user = User::factory()->create(['organization_id' => Organization::factory()]);
+
+    $this->actingAs($user)
+        ->withUnencryptedCookie('sidebar_state', $cookie)
+        ->get('/dashboard')
+        ->assertInertia(fn ($page) => $page->where('sidebarState', $state));
+})->with([
+    'full' => ['expanded', 'expanded'],
+    'icon rail' => ['rail', 'rail'],
+    'icon rail on the way to full' => ['rail-opening', 'rail-opening'],
+    'hidden' => ['hidden', 'hidden'],
+    'shown, saved before the icon rail' => ['true', 'expanded'],
+    'hidden, saved before the icon rail' => ['false', 'hidden'],
+    'unknown value' => ['x', 'expanded'],
+]);

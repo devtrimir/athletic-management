@@ -28,7 +28,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $provisional_reason
  * @property Carbon $created_at
  * @property Carbon $updated_at
- * @property-read Tournament $tournament
+ * @property-read Tournament|null $tournament Null when the tournament is soft-deleted.
  * @property-read Sport $sport
  * @property-read Collection<int, Participation> $participations
  */

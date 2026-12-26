@@ -220,6 +220,79 @@ test('index only shows coaches from own org', function () {
         ->assertInertia(fn ($page) => $page->where('coaches.total', 0));
 });
 
+test('index numbers the teams of the active tab across pages', function () {
+    $user = coachUser('coaches.view');
+    $session = SportSession::factory()->create(['organization_id' => $user->organization_id, 'is_current' => true]);
+    [$teamA, $teamB, $teamC] = Team::factory()->count(3)->create([
+        'organization_id' => $user->organization_id,
+        'session_id' => $session->id,
+        'is_active' => true,
+    ]);
+
+    foreach (range(1, 51) as $number) {
+        $coach = Coach::factory()->create([
+            'organization_id' => $user->organization_id,
+            'full_name' => sprintf('Coach %02d', $number),
+        ]);
+        $teams = match (true) {
+            $number <= 25 => [$teamA],
+            $number <= 50 => [$teamA, $teamB],
+            default => [$teamC],
+        };
+
+        foreach ($teams as $team) {
+            CoachAssignment::factory()->create([
+                'coach_id' => $coach->id,
+                'team_id' => $team->id,
+                'session_id' => $session->id,
+                'is_current' => true,
+            ]);
+        }
+    }
+
+    // Page 1 shows one team, page 2 shows two, so page 3 starts with the fourth.
+    foreach ([1 => 1, 2 => 2, 3 => 4] as $page => $firstTeamNumber) {
+        $this->actingAs($user)
+            ->get(route('coaches.index', ['per_page' => 25, 'page' => $page]))
+            ->assertOk()
+            ->assertInertia(fn ($inertia) => $inertia->where('firstTeamNumber', $firstTeamNumber));
+    }
+});
+
+test('index filters player-coaches by whether they have an assignment', function () {
+    $user = coachUser('coaches.view');
+    $session = SportSession::factory()->create(['organization_id' => $user->organization_id, 'is_current' => true]);
+    $team = Team::factory()->create(['organization_id' => $user->organization_id, 'session_id' => $session->id, 'is_active' => true]);
+    $coaches = [];
+
+    foreach (['Assigned', 'Free'] as $name) {
+        $coaches[$name] = Coach::factory()->create([
+            'organization_id' => $user->organization_id,
+            'full_name' => $name,
+            'member_id' => Member::factory()->create(['organization_id' => $user->organization_id])->id,
+        ]);
+    }
+
+    CoachAssignment::factory()->create([
+        'coach_id' => $coaches['Assigned']->id,
+        'team_id' => $team->id,
+        'session_id' => $session->id,
+        'is_current' => true,
+    ]);
+
+    foreach (['true' => 'Assigned', 'false' => 'Free'] as $hasAssignment => $name) {
+        $filter = ['status_scope' => 'player_coaches', 'has_active_assignment' => $hasAssignment];
+
+        $this->actingAs($user)
+            ->get(route('coaches.index', ['filter' => $filter]))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('filters.status_scope', 'player_coaches')
+                ->where('coaches.total', 1)
+                ->where('coaches.data.0.full_name', $name));
+    }
+});
+
 test('index no longer narrows results by the nis_certified filter', function () {
     $user = coachUser('coaches.view');
     $session = SportSession::factory()->create(['organization_id' => $user->organization_id, 'is_current' => true]);
@@ -241,7 +314,7 @@ test('index no longer narrows results by the nis_certified filter', function () 
         ->assertBadRequest();
 });
 
-test('index defaults to active coaches assigned to active team in current session', function () {
+test('index defaults to coaches with a current assignment', function () {
     $user = coachUser('coaches.view');
     $currentSession = SportSession::factory()->create(['organization_id' => $user->organization_id, 'is_current' => true]);
     $oldSession = SportSession::factory()->create(['organization_id' => $user->organization_id, 'is_current' => false]);
@@ -284,10 +357,10 @@ test('index defaults to active coaches assigned to active team in current sessio
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->where('filters.status_scope', 'active')
-            ->where('coaches.total', 1)
-            ->where('coaches.data.0.full_name', 'Active Coach')
-            ->where('activeCoachCount', 1)
-            ->where('inactiveCoachCount', 3)
+            ->where('coaches.total', 3)
+            ->where('coaches.data', fn ($coaches) => collect($coaches)->pluck('id')->doesntContain($inactiveCoach->id))
+            ->where('activeCoachCount', 3)
+            ->where('inactiveCoachCount', 1)
         );
 });
 
@@ -454,7 +527,7 @@ test('coaches print follows coaches listing layout columns', function () {
             'filter' => ['status_scope' => 'active'],
         ]))
         ->assertOk()
-        ->assertSeeText('Coach Listing Report')
+        ->assertSeeText(__('Coach Listing Report'))
         ->assertSeeText(__('Sport'))
         ->assertSeeText(__('Team'))
         ->assertSeeText(__('Coaches in team'))
@@ -658,9 +731,9 @@ test('store creates a standalone coach', function () {
     ]);
 });
 
-test('store ignores submitted member_id because coach members come from team assignments', function () {
+test('store does not link a member whose PNO is different', function () {
     $user = coachUser('coaches.create');
-    $member = Member::factory()->create(['organization_id' => $user->organization_id]);
+    $member = Member::factory()->create(['organization_id' => $user->organization_id, 'pno' => '210712823']);
 
     $this->actingAs($user)
         ->post(route('coaches.store'), [
@@ -1045,6 +1118,108 @@ test('user with coach sports permission can add sport from profile tab', functio
     expect(collect(app(AuditLogBuilder::class)->forCoach($coach))
         ->contains(fn (array $entry): bool => $entry['subject'] === 'Sport specialization'))
         ->toBeTrue();
+});
+
+test('editing a coach sport changes that entry instead of adding another', function () {
+    $user = coachUser('coaches.manageSports', 'coaches.view');
+    $coach = Coach::factory()->create(['organization_id' => $user->organization_id]);
+    [$judo, $boxing, $karate] = Sport::factory()->count(3)->create(['organization_id' => $user->organization_id]);
+    $entry = CoachSport::factory()->create(['coach_id' => $coach->id, 'sport_id' => $judo->id, 'is_primary' => false]);
+    $other = CoachSport::factory()->create(['coach_id' => $coach->id, 'sport_id' => $karate->id, 'is_primary' => true]);
+
+    $this->actingAs($user)
+        ->patch(route('coaches.sports.update', [$coach, $entry]), ['sport_id' => $boxing->id, 'is_primary' => true, 'notes' => 'Moved'])
+        ->assertRedirect(route('coaches.sports', $coach))
+        ->assertInertiaFlash('toast.message', __('Sport specialization updated.'));
+
+    expect(CoachSport::where('coach_id', $coach->id)->count())->toBe(2)
+        ->and($entry->fresh())->sport_id->toBe($boxing->id)->is_primary->toBeTrue()->notes->toBe('Moved')
+        ->and($other->fresh()->is_primary)->toBeFalse();
+    $this->assertDatabaseHas('audit_logs', ['entity' => 'CoachSport', 'action' => 'updated', 'entity_id' => $entry->id]);
+});
+
+test('adding a primary coach sport replaces the previous primary', function () {
+    $user = coachUser('coaches.manageSports', 'coaches.view');
+    $coach = Coach::factory()->create(['organization_id' => $user->organization_id]);
+    [$judo, $boxing] = Sport::factory()->count(2)->create(['organization_id' => $user->organization_id]);
+    CoachSport::factory()->create(['coach_id' => $coach->id, 'sport_id' => $judo->id, 'is_primary' => true]);
+
+    $this->actingAs($user)
+        ->post(route('coaches.sports.store', $coach), ['sport_id' => $boxing->id, 'is_primary' => true])
+        ->assertSessionHasNoErrors();
+
+    expect(CoachSport::where('coach_id', $coach->id)->where('is_primary', true)->pluck('sport_id')->all())
+        ->toBe([$boxing->id]);
+});
+
+test('a coach cannot have the same sport twice', function () {
+    $user = coachUser('coaches.manageSports', 'coaches.view');
+    $coach = Coach::factory()->create(['organization_id' => $user->organization_id]);
+    [$judo, $boxing] = Sport::factory()->count(2)->create(['organization_id' => $user->organization_id]);
+    $entry = CoachSport::factory()->create(['coach_id' => $coach->id, 'sport_id' => $judo->id, 'notes' => 'Kept']);
+    $other = CoachSport::factory()->create(['coach_id' => $coach->id, 'sport_id' => $boxing->id]);
+
+    $this->actingAs($user)
+        ->patch(route('coaches.sports.update', [$coach, $other]), ['sport_id' => $judo->id])
+        ->assertSessionHasErrors(['sport_id' => __('This coach already has this sport.')]);
+    $this->actingAs($user)
+        ->post(route('coaches.sports.store', $coach), ['sport_id' => $judo->id])
+        ->assertSessionHasErrors(['sport_id' => __('This coach already has this sport.')]);
+
+    expect($entry->fresh()->notes)->toBe('Kept')
+        ->and($other->fresh()->sport_id)->toBe($boxing->id);
+
+    // Another coach can still have it.
+    $this->actingAs($user)
+        ->post(route('coaches.sports.store', Coach::factory()->create(['organization_id' => $user->organization_id])), ['sport_id' => $judo->id])
+        ->assertSessionHasNoErrors();
+});
+
+test('the sport of an active team cannot be changed but its details can', function () {
+    $user = coachUser('coaches.manageSports', 'coaches.view');
+    $coach = Coach::factory()->create(['organization_id' => $user->organization_id]);
+    [$judo, $boxing] = Sport::factory()->count(2)->create(['organization_id' => $user->organization_id]);
+    $entry = CoachSport::factory()->create(['coach_id' => $coach->id, 'sport_id' => $judo->id]);
+    $session = SportSession::factory()->create(['organization_id' => $user->organization_id]);
+    $team = Team::factory()->create(['organization_id' => $user->organization_id, 'sport_id' => $judo->id, 'session_id' => $session->id, 'is_active' => true]);
+    CoachAssignment::factory()->create(['coach_id' => $coach->id, 'team_id' => $team->id, 'session_id' => $session->id, 'is_current' => true, 'removed_at' => null]);
+
+    $this->actingAs($user)
+        ->patch(route('coaches.sports.update', [$coach, $entry]), ['sport_id' => $boxing->id])
+        ->assertSessionHasErrors('sport_id');
+    expect($entry->fresh()->sport_id)->toBe($judo->id);
+
+    $this->actingAs($user)
+        ->patch(route('coaches.sports.update', [$coach, $entry]), ['sport_id' => $judo->id, 'notes' => 'New note'])
+        ->assertSessionHasNoErrors();
+    expect($entry->fresh()->notes)->toBe('New note');
+});
+
+test('a coach sport cannot be edited without permission or through another coach', function () {
+    $user = coachUser('coaches.view');
+    $manager = coachUser('coaches.manageSports');
+    $coach = Coach::factory()->create(['organization_id' => $user->organization_id]);
+    $sport = Sport::factory()->create(['organization_id' => $user->organization_id]);
+    $entry = CoachSport::factory()->create(['coach_id' => $coach->id, 'sport_id' => $sport->id]);
+    $managerCoach = Coach::factory()->create(['organization_id' => $manager->organization_id]);
+    $managerSport = Sport::factory()->create(['organization_id' => $manager->organization_id]);
+
+    $this->actingAs($user)
+        ->patch(route('coaches.sports.update', [$coach, $entry]), ['sport_id' => $sport->id])
+        ->assertForbidden();
+    $this->actingAs($manager)
+        ->patch(route('coaches.sports.update', [$managerCoach, $entry]), ['sport_id' => $managerSport->id])
+        ->assertNotFound();
+});
+
+test('a coach sport cannot end before it starts', function () {
+    $user = coachUser('coaches.manageSports', 'coaches.view');
+    $coach = Coach::factory()->create(['organization_id' => $user->organization_id]);
+    $sport = Sport::factory()->create(['organization_id' => $user->organization_id]);
+
+    $this->actingAs($user)
+        ->post(route('coaches.sports.store', $coach), ['sport_id' => $sport->id, 'effective_from' => '2026-02-01', 'effective_to' => '2026-01-01'])
+        ->assertSessionHasErrors(['effective_to' => __('The "To" date must be on or after the "From" date.')]);
 });
 
 test('user with coach sports permission can remove sport from profile tab', function () {

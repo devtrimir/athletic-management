@@ -3,10 +3,10 @@ import { Plus } from 'lucide-react';
 import { useMemo } from 'react';
 import DesignationController from '@/actions/App/Http/Controllers/Settings/DesignationController';
 import {
-    OptionFilterPill,
     activeStatusOptions,
     distinctOptions,
-} from '@/components/data-table/filter-pill';
+} from '@/components/data-table/filter-pill/filter-options';
+import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
 import { ListingCell } from '@/components/data-table/table-primitives';
 import {
     ActiveBadge,

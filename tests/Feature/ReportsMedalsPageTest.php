@@ -291,3 +291,41 @@ test('sessions are scoped to the authenticated user organisation', function (): 
         ->has('sessions', 1)
     );
 });
+
+test('the page names the tournament and event of the address', function (): void {
+    $user = medalsPageUser('reports.view');
+    $tournament = Tournament::factory()->create(['organization_id' => $user->organization_id]);
+    $event = Event::factory()->forTournament($tournament)->create();
+    $foreignTournament = Tournament::factory()->create();
+    $foreignEvent = Event::factory()->forTournament($foreignTournament)->create();
+
+    $this->actingAs($user)
+        ->get(route('reports.medals', ['tournament_ids' => [$tournament->id], 'event_ids' => [$event->id]]))
+        ->assertInertia(fn ($page) => $page
+            ->where('linkedTournament.name', $tournament->name)
+            ->where('linkedEvent.name', $event->name));
+
+    $this->actingAs($user)
+        ->get(route('reports.medals.detail', ['tournament_ids' => [$foreignTournament->id], 'event_ids' => [$foreignEvent->id]]))
+        ->assertInertia(fn ($page) => $page
+            ->where('linkedTournament', null)
+            ->where('linkedEvent', null));
+
+    $this->actingAs($user)
+        ->get(route('reports.medals'))
+        ->assertInertia(fn ($page) => $page->where('linkedTournament', null)->where('linkedEvent', null));
+});
+
+test('print page sends the tally and detail rows', function (): void {
+    $user = medalsPageUser('reports.view');
+
+    $this->actingAs($user)
+        ->get(route('reports.medals.print', ['tab' => 'detail']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('reports/medals/print')
+            ->where('tab', 'detail')
+            ->has('tallyRows')
+            ->has('detailRows')
+            ->missing('detailCounts'));
+});

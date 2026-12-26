@@ -57,7 +57,7 @@ test('performance update print page filters by review status and hides request m
     $this->actingAs(rcUser())->get(route('external-coach-performance-updates.print'))->assertForbidden();
 });
 
-test('attendance print page honors selected ids', function () {
+test('attendance print page honors selected ids and columns', function () {
     $user = rcUser('external-training-attendances.view');
     $org = $user->organization_id;
     $first = ExternalTrainingAttendance::factory()->create(['organization_id' => $org]);
@@ -69,6 +69,12 @@ test('attendance print page honors selected ids', function () {
             ->has('attendances', 1)
             ->where('attendances.0.id', $first->id)
             ->where('filters.selected', 1));
+
+    $this->actingAs($user)->get(route('external-training-attendances.print', ['columns' => ['venue', 'member', 'unknown']]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('columns', ['venue', 'member'])
+            ->has('attendances.0', 3)
+            ->hasAll('attendances.0.id', 'attendances.0.venue', 'attendances.0.member'));
 
     $this->actingAs(rcUser())->get(route('external-training-attendances.print'))->assertForbidden();
 });

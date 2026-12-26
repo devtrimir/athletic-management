@@ -5,7 +5,7 @@ type FilterValues = Record<string, string | string[] | null | undefined>;
 
 /**
  * Adds filters as `filter[key]` query params (the shape the Spatie-style
- * controllers read). Empty values and "all" are dropped.
+ * controllers read). Empty values are dropped.
  */
 export function appendFilters(params: URLSearchParams, values: FilterValues) {
     for (const [key, value] of Object.entries(values)) {
@@ -16,7 +16,7 @@ export function appendFilters(params: URLSearchParams, values: FilterValues) {
 
         const text = (value ?? '').trim();
 
-        if (text !== '' && text !== 'all') {
+        if (text !== '') {
             params.set(`filter[${key}]`, text);
         }
     }
@@ -61,19 +61,19 @@ export function useListingFilters(
 /**
  * Opens `<path>/print` in a new tab with the listing's current filters (and
  * the selected row ids, when any) so the print view shows what is on screen.
+ * Columns are only for print views that let the user choose them beforehand.
  */
 export function openPrintView(
     path: string,
     values: FilterValues,
     ids: (number | string)[] = [],
+    columns: string[] = [],
 ) {
     const params = new URLSearchParams();
-    const activeValues = Object.fromEntries(
-        Object.entries(values).filter(([, value]) => value !== '0'),
-    );
 
-    appendFilters(params, activeValues);
+    appendFilters(params, values);
     ids.forEach((id) => params.append('ids[]', String(id)));
+    columns.forEach((column) => params.append('columns[]', column));
     window.open(`${path}/print?${params.toString()}`, '_blank', 'noopener');
 }
 

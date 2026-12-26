@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Database\Factories;
 
 use App\Models\MediaFile;
+use App\Models\Member;
 use App\Models\Participation;
 use App\Models\User;
 use App\Services\MediaPathService;
+use App\Services\MediaStorageService;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -35,8 +37,8 @@ class MediaFileFactory extends Factory
             'organization_id' => $orgId,
             'mediable_type' => Participation::class,
             'mediable_id' => $participation->id,
-            'disk' => 'public',
-            'path' => $pathService->buildDirectory($participation).'/'.fake()->uuid().".{$ext}",
+            'disk' => MediaStorageService::DISK,
+            'path' => $pathService->pathFor($this->memberOf($participation), $ext),
             'original_name' => fake()->word().".{$ext}",
             'mime_type' => $mime,
             'size_bytes' => fake()->numberBetween(50_000, 5_000_000),
@@ -56,8 +58,14 @@ class MediaFileFactory extends Factory
             'organization_id' => $this->resolveOrganizationId($participation),
             'mediable_type' => Participation::class,
             'mediable_id' => $participation->id,
-            'path' => $pathService->buildDirectory($participation).'/'.fake()->uuid().'.jpg',
+            'path' => $pathService->pathFor($this->memberOf($participation), 'jpg'),
         ]);
+    }
+
+    /** Factories run without a signed-in user, so the organization scope would hide the member. */
+    private function memberOf(Participation $participation): Member
+    {
+        return $participation->member()->withoutGlobalScopes()->firstOrFail();
     }
 
     private function resolveOrganizationId(Participation $participation): int

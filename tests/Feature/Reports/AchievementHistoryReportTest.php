@@ -152,10 +152,16 @@ test('tier_id filter scopes to that tier', function (): void {
     ahSetup($org, 'NATIONAL');
     ahSetup($org, 'STATE');
 
+    app()->setLocale('hi');
     $result = app(AchievementHistoryReport::class)->run($org->id, ['tier_id' => $national->id]);
 
     expect($result)->toHaveCount(1);
-    expect($result[0]['tournament']['tier_label_hi'])->toBe('राष्ट्रीय');
+    expect($result[0]['tournament']['tier_label'])->toBe('राष्ट्रीय');
+
+    app()->setLocale('en');
+    $result = app(AchievementHistoryReport::class)->run($org->id, ['tier_id' => $national->id]);
+
+    expect($result[0]['tournament']['tier_label'])->toBe('National');
 });
 
 test('unit_id filter scopes to members in that unit', function (): void {
@@ -200,4 +206,28 @@ test('results ordered by date_from desc then full_name asc', function (): void {
     expect($result)->toHaveCount(2);
     expect($result[0]['tournament']['date_from'])->toBe('2026-01-01');
     expect($result[1]['tournament']['date_from'])->toBe('2025-06-01');
+});
+
+test('list filters keep every chosen value', function (): void {
+    $org = ahOrg();
+    $chosen = [ahSetup($org), ahSetup($org)];
+    ahSetup($org);
+    $report = app(AchievementHistoryReport::class);
+
+    foreach (['session' => 'session_ids', 'sport' => 'sport_ids', 'tournament' => 'tournament_ids'] as $record => $filter) {
+        $ids = array_map(fn (array $setup): int => $setup[$record]->id, $chosen);
+
+        expect($report->run($org->id, [$filter => $ids]))->toHaveCount(2, $filter);
+    }
+});
+
+test('list filters scope to units and tiers', function (): void {
+    $org = ahOrg();
+    $unit = Unit::factory()->create(['organization_id' => $org->id]);
+    $setup = ahSetup($org, 'STATE', member: ahMember($org, $unit->id));
+    ahSetup($org, 'NATIONAL');
+    $report = app(AchievementHistoryReport::class);
+
+    expect($report->run($org->id, ['unit_ids' => [$unit->id]]))->toHaveCount(1)
+        ->and($report->run($org->id, ['tier_ids' => [$setup['tier']->id]]))->toHaveCount(1);
 });

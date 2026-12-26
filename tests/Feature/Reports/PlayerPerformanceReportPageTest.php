@@ -72,8 +72,7 @@ test('player performance drilldown returns scoped rows', function (): void {
     $response = $this->actingAs($user)->get(
         route('reports.player-performance-drilldown', [
             'key' => 'player-performance-ranking',
-            'dimension' => 'member',
-            'dimension_id' => $setup['member']->id,
+            'scope' => ['member' => $setup['member']->id],
             'member_id' => $setup['member']->id,
             'metric' => 'GOLD',
         ]),
@@ -84,3 +83,61 @@ test('player performance drilldown returns scoped rows', function (): void {
         ->assertJsonPath('rows.0.member.id', $setup['member']->id)
         ->assertJsonPath('rows.0.achievement.medal_type', 'GOLD');
 });
+
+test('player performance drilldown of a subgroup leaves out the other groups', function (): void {
+    $user = rcUser('reports.view');
+    $org = Organization::findOrFail($user->organization_id);
+    $first = pprSeedParticipation($org);
+    $second = pprSeedParticipation($org, ['member' => $first['member'], 'sport' => $first['sport']]);
+
+    $drilldown = fn (array $scope) => $this->actingAs($user)->getJson(
+        route('reports.player-performance-drilldown', [
+            'key' => 'player-performance-ranking',
+            'scope' => $scope,
+            'metric' => 'all',
+        ]),
+    );
+
+    $drilldown(['sport' => $first['sport']->id])->assertJsonPath('summary.count', 2);
+    $drilldown(['session' => $first['session']->id, 'sport' => $first['sport']->id])
+        ->assertJsonPath('summary.count', 1)
+        ->assertJsonPath('rows.0.participation_id', $first['participation']->id);
+    // An empty id stands for the results without a unit, not for all of them.
+    $drilldown(['session' => $second['session']->id, 'unit' => ''])->assertJsonPath('summary.count', 1);
+    $drilldown(['unknown' => 1])->assertJsonValidationErrors(['scope']);
+});
+
+test('the numbers of a ranking go on from the page before', function (): void {
+    $user = rcUser('reports.view');
+    $org = Organization::findOrFail($user->organization_id);
+    $first = pprSeedParticipation($org);
+    pprSeedParticipation($org, ['sport' => $first['sport'], 'medal_type' => 'SILVER']);
+    $other = pprSeedParticipation($org, ['medal_type' => 'BRONZE']);
+
+    $numbersBySport = [];
+    foreach ([1, 2, 3] as $page) {
+        $group = $this->actingAs($user)->get(route('reports.show', [
+            'key' => 'player-performance-ranking',
+            'group_by' => 'sport',
+            'limit' => 1,
+            'page' => $page,
+        ]))->inertiaProps('data.groups.0');
+
+        $numbersBySport[$group['dimension_id']][] = $group['first_number'];
+    }
+
+    expect($numbersBySport)->toHaveCount(2)
+        ->and($numbersBySport[$first['sport']->id])->toBe([1, 2])
+        ->and($numbersBySport[$other['sport']->id])->toBe([1]);
+});
+
+test('ranking tiers are named in the language of the user', function (string $locale, string $label): void {
+    $user = rcUser('reports.view');
+    $user->update(['locale' => $locale]);
+    $setup = pprSeedParticipation(Organization::findOrFail($user->organization_id));
+    $setup['tier']->update(['label_hi' => 'राष्ट्रीय', 'label_en' => 'National']);
+
+    $this->actingAs($user)
+        ->get(route('reports.show', ['key' => 'player-performance-ranking', 'group_by' => 'tier']))
+        ->assertInertia(fn ($page) => $page->where('data.groups.0.label', $label));
+})->with([['hi', 'राष्ट्रीय'], ['en', 'National']]);

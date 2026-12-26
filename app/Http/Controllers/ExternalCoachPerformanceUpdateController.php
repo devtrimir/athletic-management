@@ -10,6 +10,7 @@ use App\Models\Sport;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -89,7 +90,8 @@ class ExternalCoachPerformanceUpdateController extends Controller
             },
             'reviewed_by' => $request->user()->id,
             'reviewed_at' => now(),
-            'review_remarks' => $payload['review_remarks'] ?? null,
+            // Without the field, the earlier remarks stay; an emptied field removes them.
+            ...Arr::only($payload, ['review_remarks']),
         ]);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Performance review saved.')]);

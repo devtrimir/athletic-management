@@ -44,7 +44,7 @@ test('report export applies configured merged cell ranges', function (): void {
         ]),
         ['Team', 'Member'],
         'Teams',
-        ['A2:A3'],
+        mergeRanges: ['A2:A3'],
     );
 
     $spreadsheet = new Spreadsheet;

@@ -39,14 +39,13 @@ class ExternalCoachPerformanceUpdateController extends Controller
             ->where('organization_id', $coach->organization_id)
             ->where('external_coach_id', $coach->id)
             ->latest('update_date')
-            ->latest('id')
-            ->limit(50)
-            ->get();
+            ->latest('id');
 
         return Inertia::render('external-coach/performance/index', [
             'assignments' => $assignments,
             'selectedAssignmentId' => $assignments->contains('id', (int) $selectedAssignmentId) ? $selectedAssignmentId : null,
-            'updates' => $updates,
+            'updatesTotal' => $updates->count(),
+            'updates' => $updates->limit(50)->get(),
             'performanceLevels' => ['improving', 'stable', 'needs_attention', 'excellent'],
         ]);
     }

@@ -304,6 +304,7 @@ class PlayerPointsService
                     'code' => $tier->code,
                     'label_hi' => $tier->label_hi,
                     'label_en' => $tier->label_en,
+                    'label' => $tier->label,
                     'weight' => $tier->weight,
                 ] : null,
             ] : null,

@@ -181,6 +181,7 @@ class TournamentProfileData
                 ];
             }
 
+            $sportsSummary[$sportId]['events_count']++;
             $sportsSummary[$sportId]['participants_count'] += (int) ($participantCounts->get($eventId, 0));
         }
 

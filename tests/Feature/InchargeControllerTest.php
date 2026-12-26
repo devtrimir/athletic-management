@@ -132,6 +132,33 @@ test('incharge profile tab routes return focused payloads', function (): void {
         );
 });
 
+test('incharge change log offers the filter choices of the whole log', function (): void {
+    $user = rcUser('incharges.view');
+    $incharge = Incharge::factory()->forOrganization(Organization::findOrFail($user->organization_id))->create();
+    AuditLog::query()->delete();
+
+    foreach (['created' => '2024-05-01', 'updated' => '2026-05-01'] as $action => $day) {
+        $this->travelTo($day);
+        AuditLog::create([
+            'organization_id' => $user->organization_id,
+            'entity' => 'Incharge',
+            'entity_id' => $incharge->id,
+            'action' => $action,
+            'diff' => $action === 'updated' ? ['old' => ['rank' => 'A'], 'new' => ['rank' => 'B']] : ['rank' => 'A'],
+        ]);
+    }
+
+    $this->actingAs($user)
+        ->getJson(route('v1.incharges.audit-log.index', ['incharge' => $incharge, 'year' => '2026']))
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('meta.choices', [
+            'years' => ['2026', '2024'],
+            'actions' => ['updated', 'created'],
+            'subjects' => ['Incharge'],
+        ]);
+});
+
 test('incharge routes do not expose another organization records', function (): void {
     $user = rcUser('incharges.view');
     $otherOrg = Organization::factory()->create();

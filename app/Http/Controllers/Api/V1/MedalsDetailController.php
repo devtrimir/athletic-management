@@ -11,13 +11,16 @@ use Illuminate\Http\JsonResponse;
 
 class MedalsDetailController extends Controller
 {
+    /** High enough for every medal of one tournament, which the dialogs of the report load at once. */
+    private const int MAX_PER_PAGE = 1000;
+
     public function __construct(private readonly MedalsDetailReport $report) {}
 
     public function __invoke(ReportFilterRequest $request): JsonResponse
     {
         $orgId = (int) $request->user()->organization_id;
         $filters = $request->filters();
-        $perPage = min($request->integer('per_page', 25), 100);
+        $perPage = min($request->integer('per_page', 25), self::MAX_PER_PAGE);
 
         $paginator = $this->report->run($orgId, $filters, $perPage);
         $medalCounts = $this->report->countByType($orgId, $filters);
