@@ -1,8 +1,6 @@
-import {
-    OptionFilterPill,
-    TextFilterPill,
-    namedOptions,
-} from '@/components/data-table/filter-pill';
+import { namedOptions } from '@/components/data-table/filter-pill/filter-options';
+import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
+import { TextFilterPill } from '@/components/data-table/filter-pill/text-filter-pill';
 import { useTranslation } from '@/hooks/use-translation';
 import type { ReportFilterLists } from './types';
 import type { ReportFilterState } from './use-report-filters';

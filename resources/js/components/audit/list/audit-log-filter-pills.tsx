@@ -1,8 +1,6 @@
-import {
-    DateRangePill,
-    OptionFilterPill,
-    dateRangePresets,
-} from '@/components/data-table/filter-pill';
+import { DateRangePill } from '@/components/data-table/filter-pill/date-range-pill';
+import { dateRangePresets } from '@/components/data-table/filter-pill/date-range-presets';
+import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
 import { auditLabel } from './labels';
 import type { AuditLogFilterLists } from './types';
 import type { AuditLogFiltersState } from './use-audit-log-filters';

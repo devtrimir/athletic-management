@@ -1,9 +1,7 @@
-import {
-    FilterPill,
-    OptionFilterPill,
-    SearchableOptionList,
-    namedOptions,
-} from '@/components/data-table/filter-pill';
+import { namedOptions } from '@/components/data-table/filter-pill/filter-options';
+import { FilterPill } from '@/components/data-table/filter-pill/filter-pill';
+import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
+import { SearchableOptionList } from '@/components/data-table/filter-pill/option-lists';
 import { useTranslation } from '@/hooks/use-translation';
 import type { TournamentFilterLists } from './types';
 import type { TournamentFiltersState } from './use-tournament-filters';

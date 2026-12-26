@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { OptionList } from '@/components/data-table/filter-pill';
+import { OptionList } from '@/components/data-table/filter-pill/option-lists';
 import { OptionMultiSelect } from '@/components/option-multi-select';
 import { useTranslation } from '@/hooks/use-translation';
 import { ListFilterField, TextFilterField } from './filter-fields';

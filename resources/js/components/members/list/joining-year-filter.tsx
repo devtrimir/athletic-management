@@ -1,4 +1,4 @@
-import { FilterPill } from '@/components/data-table/filter-pill';
+import { FilterPill } from '@/components/data-table/filter-pill/filter-pill';
 import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/hooks/use-translation';
 import type { MemberFiltersState } from './use-member-filters';

@@ -1,9 +1,7 @@
 import type { ReactNode } from 'react';
-import {
-    OptionFilterPill,
-    TextFilterPill,
-    namedOptions,
-} from '@/components/data-table/filter-pill';
+import { namedOptions } from '@/components/data-table/filter-pill/filter-options';
+import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
+import { TextFilterPill } from '@/components/data-table/filter-pill/text-filter-pill';
 import type { TeamFilterLists } from './types';
 import type { TeamFiltersState } from './use-team-filters';
 

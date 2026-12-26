@@ -1,12 +1,12 @@
+import { DateRangePill } from '@/components/data-table/filter-pill/date-range-pill';
+import { dateRangePresets } from '@/components/data-table/filter-pill/date-range-presets';
+import { namedOptions } from '@/components/data-table/filter-pill/filter-options';
+import { FilterPill } from '@/components/data-table/filter-pill/filter-pill';
 import {
-    DateRangePill,
-    FilterPill,
     MultiOptionList,
     OptionList,
-    TextFilterPill,
-    dateRangePresets,
-    namedOptions,
-} from '@/components/data-table/filter-pill';
+} from '@/components/data-table/filter-pill/option-lists';
+import { TextFilterPill } from '@/components/data-table/filter-pill/text-filter-pill';
 import { MembersMultiSelect } from '@/components/members-multi-select';
 import { useTranslation } from '@/hooks/use-translation';
 import { tierOptions } from '../filter-options';

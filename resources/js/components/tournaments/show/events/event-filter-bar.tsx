@@ -1,9 +1,7 @@
 import { X } from 'lucide-react';
-import {
-    OptionFilterPill,
-    TextFilterPill,
-    namedOptions,
-} from '@/components/data-table/filter-pill';
+import { namedOptions } from '@/components/data-table/filter-pill/filter-options';
+import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
+import { TextFilterPill } from '@/components/data-table/filter-pill/text-filter-pill';
 import type { NamedItem } from '@/components/events/form/types';
 import { useTranslation } from '@/hooks/use-translation';
 import { GENDER_CLASSES, genderClassLabel } from '@/lib/events';
