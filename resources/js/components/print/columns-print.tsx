@@ -28,6 +28,7 @@ export function ColumnsPrint<T extends { id: number | string }>({
     printedAt,
     info = [],
     rows,
+    totals,
     columns,
     emptyText,
     defaultOrientation = 'landscape',
@@ -36,6 +37,8 @@ export function ColumnsPrint<T extends { id: number | string }>({
     printedAt: string;
     info?: (string | null)[];
     rows: T[];
+    /** Printed below the rows, without a number. */
+    totals?: T | null;
     columns: PrintColumn<T>[];
     emptyText: string;
     defaultOrientation?: PrintOrientation;
@@ -130,6 +133,16 @@ export function ColumnsPrint<T extends { id: number | string }>({
                                 ))}
                             </tr>
                         ))}
+                        {totals && (
+                            <tr style={{ fontWeight: 700 }}>
+                                <td />
+                                {shown.map((column) => (
+                                    <td key={column.key}>
+                                        {column.cell(totals, t)}
+                                    </td>
+                                ))}
+                            </tr>
+                        )}
                     </tbody>
                 </table>
             )}

@@ -1,21 +1,46 @@
+import type { FilterOption } from '@/lib/filter-option';
 import type { NamedOption, TierOption } from '../filter-options';
 
 export type ReportMeta = {
     key: string;
-    name?: string;
-    name_en?: string;
-    name_hi?: string;
+    name: string;
 };
 
-/** Every report has its own columns, so a row is only known by its keys. */
-export type ReportRow = Record<string, unknown>;
+/** The values of a row by column key, already as text in the language of the user. */
+export type ReportCells = Record<string, string | number | null>;
+
+export type ReportColumn = {
+    key: string;
+    label: string;
+    /** Heading in the column picker. */
+    group: string | null;
+    required: boolean;
+    hiddenByDefault: boolean;
+    /** A value that is more than text: a link, a photo, or a number whose athletes can be opened. */
+    type: 'profile' | 'photo' | 'athletes' | null;
+};
+
+export type ReportRow = {
+    id: number;
+    /** The athlete the `profile` column opens. */
+    member_id: number | null;
+    /** Id of the group an `athletes` column counts. */
+    group: string | null;
+    cells: ReportCells;
+};
+
+export type ReportTableData = {
+    columns: ReportColumn[];
+    rows: ReportRow[];
+    totals: ReportCells | null;
+};
 
 export type ReportFilterLists = {
     sessions: NamedOption[];
     sports: NamedOption[];
     tiers: TierOption[];
     units: NamedOption[];
+    postings: FilterOption[];
 };
 
-export const MEDALS_BY_MEMBER = 'medals-by-member';
-export const RESIGNATION_LOG = 'resignation-dismissal-log';
+export const STRENGTH = 'strength';

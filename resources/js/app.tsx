@@ -20,6 +20,8 @@ createInertiaApp({
         switch (true) {
             case name === 'welcome':
                 return null;
+            case name === 'reports/print':
+                return null;
             case name === 'reports/medals/print':
                 return null;
             case name === 'members/print':

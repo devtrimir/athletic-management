@@ -3,12 +3,12 @@ import {
     Award,
     BarChart2,
     ClipboardList,
-    Hash,
     Medal,
     Star,
     TrendingUp,
     UserMinus,
     UserPlus,
+    Users,
 } from 'lucide-react';
 import * as ReportController from '@/actions/App/Http/Controllers/ReportController';
 import ReportsMedalsController from '@/actions/App/Http/Controllers/ReportsMedalsController';
@@ -34,8 +34,7 @@ const REPORT_PATHS = {
     teamRoster: ReportController.show('team-roster').url,
     resignationDismissal: ReportController.show('resignation-dismissal-log')
         .url,
-    unitHeadcount: ReportController.show('unit-headcount').url,
-    playerLevelSummary: ReportController.show('player-level-summary').url,
+    strength: ReportController.show('strength').url,
     newJoiners: ReportController.show('new-joiners').url,
 } as const;
 
@@ -86,16 +85,10 @@ export function NavReports() {
             icon: UserMinus,
         },
         {
-            key: 'unit-headcount',
-            title: t('Unit Headcount'),
-            href: REPORT_PATHS.unitHeadcount,
-            icon: Hash,
-        },
-        {
-            key: 'player-level-summary',
-            title: t('Player Level Summary'),
-            href: REPORT_PATHS.playerLevelSummary,
-            icon: TrendingUp,
+            key: 'strength',
+            title: t('Strength Report'),
+            href: REPORT_PATHS.strength,
+            icon: Users,
         },
         {
             key: 'new-joiners',

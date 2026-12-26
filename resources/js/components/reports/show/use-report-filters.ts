@@ -1,16 +1,15 @@
 import { router } from '@inertiajs/react';
 import * as ReportController from '@/actions/App/Http/Controllers/ReportController';
-import { MEDALS_BY_MEMBER, RESIGNATION_LOG } from './types';
+import { STRENGTH } from './types';
 
 /** The filters each report applies. Any other filter would do nothing. */
 const REPORT_FILTERS: Record<string, string[]> = {
     'medal-tally': ['session_id', 'sport_id', 'tier_id', 'unit_id'],
-    [MEDALS_BY_MEMBER]: ['session_id', 'sport_id', 'tier_id', 'unit_id'],
+    'medals-by-member': ['session_id', 'sport_id', 'tier_id', 'unit_id'],
     'team-roster': ['session_id', 'sport_id', 'unit_id'],
-    'unit-headcount': ['unit_id'],
-    'player-level-summary': ['unit_id'],
+    [STRENGTH]: ['group_by', 'sport_id', 'posting'],
     'new-joiners': ['session_id', 'unit_id', 'from_date', 'to_date'],
-    [RESIGNATION_LOG]: [
+    'resignation-dismissal-log': [
         'unit_id',
         'status',
         'member_name',
@@ -43,24 +42,40 @@ export function useReportFilters(
     const keys = REPORT_FILTERS[reportKey] ?? [];
     const values = filledFilters(keys, filters);
 
-    function visit(params: Record<string, string>): void {
-        router.get(ReportController.show.url(reportKey), params, {
-            replace: true,
-            preserveScroll: true,
-            preserveState: true,
+    // The grouping is always set, so it is not a filter that can be cleared.
+    const grouping = filledFilters(['group_by'], values);
+
+    function pageUrl(changes: Record<string, string | undefined>): string {
+        return ReportController.show.url(reportKey, {
+            query: filledFilters(keys, { ...values, ...changes }),
         });
+    }
+
+    function visit(url: string): void {
+        router.get(
+            url,
+            {},
+            { replace: true, preserveScroll: true, preserveState: true },
+        );
     }
 
     return {
         values,
         hasFilter: (key: string) => keys.includes(key),
-        hasFilters: Object.keys(values).length > 0,
+        hasFilters: Object.keys(values).some((key) => key !== 'group_by'),
         apply: (changes: Record<string, string | undefined>) =>
-            visit(filledFilters(keys, { ...values, ...changes })),
-        clearAll: () => visit({}),
-        exportUrl: ReportController.exportMethod.url(reportKey, {
-            query: { format: 'xlsx', ...values },
-        }),
+            visit(pageUrl(changes)),
+        clearAll: () =>
+            visit(ReportController.show.url(reportKey, { query: grouping })),
+        pageUrl,
+        printUrl: (columns: string[]) =>
+            ReportController.print.url(reportKey, {
+                query: { ...values, columns },
+            }),
+        exportUrl: (columns: string[]) =>
+            ReportController.exportMethod.url(reportKey, {
+                query: { format: 'xlsx', ...values, columns },
+            }),
     };
 }
 

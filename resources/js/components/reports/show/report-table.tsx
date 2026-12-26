@@ -1,155 +1,140 @@
 import * as MemberController from '@/actions/App/Http/Controllers/MemberController';
+import {
+    EmptyRow,
+    ListingColumnHeads,
+} from '@/components/data-table/listing-columns';
 import { ListingTable } from '@/components/data-table/listing-table';
 import {
     ListingCell,
     SerialCell,
-    SerialHead,
-    listingHeadCellClass,
 } from '@/components/data-table/table-primitives';
 import { MemberPhotoPreview } from '@/components/members/member-photo-preview';
 import { ProfileLink } from '@/components/shared/profile-link';
-import {
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { TableBody, TableHeader, TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
-import { cellText } from './cell-text';
-import { MEDALS_BY_MEMBER, RESIGNATION_LOG } from './types';
-import type { ReportRow } from './types';
+import type { ReportColumn, ReportRow, ReportTableData } from './types';
 
-/** Columns that are shown in another way: as member cells or as a link. */
-const REPLACED_COLUMNS: Record<string, string> = {
-    [MEDALS_BY_MEMBER]: 'member',
-    [RESIGNATION_LOG]: 'id',
-};
+/** Opens the athletes behind a number; the total row has no group. */
+export type OpenAthletes = (
+    column: ReportColumn,
+    row: ReportRow | null,
+) => void;
 
-const MEMBER_HEADINGS = ['Photo', 'Member', 'PNO'];
-
-/** Table of any report: the columns are the keys of its headings. */
+/** Table of any report. The server names the columns and their values. */
 export function ReportTable({
-    reportKey,
-    rows,
-    headings,
+    table: { columns, rows, totals },
+    onOpenAthletes,
 }: {
-    reportKey: string;
-    rows: ReportRow[];
-    /** Heading of each column of the rows. */
-    headings: Record<string, string>;
+    table: ReportTableData;
+    onOpenAthletes: OpenAthletes;
 }) {
     const { t } = useTranslation();
-    const columns = Object.keys(headings).filter(
-        (column) =>
-            column !== 'member_code' && column !== REPLACED_COLUMNS[reportKey],
-    );
-    const memberHeadings =
-        reportKey === MEDALS_BY_MEMBER
-            ? MEMBER_HEADINGS.map((heading) => t(heading))
-            : [];
-    const shownHeadings = [
-        ...memberHeadings,
-        ...columns.map((column) => headings[column]),
-    ];
 
     return (
         <ListingTable>
-            <TableHeader className="sticky top-0 z-10">
+            <TableHeader className="sticky top-0 z-20">
                 <TableRow className="hover:bg-transparent">
-                    <SerialHead />
-                    {shownHeadings.map((heading) => (
-                        <TableHead
-                            key={heading}
-                            className={listingHeadCellClass}
-                        >
-                            {heading}
-                        </TableHead>
-                    ))}
+                    <ListingColumnHeads />
                 </TableRow>
             </TableHeader>
             <TableBody>
-                {rows.length === 0 && (
-                    <TableRow>
-                        <TableCell
-                            colSpan={shownHeadings.length + 1}
-                            className="h-24 text-center text-sm text-muted-foreground"
-                        >
-                            {t('No data found')}
-                        </TableCell>
-                    </TableRow>
-                )}
-                {rows.map((row, index) => (
-                    <TableRow key={index}>
-                        <SerialCell number={index + 1} />
-                        {reportKey === MEDALS_BY_MEMBER && (
-                            <MemberCells member={row.member as MedalMember} />
-                        )}
+                {rows.length === 0 && <EmptyRow>{t('No data found')}</EmptyRow>}
+                {rows.map((row) => (
+                    <TableRow key={row.id} className="group/row">
+                        <SerialCell number={row.id} />
                         {columns.map((column) => (
-                            <ListingCell key={column}>
+                            <ListingCell key={column.key} column={column.key}>
                                 <CellContent
-                                    reportKey={reportKey}
-                                    row={row}
                                     column={column}
+                                    row={row}
+                                    onOpenAthletes={onOpenAthletes}
                                 />
                             </ListingCell>
                         ))}
                     </TableRow>
                 ))}
+                {totals && (
+                    <TableRow className="group/row font-semibold">
+                        <ListingCell column="sno" />
+                        {columns.map((column) => (
+                            <ListingCell key={column.key} column={column.key}>
+                                {column.type === 'athletes' ? (
+                                    <AthleteCount
+                                        count={Number(totals[column.key])}
+                                        onOpen={() =>
+                                            onOpenAthletes(column, null)
+                                        }
+                                    />
+                                ) : (
+                                    totals[column.key]
+                                )}
+                            </ListingCell>
+                        ))}
+                    </TableRow>
+                )}
             </TableBody>
         </ListingTable>
     );
 }
 
-/** The value as text. In the resignation log, PNO and name open the profile. */
 function CellContent({
-    reportKey,
-    row,
     column,
+    row,
+    onOpenAthletes,
 }: {
-    reportKey: string;
+    column: ReportColumn;
     row: ReportRow;
-    column: string;
+    onOpenAthletes: OpenAthletes;
 }) {
-    const text = cellText(row[column]);
-    const opensProfile =
-        reportKey === RESIGNATION_LOG && ['pno', 'full_name'].includes(column);
+    const value = row.cells[column.key];
 
-    if (!opensProfile || !text || typeof row.id !== 'number') {
-        return text;
+    if (column.type === 'photo') {
+        return (
+            <MemberPhotoPreview
+                photoPath={value === null ? null : String(value)}
+                name={String(row.cells.member ?? '')}
+            />
+        );
+    }
+
+    if (column.type === 'athletes') {
+        return (
+            <AthleteCount
+                count={Number(value)}
+                onOpen={() => onOpenAthletes(column, row)}
+            />
+        );
+    }
+
+    if (column.type === 'profile' && row.member_id !== null) {
+        return (
+            <ProfileLink href={MemberController.show.url(row.member_id)}>
+                {value}
+            </ProfileLink>
+        );
+    }
+
+    return value ?? '-';
+}
+
+function AthleteCount({
+    count,
+    onOpen,
+}: {
+    count: number;
+    onOpen: () => void;
+}) {
+    if (count === 0) {
+        return <span className="text-muted-foreground">0</span>;
     }
 
     return (
-        <ProfileLink href={MemberController.show.url(row.id)}>
-            {text}
-        </ProfileLink>
-    );
-}
-
-type MedalMember = {
-    id: number;
-    full_name: string;
-    pno: string | null;
-    photo_path: string | null;
-};
-
-function MemberCells({ member }: { member: MedalMember }) {
-    return (
-        <>
-            <ListingCell>
-                <div className="flex justify-center">
-                    <MemberPhotoPreview
-                        photoPath={member.photo_path}
-                        name={member.full_name}
-                    />
-                </div>
-            </ListingCell>
-            <ListingCell className="font-medium">
-                <ProfileLink href={MemberController.show.url(member.id)}>
-                    {member.full_name}
-                </ProfileLink>
-            </ListingCell>
-            <ListingCell>{member.pno ?? '-'}</ListingCell>
-        </>
+        <button
+            type="button"
+            className="cursor-pointer px-1 text-primary tabular-nums hover:underline"
+            onClick={onOpen}
+        >
+            {count}
+        </button>
     );
 }
