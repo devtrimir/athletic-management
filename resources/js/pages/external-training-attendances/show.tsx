@@ -96,7 +96,7 @@ export default function ExternalTrainingAttendanceShow({
     const { t } = useTranslation();
     const [reviewAction, setReviewAction] = useState('');
     const [correctedStatus, setCorrectedStatus] = useState(
-        attendance.corrected_attendance_status ?? attendance.attendance_status,
+        currentStatus(attendance),
     );
     const canCorrectAttendance = reviewActions.includes('correct');
     const nextFlag = useRef<HTMLInputElement>(null);
@@ -108,6 +108,20 @@ export default function ExternalTrainingAttendanceShow({
 
         setCorrectedStatus(status);
         setReviewAction('correct');
+    }
+
+    /**
+     * Inertia keeps this page after a save, also when the next record is shown.
+     * Without this, the choices for one athlete would be saved for the next.
+     * When nothing is left to review, the list opens and there is no record.
+     */
+    function startNewReview(shownAttendance: Attendance | undefined): void {
+        if (!shownAttendance) {
+            return;
+        }
+
+        setReviewAction('');
+        setCorrectedStatus(currentStatus(shownAttendance));
     }
 
     return (
@@ -466,6 +480,14 @@ export default function ExternalTrainingAttendanceShow({
                                 <Form
                                     action={`/external-training-attendances/${attendance.id}/review`}
                                     method="post"
+                                    onSuccess={(page) =>
+                                        startNewReview(
+                                            page.props.attendance as
+                                                | Attendance
+                                                | undefined,
+                                        )
+                                    }
+                                    resetOnSuccess={['review_remarks']}
                                     className="space-y-4"
                                 >
                                     {({ errors, processing }) => (
@@ -653,6 +675,12 @@ export default function ExternalTrainingAttendanceShow({
                 </div>
             </div>
         </>
+    );
+}
+
+function currentStatus(attendance: Attendance): string {
+    return (
+        attendance.corrected_attendance_status ?? attendance.attendance_status
     );
 }
 
