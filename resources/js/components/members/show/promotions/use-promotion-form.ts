@@ -5,6 +5,7 @@ import type {
     OrderedRankOption,
     PromotionMode,
 } from '@/components/shared/promotions/types';
+import { useRankList } from '@/components/shared/promotions/use-rank-list';
 import { useSavePromotion } from '@/components/shared/promotions/use-save-promotion';
 import { useTranslation } from '@/hooks/use-translation';
 import {
@@ -20,7 +21,7 @@ import {
     sessionOptions,
 } from './evidence-options';
 import { initialPromotionForm, promotionPayload } from './promotion-form';
-import { addRank, targetRankItems } from './rank-options';
+import { targetRankItems } from './rank-options';
 import type { PromotionRecord, PromotionsContext } from './types';
 
 export type PromotionForm = ReturnType<typeof usePromotionForm>;
@@ -45,7 +46,7 @@ export function usePromotionForm(
     const savedSessionId = evidenceSessionId(savedEvidences, sources) || 'all';
 
     const [open, setOpen] = useState(false);
-    const [availableRanks, setAvailableRanks] = useState(ranks);
+    const { ranks: availableRanks, addCreatedRank } = useRankList(ranks);
     const [selected, setSelected] = useState(savedKeys);
     const [sessionId, setSessionId] = useState(savedSessionId);
     const [search, setSearch] = useState('');
@@ -104,7 +105,7 @@ export function usePromotionForm(
     }
 
     function selectCreatedRank(rank: OrderedRankOption): void {
-        setAvailableRanks((current) => addRank(current, rank));
+        addCreatedRank(rank);
         form.setData('to_rank', rank.code);
     }
 

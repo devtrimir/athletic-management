@@ -10,6 +10,7 @@ import type {
     OrderedRankOption,
     PromotionMode,
 } from '@/components/shared/promotions/types';
+import { useRankList } from '@/components/shared/promotions/use-rank-list';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { useTranslation } from '@/hooks/use-translation';
 import { resolveRankLabel } from '@/lib/ranks';
@@ -33,6 +34,7 @@ type PromotionFormProps = {
     promotion: CoachPromotion | null;
     mode: PromotionMode;
     onClose: () => void;
+    onRankCreated: (rank: OrderedRankOption) => void;
 };
 
 function PromotionFormBody({
@@ -42,6 +44,7 @@ function PromotionFormBody({
     promotion,
     mode,
     onClose,
+    onRankCreated,
 }: PromotionFormProps) {
     const { t } = useTranslation();
     const isReward = mode === 'reward';
@@ -96,17 +99,19 @@ function PromotionFormBody({
                         rankItems={rankItems}
                         newRankButton={
                             <InlineRankDialog
-                                onCreated={(rank) =>
-                                    form.setData('to_rank', rank.code)
-                                }
+                                onCreated={(rank) => {
+                                    onRankCreated(rank);
+                                    form.setData('to_rank', rank.code);
+                                }}
                             />
                         }
                     />
                 )}
                 <EvidencePicker
                     sessions={evidenceSessions}
+                    mode={mode}
                     // The server counts the events of a record with a cash amount as used for a reward.
-                    mode={promotion?.cash_reward_amount ? 'reward' : mode}
+                    usageMode={promotion?.cash_reward_amount ? 'reward' : mode}
                     promotionId={promotion?.id}
                     selectedKeys={selectedKeys}
                     onToggle={toggleEvidence}
@@ -132,8 +137,12 @@ function PromotionFormBody({
 
 export function CoachPromotionDialog({
     open,
+    ranks: serverRanks,
     ...formProps
-}: PromotionFormProps & { open: boolean }) {
+}: Omit<PromotionFormProps, 'onRankCreated'> & { open: boolean }) {
+    // Lives outside the form, so a created rank is still listed at the next opening.
+    const { ranks, addCreatedRank } = useRankList(serverRanks);
+
     return (
         <Dialog
             open={open}
@@ -144,7 +153,11 @@ export function CoachPromotionDialog({
                 aria-describedby={DESCRIPTION_ID}
             >
                 {/* Exists only while the dialog is open, so each opening starts fresh. */}
-                <PromotionFormBody {...formProps} />
+                <PromotionFormBody
+                    {...formProps}
+                    ranks={ranks}
+                    onRankCreated={addCreatedRank}
+                />
             </DialogContent>
         </Dialog>
     );
