@@ -28,6 +28,7 @@ export function CompetitionRow({
             </div>
             <div className="flex shrink-0 items-center gap-1">
                 <ItemButtons
+                    name={competition.name_en}
                     onEdit={onEdit}
                     deleteForm={CompetitionController.destroy.form(
                         competition.id,

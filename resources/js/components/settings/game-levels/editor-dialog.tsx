@@ -11,14 +11,17 @@ import {
 import { useTranslation } from '@/hooks/use-translation';
 import { EditorFields } from './editor-fields';
 import { editorSetup } from './editor-setup';
-import type { EditorTarget } from './types';
+import { LevelField } from './level-field';
+import type { EditorTarget, GameLevel } from './types';
 
 /** Adds or edits a game level or a competition. */
 export function EditorDialog({
     target,
+    levels,
     onClose,
 }: {
     target: EditorTarget;
+    levels: GameLevel[];
     onClose: () => void;
 }) {
     const { t } = useTranslation();
@@ -36,10 +39,10 @@ export function EditorDialog({
                     {({ processing, errors }) => (
                         <>
                             {target.kind === 'competition' && (
-                                <input
-                                    type="hidden"
-                                    name="game_level_id"
-                                    value={target.levelId}
+                                <LevelField
+                                    levels={levels}
+                                    initialLevelId={target.levelId}
+                                    error={errors.game_level_id}
                                 />
                             )}
                             <EditorFields record={record} errors={errors} />
