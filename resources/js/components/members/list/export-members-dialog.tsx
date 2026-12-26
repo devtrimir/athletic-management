@@ -2,7 +2,7 @@ import {
     index as exportMembers,
     print as printMembers,
 } from '@/actions/App/Http/Controllers/MemberExportController';
-import { ExportColumnsDialog } from '@/components/members/export-columns-dialog';
+import { ExportColumnsDialog } from '@/components/shared/export-columns-dialog';
 import { appendFilters } from '@/hooks/use-listing-filters';
 import { useTranslation } from '@/hooks/use-translation';
 import type { MemberFilters } from './types';
