@@ -48,7 +48,7 @@ export type MonthFilters = { month: string; months: MonthOption[] };
 /** The server sends only the records of the open tab. */
 export type AthletePageProps = {
     athlete: Athlete;
-    /** Latest start date first. */
+    /** The training that runs today comes first. */
     assignments: AthleteAssignment[];
     readOnly: boolean;
     tabLinks: Record<HistoryTab, string>;

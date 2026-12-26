@@ -118,7 +118,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Coach portal, performance: "Recent updates" shows "Needs correction" without the remarks of the reviewer. They are only on the page of the athlete, and the coach cannot correct the update.
 - [ ] Coach portal, performance: only the latest 50 updates are listed, and the number beside the heading never goes above 50.
 - [ ] Coach portal, performance: most texts have no Hindi text, such as "Recent updates", "Ready for update", "No score", "What was trained today?" and the descriptions.
-- [ ] Coach portal, athlete page: the page always uses the training with the latest start date. When that one has ended but an earlier one is still active, the header shows the ended one, and "Update" and "Mark" open their forms without the athlete (`assignments[0]` in `pages/external-coach/athletes/show.tsx`).
+- [x] Coach portal, athlete page: the header could show a training that had ended, although another one was still active. Fixed in #327: the server sends the training that runs today first.
 - [ ] Coach portal, athlete page: changing between "Attendance" and "Performance" forgets the chosen month.
 - [ ] Coach portal, athlete page: "Attention" still counts a record with a location problem after the reviewer has accepted it (`attendanceNeedsAttention` in `components/external-coaching/athlete/needs-attention.ts`).
 - [ ] Coach portal, athlete page: "Month filter", "Marked", "Attention", "Last", "Updates", "Avg score", "Attendance timeline" and its description have no Hindi text.
