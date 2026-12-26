@@ -1,11 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { Eye, Pencil } from 'lucide-react';
 import { edit as editAssignment } from '@/actions/App/Http/Controllers/ExternalCoachingAssignmentController';
-import {
-    ListingCell,
-    StickyLeftCell,
-    stickyRightBodyCellClass,
-} from '@/components/data-table/table-primitives';
+import { ListingCell } from '@/components/data-table/table-primitives';
 import { MemberPhotoPreview } from '@/components/members/member-photo-preview';
 import { Button } from '@/components/ui/button';
 import { TableRow } from '@/components/ui/table';
@@ -14,7 +10,6 @@ import { formatDate } from '@/lib/dates';
 import { attendanceModeLabel } from '@/lib/external-coaching';
 import { AssignmentStatusBadge } from './assignment-status-badge';
 import { scheduleLabel } from './schedule-label';
-import { STICKY_LEFT } from './table-columns';
 import type { ListedAssignment } from './types';
 
 /** A click anywhere in the row opens the details. */
@@ -34,20 +29,19 @@ export function AssignmentRow({
 
     return (
         <TableRow className="cursor-pointer" onClick={onView}>
-            <StickyLeftCell
-                left={STICKY_LEFT.serial}
-                width={44}
+            <ListingCell
+                column="sno"
                 className="text-center font-mono text-muted-foreground tabular-nums"
             >
                 {serial}
-            </StickyLeftCell>
-            <StickyLeftCell left={STICKY_LEFT.photo} width={52}>
+            </ListingCell>
+            <ListingCell column="photo">
                 <MemberPhotoPreview
                     photoPath={member?.photo_path}
                     name={member?.full_name ?? ''}
                 />
-            </StickyLeftCell>
-            <StickyLeftCell left={STICKY_LEFT.member}>
+            </ListingCell>
+            <ListingCell column="member">
                 <span className="block font-medium">
                     {member?.full_name ?? t('Unknown member')}
                 </span>
@@ -56,23 +50,44 @@ export function AssignmentRow({
                         {member.pno}
                     </span>
                 )}
-            </StickyLeftCell>
-            <ListingCell>{assignment.external_coach?.name ?? '-'}</ListingCell>
-            <ListingCell>{assignment.training_venue?.name ?? '-'}</ListingCell>
-            <ListingCell>{assignment.sport?.name ?? '-'}</ListingCell>
-            <ListingCell>{scheduleLabel(assignment, t)}</ListingCell>
-            <ListingCell>
+            </ListingCell>
+            <ListingCell column="coach">
+                {assignment.external_coach?.name ?? '-'}
+            </ListingCell>
+            <ListingCell column="phone">
+                {assignment.external_coach?.phone || '-'}
+            </ListingCell>
+            <ListingCell column="venue">
+                {assignment.training_venue?.name ?? '-'}
+            </ListingCell>
+            <ListingCell column="sport">
+                {assignment.sport?.name ?? '-'}
+            </ListingCell>
+            <ListingCell column="schedule">
+                {scheduleLabel(assignment, t)}
+            </ListingCell>
+            <ListingCell column="attendance_mode">
                 {attendanceModeLabel(assignment.attendance_mode, t)}
             </ListingCell>
-            <ListingCell>{formatDate(assignment.start_date)}</ListingCell>
-            <ListingCell>{formatDate(assignment.end_date)}</ListingCell>
-            <ListingCell>
+            <ListingCell column="start">
+                {formatDate(assignment.start_date)}
+            </ListingCell>
+            <ListingCell column="end">
+                {formatDate(assignment.end_date)}
+            </ListingCell>
+            <ListingCell column="permission">
+                {assignment.permission_reference_number || '-'}
+            </ListingCell>
+            <ListingCell column="remarks">
+                {assignment.remarks || '-'}
+            </ListingCell>
+            <ListingCell column="status">
                 <AssignmentStatusBadge
                     status={assignment.status}
                     className="px-1.5 py-0 text-[10px]"
                 />
             </ListingCell>
-            <ListingCell className={stickyRightBodyCellClass}>
+            <ListingCell column="actions">
                 <RowActions
                     assignmentId={assignment.id}
                     canEdit={canEdit}

@@ -4,10 +4,7 @@ import {
     edit as editVenue,
     show as showVenue,
 } from '@/actions/App/Http/Controllers/TrainingVenueController';
-import {
-    ListingCell,
-    stickyRightBodyCellClass,
-} from '@/components/data-table/table-primitives';
+import { ListingCell } from '@/components/data-table/table-primitives';
 import { Button } from '@/components/ui/button';
 import { TableRow } from '@/components/ui/table';
 import { useAuthorization } from '@/hooks/use-authorization';
@@ -28,25 +25,33 @@ export function VenueRow({
             className="cursor-pointer"
             onClick={() => router.visit(showVenue.url(venue.id))}
         >
-            <ListingCell className="text-center font-mono text-muted-foreground tabular-nums">
+            <ListingCell
+                column="sno"
+                className="text-center font-mono text-muted-foreground tabular-nums"
+            >
                 {serial}
             </ListingCell>
-            <ListingCell>
+            <ListingCell column="name">
                 <span className="font-medium">{venue.name}</span>
             </ListingCell>
-            <ListingCell>{venue.code || '-'}</ListingCell>
-            <ListingCell>{venue.city || '-'}</ListingCell>
-            <ListingCell>{venue.address || '-'}</ListingCell>
-            <ListingCell className="font-mono tabular-nums">
+            <ListingCell column="code">{venue.code || '-'}</ListingCell>
+            <ListingCell column="city">{venue.city || '-'}</ListingCell>
+            <ListingCell column="state">{venue.state || '-'}</ListingCell>
+            <ListingCell column="address">{venue.address || '-'}</ListingCell>
+            <ListingCell
+                column="coordinates"
+                className="font-mono tabular-nums"
+            >
                 {shortCoordinates(venue)}
             </ListingCell>
-            <ListingCell className="tabular-nums">
+            <ListingCell column="radius" className="tabular-nums">
                 {venue.allowed_radius_meters} m
             </ListingCell>
-            <ListingCell>
+            <ListingCell column="status">
                 <VenueStatusBadge status={venue.status} />
             </ListingCell>
-            <ListingCell className={stickyRightBodyCellClass}>
+            <ListingCell column="remarks">{venue.remarks || '-'}</ListingCell>
+            <ListingCell column="actions">
                 <RowActions venueId={venue.id} />
             </ListingCell>
         </TableRow>

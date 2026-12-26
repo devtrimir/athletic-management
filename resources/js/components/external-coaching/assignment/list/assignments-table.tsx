@@ -1,17 +1,11 @@
 import {
-    ActionsHead,
+    EmptyRow,
     ListingColumnHeads,
 } from '@/components/data-table/listing-columns';
 import { ListingTable } from '@/components/data-table/listing-table';
-import {
-    TableBody,
-    TableCell,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { TableBody, TableHeader, TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { AssignmentRow } from './assignment-row';
-import { COLUMNS } from './table-columns';
 import type { ListedAssignment, PaginatedAssignments } from './types';
 
 export function AssignmentsTable({
@@ -29,20 +23,14 @@ export function AssignmentsTable({
         <ListingTable>
             <TableHeader className="sticky top-0 z-20">
                 <TableRow className="hover:bg-transparent">
-                    <ListingColumnHeads columns={COLUMNS} />
-                    <ActionsHead />
+                    <ListingColumnHeads />
                 </TableRow>
             </TableHeader>
             <TableBody>
                 {assignments.data.length === 0 && (
-                    <TableRow>
-                        <TableCell
-                            colSpan={COLUMNS.length + 1}
-                            className="py-12 text-center text-muted-foreground"
-                        >
-                            {t('No external coaching assignments found.')}
-                        </TableCell>
-                    </TableRow>
+                    <EmptyRow>
+                        {t('No external coaching assignments found.')}
+                    </EmptyRow>
                 )}
                 {assignments.data.map((assignment, index) => (
                     <AssignmentRow

@@ -1,14 +1,17 @@
-import type { ListingColumn } from '@/components/data-table/listing-columns';
+import type { ColumnChoice } from '@/components/data-table/table-columns';
 
-/** The first column holds the arrow that opens an entry. */
-export const COLUMNS: ListingColumn[] = [
-    { label: '' },
-    { label: 'S.No.', headClass: 'text-center' },
-    { label: 'When' },
-    { label: 'Actor' },
-    { label: 'Action' },
-    { label: 'Record' },
-    { label: 'Source' },
-    { label: 'IP address' },
-    { label: 'Request' },
-];
+export const AUDIT_LOGS_TABLE = {
+    name: 'audit-logs',
+    columns: {
+        /** The arrow that opens an entry. */
+        toggle: { label: '', required: true },
+        sno: { label: 'S.No.', required: true },
+        when: { label: 'When', required: true },
+        actor: { label: 'Actor' },
+        action: { label: 'Action' },
+        record: { label: 'Record' },
+        source: { label: 'Source' },
+        ip_address: { label: 'IP address' },
+        request: { label: 'Request' },
+    },
+} satisfies ColumnChoice;

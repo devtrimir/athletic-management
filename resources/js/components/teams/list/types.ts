@@ -36,6 +36,7 @@ export type Team = {
     captains_count: number;
     reserves_count: number;
     coaches_count: number;
+    sport?: { id: number; name: string } | null;
     session: { id: number; name: string } | null;
     district: { id: number; name: string } | null;
     unit: { id: number; name: string } | null;

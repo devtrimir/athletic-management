@@ -4,6 +4,7 @@ import { ListingPagination } from '@/components/listing-pagination';
 import { CalendarFilterPills } from '@/components/sports-calendars/list/calendar-filter-pills';
 import { CalendarsTable } from '@/components/sports-calendars/list/calendars-table';
 import { ListActions } from '@/components/sports-calendars/list/list-actions';
+import { CALENDARS_TABLE } from '@/components/sports-calendars/list/table-columns';
 import type { CalendarsIndexProps } from '@/components/sports-calendars/list/types';
 import { useCalendarFilters } from '@/components/sports-calendars/list/use-calendar-filters';
 import { useTranslation } from '@/hooks/use-translation';
@@ -29,6 +30,7 @@ export default function SportsCalendarsIndex({
                     onChange: filterState.setSearch,
                     placeholder: t('Search by competition, month, or venue'),
                 }}
+                columnChoice={CALENDARS_TABLE}
                 actions={<ListActions calendars={calendars.data} />}
                 filters={
                     <CalendarFilterPills

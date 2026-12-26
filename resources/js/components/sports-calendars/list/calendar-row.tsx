@@ -21,15 +21,19 @@ export function CalendarRow({
 
     return (
         <TableRow>
-            <ListingCell>{serial}</ListingCell>
-            <ListingCell>{calendar.year}</ListingCell>
-            <ListingCell className="font-medium">
+            <ListingCell column="sno">{serial}</ListingCell>
+            <ListingCell column="year">{calendar.year}</ListingCell>
+            <ListingCell column="competition" className="font-medium">
                 {calendar.competition_name}
             </ListingCell>
-            <ListingCell>{calendar.proposed_month ?? '-'}</ListingCell>
-            <ListingCell>{calendar.proposed_month_annual ?? '-'}</ListingCell>
-            <ListingCell>{calendar.proposed_venue}</ListingCell>
-            <ListingCell>
+            <ListingCell column="month">
+                {calendar.proposed_month ?? '-'}
+            </ListingCell>
+            <ListingCell column="annual_month">
+                {calendar.proposed_month_annual ?? '-'}
+            </ListingCell>
+            <ListingCell column="venue">{calendar.proposed_venue}</ListingCell>
+            <ListingCell column="report">
                 <Badge
                     variant={calendar.report_arrived ? 'default' : 'secondary'}
                 >
@@ -38,7 +42,7 @@ export function CalendarRow({
                         : t('Report not arrived')}
                 </Badge>
             </ListingCell>
-            <ListingCell>
+            <ListingCell column="actions">
                 <div className="flex justify-center">
                     {can('sports-calendars.update') && (
                         <Button asChild size="icon" variant="ghost">

@@ -1,26 +1,14 @@
 import {
-    ActionsHead,
+    EmptyRow,
     ListingColumnHeads,
 } from '@/components/data-table/listing-columns';
 import { ListingTable } from '@/components/data-table/listing-table';
-import {
-    SelectionHeaderCheckbox,
-    listingHeadCellClass,
-    stickyLeftHeadCellClass,
-} from '@/components/data-table/table-primitives';
-import {
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { SelectionHeaderCheckbox } from '@/components/data-table/table-primitives';
+import { TableBody, TableHeader, TableRow } from '@/components/ui/table';
 import { headerCheckedState } from '@/hooks/use-id-selection';
 import type { IdSelection } from '@/hooks/use-id-selection';
 import { useTranslation } from '@/hooks/use-translation';
-import { cn } from '@/lib/utils';
 import { CoachRow } from './coach-row';
-import { COLUMNS, COLUMN_COUNT, STICKY_LEFT } from './table-columns';
 import type { PaginatedExternalCoaches } from './types';
 
 export function CoachesTable({
@@ -43,16 +31,11 @@ export function CoachesTable({
             />
             <TableBody>
                 {rows.length === 0 && (
-                    <TableRow>
-                        <TableCell
-                            colSpan={COLUMN_COUNT}
-                            className="py-12 text-center text-muted-foreground"
-                        >
-                            {hasFilters
-                                ? t('No external coaches match your filters.')
-                                : t('No external coaches found.')}
-                        </TableCell>
-                    </TableRow>
+                    <EmptyRow>
+                        {hasFilters
+                            ? t('No external coaches match your filters.')
+                            : t('No external coaches found.')}
+                    </EmptyRow>
                 )}
                 {rows.map((coach, index) => (
                     <CoachRow
@@ -81,22 +64,18 @@ function CoachesTableHeader({
     return (
         <TableHeader className="sticky top-0 z-20">
             <TableRow className="hover:bg-transparent">
-                <TableHead
-                    style={{ left: STICKY_LEFT.checkbox }}
-                    className={cn(
-                        listingHeadCellClass,
-                        stickyLeftHeadCellClass,
-                    )}
-                >
-                    <SelectionHeaderCheckbox
-                        checked={checkedState === true}
-                        indeterminate={checkedState === 'indeterminate'}
-                        onCheckedChange={() => selection.toggleAll(pageIds)}
-                        label={t('Select all external coaches on this page')}
-                    />
-                </TableHead>
-                <ListingColumnHeads columns={COLUMNS} />
-                <ActionsHead />
+                <ListingColumnHeads
+                    selectAll={
+                        <SelectionHeaderCheckbox
+                            checked={checkedState === true}
+                            indeterminate={checkedState === 'indeterminate'}
+                            onCheckedChange={() => selection.toggleAll(pageIds)}
+                            label={t(
+                                'Select all external coaches on this page',
+                            )}
+                        />
+                    }
+                />
             </TableRow>
         </TableHeader>
     );

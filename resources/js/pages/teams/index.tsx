@@ -9,6 +9,7 @@ import { InchargeDialog } from '@/components/teams/list/incharge-dialog';
 import { ListActions } from '@/components/teams/list/list-actions';
 import { PrintTeamsDialog } from '@/components/teams/list/print-teams-dialog';
 import { StatusTabs } from '@/components/teams/list/status-tabs';
+import { TEAMS_TABLE } from '@/components/teams/list/table-columns';
 import { teamFilterPills } from '@/components/teams/list/team-filter-pills';
 import { teamExportUrl, teamShowUrl } from '@/components/teams/list/team-urls';
 import { TeamsTable } from '@/components/teams/list/teams-table';
@@ -52,6 +53,7 @@ export default function TeamsIndex({
                     onChange: setSearch,
                     placeholder: t('Search team or in-charge…'),
                 }}
+                columnChoice={TEAMS_TABLE}
                 actions={
                     <ListActions
                         sessions={sessions}

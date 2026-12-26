@@ -4,6 +4,7 @@ import InchargeController from '@/actions/App/Http/Controllers/InchargeControlle
 import { ListingLayout } from '@/components/data-table/listing-layout';
 import { inchargeFilterPills } from '@/components/incharges/list/incharge-filter-pills';
 import { InchargesTable } from '@/components/incharges/list/incharges-table';
+import { INCHARGES_TABLE } from '@/components/incharges/list/table-columns';
 import type { InchargesIndexProps } from '@/components/incharges/list/types';
 import { useInchargeFilters } from '@/components/incharges/list/use-incharge-filters';
 import { ListingPagination } from '@/components/listing-pagination';
@@ -33,6 +34,7 @@ export default function InchargesIndex({
                         'Search team prabhari by name, PNO, or rank',
                     ),
                 }}
+                columnChoice={INCHARGES_TABLE}
                 actions={
                     <Button asChild size="sm">
                         <Link href={InchargeController.create.url()}>

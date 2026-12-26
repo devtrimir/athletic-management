@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { MouseEvent } from 'react';
+import { useTableColumns } from '@/components/data-table/table-columns';
 import {
     ListingCell,
     SerialCell,
@@ -11,7 +12,6 @@ import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import { translateValue } from '@/lib/translate-value';
 import { AuditLogDetails } from './audit-log-details';
-import { COLUMNS } from './table-columns';
 import type { AuditLogEntry } from './types';
 
 export function AuditLogRow({
@@ -28,12 +28,13 @@ export function AuditLogRow({
     onShowRequest: (requestId: string) => void;
 }) {
     const { t } = useTranslation();
+    const { shownIds } = useTableColumns();
     const ToggleIcon = expanded ? ChevronDown : ChevronRight;
 
     return (
         <>
             <TableRow className="cursor-pointer" onClick={onToggle}>
-                <ListingCell>
+                <ListingCell column="toggle">
                     <button
                         type="button"
                         className="flex size-6 items-center justify-center rounded-sm"
@@ -49,16 +50,16 @@ export function AuditLogRow({
                     </button>
                 </ListingCell>
                 <SerialCell number={serial} />
-                <ListingCell>
+                <ListingCell column="when">
                     {formatDate(new Date(log.at), '-')}{' '}
                     <span className="text-muted-foreground">
                         {new Date(log.at).toLocaleTimeString()}
                     </span>
                 </ListingCell>
-                <ListingCell>
+                <ListingCell column="actor">
                     <Actor name={log.actor_name} type={log.actor_type} />
                 </ListingCell>
-                <ListingCell>
+                <ListingCell column="action">
                     <Badge
                         variant="outline"
                         className="px-1.5 py-0 text-[10px]"
@@ -66,13 +67,17 @@ export function AuditLogRow({
                         {translateValue(log.action, t)}
                     </Badge>
                 </ListingCell>
-                <ListingCell>
+                <ListingCell column="record">
                     {fieldLabel(log.entity, t)}
                     {log.entity_id ? ` #${log.entity_id}` : ''}
                 </ListingCell>
-                <ListingCell>{translateValue(log.source, t)}</ListingCell>
-                <ListingCell>{log.ip_address ?? '-'}</ListingCell>
-                <ListingCell>
+                <ListingCell column="source">
+                    {translateValue(log.source, t)}
+                </ListingCell>
+                <ListingCell column="ip_address">
+                    {log.ip_address ?? '-'}
+                </ListingCell>
+                <ListingCell column="request">
                     <RequestButton
                         requestId={log.request_id}
                         onShowRequest={onShowRequest}
@@ -82,7 +87,7 @@ export function AuditLogRow({
             {expanded && (
                 <TableRow className="hover:bg-transparent">
                     <ListingCell
-                        colSpan={COLUMNS.length}
+                        colSpan={shownIds.length}
                         className="border-b bg-muted/20 p-3 text-xs"
                     >
                         <AuditLogDetails log={log} />

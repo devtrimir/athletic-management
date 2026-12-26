@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import { auditLogFilterPills } from '@/components/audit/list/audit-log-filter-pills';
 import { AuditLogsTable } from '@/components/audit/list/audit-logs-table';
+import { AUDIT_LOGS_TABLE } from '@/components/audit/list/table-columns';
 import type { AuditLogsIndexProps } from '@/components/audit/list/types';
 import { useAuditLogFilters } from '@/components/audit/list/use-audit-log-filters';
 import { ListingLayout } from '@/components/data-table/listing-layout';
@@ -28,6 +29,7 @@ export default function AuditLogsIndex({
                     onChange: filterState.setSearch,
                     placeholder: t('Record ID, request ID or IP'),
                 }}
+                columnChoice={AUDIT_LOGS_TABLE}
                 filters={auditLogFilterPills(filterState, lists, t)}
                 hasFilters={filterState.hasFilters}
                 onClearFilters={filterState.clear}

@@ -1,5 +1,5 @@
-import { Head, Link, router } from '@inertiajs/react';
-import { Eye, Printer } from 'lucide-react';
+import { Head } from '@inertiajs/react';
+import { Printer } from 'lucide-react';
 
 import { DateRangePill } from '@/components/data-table/filter-pill/date-range-pill';
 import { dateRangePresets } from '@/components/data-table/filter-pill/date-range-presets';
@@ -10,47 +10,17 @@ import {
 } from '@/components/data-table/filter-pill/option-lists';
 import { TextFilterPill } from '@/components/data-table/filter-pill/text-filter-pill';
 import { ListingLayout } from '@/components/data-table/listing-layout';
-import { ListingTable } from '@/components/data-table/listing-table';
-import {
-    listingCellClass,
-    listingHeadCellClass,
-    stickyRightBodyCellClass,
-    stickyRightHeadCellClass,
-} from '@/components/data-table/table-primitives';
+import { PERFORMANCE_UPDATES_TABLE } from '@/components/external-coaching/performance/list/table-columns';
+import { UpdatesTable } from '@/components/external-coaching/performance/list/updates-table';
+import type { PaginatedUpdates } from '@/components/external-coaching/performance/list/updates-table';
 import { ListingPagination } from '@/components/listing-pagination';
-import type { PaginatedListing } from '@/components/listing-pagination';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
 import {
     openPrintView,
     useDebouncedSearch,
     useListingFilters,
 } from '@/hooks/use-listing-filters';
 import { useTranslation } from '@/hooks/use-translation';
-import { formatDate } from '@/lib/dates';
-import { cn } from '@/lib/utils';
-
-type Update = {
-    id: number;
-    update_date: string;
-    performance_level: string | null;
-    performance_score: number | null;
-    review_status: string;
-    member: {
-        full_name: string;
-        member_code: string | null;
-        pno: string | null;
-    };
-    external_coach: { name: string };
-    sport: { name: string };
-};
 
 type Filters = {
     member_query: string | null;
@@ -62,7 +32,7 @@ type Filters = {
 };
 
 type Props = {
-    updates: PaginatedListing & { data: Update[] };
+    updates: PaginatedUpdates;
     filters: Filters;
     reviewStatuses: string[];
     sports: { id: number; name: string }[];
@@ -100,6 +70,7 @@ export default function ExternalCoachPerformanceUpdatesIndex({
                     onChange: setSearch,
                     placeholder: t('Search member name or PNO'),
                 }}
+                columnChoice={PERFORMANCE_UPDATES_TABLE}
                 actions={
                     <Button
                         type="button"
@@ -186,140 +157,7 @@ export default function ExternalCoachPerformanceUpdatesIndex({
                     />
                 }
             >
-                <ListingTable>
-                    <TableHeader className="sticky top-0 z-20">
-                        <TableRow className="hover:bg-transparent">
-                            {[
-                                'S.No.',
-                                'Date',
-                                'Member',
-                                'External coach',
-                                'Sport',
-                                'Score',
-                                'Level',
-                                'Review status',
-                            ].map((label, position) => (
-                                <TableHead
-                                    key={label}
-                                    className={cn(
-                                        listingHeadCellClass,
-                                        position === 0 && 'text-center',
-                                    )}
-                                >
-                                    {t(label)}
-                                </TableHead>
-                            ))}
-                            <TableHead
-                                className={cn(
-                                    listingHeadCellClass,
-                                    stickyRightHeadCellClass,
-                                    'text-right',
-                                )}
-                            >
-                                {t('Action')}
-                            </TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {updates.data.length === 0 ? (
-                            <TableRow>
-                                <TableCell
-                                    colSpan={9}
-                                    className="py-12 text-center text-muted-foreground"
-                                >
-                                    {t('No performance updates found.')}
-                                </TableCell>
-                            </TableRow>
-                        ) : (
-                            updates.data.map((update, position) => (
-                                <TableRow
-                                    key={update.id}
-                                    className="cursor-pointer"
-                                    onClick={() =>
-                                        router.visit(`${PATH}/${update.id}`)
-                                    }
-                                >
-                                    <TableCell
-                                        className={cn(
-                                            listingCellClass,
-                                            'text-center font-mono text-muted-foreground tabular-nums',
-                                        )}
-                                    >
-                                        {(updates.from ?? 1) + position}
-                                    </TableCell>
-                                    <TableCell className={listingCellClass}>
-                                        {formatDate(update.update_date)}
-                                    </TableCell>
-                                    <TableCell className={listingCellClass}>
-                                        <span className="block">
-                                            <span className="font-medium">
-                                                {update.member.full_name}
-                                            </span>
-                                            {update.member.pno && (
-                                                <span className="ml-1.5 text-muted-foreground">
-                                                    {update.member.pno}
-                                                </span>
-                                            )}
-                                        </span>
-                                    </TableCell>
-                                    <TableCell className={listingCellClass}>
-                                        {update.external_coach.name}
-                                    </TableCell>
-                                    <TableCell className={listingCellClass}>
-                                        {update.sport.name}
-                                    </TableCell>
-                                    <TableCell
-                                        className={cn(
-                                            listingCellClass,
-                                            'tabular-nums',
-                                        )}
-                                    >
-                                        {update.performance_score ?? '-'}
-                                    </TableCell>
-                                    <TableCell className={listingCellClass}>
-                                        {update.performance_level
-                                            ? t(update.performance_level)
-                                            : '-'}
-                                    </TableCell>
-                                    <TableCell className={listingCellClass}>
-                                        <Badge
-                                            variant="outline"
-                                            className="px-1.5 py-0 text-[10px]"
-                                        >
-                                            {t(update.review_status)}
-                                        </Badge>
-                                    </TableCell>
-                                    <TableCell
-                                        className={cn(
-                                            listingCellClass,
-                                            stickyRightBodyCellClass,
-                                        )}
-                                    >
-                                        <div
-                                            className="flex justify-end"
-                                            onClick={(event) =>
-                                                event.stopPropagation()
-                                            }
-                                        >
-                                            <Button
-                                                asChild
-                                                size="icon"
-                                                variant="ghost"
-                                                title={t('Review')}
-                                            >
-                                                <Link
-                                                    href={`${PATH}/${update.id}`}
-                                                >
-                                                    <Eye className="size-4" />
-                                                </Link>
-                                            </Button>
-                                        </div>
-                                    </TableCell>
-                                </TableRow>
-                            ))
-                        )}
-                    </TableBody>
-                </ListingTable>
+                <UpdatesTable updates={updates} />
             </ListingLayout>
         </>
     );

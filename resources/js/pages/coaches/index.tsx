@@ -9,6 +9,10 @@ import type { ReportAction } from '@/components/coaches/list/coach-report-dialog
 import { InactiveCoachesTable } from '@/components/coaches/list/inactive-coaches-table';
 import { ListActions } from '@/components/coaches/list/list-actions';
 import { StatusTabs } from '@/components/coaches/list/status-tabs';
+import {
+    ACTIVE_COACHES_TABLE,
+    INACTIVE_COACHES_TABLE,
+} from '@/components/coaches/list/table-columns';
 import type { CoachesIndexProps } from '@/components/coaches/list/types';
 import { useCoachFilters } from '@/components/coaches/list/use-coach-filters';
 import { ListingLayout } from '@/components/data-table/listing-layout';
@@ -56,6 +60,11 @@ export default function CoachesIndex({
                     onChange: coachFilters.setSearch,
                     placeholder: t('Search coaches…'),
                 }}
+                columnChoice={
+                    statusScope === 'active'
+                        ? ACTIVE_COACHES_TABLE
+                        : INACTIVE_COACHES_TABLE
+                }
                 actions={
                     <ListActions
                         selectedCount={selectedIds.length}

@@ -4,6 +4,7 @@ import { AttendanceFilterPills } from '@/components/external-coaching/attendance
 import type { AttendanceFilterLists } from '@/components/external-coaching/attendance/list/attendance-filter-pills';
 import { AttendanceTable } from '@/components/external-coaching/attendance/list/attendance-table';
 import { ExportDialog } from '@/components/external-coaching/attendance/list/export-dialog';
+import { ATTENDANCES_TABLE } from '@/components/external-coaching/attendance/list/table-columns';
 import type {
     AttendanceFilters,
     PaginatedAttendances,
@@ -45,6 +46,7 @@ export default function ExternalTrainingAttendanceIndex({
                     onChange: filterState.setSearch,
                     placeholder: t('Member, PNO, coach, venue, sport...'),
                 }}
+                columnChoice={ATTENDANCES_TABLE}
                 actions={
                     <>
                         {selection.ids.size > 0 && (

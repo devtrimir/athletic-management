@@ -10,27 +10,22 @@ import {
     CoachIdentity,
     CoachPnoLink,
     CoachSportsCell,
-    IconText,
-    AFTER_SERIAL,
     SelectionHeaderCheckbox,
     SelectionRowCheckbox,
-    PINNED_SELECT,
-    PINNED_SERIAL,
 } from '@/components/coaches/coach-table-cells';
 import { coachTableFeatures } from '@/components/coaches/coach-table-features';
 import { SortableHeaderLabel } from '@/components/coaches/coach-table-toolbar';
+import { iconValue } from '@/components/data-table/table-primitives';
 import { useTranslation } from '@/hooks/use-translation';
 import { genderLabel } from '@/lib/gender';
 import { CoachTableGrid } from './coach-table-grid';
+import { INACTIVE_COACHES_TABLE } from './table-columns';
 import type { Coach, PaginatedCoaches } from './types';
 
 const columnHelper = createColumnHelper<typeof coachTableFeatures, Coach>();
 
-const PINNED_COLUMNS = {
-    select: PINNED_SELECT,
-    sno: PINNED_SERIAL,
-    full_name: { left: AFTER_SERIAL },
-};
+const heading = (id: keyof typeof INACTIVE_COACHES_TABLE.columns) =>
+    INACTIVE_COACHES_TABLE.columns[id].label;
 
 export function InactiveCoachesTable({
     coaches,
@@ -80,7 +75,7 @@ export function InactiveCoachesTable({
                 columnHelper.display({
                     id: 'sno',
                     enableHiding: false,
-                    header: t('S.No.'),
+                    header: t(heading('sno')),
                     cell: ({ row }) => (coaches.from ?? 1) + row.index,
                 }),
                 columnHelper.accessor('full_name', {
@@ -88,7 +83,7 @@ export function InactiveCoachesTable({
                     enableHiding: false,
                     header: ({ column }) => (
                         <SortableHeaderLabel
-                            label={t('Coach')}
+                            label={t(heading('full_name'))}
                             column={column}
                         />
                     ),
@@ -114,7 +109,10 @@ export function InactiveCoachesTable({
                 columnHelper.accessor('pno', {
                     id: 'pno',
                     header: ({ column }) => (
-                        <SortableHeaderLabel label={t('PNO')} column={column} />
+                        <SortableHeaderLabel
+                            label={t(heading('pno'))}
+                            column={column}
+                        />
                     ),
                     cell: ({ row }) => (
                         <CoachPnoLink
@@ -126,61 +124,60 @@ export function InactiveCoachesTable({
                 columnHelper.accessor('mobile', {
                     id: 'mobile',
                     enableSorting: false,
-                    header: t('Mobile'),
+                    header: t(heading('mobile')),
                     cell: ({ getValue }) => getValue() ?? '-',
                 }),
                 columnHelper.accessor('email', {
                     id: 'email',
                     enableSorting: false,
-                    header: t('Email'),
+                    header: t(heading('email')),
                     cell: ({ getValue }) => getValue() ?? '-',
                 }),
                 columnHelper.display({
                     id: 'gender',
-                    header: t('Gender'),
+                    header: t(heading('gender')),
                     cell: ({ row }) =>
-                        row.original.gender ? (
-                            <IconText
-                                icon={UserCheck}
-                                iconClassName="text-fuchsia-600 dark:text-fuchsia-300"
-                            >
-                                {genderLabel(row.original.gender, t)}
-                            </IconText>
-                        ) : (
-                            '-'
+                        iconValue(
+                            UserCheck,
+                            'text-fuchsia-600 dark:text-fuchsia-300',
+                            row.original.gender &&
+                                genderLabel(row.original.gender, t),
                         ),
                 }),
                 columnHelper.display({
                     id: 'blood_group',
-                    header: t('Blood'),
+                    header: t(heading('blood_group')),
                     cell: ({ row }) =>
-                        row.original.blood_group ? (
-                            <IconText
-                                icon={ShieldCheck}
-                                iconClassName="text-rose-600 dark:text-rose-300"
-                            >
-                                {row.original.blood_group}
-                            </IconText>
-                        ) : (
-                            '-'
+                        iconValue(
+                            ShieldCheck,
+                            'text-rose-600 dark:text-rose-300',
+                            row.original.blood_group,
                         ),
                 }),
                 columnHelper.display({
                     id: 'sports',
-                    header: t('Sports'),
+                    header: t(heading('sports')),
                     cell: ({ row }) => <CoachSportsCell coach={row.original} />,
                 }),
                 columnHelper.display({
                     id: 'nis',
-                    header: t('NIS'),
+                    header: t(heading('nis')),
                     cell: ({ row }) =>
                         row.original.nis_master?.name ??
                         row.original.nis_master?.short_name ??
                         '-',
                 }),
                 columnHelper.display({
+                    id: 'status',
+                    header: t(heading('status')),
+                    cell: ({ row }) =>
+                        row.original.coach_status
+                            ? t(row.original.coach_status)
+                            : '-',
+                }),
+                columnHelper.display({
                     id: 'posting',
-                    header: t('Posting'),
+                    header: t(heading('posting')),
                     cell: ({ row }) => {
                         const posting = [
                             row.original.unit?.name,
@@ -189,15 +186,10 @@ export function InactiveCoachesTable({
                             .filter(Boolean)
                             .join(' - ');
 
-                        return posting ? (
-                            <IconText
-                                icon={MapPinned}
-                                iconClassName="text-emerald-600 dark:text-emerald-300"
-                            >
-                                {posting}
-                            </IconText>
-                        ) : (
-                            '-'
+                        return iconValue(
+                            MapPinned,
+                            'text-emerald-600 dark:text-emerald-300',
+                            posting,
                         );
                     },
                 }),
@@ -217,11 +209,5 @@ export function InactiveCoachesTable({
         onRowSelectionChange,
     });
 
-    return (
-        <CoachTableGrid
-            table={table}
-            pinnedColumns={PINNED_COLUMNS}
-            hasActiveFilters={hasActiveFilters}
-        />
-    );
+    return <CoachTableGrid table={table} hasActiveFilters={hasActiveFilters} />;
 }

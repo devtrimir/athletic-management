@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { useSyncExternalStore } from 'react';
+import type { ListingColumns } from './table-columns';
 
 /** Whether a column is shown, by column id. */
 export type ColumnVisibility = Record<string, boolean>;
@@ -50,7 +51,7 @@ function saveChanges(changes: ChangedColumns) {
  */
 export function useColumnVisibility(
     tableName: string,
-    defaults: ColumnVisibility,
+    columns: ListingColumns,
 ) {
     const { tableColumns } = usePage().props;
     const saved = useSyncExternalStore(
@@ -59,23 +60,26 @@ export function useColumnVisibility(
         () => tableColumns,
     );
     const changes = parseChanges(saved);
-    const changedIds = Array.isArray(changes[tableName])
-        ? changes[tableName]
-        : [];
+    const savedIds = changes[tableName];
+    // A column that was removed or became required since then cannot be chosen any more.
+    const changedIds = (Array.isArray(savedIds) ? savedIds : []).filter(
+        (id) => columns[id] && !columns[id].required,
+    );
     const visibility: ColumnVisibility = Object.fromEntries(
-        Object.entries(defaults).map(([id, isShown]) => [
+        Object.entries(columns).map(([id, { hiddenByDefault = false }]) => [
             id,
-            changedIds.includes(id) ? !isShown : isShown,
+            changedIds.includes(id) ? hiddenByDefault : !hiddenByDefault,
         ]),
     );
 
     function setColumnVisible(columnId: string, visible: boolean) {
         const others = changedIds.filter((id) => id !== columnId);
+        const isDefault =
+            visible !== Boolean(columns[columnId].hiddenByDefault);
 
         saveChanges({
             ...changes,
-            [tableName]:
-                visible === defaults[columnId] ? others : [...others, columnId],
+            [tableName]: isDefault ? others : [...others, columnId],
         });
     }
 

@@ -4,8 +4,6 @@ import { show as showExternalCoach } from '@/actions/App/Http/Controllers/Extern
 import {
     ListingCell,
     SelectionRowCheckbox,
-    StickyLeftCell,
-    stickyRightBodyCellClass,
 } from '@/components/data-table/table-primitives';
 import { MemberAvatar } from '@/components/members/member-table-cells';
 import { Badge } from '@/components/ui/badge';
@@ -13,7 +11,6 @@ import { Button } from '@/components/ui/button';
 import { TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { NameList } from './name-list';
-import { STICKY_LEFT } from './table-columns';
 import type { ListedExternalCoach } from './types';
 
 /** A click anywhere in the row opens the coach. */
@@ -37,46 +34,45 @@ export function CoachRow({
             className="cursor-pointer"
             onClick={() => router.visit(coachUrl)}
         >
-            <StickyLeftCell left={STICKY_LEFT.checkbox} width={36}>
+            <ListingCell column="select">
                 <SelectionRowCheckbox
                     checked={isSelected}
                     onCheckedChange={onToggle}
                     label={`${t('Select external coach')} ${coach.name}`}
                 />
-            </StickyLeftCell>
-            <StickyLeftCell
-                left={STICKY_LEFT.serial}
-                width={44}
+            </ListingCell>
+            <ListingCell
+                column="sno"
                 className="text-center font-mono text-muted-foreground tabular-nums"
             >
                 {serial}
-            </StickyLeftCell>
-            <StickyLeftCell left={STICKY_LEFT.photo} width={52}>
+            </ListingCell>
+            <ListingCell column="photo">
                 <MemberAvatar photoPath={coach.photo_path} name={coach.name} />
-            </StickyLeftCell>
-            <StickyLeftCell left={STICKY_LEFT.name}>
+            </ListingCell>
+            <ListingCell column="name">
                 <span className="font-medium">{coach.name}</span>
-            </StickyLeftCell>
-            <ListingCell>{coach.email}</ListingCell>
-            <ListingCell>{coach.phone ?? '-'}</ListingCell>
-            <ListingCell>
+            </ListingCell>
+            <ListingCell column="email">{coach.email}</ListingCell>
+            <ListingCell column="phone">{coach.phone ?? '-'}</ListingCell>
+            <ListingCell column="sports">
                 <NameList items={coach.sports} />
             </ListingCell>
-            <ListingCell>
+            <ListingCell column="training_venues">
                 <NameList items={coach.training_venues} />
             </ListingCell>
-            <ListingCell className="tabular-nums">
+            <ListingCell column="experience" className="tabular-nums">
                 {coach.experience_years ?? '-'}
             </ListingCell>
-            <ListingCell className="tabular-nums">
+            <ListingCell column="active_players" className="tabular-nums">
                 {coach.active_coached_players_count}
             </ListingCell>
-            <ListingCell>
+            <ListingCell column="status">
                 <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
                     {t(coach.status)}
                 </Badge>
             </ListingCell>
-            <ListingCell className={stickyRightBodyCellClass}>
+            <ListingCell column="actions">
                 <div className="flex items-center justify-end gap-0.5">
                     <Button
                         variant="ghost"

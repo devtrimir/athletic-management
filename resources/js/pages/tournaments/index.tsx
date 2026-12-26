@@ -6,6 +6,7 @@ import { ExportTournamentsDialog } from '@/components/tournaments/list/export-to
 import { ListActions } from '@/components/tournaments/list/list-actions';
 import { printTournaments } from '@/components/tournaments/list/print/print-tournaments';
 import { QuickOverviewDialog } from '@/components/tournaments/list/quick-overview-dialog';
+import { TOURNAMENTS_TABLE } from '@/components/tournaments/list/table-columns';
 import { TournamentFilterPills } from '@/components/tournaments/list/tournament-filter-pills';
 import { TournamentsTable } from '@/components/tournaments/list/tournaments-table';
 import type {
@@ -58,6 +59,7 @@ export default function TournamentsIndex({
                     onChange: filterState.setSearch,
                     placeholder: t('Search tournaments…'),
                 }}
+                columnChoice={TOURNAMENTS_TABLE}
                 actions={
                     <ListActions
                         selectedCount={selection.ids.size}

@@ -5,6 +5,7 @@ import { coachFilterPills } from '@/components/external-coaches/list/coach-filte
 import { CoachesTable } from '@/components/external-coaches/list/coaches-table';
 import { exportCoaches } from '@/components/external-coaches/list/export-coaches';
 import { ListActions } from '@/components/external-coaches/list/list-actions';
+import { EXTERNAL_COACHES_TABLE } from '@/components/external-coaches/list/table-columns';
 import type { ExternalCoachesIndexProps } from '@/components/external-coaches/list/types';
 import { useCoachSelection } from '@/components/external-coaches/list/use-coach-selection';
 import { useExternalCoachFilters } from '@/components/external-coaches/list/use-external-coach-filters';
@@ -34,6 +35,7 @@ export default function ExternalCoachesIndex({
                     onChange: filterState.setSearch,
                     placeholder: t('Search name, email, or phone'),
                 }}
+                columnChoice={EXTERNAL_COACHES_TABLE}
                 actions={
                     <ListActions
                         selectedCount={selection.ids.size}

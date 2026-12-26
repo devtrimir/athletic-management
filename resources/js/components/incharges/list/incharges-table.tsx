@@ -1,19 +1,13 @@
 import {
-    ActionsHead,
+    EmptyRow,
     ListingColumnHeads,
 } from '@/components/data-table/listing-columns';
 import { ListingTable } from '@/components/data-table/listing-table';
-import {
-    TableBody,
-    TableCell,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { TableBody, TableHeader, TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import type { RankOption } from '@/lib/ranks';
 import { rankLabel } from '@/lib/ranks';
 import { InchargeRows } from './incharge-rows';
-import { COLUMN_COUNT, PERSON_COLUMNS, TEAM_COLUMNS } from './table-columns';
 import type { PaginatedIncharges } from './types';
 
 export function InchargesTable({
@@ -29,21 +23,12 @@ export function InchargesTable({
         <ListingTable>
             <TableHeader className="sticky top-0 z-20">
                 <TableRow className="hover:bg-transparent">
-                    <ListingColumnHeads columns={PERSON_COLUMNS} />
-                    <ListingColumnHeads columns={TEAM_COLUMNS} />
-                    <ActionsHead />
+                    <ListingColumnHeads />
                 </TableRow>
             </TableHeader>
             <TableBody>
                 {incharges.data.length === 0 && (
-                    <TableRow>
-                        <TableCell
-                            colSpan={COLUMN_COUNT}
-                            className="py-12 text-center text-muted-foreground"
-                        >
-                            {t('No team prabhari found.')}
-                        </TableCell>
-                    </TableRow>
+                    <EmptyRow>{t('No team prabhari found.')}</EmptyRow>
                 )}
                 {incharges.data.map((incharge, index) => (
                     <InchargeRows

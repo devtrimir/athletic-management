@@ -3,6 +3,7 @@ import { index as venuesIndex } from '@/actions/App/Http/Controllers/TrainingVen
 import { ListingLayout } from '@/components/data-table/listing-layout';
 import { ListingPagination } from '@/components/listing-pagination';
 import { ListActions } from '@/components/training-venues/list/list-actions';
+import { VENUES_TABLE } from '@/components/training-venues/list/table-columns';
 import type { VenuesIndexProps } from '@/components/training-venues/list/types';
 import { useVenueFilters } from '@/components/training-venues/list/use-venue-filters';
 import { VenueFilterPills } from '@/components/training-venues/list/venue-filter-pills';
@@ -33,6 +34,7 @@ export default function TrainingVenuesIndex({
                     onChange: filterState.setSearch,
                     placeholder: t('Search venue, code, or city'),
                 }}
+                columnChoice={VENUES_TABLE}
                 actions={
                     <ListActions
                         onPrint={() =>

@@ -1,15 +1,16 @@
 import { InfiniteScroll } from '@inertiajs/react';
 import { useState } from 'react';
-import { ListingColumnHeads } from '@/components/data-table/listing-columns';
 import {
-    ListingCell,
+    EmptyRow,
+    ListingColumnHeads,
+} from '@/components/data-table/listing-columns';
+import {
     centeredCellsClass,
     listingTableClass,
 } from '@/components/data-table/table-primitives';
 import { Table, TableBody, TableHeader, TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { AuditLogRow } from './audit-log-row';
-import { COLUMNS } from './table-columns';
 import type { AuditLogEntry } from './types';
 
 /**
@@ -46,19 +47,12 @@ export function AuditLogsTable({
                 <Table className={`${listingTableClass} ${centeredCellsClass}`}>
                     <TableHeader className="sticky top-0 z-20">
                         <TableRow className="hover:bg-transparent">
-                            <ListingColumnHeads columns={COLUMNS} />
+                            <ListingColumnHeads />
                         </TableRow>
                     </TableHeader>
                     <TableBody id="audit-log-rows">
                         {logs.length === 0 && (
-                            <TableRow>
-                                <ListingCell
-                                    colSpan={COLUMNS.length}
-                                    className="py-12 text-center text-muted-foreground"
-                                >
-                                    {t('No audit entries found.')}
-                                </ListingCell>
-                            </TableRow>
+                            <EmptyRow>{t('No audit entries found.')}</EmptyRow>
                         )}
                         {logs.map((log, index) => (
                             <AuditLogRow

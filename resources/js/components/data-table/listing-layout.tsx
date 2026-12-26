@@ -5,6 +5,9 @@ import { PriorityFilterRow } from '@/components/priority-filter-row';
 import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
+import { ColumnPicker } from './column-picker';
+import { TableColumnsProvider } from './table-columns';
+import type { ColumnChoice } from './table-columns';
 
 type ListingSearchProps = {
     value: string;
@@ -80,6 +83,7 @@ export function ListingLayout({
     title,
     description,
     search,
+    columnChoice,
     actions,
     tabs,
     filters,
@@ -94,6 +98,8 @@ export function ListingLayout({
     title: string;
     description: string;
     search?: ListingSearchProps;
+    /** Adds the "Columns" button, for a table built with these columns. */
+    columnChoice?: ColumnChoice;
     actions?: ReactNode;
     /** Status tabs at the start of the filter bar (see `ListingTabs`). */
     tabs?: ReactNode;
@@ -129,6 +135,7 @@ export function ListingLayout({
                 />
                 <div className="flex flex-wrap items-center justify-end gap-2">
                     {search && <ListingSearch {...search} />}
+                    {columnChoice && <ColumnPicker {...columnChoice} />}
                     {actions}
                 </div>
             </div>
@@ -150,7 +157,19 @@ export function ListingLayout({
 
             {banner}
 
-            <div className="min-h-0 flex-1 overflow-hidden">{children}</div>
+            <div className="min-h-0 flex-1 overflow-hidden">
+                {columnChoice ? (
+                    // The key starts anew for the table of another tab, so nothing animates.
+                    <TableColumnsProvider
+                        key={columnChoice.name}
+                        {...columnChoice}
+                    >
+                        {children}
+                    </TableColumnsProvider>
+                ) : (
+                    children
+                )}
+            </div>
 
             {footer}
         </div>

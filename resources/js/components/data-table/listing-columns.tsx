@@ -1,49 +1,38 @@
-import { TableHead } from '@/components/ui/table';
+import type { ReactNode } from 'react';
+import { TableCell, TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
-import { cn } from '@/lib/utils';
-import {
-    listingHeadCellClass,
-    pinnedStyle,
-    stickyLeftHeadCellClass,
-    stickyRightHeadCellClass,
-} from './table-primitives';
+import { useTableColumns } from './table-columns';
+import { ListingHead } from './table-primitives';
 
-export type ListingColumn = {
-    label: string;
-    /** In px. Only for pinned columns; the others size themselves to their content. */
-    width?: number;
-    /** For columns pinned to the left edge only: total width (px) of the columns before it. */
-    left?: number;
-    headClass?: string;
-};
-
-export function ListingColumnHeads({ columns }: { columns: ListingColumn[] }) {
+/** The headings of a table whose columns the user can choose. */
+export function ListingColumnHeads({
+    selectAll,
+}: {
+    /** Checkbox for the heading of the `select` column. */
+    selectAll?: ReactNode;
+}) {
     const { t } = useTranslation();
+    const { columns } = useTableColumns();
 
-    return columns.map(({ label, width, left, headClass }) => (
-        <TableHead
-            key={label}
-            style={left === undefined ? undefined : pinnedStyle(left, width)}
-            className={cn(
-                listingHeadCellClass,
-                left !== undefined && stickyLeftHeadCellClass,
-                headClass,
-            )}
-        >
-            {t(label)}
-        </TableHead>
+    return Object.entries(columns).map(([id, { label, headClass }]) => (
+        <ListingHead key={id} column={id} className={headClass}>
+            {id === 'select' ? selectAll : t(label)}
+        </ListingHead>
     ));
 }
 
-/** Heading of the buttons column, which is pinned to the right edge. */
-export function ActionsHead() {
-    const { t } = useTranslation();
+/** Message across all columns, for a table without rows. */
+export function EmptyRow({ children }: { children: ReactNode }) {
+    const { shownIds } = useTableColumns();
 
     return (
-        <TableHead
-            className={cn(listingHeadCellClass, stickyRightHeadCellClass)}
-        >
-            {t('Actions')}
-        </TableHead>
+        <TableRow>
+            <TableCell
+                colSpan={shownIds.length}
+                className="py-12 text-center text-muted-foreground"
+            >
+                {children}
+            </TableCell>
+        </TableRow>
     );
 }

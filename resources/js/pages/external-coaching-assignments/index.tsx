@@ -6,6 +6,7 @@ import { AssignmentFilterPills } from '@/components/external-coaching/assignment
 import { AssignmentQuickView } from '@/components/external-coaching/assignment/list/assignment-quick-view';
 import { AssignmentsTable } from '@/components/external-coaching/assignment/list/assignments-table';
 import { ListActions } from '@/components/external-coaching/assignment/list/list-actions';
+import { ASSIGNMENTS_TABLE } from '@/components/external-coaching/assignment/list/table-columns';
 import type {
     AssignmentsIndexProps,
     ListedAssignment,
@@ -41,6 +42,7 @@ export default function ExternalCoachingAssignmentsIndex({
                     onChange: filterState.setSearch,
                     placeholder: t('Search member by name or PNO'),
                 }}
+                columnChoice={ASSIGNMENTS_TABLE}
                 actions={
                     <ListActions
                         onPrint={() =>

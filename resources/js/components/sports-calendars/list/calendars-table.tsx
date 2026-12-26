@@ -1,18 +1,12 @@
+import type { ReactNode } from 'react';
+import { EmptyRow } from '@/components/data-table/listing-columns';
 import { ListingTable } from '@/components/data-table/listing-table';
-import { listingHeadCellClass } from '@/components/data-table/table-primitives';
-import {
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { useTableColumns } from '@/components/data-table/table-columns';
+import { ListingHead } from '@/components/data-table/table-primitives';
+import { TableBody, TableHeader, TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
-import { cn } from '@/lib/utils';
 import { CalendarRow } from './calendar-row';
 import type { PaginatedCalendars } from './types';
-
-const headClass = cn(listingHeadCellClass, 'bg-muted');
 
 export function CalendarsTable({
     calendars,
@@ -33,14 +27,7 @@ export function CalendarsTable({
                     />
                 ))}
                 {calendars.data.length === 0 && (
-                    <TableRow>
-                        <TableCell
-                            colSpan={8}
-                            className="h-24 text-sm text-muted-foreground"
-                        >
-                            {t('No sports calendars found.')}
-                        </TableCell>
-                    </TableRow>
+                    <EmptyRow>{t('No sports calendars found.')}</EmptyRow>
                 )}
             </TableBody>
         </ListingTable>
@@ -50,40 +37,49 @@ export function CalendarsTable({
 /** Two rows, because both months stand below one heading. */
 function CalendarsTableHeader() {
     const { t } = useTranslation();
+    const { shownIds } = useTableColumns();
+    const monthCount = ['month', 'annual_month'].filter((id) =>
+        shownIds.includes(id),
+    ).length;
 
     return (
         <TableHeader className="sticky top-0 z-10">
             <TableRow className="hover:bg-transparent">
-                <TableHead className={headClass} rowSpan={2}>
-                    {t('S.No.')}
-                </TableHead>
-                <TableHead className={headClass} rowSpan={2}>
-                    {t('Year')}
-                </TableHead>
-                <TableHead className={headClass} rowSpan={2}>
-                    {t('Competition')}
-                </TableHead>
-                <TableHead className={headClass} colSpan={2}>
-                    {t('Proposed month')}
-                </TableHead>
-                <TableHead className={headClass} rowSpan={2}>
-                    {t('Proposed venue')}
-                </TableHead>
-                <TableHead className={headClass} rowSpan={2}>
-                    {t('Report status')}
-                </TableHead>
-                <TableHead className={headClass} rowSpan={2}>
-                    {t('Actions')}
-                </TableHead>
+                <TallHead column="sno">{t('S.No.')}</TallHead>
+                <TallHead column="year">{t('Year')}</TallHead>
+                <TallHead column="competition">{t('Competition')}</TallHead>
+                {monthCount > 0 && (
+                    <ListingHead className="bg-muted" colSpan={monthCount}>
+                        {t('Proposed month')}
+                    </ListingHead>
+                )}
+                <TallHead column="venue">{t('Proposed venue')}</TallHead>
+                <TallHead column="report">{t('Report status')}</TallHead>
+                <TallHead column="actions">{t('Actions')}</TallHead>
             </TableRow>
             <TableRow className="hover:bg-transparent">
-                <TableHead className={headClass}>
+                <ListingHead column="month" className="bg-muted">
                     {t('Inter-unit / District competition month')}
-                </TableHead>
-                <TableHead className={headClass}>
+                </ListingHead>
+                <ListingHead column="annual_month" className="bg-muted">
                     {t('UP Police annual competition month')}
-                </TableHead>
+                </ListingHead>
             </TableRow>
         </TableHeader>
+    );
+}
+
+/** A heading as tall as both rows. */
+function TallHead({
+    column,
+    children,
+}: {
+    column: string;
+    children: ReactNode;
+}) {
+    return (
+        <ListingHead column={column} rowSpan={2} className="bg-muted">
+            {children}
+        </ListingHead>
     );
 }
