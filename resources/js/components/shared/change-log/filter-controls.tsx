@@ -2,18 +2,17 @@ import { Search } from 'lucide-react';
 import { distinctOptions } from '@/components/data-table/filter-pill/filter-options';
 import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
 import { Input } from '@/components/ui/input';
+import { useDebouncedSearch } from '@/hooks/use-listing-filters';
 import { useTranslation } from '@/hooks/use-translation';
 import { PERIODS, periodFilters } from './filters';
-import type { ChangeLogFilters } from './filters';
-import type { AuditEntry } from './types';
+import type { ChangeLogFilters, FilterChoices } from './filters';
 
 type FilterControlsProps = {
     filters: ChangeLogFilters;
     onChange: (patch: Partial<ChangeLogFilters>) => void;
     onClear: () => void;
     hasFilters: boolean;
-    /** The choices for year, action and subject come from these entries. */
-    entries: AuditEntry[];
+    choices: FilterChoices;
 };
 
 function DateInput({
@@ -43,9 +42,12 @@ export function FilterControls({
     onChange,
     onClear,
     hasFilters,
-    entries,
+    choices,
 }: FilterControlsProps) {
     const { t } = useTranslation();
+    const [search, setSearch] = useDebouncedSearch(filters.search, (text) =>
+        onChange({ search: text }),
+    );
 
     /** The chosen value stays in the list, also when no entry has it. */
     function translatedOptions(values: string[], selected?: string) {
@@ -62,19 +64,15 @@ export function FilterControls({
             <div className="relative">
                 <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                    value={filters.search}
-                    onChange={(event) =>
-                        onChange({ search: event.target.value })
-                    }
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
                     placeholder={t('Search changes…')}
                     className="h-8 w-48 pl-7 text-xs"
                 />
             </div>
             <OptionFilterPill
                 label={t('Year')}
-                options={distinctOptions(
-                    entries.map((entry) => entry.year),
-                ).reverse()}
+                options={distinctOptions(choices.years).reverse()}
                 value={filters.year}
                 onChange={(year) => onChange({ year })}
             />
@@ -101,19 +99,13 @@ export function FilterControls({
             </div>
             <OptionFilterPill
                 label={t('Action')}
-                options={translatedOptions(
-                    entries.map((entry) => entry.action),
-                    filters.action,
-                )}
+                options={translatedOptions(choices.actions, filters.action)}
                 value={filters.action}
                 onChange={(action) => onChange({ action })}
             />
             <OptionFilterPill
                 label={t('Subject')}
-                options={translatedOptions(
-                    entries.map((entry) => entry.subject),
-                    filters.subject,
-                )}
+                options={translatedOptions(choices.subjects, filters.subject)}
                 value={filters.subject}
                 onChange={(subject) => onChange({ subject })}
             />

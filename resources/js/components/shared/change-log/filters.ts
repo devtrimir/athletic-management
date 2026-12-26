@@ -19,6 +19,21 @@ export type ChangeLogFilters = {
     subject?: string;
 };
 
+/** Values of the whole log that the filters offer. */
+export type FilterChoices = {
+    years: string[];
+    actions: string[];
+    subjects: string[];
+};
+
+export function choicesOf(entries: AuditEntry[]): FilterChoices {
+    return {
+        years: entries.map((entry) => entry.year),
+        actions: entries.map((entry) => entry.action),
+        subjects: entries.map((entry) => entry.subject),
+    };
+}
+
 export const NO_FILTERS: ChangeLogFilters = { search: '', from: '', to: '' };
 
 function periodStart(value: string | undefined): string {

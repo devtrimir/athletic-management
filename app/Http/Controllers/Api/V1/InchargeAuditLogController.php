@@ -10,6 +10,7 @@ use App\Services\AuditLogBuilder;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 
 class InchargeAuditLogController extends Controller
@@ -40,6 +41,7 @@ class InchargeAuditLogController extends Controller
         }
 
         $logs = collect($auditLogBuilder->forIncharge($incharge));
+        $choices = $this->filterChoices($logs);
 
         if ($from !== null) {
             $logs = $logs->filter(
@@ -116,8 +118,24 @@ class InchargeAuditLogController extends Controller
                 'per_page' => $perPage,
                 'total' => $total,
                 'has_more' => $page * $perPage < $total,
+                'choices' => $choices,
             ],
         ]);
+    }
+
+    /**
+     * Taken before filtering, so the page can offer years and actions that are not loaded yet.
+     *
+     * @param  Collection<int, covariant array{year: string, action: string, subject: string}>  $logs
+     * @return array{years: list<string>, actions: list<string>, subjects: list<string>}
+     */
+    private function filterChoices(Collection $logs): array
+    {
+        return [
+            'years' => $logs->pluck('year')->unique()->values()->all(),
+            'actions' => $logs->pluck('action')->unique()->values()->all(),
+            'subjects' => $logs->pluck('subject')->unique()->values()->all(),
+        ];
     }
 
     private function parseDate(?string $value, bool $endOfDay = false): ?CarbonImmutable
