@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate, formatTime } from '@/lib/dates';
+import { athleteStatusBadgeClass } from '@/lib/external-coaching';
 
 type Assignment = {
     id: number;
@@ -347,7 +348,7 @@ function AssignedAthlete({ assignment }: { assignment: Assignment }) {
                 </h3>
                 <Badge
                     variant="outline"
-                    className={memberStatusBadgeClass(
+                    className={athleteStatusBadgeClass(
                         assignment.member.current_status ?? 'unknown',
                     )}
                 >
@@ -385,21 +386,4 @@ function AssignmentSchedule({ assignment }: { assignment: Assignment }) {
             </div>
         </div>
     );
-}
-
-function memberStatusBadgeClass(status: string): string {
-    switch (status) {
-        case 'active':
-        case 'approved':
-            return 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-700/70 dark:bg-emerald-900/20 dark:text-emerald-200';
-        case 'inactive':
-        case 'suspended':
-        case 'blocked':
-            return 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-700/70 dark:bg-rose-900/20 dark:text-rose-200';
-        case 'pending':
-        case 'pending_invite':
-            return 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700/70 dark:bg-amber-900/20 dark:text-amber-200';
-        default:
-            return 'border-muted bg-muted text-muted-foreground';
-    }
 }
