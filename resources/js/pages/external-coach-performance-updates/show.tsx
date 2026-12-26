@@ -163,6 +163,7 @@ export default function ExternalCoachPerformanceUpdatesShow({
                                     id="review_remarks"
                                     name="review_remarks"
                                     rows={4}
+                                    defaultValue={update.review_remarks ?? ''}
                                 />
                                 <InputError message={errors.review_remarks} />
                             </div>
