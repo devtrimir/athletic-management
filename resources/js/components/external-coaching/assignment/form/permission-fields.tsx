@@ -17,7 +17,7 @@ function HistoryAccessField({
     const { t } = useTranslation();
 
     return (
-        <label className="flex items-start gap-3 rounded-lg border bg-muted/30 px-4 py-3">
+        <label className="col-span-full flex items-start gap-3 rounded-lg border bg-muted/30 px-4 py-3">
             <Checkbox
                 checked={checked}
                 onCheckedChange={(next) => onChange(next === true)}
@@ -49,28 +49,27 @@ export function PermissionFields({
 
     return (
         <>
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                <FormField
-                    label={t('Permission reference')}
-                    htmlFor="permission_reference_number"
-                    error={errors.permission_reference_number}
-                >
-                    <Input
-                        id="permission_reference_number"
-                        value={data.permission_reference_number}
-                        onChange={(event) =>
-                            setField(
-                                'permission_reference_number',
-                                event.target.value,
-                            )
-                        }
-                    />
-                </FormField>
-                <PermissionDocumentField
-                    form={form}
-                    storedDocument={storedDocument}
+            <FormField
+                label={t('Permission reference')}
+                htmlFor="permission_reference_number"
+                wide
+                error={errors.permission_reference_number}
+            >
+                <Input
+                    id="permission_reference_number"
+                    value={data.permission_reference_number}
+                    onChange={(event) =>
+                        setField(
+                            'permission_reference_number',
+                            event.target.value,
+                        )
+                    }
                 />
-            </div>
+            </FormField>
+            <PermissionDocumentField
+                form={form}
+                storedDocument={storedDocument}
+            />
 
             <HistoryAccessField
                 checked={data.coach_history_access}
@@ -82,6 +81,7 @@ export function PermissionFields({
             <FormField
                 label={t('Remarks')}
                 htmlFor="remarks"
+                wide
                 error={errors.remarks}
             >
                 <Textarea

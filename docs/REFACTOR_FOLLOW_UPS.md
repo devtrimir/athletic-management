@@ -135,11 +135,15 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Assignments of an external coach: S.No. starts at 1 again on every page, and the print and the CSV file contain only the current page, without a note.
 - [ ] Assignments of an external coach: most texts have no Hindi text, such as "Player assignments", "Assignment status", "Status timeline", "Active now", "Last update" and the texts of the filters.
 - [ ] Assignments of one player with an external coach: the attendance mode is shown as a code, such as "single_mark" (`pages/external-coaches/player-assignments.tsx`).
+- [ ] External coach form: the browser never checks the phone number, because the pattern is not valid in current browsers (`MOBILE_PATTERN` in `components/external-coaches/form/profile-fields.tsx`). The server does check it.
+- [ ] External coach form: "Status reason" is required for a suspended or blacklisted coach, but the form does not say so before saving. For an unchanged status, the reason is not stored.
+- [ ] External coach form: a saved document is deleted straight away, without asking.
+- [ ] External coach form: most texts have no Hindi text, such as "Experience years", "Status reason", "Add document", "Document type" and the descriptions.
 - [ ] Attendance print: the line with the filters says "Under review" where the table says "Pending review". The page has its own labels (`REVIEW_LABELS` in `pages/external-training-attendances/print.tsx`); use `attendanceReviewLabel` for both.
 - [ ] All print pages with `PrintSheet`: in dark mode the letterhead and title are dark on dark on the screen. Paper is not affected.
 - [ ] The text and buttons below every list ("Showing 1-25 of 60 …", "Rows", "Previous", "Next") are always in English (`components/listing-pagination.tsx`).
-- [ ] Form fields stretch over the whole page. Done for members, coaches and in-charges with `FormGrid`. Still to do: external coaches, external coaching assignments, sports calendars and training venues.
-- [ ] The same four forms, and the team and settings forms, still need `FormPage` and `FormActionBar`, so they are not centered and have no floating save bar.
+- [ ] Form fields stretch over the whole page. Done with `FormGrid` for members, coaches, in-charges, tournaments, external coaches and external coaching assignments. Still to do: sports calendars and training venues.
+- [ ] The same two forms, and the team and settings forms, still need `FormPage` and `FormActionBar`, so they are not centered and have no floating save bar.
 - [ ] The athlete aliases tab exists, but nothing links to it.
 - [ ] Member print: "Story timeline" and "Compact timeline" print the same table, because the choice is never used.
 - [ ] Member print: "Weight", "Promotion", "No team memberships.", "No achievements yet.", "No promotions yet." and "No status records." have no Hindi text.
@@ -168,7 +172,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] The ranking report has its own page buttons (`components/reports/player-performance/ranking-pagination.tsx`), because `ListingPagination` has no Hindi text. Once it has, use it here too.
 - [ ] `PrintDocument` (`components/print/print-document.tsx`) is nearly the same as `PrintSheet`; use one.
 - [ ] The coach print has its own `Section` and `DetailsTable` (`components/coaches/print/shared.tsx`), nearly the same as those in `components/print/profile/`.
-- [ ] Four forms start with the same heading and "Back" button: external coaching assignments, external coaches, sports calendars and training venues. Share it when the others are split; they can also use `FormCard` and `StoredDocument` from `components/shared/`.
+- [ ] The sports calendar and training venue forms still start with a "Back" button of their own. With `FormPage` and `FormActionBar` they do not need it; they can also use `FormCard` and `StoredDocument` from `components/shared/`.
 - [ ] `StoreExternalCoachingAssignmentRequest` and `UpdateExternalCoachingAssignmentRequest` have the same rules and the same code for dates and times.
 - [ ] The assignments list of an external coach has a small table inside every cell (`components/external-coaches/assignments/detail-table.tsx`), unlike the other lists.
 - [ ] `pages/external-coaches/show.tsx` and `player-assignments.tsx` are short enough, but still hold their types and all of their content.

@@ -15,7 +15,7 @@ export function ScheduleFields({
     const { t } = useTranslation();
 
     return (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <>
             {datesLocked && (
                 <p className="col-span-full text-xs text-muted-foreground">
                     {t(
@@ -68,6 +68,6 @@ export function ScheduleFields({
                 onChange={(value) => setField('training_end_time', value)}
                 error={errors.training_end_time}
             />
-        </div>
+        </>
     );
 }
