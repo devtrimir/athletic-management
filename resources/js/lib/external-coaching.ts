@@ -1,3 +1,14 @@
+/** Values of the training days, in the order they are shown. */
+export const WEEKDAYS = [
+    'monday',
+    'tuesday',
+    'wednesday',
+    'thursday',
+    'friday',
+    'saturday',
+    'sunday',
+];
+
 const ATTENDANCE_MODE_HINTS: Record<string, string> = {
     single_mark: 'The coach marks attendance once per training day.',
     check_in_check_out:

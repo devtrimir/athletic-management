@@ -18,6 +18,7 @@ import {
     attendanceModeHint,
     attendanceModeLabel,
     translateValue,
+    WEEKDAYS,
 } from '@/lib/external-coaching';
 
 export type AssignmentQuickViewData = {
@@ -44,16 +45,6 @@ export type AssignmentQuickViewData = {
     sport?: { name: string } | null;
 };
 
-const WEEK = [
-    'monday',
-    'tuesday',
-    'wednesday',
-    'thursday',
-    'friday',
-    'saturday',
-    'sunday',
-];
-
 function Field({ label, children }: { label: string; children: ReactNode }) {
     return (
         <div className="min-w-0">
@@ -77,7 +68,9 @@ export function AssignmentQuickView({
 }) {
     const { t } = useTranslation();
     const notSet = t('Not set');
-    const days = WEEK.filter((day) => assignment?.training_days?.includes(day));
+    const days = WEEKDAYS.filter((day) =>
+        assignment?.training_days?.includes(day),
+    );
 
     return (
         <Dialog
