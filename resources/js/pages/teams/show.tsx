@@ -7,8 +7,8 @@ import {
 } from '@inertiajs/react';
 import { useCallback, useEffect, useState } from 'react';
 import { index as teamsIndex } from '@/actions/App/Http/Controllers/TeamController';
-import { ChangeLog } from '@/components/shared/change-log';
-import type { AuditEntry } from '@/components/shared/change-log';
+import { ChangeLog } from '@/components/shared/change-log/change-log';
+import type { AuditEntry } from '@/components/shared/change-log/types';
 import { TabSkeleton } from '@/components/shared/tab-skeleton';
 import { AddCoachDialog } from '@/components/teams/add-coach-dialog';
 import { AddMemberDialog } from '@/components/teams/add-member/add-member-dialog';

@@ -1,7 +1,7 @@
 import type { MemberMedia } from '@/components/members/media/types';
 import type { MemberTeamRow } from '@/components/members/member-teams-tab';
 import type { MemberPerformanceData } from '@/components/members/performance/types';
-import type { AuditEntry } from '@/components/shared/change-log';
+import type { AuditEntry } from '@/components/shared/change-log/types';
 import type { SpecialAchievementsData } from '@/components/shared/special-achievements/types';
 import type { StatusEntry } from '@/components/shared/status-history-card';
 import type { RankOption } from '@/lib/ranks';

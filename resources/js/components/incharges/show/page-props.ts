@@ -1,5 +1,5 @@
 import type { AchievementSport } from '@/components/shared/achievements/recorded/types';
-import type { AuditEntry } from '@/components/shared/change-log';
+import type { AuditEntry } from '@/components/shared/change-log/types';
 import type { SpecialAchievementsData } from '@/components/shared/special-achievements/types';
 import type { RankOption } from '@/lib/ranks';
 import type { InchargeAchievementsData } from './achievements/types';

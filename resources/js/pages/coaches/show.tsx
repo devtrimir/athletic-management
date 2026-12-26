@@ -13,7 +13,7 @@ import { CoachSportsTab } from '@/components/coaches/show/sports/sports-tab';
 import { CoachStatusHistoryTab } from '@/components/coaches/show/status-history-tab';
 import { COACH_SHOW_TABS } from '@/components/coaches/show/tab-links';
 import { CoachSpecialAchievementsTab } from '@/components/coaches/special-achievements-tab';
-import { ChangeLog } from '@/components/shared/change-log';
+import { ChangeLog } from '@/components/shared/change-log/change-log';
 import { TabSkeleton } from '@/components/shared/tab-skeleton';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { useTranslation } from '@/hooks/use-translation';

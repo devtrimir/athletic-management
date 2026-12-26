@@ -168,6 +168,12 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Training venues: the form, the venue page and the print show the status as stored ("active", "under_review"), while the list says "Active" and "Under review" (`translateValue`).
 - [ ] Training venues: "under_review" has no Hindi text, although "Under review" has. Many other texts have none either, such as "Add venue", "Venue details", "Latitude", "Longitude", "Allowed radius (meters)", "Coordinates", "Radius" and the descriptions.
 - [ ] Training venue list: on a narrow screen the address column shrinks to about 20 px, because the table may be 1000 px wide and the other columns take 978 (`components/training-venues/list/`).
+- [ ] Change log of athletes, coaches and teams: the "From" and "To" dates do nothing. Only the in-charge page sends them to the server; `filterEntries` in `components/shared/change-log/filters.ts` ignores them.
+- [ ] Change log: a period starts one day too early, and before 5:30 am India time "To" is yesterday, so in-charge changes of today are missing (`isoDay` in the same file uses `toISOString()`).
+- [ ] Change log: every word of up to four letters is written in capitals, so "ram kumar" becomes "RAM Kumar" (`humanizeWord` in `components/shared/change-log/humanize.ts`).
+- [ ] Change log of in-charges: the search loads the list again on every key press, and when loading fails it says "No changes match filters." instead of naming the problem.
+- [ ] Change log of in-charges: "Year", "Action" and "Subject" offer only what is in the loaded entries, so older years cannot be chosen until they are loaded.
+- [ ] Change log: "Load more", the field names, and "Yes" and "No" in the values have no Hindi text.
 
 ## Clean-up
 
@@ -202,6 +208,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] The prints of external coaches and external coaching assignments still hold their columns and types in the page file; the training venue print has them in `components/training-venues/print/`.
 - [ ] `StoreTrainingVenueRequest` and `UpdateTrainingVenueRequest` have the same rules except for the unique code.
 - [ ] The text fields of the sports calendar form can use `TextField` from `components/shared/text-fields.tsx`.
+- [ ] The change log pages of athletes, coaches and teams send all entries at once; only the in-charge page loads them in parts. No page uses the audit log addresses of athletes and coaches (`MemberAuditLogController`, `CoachAuditLogController`), and these do not filter.
 
 ## Tests
 

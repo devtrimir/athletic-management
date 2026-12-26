@@ -8,7 +8,7 @@ import { InchargeOverviewTab } from '@/components/incharges/show/overview-tab';
 import type { InchargeShowProps } from '@/components/incharges/show/page-props';
 import { InchargeSpecialAchievementsTab } from '@/components/incharges/show/special-achievements-tab';
 import { InchargeTeamsTab } from '@/components/incharges/show/teams-tab';
-import { ChangeLog } from '@/components/shared/change-log';
+import { ChangeLog } from '@/components/shared/change-log/change-log';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 
 export default function InchargesShow({

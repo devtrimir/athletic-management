@@ -25,7 +25,7 @@ import { PromotionsTab } from '@/components/members/show/promotions/promotions-t
 import { StatusHistoryTab } from '@/components/members/show/status-history-tab';
 import { MEMBER_SHOW_TABS } from '@/components/members/show/tab-links';
 import { SpecialAchievementsTab } from '@/components/members/special-achievements-tab';
-import { ChangeLog } from '@/components/shared/change-log';
+import { ChangeLog } from '@/components/shared/change-log/change-log';
 import { TabSkeleton } from '@/components/shared/tab-skeleton';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { useTranslation } from '@/hooks/use-translation';
