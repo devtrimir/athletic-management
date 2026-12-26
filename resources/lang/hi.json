@@ -1311,7 +1311,7 @@
     "Create sports calendar": "खेल कैलेंडर बनाएं",
     "Create a yearly sports calendar row with competition and venue details.": "प्रतियोगिता और स्थल विवरण के साथ वार्षिक खेलकूद प्रविष्टि बनाएं।",
     "Edit sports calendar": "खेल कैलेंडर संपादित करें",
-    "Update competition details and report status for the 2026 calendar.": "2026 कैलेंडर के लिए प्रतियोगिता विवरण और रिपोर्ट स्थिति अपडेट करें।",
+    "Update competition details and report status for the :year calendar.": ":year कैलेंडर के लिए प्रतियोगिता विवरण और रिपोर्ट स्थिति अपडेट करें।",
     "Report arrived": "रिपोर्ट प्राप्त हुई",
     "Enable and upload the report PDF for this competition.": "प्रतियोगिता के लिए रिपोर्ट PDF अपलोड करें।",
     "Competition report PDF": "प्रतियोगिता रिपोर्ट PDF",
@@ -1920,5 +1920,6 @@
     "Team details": "टीम विवरण",
     "Sport, session, location and name": "खेल, सत्र, स्थान और नाम",
     "This competition is already in the calendar of this year.": "यह प्रतियोगिता इस वर्ष के कैलेंडर में पहले से मौजूद है।",
-    "The report PDF is required when report has arrived.": "रिपोर्ट प्राप्त होने पर रिपोर्ट PDF आवश्यक है।"
+    "The report PDF is required when report has arrived.": "रिपोर्ट प्राप्त होने पर रिपोर्ट PDF आवश्यक है।",
+    "The athletes could not be loaded.": "खिलाड़ियों की सूची लोड नहीं हो सकी।"
 }

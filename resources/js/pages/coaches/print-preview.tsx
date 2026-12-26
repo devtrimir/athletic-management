@@ -19,6 +19,7 @@ import type { CoachPrintPreviewProps } from '@/components/coaches/print';
 import { ProfilePrintSheet } from '@/components/print/profile/profile-print-sheet';
 import { usePrintSections } from '@/components/print/profile/use-print-sections';
 import { useTranslation } from '@/hooks/use-translation';
+import { todayIsoDate } from '@/lib/dates';
 
 export default function CoachPrintPreview({
     coach,
@@ -40,7 +41,7 @@ export default function CoachPrintPreview({
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/^-|-$/g, '');
-        const date = new Date().toISOString().slice(0, 10);
+        const date = todayIsoDate();
 
         return `uppscb-coach-${safeName || coach.id}-${coach.pno || 'no-pno'}-${date}`;
     }, [coach.full_name, coach.id, coach.pno]);

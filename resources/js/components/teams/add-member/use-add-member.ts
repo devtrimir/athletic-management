@@ -38,7 +38,7 @@ export function useAddMember({
         (memberIds) => form.setData('member_ids', memberIds),
     );
     const sessionId = form.data.session_id;
-    const { athletes, loading } = useAvailableAthletes(
+    const { athletes, loading, failed } = useAvailableAthletes(
         available.url(team, { query: availableQuery(filters, sessionId) }),
         filters.search ? SEARCH_DELAY_MS : 0,
     );
@@ -80,6 +80,7 @@ export function useAddMember({
         manualFilters: manualSearchQuery(filters, sessionId, team.id),
         athletes,
         loading,
+        failed,
         selected,
         isSelected,
         allSelected,

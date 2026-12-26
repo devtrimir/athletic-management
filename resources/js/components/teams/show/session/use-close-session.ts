@@ -3,14 +3,14 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { index } from '@/actions/App/Http/Controllers/TeamController';
 import { close } from '@/actions/App/Http/Controllers/TeamSessionStatusController';
-import { todayIso } from '../helpers';
+import { todayIsoDate } from '@/lib/dates';
 
 /** State for marking the selected session inactive. */
 export function useCloseSession(teamId: number, sessionId: number | null) {
     const [open, setOpen] = useState(false);
     const emptyForm = {
         session_id: sessionId ? String(sessionId) : '',
-        closed_on: todayIso(),
+        closed_on: todayIsoDate(),
         reason: '',
         remove_coaches: false,
         preserve_members: false,

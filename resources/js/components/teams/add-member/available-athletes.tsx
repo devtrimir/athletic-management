@@ -1,4 +1,5 @@
 import { Search } from 'lucide-react';
+import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -9,7 +10,7 @@ import type { AddMember } from './use-add-member';
 
 function AthleteList({ addMember }: { addMember: AddMember }) {
     const { t } = useTranslation();
-    const { athletes, loading, isSelected, toggle } = addMember;
+    const { athletes, loading, failed, isSelected, toggle } = addMember;
 
     if (loading) {
         return (
@@ -19,6 +20,10 @@ function AthleteList({ addMember }: { addMember: AddMember }) {
                 <Skeleton className="h-8 w-3/4" />
             </div>
         );
+    }
+
+    if (athletes.length === 0 && failed) {
+        return null;
     }
 
     if (athletes.length === 0) {
@@ -45,8 +50,15 @@ function AthleteList({ addMember }: { addMember: AddMember }) {
 /** Searchable list of the athletes who are in no team. */
 export function AvailableAthletes({ addMember }: { addMember: AddMember }) {
     const { t } = useTranslation();
-    const { athletes, allSelected, toggleAll, filters, changeFilters } =
-        addMember;
+    const {
+        athletes,
+        loading,
+        failed,
+        allSelected,
+        toggleAll,
+        filters,
+        changeFilters,
+    } = addMember;
 
     return (
         <div className="space-y-2">
@@ -84,6 +96,9 @@ export function AvailableAthletes({ addMember }: { addMember: AddMember }) {
                     className="h-9 pl-8 text-sm"
                 />
             </div>
+            {failed && !loading && (
+                <InputError message={t('The athletes could not be loaded.')} />
+            )}
             <div className="max-h-52 divide-y divide-border/40 overflow-y-auto rounded-lg border border-border/70 bg-card p-1 shadow-2xs">
                 <AthleteList addMember={addMember} />
             </div>
