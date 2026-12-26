@@ -50,6 +50,21 @@ const stickyBodyBackgroundClass =
 export const stickyLeftHeadCellClass = 'sticky z-20 bg-card';
 export const stickyLeftBodyCellClass = `sticky z-10 ${stickyBodyBackgroundClass}`;
 
+/** A body cell pinned to the left edge. `left` is the total width (px) of the columns before it. */
+export function StickyLeftCell({
+    left,
+    className,
+    ...props
+}: ComponentProps<typeof TableCell> & { left: number }) {
+    return (
+        <ListingCell
+            style={{ left }}
+            className={cn(stickyLeftBodyCellClass, className)}
+            {...props}
+        />
+    );
+}
+
 /** A sticky trailing column (e.g. row actions) pinned to the right edge. */
 export const stickyRightHeadCellClass = 'sticky right-0 z-20 bg-card';
 export const stickyRightBodyCellClass = `sticky right-0 z-10 ${stickyBodyBackgroundClass}`;
