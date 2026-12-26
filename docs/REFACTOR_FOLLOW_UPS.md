@@ -157,7 +157,9 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] All print pages with `PrintSheet`: in dark mode the letterhead and title are dark on dark on the screen. Paper is not affected.
 - [ ] The text and buttons below every list ("Showing 1-25 of 60 …", "Rows", "Previous", "Next") are always in English (`components/listing-pagination.tsx`).
 - [x] Form fields stretched over the whole page. Done with `FormGrid` for all page forms of this list: members, coaches, in-charges, tournaments, external coaches, external coaching assignments, sports calendars and training venues.
-- [ ] The team and settings forms still need `FormPage` and `FormActionBar`, so they are not centered and have no floating save bar.
+- [x] The team and settings forms still need `FormPage` and `FormActionBar`, so they are not centered and have no floating save bar. Done for the new and edit pages of teams, ranks, designations, districts, units, unit types, sessions, sports, tournament tiers and users, the new role page and the organisation page. The role page keeps its own layout, because it is a detail page with three separate parts.
+- [ ] The rank and designation forms have labels without a Hindi translation, such as "Short name", "Cadre type", "Gazetted" and "Mapped rank".
+- [ ] Seven team tests fail, on the branch and before it: two of the team list in `TeamControllerTest`, two of the unique team name in `TeamsMigrationTest`, and three about closing a session in `TeamSessionStatusControllerTest`. The first two expect teams in the list that are no longer in it.
 - [ ] The athlete aliases tab exists, but nothing links to it.
 - [ ] Member print: "Story timeline" and "Compact timeline" print the same table, because the choice is never used.
 - [ ] Member print: "Weight", "Promotion", "No team memberships.", "No achievements yet.", "No promotions yet." and "No status records." have no Hindi text.
@@ -223,7 +225,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] `StoreTrainingVenueRequest` and `UpdateTrainingVenueRequest` have the same rules except for the unique code.
 - [ ] The text fields of the sports calendar form can use `TextField` from `components/shared/text-fields.tsx`.
 - [ ] The change log pages of athletes, coaches and teams send all entries at once; only the in-charge page loads them in parts. No page uses the audit log addresses of athletes and coaches (`MemberAuditLogController`, `CoachAuditLogController`), and these do not filter.
-- [ ] Most settings pages are short enough, but still hold their types and constants in the page file, such as `pages/settings/sports/index.tsx`.
+- [ ] The settings list pages and the role page are short enough, but still hold their types and constants in the page file, such as `pages/settings/sports/index.tsx`. Done for the form pages.
 - [ ] `components/teams/add-coach-dialog.tsx` builds the date of today by hand; use `todayIsoDate` from `lib/dates.ts`.
 - [ ] `FilterOption` is used by all lists; move it from `components/shared/filter-select.tsx` to a file of its own. The achievement and ranking filters still have their own copy.
 
