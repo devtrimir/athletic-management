@@ -390,7 +390,7 @@ class MembersImport implements ToCollection, WithMultipleSheets
             $parsed = $this->parseDate($get($dateKey));
 
             if ($parsed === false) {
-                $errors[] = __(':column must be a valid date (DD.MM.YYYY).', ['column' => $dateKey === 'joining_date' ? 'Joining date' : 'Team since']);
+                $errors[] = __(':column must be a valid date (DD.MM.YYYY).', ['column' => $dateKey === 'joining_date' ? __('Joining date') : __('Team since')]);
             } else {
                 $payload[$dateKey] = $parsed;
             }

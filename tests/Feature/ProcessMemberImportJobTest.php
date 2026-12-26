@@ -12,6 +12,7 @@ use App\Models\TournamentTier;
 use Illuminate\Queue\Jobs\SyncJob;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
@@ -226,4 +227,22 @@ test('a broadcast transport failure never fails the import', function () {
     Log::shouldHaveReceived('warning')->withArgs(
         fn (string $message): bool => $message === 'Member import broadcast failed',
     );
+});
+
+test('the job writes row errors in the language of the uploader', function () {
+    Queue::fake();
+    $user = rcUser('imports.run');
+    $user->update(['locale' => 'hi']);
+
+    $this->actingAs($user)->post(route('members.import.store'), [
+        'file' => memberImportUpload([memberImportRow(['pno' => '123'])]),
+    ]);
+
+    // The worker runs in the default language.
+    app()->setLocale('en');
+    Queue::pushed(ProcessMemberImportJob::class)->sole()->handle();
+
+    expect(Import::withoutGlobalScopes()->sole()->rowErrors()[0]['errors'])
+        ->toBe(['पीएनओ 8–20 अंकों का होना चाहिए।'])
+        ->and(app()->getLocale())->toBe('en');
 });
