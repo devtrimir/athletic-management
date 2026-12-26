@@ -33,7 +33,6 @@ const filesStillToSplit = [
     'resources/js/components/data-table/listing-layout.tsx',
     'resources/js/components/date-picker.tsx',
     'resources/js/components/two-factor-setup-modal.tsx',
-    'resources/js/pages/audit-logs/index.tsx',
     'resources/js/pages/settings/game-levels/index.tsx',
 ];
 
