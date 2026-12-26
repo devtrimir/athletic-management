@@ -6,6 +6,7 @@ use App\Auth\Rbac;
 use App\Models\User;
 use App\Support\Organisation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Lang;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -74,19 +75,12 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * Load translation strings for the current locale from resources/lang/{locale}.json.
+     * All texts of the current locale, from every folder in resources/lang/areas.
      *
      * @return array<string, string>
      */
     private function loadTranslations(): array
     {
-        $locale = app()->getLocale();
-        $path = lang_path("{$locale}.json");
-
-        if (! file_exists($path)) {
-            return [];
-        }
-
-        return json_decode((string) file_get_contents($path), true) ?? [];
+        return Lang::getLoader()->load(app()->getLocale(), '*', '*');
     }
 }
