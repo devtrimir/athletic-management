@@ -2999,5 +2999,18 @@
     "Lock": "लॉक करें",
     "Light": "हल्की थीम",
     "Dark": "गहरी थीम",
-    "Toggle sidebar": "साइडबार खोलें या बंद करें"
+    "Toggle sidebar": "साइडबार खोलें या बंद करें",
+    "You can upload at most :max files.": "अधिकतम :max फ़ाइलें अपलोड की जा सकती हैं।",
+    "{1} Event created.|[2,*] :count events created.": "{1} स्पर्धा बनाई गई।|[2,*] :count स्पर्धाएँ बनाई गईं।",
+    "Achievement context auto-created and recorded.": "प्रतियोगिता और स्पर्धा का विवरण स्वतः बनाकर उपलब्धि दर्ज की गई।",
+    "Achievement saved.": "उपलब्धि सहेजी गई।",
+    "Enter the cash amount using digits only, without commas or currency symbols.": "नकद राशि केवल अंकों में लिखें, अल्पविराम या मुद्रा चिह्न के बिना।",
+    "The cash amount must be zero or more.": "नकद राशि शून्य या उससे अधिक होनी चाहिए।",
+    "The cash amount may not be greater than 99999999.99.": "नकद राशि 99999999.99 से अधिक नहीं हो सकती।",
+    "Unknown benefitable type.": "लाभ का प्रकार अज्ञात है।",
+    "Cannot resolve member from benefitable type.": "इस लाभ के प्रकार से खिलाड़ी का पता नहीं चल सका।",
+    "Invalid promotion evidence.": "पदोन्नति का साक्ष्य मान्य नहीं है।",
+    "Invalid or already rewarded coach reward evidence.": "प्रशिक्षक पुरस्कार का साक्ष्य मान्य नहीं है या उस पर पहले ही पुरस्कार दिया जा चुका है।",
+    "Invalid medal tab.": "पदक टैब मान्य नहीं है।",
+    "Date range must not exceed 365 days.": "तिथि सीमा 365 दिनों से अधिक नहीं हो सकती।"
 }
