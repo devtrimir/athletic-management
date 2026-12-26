@@ -17,11 +17,13 @@ import { useTranslation } from '@/hooks/use-translation';
 export default function ReportShow({
     report,
     data,
+    headings,
     filters,
     ...lists
 }: ReportFilterLists & {
     report: ReportMeta;
     data: ReportRow[];
+    headings: Record<string, string>;
     filters: Record<string, unknown>;
 }) {
     const { t } = useTranslation();
@@ -65,7 +67,11 @@ export default function ReportShow({
                 onClearFilters={filterState.clearAll}
                 resultCount={data.length}
             >
-                <ReportTable reportKey={report.key} rows={data} />
+                <ReportTable
+                    reportKey={report.key}
+                    rows={data}
+                    headings={headings}
+                />
             </ListingLayout>
         </>
     );

@@ -1,12 +1,15 @@
+import { DateRangePill } from '@/components/data-table/filter-pill/date-range-pill';
+import { dateRangePresets } from '@/components/data-table/filter-pill/date-range-presets';
 import { namedOptions } from '@/components/data-table/filter-pill/filter-options';
 import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
 import { TextFilterPill } from '@/components/data-table/filter-pill/text-filter-pill';
 import { useTranslation } from '@/hooks/use-translation';
+import { tierOptions } from '../filter-options';
 import type { ReportFilterLists } from './types';
 import type { ReportFilterState } from './use-report-filters';
 
 export function ReportFilterPills({
-    state: { values, setFilter, hasTextFilters },
+    state: { values, apply, hasFilter },
     lists,
 }: {
     state: ReportFilterState;
@@ -31,10 +34,7 @@ export function ReportFilterPills({
             key: 'tier_id',
             label: t('Tiers'),
             searchPlaceholder: t('Search tiers…'),
-            options: lists.tiers.map((tier) => ({
-                value: String(tier.id),
-                label: tier.label,
-            })),
+            options: tierOptions(lists.tiers),
         },
         {
             key: 'unit_id',
@@ -42,12 +42,20 @@ export function ReportFilterPills({
             searchPlaceholder: t('Search units…'),
             options: namedOptions(lists.units),
         },
-    ].filter(({ options }) => options.length > 0);
+        {
+            key: 'status',
+            label: t('Status'),
+            options: ['RESIGNED', 'DISMISSED'].map((status) => ({
+                value: status,
+                label: t(status),
+            })),
+        },
+    ].filter(({ key, options }) => hasFilter(key) && options.length > 0);
 
     const texts = [
         { key: 'member_name', label: t('Member name') },
         { key: 'pno', label: t('PNO') },
-    ];
+    ].filter(({ key }) => hasFilter(key));
 
     return (
         <>
@@ -56,19 +64,29 @@ export function ReportFilterPills({
                     key={key}
                     {...choice}
                     value={values[key]}
-                    onChange={(value) => setFilter(key, value)}
+                    onChange={(value) => apply({ [key]: value })}
                 />
             ))}
-            {hasTextFilters &&
-                texts.map(({ key, label }) => (
-                    <TextFilterPill
-                        key={key}
-                        label={label}
-                        value={values[key] ?? ''}
-                        placeholder={label}
-                        onApply={(value) => setFilter(key, value)}
-                    />
-                ))}
+            {texts.map(({ key, label }) => (
+                <TextFilterPill
+                    key={key}
+                    label={label}
+                    value={values[key] ?? ''}
+                    placeholder={label}
+                    onApply={(value) => apply({ [key]: value })}
+                />
+            ))}
+            {hasFilter('from_date') && (
+                <DateRangePill
+                    label={t('Date')}
+                    from={values.from_date ?? ''}
+                    to={values.to_date ?? ''}
+                    onChange={(from, to) =>
+                        apply({ from_date: from, to_date: to })
+                    }
+                    presets={dateRangePresets(t)}
+                />
+            )}
         </>
     );
 }

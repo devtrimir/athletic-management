@@ -28,16 +28,19 @@ const REPLACED_COLUMNS: Record<string, string> = {
 
 const MEMBER_HEADINGS = ['Photo', 'Member', 'PNO'];
 
-/** Table of any report: the columns are the keys of its first row. */
+/** Table of any report: the columns are the keys of its headings. */
 export function ReportTable({
     reportKey,
     rows,
+    headings,
 }: {
     reportKey: string;
     rows: ReportRow[];
+    /** Heading of each column of the rows. */
+    headings: Record<string, string>;
 }) {
     const { t } = useTranslation();
-    const columns = Object.keys(rows[0] ?? {}).filter(
+    const columns = Object.keys(headings).filter(
         (column) =>
             column !== 'member_code' && column !== REPLACED_COLUMNS[reportKey],
     );
@@ -45,14 +48,17 @@ export function ReportTable({
         reportKey === MEDALS_BY_MEMBER
             ? MEMBER_HEADINGS.map((heading) => t(heading))
             : [];
-    const headings = [...memberHeadings, ...columns];
+    const shownHeadings = [
+        ...memberHeadings,
+        ...columns.map((column) => headings[column]),
+    ];
 
     return (
         <ListingTable minWidth={Math.max(600, columns.length * 140)} centered>
             <TableHeader className="sticky top-0 z-10">
                 <TableRow className="hover:bg-transparent">
                     <SerialHead />
-                    {headings.map((heading) => (
+                    {shownHeadings.map((heading) => (
                         <TableHead
                             key={heading}
                             className={listingHeadCellClass}
@@ -66,7 +72,7 @@ export function ReportTable({
                 {rows.length === 0 && (
                     <TableRow>
                         <TableCell
-                            colSpan={headings.length + 1}
+                            colSpan={shownHeadings.length + 1}
                             className="h-24 text-center text-sm text-muted-foreground"
                         >
                             {t('No data found')}
