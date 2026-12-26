@@ -72,13 +72,7 @@ export function AthleteSection({
         <DetailSection
             title={t('Athlete')}
             action={
-                // An athlete's medals are looked up by PNO.
-                member.pno && (
-                    <ViewAllButton
-                        label={t('All medals')}
-                        onClick={onViewAll}
-                    />
-                )
+                <ViewAllButton label={t('All medals')} onClick={onViewAll} />
             }
         >
             <DetailField label={t('PNO')} value={member.pno} />

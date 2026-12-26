@@ -46,11 +46,13 @@ export type RankingData = {
     pagination: RankingPage;
 };
 
+/** Id by dimension, such as sport and session; empty for results without one. */
+export type RankingScope = Record<string, number | ''>;
+
 /** Which results the drill-down shows. */
 export type DrilldownRequest = {
     title: string;
-    dimension: string;
-    dimensionId: number | null;
+    scope: RankingScope;
     metric: string;
     memberId?: number;
 };

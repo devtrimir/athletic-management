@@ -14,28 +14,18 @@ class MedalsByMemberReport
     private const MEDAL_TYPES = ['GOLD', 'SILVER', 'BRONZE', 'MERIT'];
 
     /**
-     * Return per-member medal counts ordered by total descending.
+     * Return per-member medal counts ordered by total descending, for all members unless limited.
      *
      * @param  array{session_id: int|null, sport_id: int|null, unit_id: int|null, tier_id: int|null}  $filters
      * @return Collection<int, array{member: array{id: int, member_code: string, full_name: string, pno: string|null, photo_path: string|null}, GOLD: int, SILVER: int, BRONZE: int, MERIT: int, total: int}>
      */
-    public function run(int $orgId, array $filters, int $limit = 50): Collection
+    public function run(int $orgId, array $filters, ?int $limit = null): Collection
     {
-        $benefitSub = DB::table('achievement_benefits')
-            ->where('benefitable_type', 'App\\Models\\Achievement')
-            ->select([
-                'benefitable_id',
-                'benefit_type',
-                'benefit_date',
-                'order_reference',
-            ]);
-
         $query = DB::table('achievements as a')
             ->join('participations as p', 'p.id', '=', 'a.participation_id')
             ->leftJoin('members as m', 'm.id', '=', 'p.member_id')
             ->join('events as e', 'e.id', '=', 'p.event_id')
             ->join('tournaments as t', 't.id', '=', 'e.tournament_id')
-            ->leftJoinSub($benefitSub, 'ab', 'ab.benefitable_id', '=', 'a.id')
             ->select([
                 'a.medal_type',
                 'p.lineup_member_ids',
@@ -94,7 +84,7 @@ class MedalsByMemberReport
                 ['SILVER', 'desc'],
                 ['BRONZE', 'desc'],
             ])
-            ->take($limit)
+            ->when($limit !== null, fn (Collection $members): Collection => $members->take($limit))
             ->values();
     }
 

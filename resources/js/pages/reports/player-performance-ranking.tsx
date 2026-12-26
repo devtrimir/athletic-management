@@ -70,10 +70,8 @@ export default function PlayerPerformanceRanking({
             {
                 query: {
                     ...filters.query,
-                    dimension: request.dimension,
+                    scope: request.scope,
                     metric: request.metric,
-                    // Undefined values are left out of the address.
-                    dimension_id: request.dimensionId ?? undefined,
                     member_id: request.memberId,
                 },
             },

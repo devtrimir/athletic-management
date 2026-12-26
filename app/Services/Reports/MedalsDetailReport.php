@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Reports;
 
+use App\Models\Achievement;
 use App\Support\Reports\MedalMemberScope;
 use App\Support\Reports\MedalsFilters;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -39,22 +40,12 @@ class MedalsDetailReport
     {
         $counts = ['GOLD' => 0, 'SILVER' => 0, 'BRONZE' => 0, 'MERIT' => 0];
 
-        $benefitSub = DB::table('achievement_benefits')
-            ->where('benefitable_type', 'App\\Models\\Achievement')
-            ->select([
-                'benefitable_id',
-                'benefit_type',
-                'benefit_date',
-                'order_reference',
-            ]);
-
         $query = DB::table('achievements as a')
             ->join('participations as p', 'p.id', '=', 'a.participation_id')
             ->leftJoin('members as m', 'm.id', '=', 'p.member_id')
             ->join('events as e', 'e.id', '=', 'p.event_id')
             ->join('tournaments as t', 't.id', '=', 'e.tournament_id')
             ->leftJoin('tournament_tiers as tt', 'tt.id', '=', 't.tier_id')
-            ->leftJoinSub($benefitSub, 'ab', 'ab.benefitable_id', '=', 'a.id')
             ->select([
                 'a.id as achievement_id',
                 'a.medal_type',
@@ -97,19 +88,6 @@ class MedalsDetailReport
 
     public function run(int $orgId, array $filters, int $perPage = 25): LengthAwarePaginator
     {
-        $benefitSub = DB::table('achievement_benefits')
-            ->where('benefitable_type', 'App\\Models\\Achievement')
-            ->select([
-                'benefitable_id',
-                'benefit_type',
-                'promoted_from_rank',
-                'promoted_to_rank',
-                'cash_amount',
-                'benefit_date',
-                'order_reference',
-                DB::raw('remarks as benefit_remarks'),
-            ]);
-
         $query = DB::table('achievements as a')
             ->join('participations as p', 'p.id', '=', 'a.participation_id')
             ->leftJoin('members as m', 'm.id', '=', 'p.member_id')
@@ -120,7 +98,6 @@ class MedalsDetailReport
             ->join('tournaments as t', 't.id', '=', 'e.tournament_id')
             ->leftJoin('tournament_tiers as tt', 'tt.id', '=', 't.tier_id')
             ->leftJoin('sport_sessions as ss', 'ss.id', '=', 't.session_id')
-            ->leftJoinSub($benefitSub, 'ab', 'ab.benefitable_id', '=', 'a.id')
             ->select([
                 'a.id as achievement_id',
                 'a.medal_type',
@@ -160,13 +137,6 @@ class MedalsDetailReport
                 'e.discipline',
                 'e.weight_category',
                 'e.gender_class',
-                'ab.benefit_type',
-                'ab.promoted_from_rank',
-                'ab.promoted_to_rank',
-                'ab.cash_amount',
-                'ab.benefit_date',
-                'ab.order_reference',
-                'ab.benefit_remarks',
             ])
             ->where('t.organization_id', $orgId)
             ->whereNull('t.deleted_at')
@@ -215,7 +185,7 @@ class MedalsDetailReport
         $page = LengthAwarePaginator::resolveCurrentPage();
 
         return new LengthAwarePaginator(
-            $rows->forPage($page, $perPage)->values(),
+            $this->withBenefits($rows->forPage($page, $perPage)->values()),
             $rows->count(),
             $perPage,
             $page,
@@ -223,6 +193,9 @@ class MedalsDetailReport
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function mapRow(object $row, string $locale): array
     {
         $tierLabel = $locale === 'en'
@@ -280,15 +253,48 @@ class MedalsDetailReport
                 'weight_category' => $row->weight_category,
                 'gender_class' => $row->gender_class,
             ],
-            'benefit' => $row->benefit_type !== null ? [
-                'benefit_type' => $row->benefit_type,
-                'promoted_from_rank' => $row->promoted_from_rank,
-                'promoted_to_rank' => $row->promoted_to_rank,
-                'cash_amount' => $row->cash_amount,
-                'benefit_date' => $row->benefit_date !== null ? substr((string) $row->benefit_date, 0, 10) : null,
-                'order_reference' => $row->order_reference,
-                'remarks' => $row->benefit_remarks,
-            ] : null,
+        ];
+    }
+
+    /**
+     * Adds the benefits of each medal. They are not joined to the medals, because
+     * a medal with several benefits would then be listed once per benefit.
+     *
+     * @param  Collection<int, array<string, mixed>>  $rows
+     * @return Collection<int, non-empty-array<string, mixed>>
+     */
+    private function withBenefits(Collection $rows): Collection
+    {
+        $benefits = DB::table('achievement_benefits')
+            ->where('benefitable_type', (new Achievement)->getMorphClass())
+            ->whereIn('benefitable_id', $rows->pluck('id')->unique())
+            ->orderBy('benefit_date')
+            ->orderBy('id')
+            ->get()
+            ->groupBy('benefitable_id');
+
+        return $rows->map(fn (array $row): array => [
+            ...$row,
+            'benefits' => $benefits->get($row['id'], collect())
+                ->map($this->mapBenefit(...))
+                ->all(),
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function mapBenefit(object $benefit): array
+    {
+        return [
+            'id' => $benefit->id,
+            'benefit_type' => $benefit->benefit_type,
+            'promoted_from_rank' => $benefit->promoted_from_rank,
+            'promoted_to_rank' => $benefit->promoted_to_rank,
+            'cash_amount' => $benefit->cash_amount,
+            'benefit_date' => $benefit->benefit_date !== null ? substr((string) $benefit->benefit_date, 0, 10) : null,
+            'order_reference' => $benefit->order_reference,
+            'remarks' => $benefit->remarks,
         ];
     }
 

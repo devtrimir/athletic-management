@@ -24,22 +24,12 @@ class MedalTallyReport
      */
     public function run(int $orgId, array $filters): Collection
     {
-        $benefitSub = DB::table('achievement_benefits')
-            ->where('benefitable_type', 'App\\Models\\Achievement')
-            ->select([
-                'benefitable_id',
-                'benefit_type',
-                'benefit_date',
-                'order_reference',
-            ]);
-
         $query = DB::table('achievements as a')
             ->join('participations as p', 'p.id', '=', 'a.participation_id')
             ->leftJoin('members as m', 'm.id', '=', 'p.member_id')
             ->join('events as e', 'e.id', '=', 'p.event_id')
             ->join('tournaments as t', 't.id', '=', 'e.tournament_id')
             ->leftJoin('tournament_tiers as tt', 'tt.id', '=', 't.tier_id')
-            ->leftJoinSub($benefitSub, 'ab', 'ab.benefitable_id', '=', 'a.id')
             ->select([
                 'tt.id',
                 'tt.code',
@@ -115,22 +105,12 @@ class MedalTallyReport
      */
     public function runTeams(int $orgId, array $filters): Collection
     {
-        $benefitSub = DB::table('achievement_benefits')
-            ->where('benefitable_type', 'App\\Models\\Achievement')
-            ->select([
-                'benefitable_id',
-                'benefit_type',
-                'benefit_date',
-                'order_reference',
-            ]);
-
         $query = DB::table('achievements as a')
             ->join('participations as p', 'p.id', '=', 'a.participation_id')
             ->leftJoin('members as m', 'm.id', '=', 'p.member_id')
             ->join('events as e', 'e.id', '=', 'p.event_id')
             ->join('tournaments as t', 't.id', '=', 'e.tournament_id')
             ->leftJoin('tournament_tiers as tt', 'tt.id', '=', 't.tier_id')
-            ->leftJoinSub($benefitSub, 'ab', 'ab.benefitable_id', '=', 'a.id')
             ->select([
                 'tt.id',
                 'tt.code',

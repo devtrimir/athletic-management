@@ -64,12 +64,13 @@ export function MedalDetailDialog({ row, open, onOpenChange, ranks }: Props) {
                             onViewAll={() => setRelated('athlete')}
                         />
                         <ResultSection row={row} />
-                        {row.benefit && (
+                        {row.benefits.map((benefit) => (
                             <BenefitSection
-                                benefit={row.benefit}
+                                key={benefit.id}
+                                benefit={benefit}
                                 rankName={rankName}
                             />
-                        )}
+                        ))}
                     </div>
                 </DialogContent>
             </Dialog>
@@ -118,14 +119,12 @@ function RelatedMedalsDialogs({
                     event_id: String(row.event.id),
                 }}
             />
-            {row.member.pno && (
-                <RelatedMedalsDialog
-                    {...dialogProps('athlete')}
-                    title={row.member.full_name}
-                    description={t('All medal records for this athlete')}
-                    query={{ pno: row.member.pno }}
-                />
-            )}
+            <RelatedMedalsDialog
+                {...dialogProps('athlete')}
+                title={row.member.full_name}
+                description={t('All medal records for this athlete')}
+                query={{ member_ids: [String(row.member.id)] }}
+            />
         </>
     );
 }

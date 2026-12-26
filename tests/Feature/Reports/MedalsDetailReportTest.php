@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Achievement;
+use App\Models\AchievementBenefit;
 use App\Models\Event;
 use App\Models\Member;
 use App\Models\Organization;
@@ -146,4 +147,31 @@ test('detail medal counts apply unit filter to team event lineup members', funct
         'BRONZE' => 0,
         'MERIT' => 0,
     ]);
+});
+
+test('a medal with several benefits is listed once with all of them', function (): void {
+    $org = Organization::factory()->create();
+    [$achievement] = detailTeamMedal($org)['achievements'];
+    AchievementBenefit::factory()->promotion()->create(['benefitable_id' => $achievement->id, 'benefit_date' => '2026-01-10']);
+    AchievementBenefit::factory()->cashAward()->create(['benefitable_id' => $achievement->id, 'benefit_date' => '2026-02-10']);
+
+    $rows = collect(app(MedalsDetailReport::class)->run($org->id, [], 25)->items());
+
+    expect($rows)->toHaveCount(2)
+        ->and(collect($rows->firstWhere('id', $achievement->id)['benefits'])->pluck('benefit_type')->all())
+        ->toBe(['PROMOTION', 'CASH_AWARD'])
+        ->and($rows->firstWhere('id', '!=', $achievement->id)['benefits'])->toBe([]);
+});
+
+test('the benefit filters must match on the same benefit', function (): void {
+    $org = Organization::factory()->create();
+    [$achievement] = detailTeamMedal($org)['achievements'];
+    AchievementBenefit::factory()->promotion()->create(['benefitable_id' => $achievement->id, 'benefit_date' => '2026-01-10']);
+    AchievementBenefit::factory()->cashAward()->create(['benefitable_id' => $achievement->id, 'benefit_date' => '2026-02-10']);
+
+    $count = fn (array $filters): int => app(MedalsDetailReport::class)->run($org->id, $filters, 25)->total();
+
+    expect($count(['benefit_types' => ['PROMOTION', 'CASH_AWARD']]))->toBe(1)
+        ->and($count(['benefit_types' => ['CASH_AWARD'], 'benefit_date_from' => '2026-02-01']))->toBe(1)
+        ->and($count(['benefit_types' => ['PROMOTION'], 'benefit_date_from' => '2026-02-01']))->toBe(0);
 });

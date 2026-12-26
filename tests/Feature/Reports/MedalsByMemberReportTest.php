@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Achievement;
+use App\Models\AchievementBenefit;
 use App\Models\Event;
 use App\Models\Member;
 use App\Models\Organization;
@@ -251,4 +252,30 @@ test('session_id filter scopes to correct session', function (): void {
 
     expect($rows)->toHaveCount(1);
     expect($rows[0]['member']['id'])->toBe($memberA->id);
+});
+
+test('a medal with several benefits counts once', function (): void {
+    $org = memberOrg();
+    $achievement = memberAchievement($org, Member::factory()->create(['organization_id' => $org->id]));
+    AchievementBenefit::factory()->count(2)->create(['benefitable_id' => $achievement->id]);
+
+    expect(app(MedalsByMemberReport::class)->run($org->id, memberNoFilters())->first()['total'])->toBe(1);
+});
+
+test('all members are listed when no limit is given', function (): void {
+    $org = memberOrg();
+    [$first, $others] = Member::factory()->count(51)->create(['organization_id' => $org->id])->partition(fn (Member $member, int $index): bool => $index === 0);
+    $participation = memberAchievement($org, $first->first())->participation;
+
+    foreach ($others as $member) {
+        Achievement::factory()->create([
+            'participation_id' => Participation::factory()->create([
+                'member_id' => $member->id,
+                'event_id' => $participation->event_id,
+                'session_id' => $participation->session_id,
+            ])->id,
+        ]);
+    }
+
+    expect(app(MedalsByMemberReport::class)->run($org->id, memberNoFilters()))->toHaveCount(51);
 });

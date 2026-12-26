@@ -72,8 +72,7 @@ test('player performance drilldown returns scoped rows', function (): void {
     $response = $this->actingAs($user)->get(
         route('reports.player-performance-drilldown', [
             'key' => 'player-performance-ranking',
-            'dimension' => 'member',
-            'dimension_id' => $setup['member']->id,
+            'scope' => ['member' => $setup['member']->id],
             'member_id' => $setup['member']->id,
             'metric' => 'GOLD',
         ]),
@@ -83,4 +82,27 @@ test('player performance drilldown returns scoped rows', function (): void {
         ->assertJsonPath('summary.count', 1)
         ->assertJsonPath('rows.0.member.id', $setup['member']->id)
         ->assertJsonPath('rows.0.achievement.medal_type', 'GOLD');
+});
+
+test('player performance drilldown of a subgroup leaves out the other groups', function (): void {
+    $user = rcUser('reports.view');
+    $org = Organization::findOrFail($user->organization_id);
+    $first = pprSeedParticipation($org);
+    $second = pprSeedParticipation($org, ['member' => $first['member'], 'sport' => $first['sport']]);
+
+    $drilldown = fn (array $scope) => $this->actingAs($user)->getJson(
+        route('reports.player-performance-drilldown', [
+            'key' => 'player-performance-ranking',
+            'scope' => $scope,
+            'metric' => 'all',
+        ]),
+    );
+
+    $drilldown(['sport' => $first['sport']->id])->assertJsonPath('summary.count', 2);
+    $drilldown(['session' => $first['session']->id, 'sport' => $first['sport']->id])
+        ->assertJsonPath('summary.count', 1)
+        ->assertJsonPath('rows.0.participation_id', $first['participation']->id);
+    // An empty id stands for the results without a unit, not for all of them.
+    $drilldown(['session' => $second['session']->id, 'unit' => ''])->assertJsonPath('summary.count', 1);
+    $drilldown(['unknown' => 1])->assertJsonValidationErrors(['scope']);
 });

@@ -20,7 +20,8 @@ import {
 } from './related-medals-output';
 import { RelatedMedalsTable } from './related-medals-table';
 
-const MAX_ROWS = 50;
+/** The most the server sends at once; the footer says when there are more. */
+const MAX_ROWS = 1000;
 
 type Props = {
     title: string;
@@ -80,11 +81,6 @@ export function RelatedMedalsDialog({
                     {!loading && !hasRows && (
                         <p className="py-10 text-center text-sm text-muted-foreground">
                             {t('No results')}
-                        </p>
-                    )}
-                    {hasRows && total > MAX_ROWS && (
-                        <p className="mb-2 text-xs text-muted-foreground">
-                            {t('Showing first 50 of')} {total}
                         </p>
                     )}
                     {hasRows && (
