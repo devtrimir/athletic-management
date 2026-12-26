@@ -8,7 +8,7 @@ import {
     TrendingUp,
     UserRound,
 } from 'lucide-react';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
 import type { ComboboxItem } from '@/components/combobox';
 import { Combobox } from '@/components/combobox';
@@ -62,6 +62,7 @@ export default function ExternalCoachPerformanceIndex({
     const [assignmentId, setAssignmentId] = useState(
         selectedAssignmentId ?? '',
     );
+    const [fieldsKey, setFieldsKey] = useState(0);
     const [updateDate, setUpdateDate] = useState(todayIsoDate());
     const selectedAssignment = assignments.find(
         (assignment) => String(assignment.id) === assignmentId,
@@ -72,6 +73,15 @@ export default function ExternalCoachPerformanceIndex({
         badge: assignment.sport.name,
         description: assignment.member.pno ?? undefined,
     }));
+
+    /**
+     * Inertia keeps this page after a save. Without this, the notes for one
+     * athlete would still be filled in for the next. A new key empties the fields.
+     */
+    function startNewUpdate(): void {
+        setAssignmentId('');
+        setFieldsKey((key) => key + 1);
+    }
 
     return (
         <>
@@ -161,10 +171,11 @@ export default function ExternalCoachPerformanceIndex({
                     <Form
                         action="/external-coach/performance"
                         method="post"
+                        onSuccess={startNewUpdate}
                         className="h-fit min-w-0 space-y-5 overflow-hidden rounded-lg border bg-card p-4 shadow-sm sm:p-5"
                     >
                         {({ errors, processing }) => (
-                            <>
+                            <Fragment key={fieldsKey}>
                                 <div className="border-b pb-4">
                                     <h2 className="text-sm font-semibold">
                                         {t('Submit update')}
@@ -343,7 +354,7 @@ export default function ExternalCoachPerformanceIndex({
                                         {t('Submit update')}
                                     </Button>
                                 </div>
-                            </>
+                            </Fragment>
                         )}
                     </Form>
 
@@ -555,7 +566,6 @@ function performanceScoreBadgeClass(score: number | null): string {
 
     return 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-700/70 dark:bg-rose-900/20 dark:text-rose-200';
 }
-
 
 function todayIsoDate(): string {
     const date = new Date();
