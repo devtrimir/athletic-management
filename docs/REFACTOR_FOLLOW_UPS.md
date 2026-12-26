@@ -110,53 +110,58 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Dashboard: the headings, descriptions and empty messages of the charts, "Selected Session" and "Active means assigned in selected session" have no Hindi text.
 - [ ] Medals print: the file of the background export (PDF and Excel, `GenerateMedalsReportExportJob`) is always in English and shows medals as codes. Its merged cells can still be longer than a page.
 - [ ] Excel files of the reports without their own page: a cell with several values, such as a member or a tier, also contains ids and codes ("12 | M0012 | …", from `flattenCell` in `app/Exports/ReportExport.php`).
-- [ ] Attendance review list: clearing "Pending review" does nothing, because the review status stays set. Another queue chosen after it also shows only pending records (`queueFilters` in `components/external-coaching/attendance/list/review-queue.ts`).
-- [ ] Attendance review list: "Clear filters" and the number of results are always shown, because the server sends "0" for filters that are off and `hasFilters` counts it as a filter.
-- [ ] Attendance review list: the print view ignores the columns chosen in the dialog.
-- [ ] Attendance review list: a record without a location shows "- m" as its distance.
+- [x] Attendance review list: clearing "Pending review" does nothing, because the review status stays set. Another queue chosen after it also shows only pending records (`queueFilters` in `components/external-coaching/attendance/list/review-queue.ts`). Fixed: clearing or changing the queue resets only its own filter.
+- [x] Attendance review list: "Clear filters" and the number of results are always shown, because the server sends "0" for filters that are off and `hasFilters` counts it as a filter. Fixed: the server sends nothing for filters that are off.
+- [x] Attendance review list: the print view ignores the columns chosen in the dialog. Fixed: the print has the columns chosen in the dialog, with readable values.
+- [x] Attendance review list: a record without a location shows "- m" as its distance. Fixed: it shows "-".
 - [ ] Attendance review list: most texts have no Hindi text, such as "Review queue" and its options, "Choose columns", "Export / Print", "Corrected status", "Review action", "This week" and all export columns.
 - [x] Attendance review: saving without remarks deletes the earlier review remarks, and the form does not show them in its field. Fixed: the field starts with the saved remarks, and only emptying it removes them. Reviews of performance updates had the same problem and are fixed too.
-- [ ] Attendance review: the form does not say when remarks are required (reject, manual review, and accept when the location is not valid); only the server error does.
-- [ ] Attendance review: the page does not show when the coach sent the record (`submitted_at`), and has no button to download the photo, although the server sends both.
-- [ ] Attendance review: "Back" opens the list without its filters and page.
-- [ ] Attendance review: missing locations show as "-, -" and "- m".
+- [x] Attendance review: the form does not say when remarks are required (reject, manual review, and accept when the location is not valid); only the server error does. Fixed: the field is marked as required for these actions.
+- [x] Attendance review: the page does not show when the coach sent the record (`submitted_at`), and has no button to download the photo, although the server sends both. Fixed: both are on the page.
+- [x] Attendance review: "Back" opens the list without its filters and page. Fixed: it returns to the list as it was left, also after several reviews.
+- [x] Attendance review: missing locations show as "-, -" and "- m". Fixed: they show "-".
 - [ ] Attendance review: most texts have no Hindi text, such as "Review attendance", "Location verification", "Review remarks", "Save review" and the review actions.
-- [ ] Coach portal, attendance: when access to the location is blocked, the message comes only after about 45 seconds, because the other two attempts still run (`components/external-coaching/attendance/submit/find-position.ts`).
-- [ ] Coach portal, attendance: the date is fixed when the page opens and cannot be changed, so a page left open past midnight is rejected until it is loaded again.
-- [ ] Coach portal, attendance: on a wide screen, the error of the photo is shown below the location instead of the photo.
-- [ ] Coach portal, attendance: the label "Proof photo" belongs to no field, because its `htmlFor` names an id that does not exist.
-- [ ] Coach portal, attendance: athletes whose attendance was already sent today are still offered; only the server rejects them.
+- [x] Coach portal, attendance: when access to the location is blocked, the message comes only after about 45 seconds, because the other two attempts still run (`components/external-coaching/attendance/submit/find-position.ts`). Fixed: the message comes at once.
+- [x] Coach portal, attendance: the date is fixed when the page opens and cannot be changed, so a page left open past midnight is rejected until it is loaded again. Fixed: the date follows the clock of the phone while the page is open.
+- [x] Coach portal, attendance: on a wide screen, the error of the photo is shown below the location instead of the photo. Fixed: it is shown in the box of the photo.
+- [x] Coach portal, attendance: the label "Proof photo" belongs to no field, because its `htmlFor` names an id that does not exist. Fixed: it names the photo field.
+- [x] Coach portal, attendance: athletes whose attendance was already sent today are still offered; only the server rejects them. Fixed: they are marked "Already sent today", and the form cannot be sent for them.
 - [ ] Coach portal, attendance: most texts have no Hindi text, such as "Selected athlete", "Training location", "Use current location", "Camera", "Use photo" and all messages about the camera and the location.
-- [ ] Coach portal, performance: the server accepts notes on injuries or fitness and a next focus, but the form has no fields for them.
-- [ ] Coach portal, performance: "Recent updates" shows "Needs correction" without the remarks of the reviewer. They are only on the page of the athlete, and the coach cannot correct the update.
-- [ ] Coach portal, performance: only the latest 50 updates are listed, and the number beside the heading never goes above 50.
+- [x] Coach portal, performance: the server accepts notes on injuries or fitness and a next focus, but the form has no fields for them. Fixed: both fields are in the form, and both texts are shown on the page of the athlete.
+- [x] Coach portal, performance: "Recent updates" shows "Needs correction" without the remarks of the reviewer. They are only on the page of the athlete, and the coach cannot correct the update. Fixed: the remarks are shown there too. Correcting an update is still not possible, see below.
+- [x] Coach portal, performance: only the latest 50 updates are listed, and the number beside the heading never goes above 50. Fixed: the heading has the real number, and a note says where the older updates are.
 - [ ] Coach portal, performance: most texts have no Hindi text, such as "Recent updates", "Ready for update", "No score", "What was trained today?" and the descriptions.
 - [x] Coach portal, athlete page: the header could show a training that had ended, although another one was still active. Fixed in #327: the server sends the training that runs today first.
-- [ ] Coach portal, athlete page: changing between "Attendance" and "Performance" forgets the chosen month.
-- [ ] Coach portal, athlete page: "Attention" still counts a record with a location problem after the reviewer has accepted it (`attendanceNeedsAttention` in `components/external-coaching/athlete/needs-attention.ts`).
+- [x] Coach portal, athlete page: changing between "Attendance" and "Performance" forgets the chosen month. Fixed: the month is part of the page address, so it also survives a reload.
+- [x] Coach portal, athlete page: "Attention" still counts a record with a location problem after the reviewer has accepted it (`attendanceNeedsAttention` in `components/external-coaching/athlete/needs-attention.ts`). Fixed: a location problem counts only until the record is reviewed.
 - [ ] Coach portal, athlete page: "Month filter", "Marked", "Attention", "Last", "Updates", "Avg score", "Attendance timeline" and its description have no Hindi text.
 - [x] Coach portal, dashboard and athlete page: the status of an athlete was always grey. Fixed in #329: active is green, inactive and dismissed are red, the others stay grey.
-- [ ] Coach portal, dashboard: the status of an athlete is shown as a code, such as "ACTIVE", also in Hindi. The athlete page does translate it.
-- [ ] Coach portal, dashboard: a PNO search without a result says "No assigned athletes", as if the coach had none, and there is no button to clear the search. The three numbers at the top also count only the athletes found.
-- [ ] Coach portal, dashboard: only the latest 50 past athletes are listed, without a note.
-- [ ] Assignment form: the reason of a cancellation and the remarks on completion are stored, but the form has no fields for them.
-- [ ] Assignment form: a permission document can be replaced but not removed, and a wrong type or more than 5 MB is noticed only after the upload.
+- [x] Coach portal, dashboard: the status of an athlete is shown as a code, such as "ACTIVE", also in Hindi. The athlete page does translate it. Fixed: it is translated.
+- [x] Coach portal, dashboard: a PNO search without a result says "No assigned athletes", as if the coach had none, and there is no button to clear the search. The three numbers at the top also count only the athletes found. Fixed: the message names the search, there is a "Clear" button, and the numbers count all athletes.
+- [x] Coach portal, dashboard: only the latest 50 past athletes are listed, without a note. Fixed: a note says how many there are and that the search finds the others.
+- [x] Assignment form: the reason of a cancellation and the remarks on completion are stored, but the form has no fields for them. Fixed: the field appears for the status it belongs to, and the page of the assignment shows both texts.
+- [x] Assignment form: a permission document can be replaced but not removed, and a wrong type or more than 5 MB is noticed only after the upload. Fixed: it can be removed, and a wrong file is refused when it is chosen.
 - [ ] Assignment form: 32 texts have no Hindi text, such as "Start date", "End time", "Search coach", "Permission document" and all messages about the dates and times. "Clear Start time" on the buttons beside the times is never translated.
-- [ ] Assignments of an external coach: "Active now" belongs to the player, not to the assignment. A completed assignment says "Yes" when the same player has another training that runs today, and the filter "Active now" lists it too (`ExternalCoachController::assignments`).
-- [ ] Assignments of an external coach: S.No. starts at 1 again on every page, and the print and the CSV file contain only the current page, without a note.
+- [x] Assignments of an external coach: "Active now" belongs to the player, not to the assignment. A completed assignment says "Yes" when the same player has another training that runs today, and the filter "Active now" lists it too (`ExternalCoachController::assignments`). Fixed: it belongs to the assignment, for the column and the filter.
+- [x] Assignments of an external coach: S.No. starts at 1 again on every page, and the print and the CSV file contain only the current page, without a note. Fixed: the numbers go on from the page before, and the print and the CSV file contain all pages.
 - [ ] Assignments of an external coach: most texts have no Hindi text, such as "Player assignments", "Assignment status", "Status timeline", "Active now", "Last update" and the texts of the filters.
-- [ ] Assignments of one player with an external coach: the attendance mode is shown as a code, such as "single_mark" (`pages/external-coaches/player-assignments.tsx`).
+- [x] Assignments of one player with an external coach: the attendance mode is shown as a code, such as "single_mark" (`pages/external-coaches/player-assignments.tsx`). Fixed: it is shown as text.
 - [ ] External coach list: most texts have no Hindi text, such as "Phone", "Experience", "Active players", the description, the search field and the messages for an empty list.
-- [ ] External coach list: the "Pending invite" badge is cut off on screens up to about 1600 px wide, because the status column only gets the remaining space (`components/external-coaches/list/table-columns.ts`).
-- [ ] External coaching assignments list: "Pending approval" is partly hidden behind the buttons on screens up to about 1600 px wide, and the heading "Attendance mode" is cut off (`components/external-coaching/assignment/list/table-columns.ts`).
-- [ ] External coaching assignments list: the training days are in the order in which they were saved ("Wed, Mon"), while the details show them in the order of the week (`scheduleLabel` in `components/external-coaching/assignment/list/schedule-label.ts`).
-- [ ] External coaching assignments list: the "Sport" filter offers only active sports, so trainings in an inactive sport cannot be filtered.
+- [x] External coach list: the "Pending invite" badge is cut off on screens up to about 1600 px wide, because the status column only gets the remaining space (`components/external-coaches/list/table-columns.ts`). Fixed: the status column has its own width, and the table scrolls instead.
+- [x] External coaching assignments list: "Pending approval" is partly hidden behind the buttons on screens up to about 1600 px wide, and the heading "Attendance mode" is cut off (`components/external-coaching/assignment/list/table-columns.ts`). Fixed: both columns are wide enough, and the table scrolls instead.
+- [x] External coaching assignments list: the training days are in the order in which they were saved ("Wed, Mon"), while the details show them in the order of the week (`scheduleLabel` in `components/external-coaching/assignment/list/schedule-label.ts`). Fixed: they are in the order of the week everywhere.
+- [x] External coaching assignments list: the "Sport" filter offers only active sports, so trainings in an inactive sport cannot be filtered. Fixed: it offers inactive sports too.
 - [ ] External coaching assignments list: some texts have no Hindi text, such as "Start", "End", "Add assignment", the description, the search fields and the message for an empty list.
-- [ ] External coach form: the browser never checks the phone number, because the pattern is not valid in current browsers (`MOBILE_PATTERN` in `components/external-coaches/form/profile-fields.tsx`). The server does check it.
-- [ ] External coach form: "Status reason" is required for a suspended or blacklisted coach, but the form does not say so before saving. For an unchanged status, the reason is not stored.
-- [ ] External coach form: a saved document is deleted straight away, without asking.
+- [x] External coach form: the browser never checks the phone number, because the pattern is not valid in current browsers (`MOBILE_PATTERN` in `components/external-coaches/form/profile-fields.tsx`). The server does check it. Fixed: the pattern works in current browsers and accepts the same numbers as the server.
+- [x] External coach form: "Status reason" is required for a suspended or blacklisted coach, but the form does not say so before saving. For an unchanged status, the reason is not stored. Fixed: the field appears only when the status is changed, and is marked as required for these two.
+- [x] External coach form: a saved document is deleted straight away, without asking. Fixed: it asks first.
 - [ ] External coach form: most texts have no Hindi text, such as "Experience years", "Status reason", "Add document", "Document type" and the descriptions.
-- [ ] Attendance print: the line with the filters says "Under review" where the table says "Pending review". The page has its own labels (`REVIEW_LABELS` in `pages/external-training-attendances/print.tsx`); use `attendanceReviewLabel` for both.
+- [x] Attendance print: the line with the filters says "Under review" where the table says "Pending review". The page has its own labels (`REVIEW_LABELS` in `pages/external-training-attendances/print.tsx`); use `attendanceReviewLabel` for both. Fixed: both use `attendanceReviewLabel`.
+- [ ] Coach portal, performance: a coach sees "Needs correction" but cannot correct the update. Only one update per athlete and day is accepted, so the coach can send it again only after an admin has removed it. This needs a decision first.
+- [ ] Coach portal, performance: athletes whose update was already sent today are still offered; only the server rejects them.
+- [ ] Performance updates print: the notes on injuries or fitness and the next focus are missing.
+- [ ] External coach list: the CSV file contains only the current page, without a note.
+- [ ] Attendance review list: the Excel file shows statuses as codes, and the line with the filters on the print names only some of them.
 - [ ] All print pages with `PrintSheet`: in dark mode the letterhead and title are dark on dark on the screen. Paper is not affected.
 - [ ] The text and buttons below every list ("Showing 1-25 of 60 …", "Rows", "Previous", "Next") are always in English (`components/listing-pagination.tsx`).
 - [x] Form fields stretched over the whole page. Done with `FormGrid` for all page forms of this list: members, coaches, in-charges, tournaments, external coaches, external coaching assignments, sports calendars and training venues.
