@@ -117,6 +117,13 @@ test('index sends the fields of the columns a user can add', function () {
         'other_home_district' => 'Patna',
         'home_address' => 'Civil Lines',
         'current_status' => 'ACTIVE',
+        'member_code' => 'M-001',
+        'caste' => 'OBC',
+        'initial_rank' => 'CONSTABLE',
+        'promotion_date' => '2021-03-04',
+        'appointment' => 'Sports cell',
+        'team_since' => '2019-01-05',
+        'other_notes' => 'Left handed',
     ]));
 
     $this->actingAs($user)
@@ -129,6 +136,13 @@ test('index sends the fields of the columns a user can add', function () {
             ->where('members.data.0.home_district.name', 'Patna')
             ->where('members.data.0.home_address', 'Civil Lines')
             ->where('members.data.0.current_status', 'ACTIVE')
+            ->where('members.data.0.member_code', 'M-001')
+            ->where('members.data.0.caste', 'OBC')
+            ->where('members.data.0.initial_rank', 'CONSTABLE')
+            ->where('members.data.0.promotion_date', '2021-03-04')
+            ->where('members.data.0.appointment', 'Sports cell')
+            ->where('members.data.0.team_since', '2019-01-05')
+            ->where('members.data.0.other_notes', 'Left handed')
         );
 });
 

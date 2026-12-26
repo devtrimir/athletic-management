@@ -9,6 +9,53 @@ import {
 import { useTranslation } from '@/hooks/use-translation';
 import type { ColumnVisibility } from './use-column-visibility';
 
+type PickerColumn = {
+    id: string;
+    label: string;
+    /** Columns with the same group are listed under it. */
+    group?: string;
+};
+
+function ColumnGroup({
+    title,
+    columns,
+    visibility,
+    onChange,
+}: {
+    title?: string;
+    columns: PickerColumn[];
+    visibility: ColumnVisibility;
+    onChange: (columnId: string, visible: boolean) => void;
+}) {
+    const { t } = useTranslation();
+
+    return (
+        <fieldset>
+            {title && (
+                <legend className="px-2 pb-1 text-[11px] font-semibold text-muted-foreground">
+                    {t(title)}
+                </legend>
+            )}
+            <div className="grid grid-cols-2 gap-1">
+                {columns.map(({ id, label }) => (
+                    <label
+                        key={id}
+                        className="flex cursor-pointer items-center gap-2 rounded-md border border-transparent px-2 py-1.5 text-xs text-muted-foreground transition select-none hover:bg-accent active:scale-[0.98] has-data-[state=checked]:border-primary/20 has-data-[state=checked]:bg-primary/5 has-data-[state=checked]:font-medium has-data-[state=checked]:text-foreground"
+                    >
+                        <Checkbox
+                            checked={visibility[id]}
+                            onCheckedChange={(checked) =>
+                                onChange(id, checked === true)
+                            }
+                        />
+                        <span className="min-w-0 break-words">{t(label)}</span>
+                    </label>
+                ))}
+            </div>
+        </fieldset>
+    );
+}
+
 /** Button with a panel to show or hide the columns of a table. */
 export function ColumnPicker({
     columns,
@@ -18,7 +65,7 @@ export function ColumnPicker({
     onReset,
 }: {
     /** Only the columns that may be hidden. */
-    columns: { id: string; label: string }[];
+    columns: PickerColumn[];
     visibility: ColumnVisibility;
     isDefault: boolean;
     onChange: (columnId: string, visible: boolean) => void;
@@ -26,6 +73,7 @@ export function ColumnPicker({
 }) {
     const { t } = useTranslation();
     const shownCount = columns.filter(({ id }) => visibility[id]).length;
+    const groups = [...new Set(columns.map(({ group }) => group))];
     const count = `${shownCount}/${columns.length}`;
 
     return (
@@ -65,22 +113,17 @@ export function ColumnPicker({
                         {t('Reset')}
                     </Button>
                 </div>
-                <div className="grid max-h-[min(24rem,60vh)] grid-cols-2 gap-1 overflow-y-auto p-2">
-                    {columns.map(({ id, label }) => (
-                        <label
-                            key={id}
-                            className="flex cursor-pointer items-center gap-2 rounded-md border border-transparent px-2 py-1.5 text-xs text-muted-foreground transition select-none hover:bg-accent active:scale-[0.98] has-data-[state=checked]:border-primary/20 has-data-[state=checked]:bg-primary/5 has-data-[state=checked]:font-medium has-data-[state=checked]:text-foreground"
-                        >
-                            <Checkbox
-                                checked={visibility[id]}
-                                onCheckedChange={(checked) =>
-                                    onChange(id, checked === true)
-                                }
-                            />
-                            <span className="min-w-0 break-words">
-                                {t(label)}
-                            </span>
-                        </label>
+                <div className="max-h-[min(36rem,70vh)] space-y-3 overflow-y-auto p-2">
+                    {groups.map((group) => (
+                        <ColumnGroup
+                            key={group ?? ''}
+                            title={group}
+                            columns={columns.filter(
+                                (column) => column.group === group,
+                            )}
+                            visibility={visibility}
+                            onChange={onChange}
+                        />
                     ))}
                 </div>
             </PopoverContent>

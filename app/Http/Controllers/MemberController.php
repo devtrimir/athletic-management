@@ -17,6 +17,7 @@ use App\Models\TournamentTier;
 use App\Models\Unit;
 use App\Services\MemberCodeGenerator;
 use App\Services\Members\MemberDeletionService;
+use App\Support\Members\MemberLinkedRecords;
 use App\Support\Members\MemberProfileData;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -30,7 +31,7 @@ use Spatie\QueryBuilder\QueryBuilder;
 
 class MemberController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, MemberLinkedRecords $linkedRecords): Response
     {
         Gate::authorize('viewAny', Member::class);
 
@@ -97,7 +98,9 @@ class MemberController extends Controller
             ->paginate($this->perPage($request, 100))
             ->withQueryString();
 
-        $members->getCollection()->transform(function (Member $member): array {
+        $linked = $linkedRecords->forMembers($members->getCollection(), (int) $request->user()->organization_id);
+
+        $members->getCollection()->transform(function (Member $member) use ($linked): array {
             $homeDistrict = $member->homeDistrict ? [
                 'id' => $member->homeDistrict->id,
                 'name' => $member->homeDistrict->name,
@@ -117,6 +120,7 @@ class MemberController extends Controller
                     'weight' => $sport->pivot?->weight,
                     'notes' => $sport->pivot?->notes,
                 ])->values()->all(),
+                ...$linked[$member->id],
             ]);
         });
 
