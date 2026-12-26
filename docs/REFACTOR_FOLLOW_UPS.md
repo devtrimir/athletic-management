@@ -19,7 +19,8 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] **Achievement history: choosing a session, tournament, sport, tier or unit does not filter the list.** The API turns them into lists (`session_ids`, from `MedalsFilters::fromRequest`), but `AchievementHistoryReport` reads single values (`session_id`). Only the name, PNO and event filters work. The same filters in the page address do work, because `ReportController::buildFilters` keeps the single values. The APIs of the team roster, unit headcount and player level summary have the same mismatch, but no page uses them.
 - [ ] **The reports overview (`/reports`) shows nine empty cards.** The page reads `name`, but `ReportController::index` sends only `name_hi` and `name_en`.
 - [ ] **Exporting a report with more than 500 rows gives no file.** `ReportController::export` creates the file in the background and answers with JSON, which the browser shows instead of the report. No route offers the finished file.
-- [ ] **The attendance export can put values under the wrong heading.** The headings follow the order in which the columns were chosen, but the values keep the order of the server (`ExternalTrainingAttendanceController::export`). Only the default columns, or fewer of them, are safe: "Select all" and every column added later shift the values.
+- [x] **The attendance export can put values under the wrong heading.** Fixed in #320: the values now follow the chosen order too.
+- [ ] **Locking a corrected attendance record removes the correction.** `ExternalTrainingAttendanceController::reviewData` empties the corrected status on "Lock review", so the status of the coach counts again, and a locked record can no longer be changed.
 
 ## Missing or wrong feedback
 
@@ -99,6 +100,12 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Attendance review list: the print view ignores the columns chosen in the dialog.
 - [ ] Attendance review list: a record without a location shows "- m" as its distance.
 - [ ] Attendance review list: most texts have no Hindi text, such as "Review queue" and its options, "Choose columns", "Export / Print", "Corrected status", "Review action", "This week" and all export columns.
+- [ ] Attendance review: saving without remarks deletes the earlier review remarks, and the form does not show them in its field.
+- [ ] Attendance review: the form does not say when remarks are required (reject, manual review, and accept when the location is not valid); only the server error does.
+- [ ] Attendance review: the page does not show when the coach sent the record (`submitted_at`), and has no button to download the photo, although the server sends both.
+- [ ] Attendance review: "Back" opens the list without its filters and page.
+- [ ] Attendance review: missing locations show as "-, -" and "- m".
+- [ ] Attendance review: most texts have no Hindi text, such as "Review attendance", "Location verification", "Review remarks", "Save review" and the review actions.
 - [ ] Attendance print: the line with the filters says "Under review" where the table says "Pending review". The page has its own labels (`REVIEW_LABELS` in `pages/external-training-attendances/print.tsx`); use `attendanceReviewLabel` for both.
 - [ ] All print pages with `PrintSheet`: in dark mode the letterhead and title are dark on dark on the screen. Paper is not affected.
 - [ ] The text and buttons below every list ("Showing 1-25 of 60 …", "Rows", "Previous", "Next") are always in English (`components/listing-pagination.tsx`).
@@ -117,6 +124,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Members and coaches have different dialogs for creating a rank. One look would remove about 150 lines.
 - [ ] The coach export dialog is nearly the same as `components/members/export-columns-dialog.tsx`.
 - [ ] `FormField` is used far beyond members; move it from `components/members/form/` to `components/shared/`.
+- [ ] `OptionSelect` is used beyond achievements; move it from `components/shared/achievements/` to `components/shared/`.
 - [ ] `genderLabel` is used far beyond coaches; move it from `lib/coach.ts` to its own file.
 - [ ] `useIdSelection` is used by the team, tournament and attendance lists and the event page; move it from `components/teams/show/` to `hooks/`.
 - [ ] `ProfileLink` is also used by the reports; move it from `components/teams/show/` to `components/shared/`.

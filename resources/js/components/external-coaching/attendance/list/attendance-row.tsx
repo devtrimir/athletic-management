@@ -17,13 +17,13 @@ import { TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import { cn } from '@/lib/utils';
-import type { AttendanceSpans } from './attendance-spans';
 import {
     AttendanceStatusBadge,
     EntrySourceBadge,
     GeoStatusBadge,
     ReviewStatusBadge,
-} from './status-badges';
+} from '../status-badges';
+import type { AttendanceSpans } from './attendance-spans';
 import { PINNED } from './table-columns';
 import type { ListedAttendance } from './types';
 
@@ -79,7 +79,7 @@ export function AttendanceRow({
                 {formatDate(attendance.attendance_date)}
             </ListingCell>
             <SharedCell rowSpan={spans.source}>
-                <EntrySourceBadge attendance={attendance} />
+                <EntrySourceBadge attendance={attendance} small />
             </SharedCell>
             <SharedCell rowSpan={spans.member}>
                 <div className="flex justify-center">
@@ -120,16 +120,19 @@ export function AttendanceRow({
                 {attendance.assignment?.sport?.name ?? '-'}
             </SharedCell>
             <SharedCell rowSpan={spans.attendance}>
-                <AttendanceStatusBadge status={attendance.attendance_status} />
+                <AttendanceStatusBadge
+                    status={attendance.attendance_status}
+                    small
+                />
             </SharedCell>
             <ListingCell>
                 <CorrectedStatus attendance={attendance} />
             </ListingCell>
             <SharedCell rowSpan={spans.geoStatus}>
-                <GeoStatusBadge status={attendance.geo_status} />
+                <GeoStatusBadge status={attendance.geo_status} small />
             </SharedCell>
             <SharedCell rowSpan={spans.review}>
-                <ReviewStatusBadge status={attendance.review_status} />
+                <ReviewStatusBadge status={attendance.review_status} small />
             </SharedCell>
             <ListingCell className="text-right tabular-nums">
                 {attendance.distance_from_venue_meters ?? '-'} m
@@ -174,7 +177,7 @@ function CorrectedStatus({ attendance }: { attendance: ListedAttendance }) {
         return <span className="text-muted-foreground">-</span>;
     }
 
-    return <AttendanceStatusBadge status={correctedStatus} />;
+    return <AttendanceStatusBadge status={correctedStatus} small />;
 }
 
 function ReviewButton({

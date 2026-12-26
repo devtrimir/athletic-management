@@ -57,6 +57,15 @@ export function attendanceStatusBadgeClass(status: string): string {
     }
 }
 
+/** Reason the server gives to records it created itself, because the coach sent none. */
+const AUTO_MARKED_REASON = 'coach_not_submitted_attendance';
+
+export function isAutoMarked(attendance: {
+    flag_reason: string | null;
+}): boolean {
+    return attendance.flag_reason === AUTO_MARKED_REASON;
+}
+
 const ATTENDANCE_REVIEW_LABELS: Record<string, string> = {
     pending: 'Pending review',
     accepted: 'Accepted',
