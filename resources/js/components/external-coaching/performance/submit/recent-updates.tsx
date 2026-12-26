@@ -1,14 +1,18 @@
 import { History } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
+import { LatestOnlyNote } from '../../portal/latest-only-note';
 import { ListPanel } from '../../portal/list-panel';
 import type { PerformanceUpdate } from './types';
 import { UpdateRow } from './update-row';
 
 export function RecentUpdates({
     updates,
+    total,
     className,
 }: {
+    /** Newest first; only the latest ones. */
     updates: PerformanceUpdate[];
+    total: number;
     className?: string;
 }) {
     const { t } = useTranslation();
@@ -19,7 +23,7 @@ export function RecentUpdates({
             description={t(
                 'Latest submitted performance notes from this portal.',
             )}
-            count={updates.length}
+            count={total}
             emptyIcon={History}
             emptyTitle={t('No performance updates yet')}
             emptyDescription={t(
@@ -32,6 +36,11 @@ export function RecentUpdates({
                     <UpdateRow key={update.id} update={update} />
                 ))}
             </div>
+            <LatestOnlyNote
+                shown={updates.length}
+                total={total}
+                hint={t('Older updates are on the page of each athlete.')}
+            />
         </ListPanel>
     );
 }

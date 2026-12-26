@@ -17,7 +17,8 @@ export async function findPosition(
             maximumAge: 0,
             timeout: 20_000,
         });
-    } catch {
+    } catch (error) {
+        stopWhenBlocked(error as GeolocationPositionError);
         onProgress(
             'Current GPS fix is still warming up. Trying again with lower power mode...',
         );
@@ -32,6 +33,7 @@ export async function findPosition(
     } catch (error) {
         const positionError = error as GeolocationPositionError;
 
+        stopWhenBlocked(positionError);
         onProgress(
             isFixUnavailable(positionError)
                 ? 'Waiting for a fresh GPS fix (kCLErrorLocationUnknown). Keep the app open and move to an open area.'
@@ -39,6 +41,13 @@ export async function findPosition(
         );
 
         return await waitForPosition(positionError);
+    }
+}
+
+/** Trying again cannot help when the user or the phone blocks the location. */
+function stopWhenBlocked(error: GeolocationPositionError): void {
+    if (error.code === error.PERMISSION_DENIED) {
+        throw error;
     }
 }
 

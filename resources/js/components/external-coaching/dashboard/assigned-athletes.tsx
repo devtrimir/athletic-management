@@ -41,6 +41,11 @@ export function AssignedAthletes({
                         </AssignmentRow>
                     ))}
                 </div>
+            ) : pno !== '' ? (
+                <EmptyNote
+                    icon={Users}
+                    title={t('No assigned athlete has this PNO.')}
+                />
             ) : (
                 <EmptyNote
                     icon={Users}
@@ -61,18 +66,28 @@ function PnoSearch({ pno }: { pno: string }) {
         <form
             action={dashboard.url()}
             method="get"
-            className="grid gap-2 sm:w-72 sm:grid-cols-[minmax(0,1fr)_auto]"
+            className="flex flex-wrap gap-2 sm:flex-nowrap"
         >
             <Input
                 name="pno"
                 defaultValue={pno}
                 placeholder={t('Search PNO')}
                 inputMode="search"
-                className="h-9"
+                className="h-9 sm:w-48"
             />
-            <Button type="submit" size="sm" className="w-full sm:w-auto">
+            <Button type="submit" size="sm" className="flex-1 sm:flex-none">
                 {t('Search')}
             </Button>
+            {pno !== '' && (
+                <Button
+                    asChild
+                    size="sm"
+                    variant="outline"
+                    className="flex-1 sm:flex-none"
+                >
+                    <Link href={dashboard.url()}>{t('Clear')}</Link>
+                </Button>
+            )}
         </form>
     );
 }

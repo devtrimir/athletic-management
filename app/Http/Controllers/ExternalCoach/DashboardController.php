@@ -22,16 +22,18 @@ class DashboardController extends Controller
         $pno = is_string($pno) ? mb_substr(trim($pno), 0, 30) : '';
         $likePno = addcslashes($pno, '%_\\');
 
-        $baseQuery = ExternalCoachingAssignment::withoutGlobalScope(BelongsToOrganization::class)
+        $matchesPno = function ($query) use ($likePno): void {
+            $query->whereHas('member', fn ($memberQuery) => $memberQuery->where('pno', 'like', "%{$likePno}%"));
+        };
+
+        $activeAssignments = ExternalCoachingAssignment::withoutGlobalScope(BelongsToOrganization::class)
             ->with(['member:id,pno,full_name,current_status', 'trainingVenue:id,name', 'sport:id,name'])
             ->where('organization_id', $coach->organization_id)
             ->where('external_coach_id', $coach->id)
-            ->where('status', 'active')
-            ->when($pno !== '', function ($query) use ($likePno): void {
-                $query->whereHas('member', fn ($memberQuery) => $memberQuery->where('pno', 'like', "%{$likePno}%"));
-            });
+            ->where('status', 'active');
 
-        $assignments = (clone $baseQuery)
+        $assignments = (clone $activeAssignments)
+            ->when($pno !== '', $matchesPno)
             ->orderBy('end_date')
             ->paginate(10, ['id', 'organization_id', 'member_id', 'training_venue_id', 'sport_id', 'start_date', 'end_date', 'training_start_time', 'training_end_time', 'status'])
             ->withQueryString();
@@ -49,20 +51,20 @@ class DashboardController extends Controller
                 ->where('external_coach_id', $coach->id)
                 ->where('status', 'active')
                 ->select('member_id'))
-            ->when($pno !== '', function ($query) use ($likePno): void {
-                $query->whereHas('member', fn ($memberQuery) => $memberQuery->where('pno', 'like', "%{$likePno}%"));
-            })
-            ->latest('end_date')
-            ->limit(50)
-            ->get(['id', 'organization_id', 'member_id', 'training_venue_id', 'sport_id', 'start_date', 'end_date', 'status']);
+            ->when($pno !== '', $matchesPno)
+            ->latest('end_date');
 
         return Inertia::render('external-coach/dashboard', [
             'assignments' => $assignments,
-            'historyAssignments' => $historyAssignments,
+            'historyTotal' => $historyAssignments->count(),
+            'historyAssignments' => $historyAssignments
+                ->limit(50)
+                ->get(['id', 'organization_id', 'member_id', 'training_venue_id', 'sport_id', 'start_date', 'end_date', 'status']),
+            // For all athletes of the coach, also while a PNO is searched.
             'summary' => [
-                'active_assignments' => (clone $baseQuery)->count(),
-                'sports_covered' => (clone $baseQuery)->distinct('sport_id')->count('sport_id'),
-                'training_venues' => (clone $baseQuery)->distinct('training_venue_id')->count('training_venue_id'),
+                'active_assignments' => (clone $activeAssignments)->count(),
+                'sports_covered' => (clone $activeAssignments)->distinct('sport_id')->count('sport_id'),
+                'training_venues' => (clone $activeAssignments)->distinct('training_venue_id')->count('training_venue_id'),
             ],
             'filters' => [
                 'pno' => $pno,

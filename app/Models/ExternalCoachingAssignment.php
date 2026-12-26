@@ -18,7 +18,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Collection;
 
 /**
  * @property int $id
@@ -161,19 +160,25 @@ class ExternalCoachingAssignment extends Model
             ->where(fn (Builder $dates) => $dates->whereNull('end_date')->orWhereDate('end_date', '>=', now()));
     }
 
+    /** The same as the scope currentlyActive, for an assignment that is already loaded. */
+    public function isCurrentlyActive(): bool
+    {
+        return $this->status === 'active'
+            && today()->betweenIncluded($this->start_date, $this->end_date);
+    }
+
     /**
-     * Assignments list filters: status, currently-active/inactive players, and a player search.
+     * Assignments list filters: status, running today or not, and a player search.
      *
      * @param  Builder<ExternalCoachingAssignment>  $query
-     * @param  Collection<int, int>  $activeMemberIds
      */
     #[Scope]
-    protected function filterListing(Builder $query, string $status, string $active, string $search, Collection $activeMemberIds): void
+    protected function filterListing(Builder $query, string $status, string $active, string $search): void
     {
         $query
             ->when($status !== '', fn (Builder $query) => $query->where('status', $status))
-            ->when($active === 'active', fn (Builder $query) => $query->whereIn('member_id', $activeMemberIds))
-            ->when($active === 'inactive' && $activeMemberIds->isNotEmpty(), fn (Builder $query) => $query->whereNotIn('member_id', $activeMemberIds))
+            ->when($active === 'active', fn (Builder $query) => $query->currentlyActive())
+            ->when($active === 'inactive', fn (Builder $query) => $query->whereNotIn('id', self::query()->currentlyActive()->select('id')))
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $like = '%'.mb_strtolower($search).'%';
 

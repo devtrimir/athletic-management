@@ -40,7 +40,7 @@ function AssignedAthlete({ assignment }: { assignment: DashboardAssignment }) {
                         member.current_status ?? 'unknown',
                     )}
                 >
-                    {member.current_status ?? t('Unknown status')}
+                    {t(member.current_status ?? 'Unknown status')}
                 </Badge>
             </div>
             <div className="mt-1 text-sm text-muted-foreground">

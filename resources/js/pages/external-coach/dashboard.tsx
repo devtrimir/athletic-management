@@ -16,11 +16,13 @@ import { useTranslation } from '@/hooks/use-translation';
 export default function ExternalCoachDashboard({
     assignments,
     historyAssignments,
+    historyTotal,
     summary,
     filters,
 }: {
     assignments: PaginatedListing & { data: DashboardAssignment[] };
     historyAssignments: DashboardAssignment[];
+    historyTotal: number;
     summary: DashboardSummary;
     filters: { pno: string };
 }) {
@@ -49,7 +51,10 @@ export default function ExternalCoachDashboard({
                         paginator={assignments}
                         itemLabel={t('athletes')}
                     />
-                    <PastAthletes assignments={historyAssignments} />
+                    <PastAthletes
+                        assignments={historyAssignments}
+                        total={historyTotal}
+                    />
                 </div>
             </main>
         </>

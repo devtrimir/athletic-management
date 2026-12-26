@@ -1,5 +1,6 @@
 import { Camera, CheckCircle2 } from 'lucide-react';
 import { useRef, useState } from 'react';
+import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { useTranslation } from '@/hooks/use-translation';
@@ -13,12 +14,14 @@ export function PhotoField({
     onChange,
     required,
     uploadPercentage,
+    error,
 }: {
     photo: File | null;
     onChange: (photo: File | null) => void;
     required: boolean;
     /** Set while the form is being sent. */
     uploadPercentage?: number;
+    error?: string;
 }) {
     const { t } = useTranslation();
     const inputRef = useRef<HTMLInputElement>(null);
@@ -39,7 +42,8 @@ export function PhotoField({
 
     return (
         <ProofBox>
-            <Label htmlFor="submitted_photo">{t('Proof photo')}</Label>
+            {/* No htmlFor: a click would open the file chooser instead of the camera. */}
+            <Label id="submitted_photo_label">{t('Proof photo')}</Label>
             <Button
                 type="button"
                 variant="outline"
@@ -52,7 +56,7 @@ export function PhotoField({
 
             <input
                 ref={inputRef}
-                id="submitted_photo_camera"
+                aria-labelledby="submitted_photo_label"
                 name="submitted_photo"
                 type="file"
                 accept="image/*"
@@ -66,6 +70,8 @@ export function PhotoField({
             {uploadPercentage !== undefined && (
                 <UploadProgress percentage={uploadPercentage} />
             )}
+
+            <InputError message={error} />
 
             <CameraDialog
                 open={cameraOpen}

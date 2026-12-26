@@ -1,6 +1,7 @@
 import { Form, Link } from '@inertiajs/react';
 import { Save } from 'lucide-react';
 import { Fragment, useState } from 'react';
+import type { ComponentProps } from 'react';
 import { store } from '@/actions/App/Http/Controllers/ExternalCoach/ExternalCoachPerformanceUpdateController';
 import { FormField } from '@/components/members/form/form-field';
 import { Button } from '@/components/ui/button';
@@ -18,6 +19,7 @@ import { dashboard } from '@/routes/external-coach';
 import { ATHLETE_FIELD, AthletePicker } from '../../portal/athlete-picker';
 import { TodayField } from '../../portal/today-field';
 import type { PortalAssignment } from '../../portal/types';
+import { useToday } from '../../portal/use-today';
 
 export function PerformanceForm({
     assignments,
@@ -32,6 +34,7 @@ export function PerformanceForm({
 }) {
     const { t } = useTranslation();
     const [fieldsKey, setFieldsKey] = useState(0);
+    const today = useToday();
 
     /**
      * Inertia keeps this page after a save. Without this, the notes for one
@@ -79,6 +82,7 @@ export function PerformanceForm({
                     <div className="grid gap-4">
                         <TodayField
                             name="update_date"
+                            today={today}
                             error={errors.update_date}
                         />
                         <div className="sm:max-w-40">
@@ -91,34 +95,32 @@ export function PerformanceForm({
                         error={errors.performance_level}
                     />
 
-                    <FormField
+                    <NotesField
+                        name="training_summary"
                         label={t('Training summary')}
-                        htmlFor="training_summary"
+                        required
+                        rows={5}
+                        placeholder={t('What was trained today?')}
                         error={errors.training_summary}
-                    >
-                        <Textarea
-                            id="training_summary"
-                            name="training_summary"
-                            required
-                            rows={5}
-                            placeholder={t('What was trained today?')}
-                        />
-                    </FormField>
-
-                    <FormField
+                    />
+                    <NotesField
+                        name="improvement_notes"
                         label={t('Improvement notes')}
-                        htmlFor="improvement_notes"
+                        placeholder={t(
+                            'Observed improvement, concern, or next correction',
+                        )}
                         error={errors.improvement_notes}
-                    >
-                        <Textarea
-                            id="improvement_notes"
-                            name="improvement_notes"
-                            rows={3}
-                            placeholder={t(
-                                'Observed improvement, concern, or next correction',
-                            )}
-                        />
-                    </FormField>
+                    />
+                    <NotesField
+                        name="injury_or_fitness_notes"
+                        label={t('Injury or fitness notes')}
+                        error={errors.injury_or_fitness_notes}
+                    />
+                    <NotesField
+                        name="next_focus"
+                        label={t('Next focus')}
+                        error={errors.next_focus}
+                    />
 
                     <div className="sticky bottom-0 flex flex-col-reverse gap-2 border-t bg-card/95 py-3 backdrop-blur sm:static sm:flex-row sm:justify-end sm:bg-transparent sm:pt-4 sm:backdrop-blur-none">
                         <Button
@@ -140,6 +142,28 @@ export function PerformanceForm({
                 </Fragment>
             )}
         </Form>
+    );
+}
+
+function NotesField({
+    name,
+    label,
+    error,
+    ...textarea
+}: {
+    name: string;
+    label: string;
+    error?: string;
+} & Pick<ComponentProps<'textarea'>, 'required' | 'rows' | 'placeholder'>) {
+    return (
+        <FormField
+            label={label}
+            htmlFor={name}
+            required={textarea.required}
+            error={error}
+        >
+            <Textarea id={name} name={name} rows={3} {...textarea} />
+        </FormField>
     );
 }
 

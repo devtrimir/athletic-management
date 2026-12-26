@@ -1,10 +1,11 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import type { LucideIcon } from 'lucide-react';
 import { ClipboardCheck, TrendingUp } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import type { HistoryTab } from './types';
+import { queryOf } from './use-selected-month';
 
 export function HistoryTabs({
     activeTab,
@@ -16,6 +17,8 @@ export function HistoryTabs({
     counts: Record<HistoryTab, number>;
 }) {
     const { t } = useTranslation();
+    // Both tabs show the same month.
+    const monthQuery = queryOf(usePage().url);
 
     return (
         <nav
@@ -25,14 +28,14 @@ export function HistoryTabs({
             <TabLink
                 icon={ClipboardCheck}
                 label={t('Attendance')}
-                href={links.attendance}
+                href={links.attendance + monthQuery}
                 count={counts.attendance}
                 isActive={activeTab === 'attendance'}
             />
             <TabLink
                 icon={TrendingUp}
                 label={t('Performance')}
-                href={links.performance}
+                href={links.performance + monthQuery}
                 count={counts.performance}
                 isActive={activeTab === 'performance'}
             />

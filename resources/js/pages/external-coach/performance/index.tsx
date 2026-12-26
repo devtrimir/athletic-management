@@ -13,11 +13,13 @@ export default function ExternalCoachPerformanceIndex({
     assignments,
     selectedAssignmentId,
     updates,
+    updatesTotal,
     performanceLevels,
 }: {
     assignments: PortalAssignment[];
     selectedAssignmentId: string | null;
     updates: PerformanceUpdate[];
+    updatesTotal: number;
     performanceLevels: string[];
 }) {
     const { t } = useTranslation();
@@ -46,6 +48,7 @@ export default function ExternalCoachPerformanceIndex({
                         />
                         <RecentUpdates
                             updates={updates}
+                            total={updatesTotal}
                             className="hidden lg:block"
                         />
                     </section>
@@ -58,7 +61,11 @@ export default function ExternalCoachPerformanceIndex({
                     />
 
                     {/* On small screens the list comes after the form. */}
-                    <RecentUpdates updates={updates} className="lg:hidden" />
+                    <RecentUpdates
+                        updates={updates}
+                        total={updatesTotal}
+                        className="lg:hidden"
+                    />
                 </div>
             </main>
         </>

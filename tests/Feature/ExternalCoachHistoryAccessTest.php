@@ -114,6 +114,26 @@ it('keeps history read-only: nothing can be submitted against a finished assignm
     expect(ExternalTrainingAttendance::withoutGlobalScope(BelongsToOrganization::class)->count())->toBe(1);
 });
 
+it('tells how many past athletes there are when only the latest are listed', function (): void {
+    $f = historyFixture('completed', true);
+    ExternalCoachingAssignment::factory()->count(50)->create([
+        'organization_id' => $f['org']->id,
+        'external_coach_id' => $f['coach']->id,
+        'member_id' => $f['member']->id,
+        'sport_id' => $f['assignment']->sport_id,
+        'training_venue_id' => $f['assignment']->training_venue_id,
+        'status' => 'completed',
+        'coach_history_access' => true,
+    ]);
+
+    $this->actingAs($f['coach'], 'external_coach')
+        ->get(route('external-coach.dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('historyAssignments', 50)
+            ->where('historyTotal', 51)
+            ->etc());
+});
+
 it('keeps another coach out of someone else\'s finished history', function (): void {
     $f = historyFixture('completed', true);
     $other = ExternalCoach::factory()->create(['organization_id' => $f['org']->id, 'status' => 'active']);

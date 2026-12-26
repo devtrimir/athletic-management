@@ -1,6 +1,7 @@
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import { ReviewBadge } from '../../portal/review-badge';
+import { ReviewRemarks } from '../../portal/review-remarks';
 import { LevelBadge, ScoreBadge } from '../performance-badges';
 import type { PerformanceUpdate } from './types';
 
@@ -39,6 +40,11 @@ export function UpdateRow({ update }: { update: PerformanceUpdate }) {
                     </span>
                 )}
             </div>
+            {update.review_remarks && (
+                <div className="md:col-span-2">
+                    <ReviewRemarks remarks={update.review_remarks} />
+                </div>
+            )}
         </article>
     );
 }

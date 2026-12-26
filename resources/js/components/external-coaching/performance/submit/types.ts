@@ -4,6 +4,7 @@ export type PerformanceUpdate = {
     performance_level: string | null;
     performance_score: number | null;
     review_status: string;
+    review_remarks: string | null;
     member: { full_name: string };
     sport: { name: string };
 };

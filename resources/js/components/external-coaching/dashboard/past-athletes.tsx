@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import { show as athletePage } from '@/routes/external-coach/athletes';
+import { LatestOnlyNote } from '../portal/latest-only-note';
 import { Panel } from '../portal/panel';
 import { AssignmentRow } from './assignment-row';
 import type { DashboardAssignment } from './types';
@@ -11,8 +12,11 @@ import type { DashboardAssignment } from './types';
 /** Athletes whose history the sports unit still lets the coach see. */
 export function PastAthletes({
     assignments,
+    total,
 }: {
+    /** Only the latest ones. */
     assignments: DashboardAssignment[];
+    total: number;
 }) {
     const { t } = useTranslation();
 
@@ -46,6 +50,11 @@ export function PastAthletes({
                     </AssignmentRow>
                 ))}
             </div>
+            <LatestOnlyNote
+                shown={assignments.length}
+                total={total}
+                hint={t('Search by PNO to find the others.')}
+            />
         </Panel>
     );
 }

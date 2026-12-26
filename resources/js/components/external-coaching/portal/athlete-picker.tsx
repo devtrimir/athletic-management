@@ -8,11 +8,14 @@ export const ATHLETE_FIELD = 'external_coaching_assignment_id';
 /** Search box for the athletes of the coach. */
 export function AthletePicker({
     assignments,
+    sentTodayIds = [],
     value,
     onChange,
     searchPlaceholder,
 }: {
     assignments: PortalAssignment[];
+    /** Assignments that already have a record for today; the list says so. */
+    sentTodayIds?: string[];
     /** Id of the chosen assignment, or an empty string. */
     value: string;
     onChange: (assignmentId: string) => void;
@@ -34,6 +37,8 @@ export function AthletePicker({
                     description: [
                         assignment.member.pno,
                         assignment.training_venue?.name,
+                        sentTodayIds.includes(String(assignment.id)) &&
+                            t('Already sent today'),
                     ]
                         .filter(Boolean)
                         .join(' · '),
