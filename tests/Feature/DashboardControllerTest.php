@@ -119,7 +119,6 @@ test('dashboard team count includes active inactive and total teams', function (
             ->where('stats.teams.total', 2)
             ->where('stats.teams.active', 1)
             ->where('stats.teams.inactive', 1)
-            ->where('stats.teams.current_session', 2)
         );
 
     $this->actingAs($user)
@@ -130,7 +129,6 @@ test('dashboard team count includes active inactive and total teams', function (
             ->where('stats.teams.total', 1)
             ->where('stats.teams.active', 1)
             ->where('stats.teams.inactive', 0)
-            ->where('stats.teams.current_session', 1)
         );
 });
 
@@ -159,6 +157,10 @@ test('dashboard medal counts are scoped to the current session', function (): vo
         'member_id' => $member->id,
         'session_id' => $currentSession->id,
     ]);
+    $currentMerit = Participation::factory()->forEvent(Event::factory()->forTournament($currentTournament)->create())->create([
+        'member_id' => $member->id,
+        'session_id' => $currentSession->id,
+    ]);
     $oldBronze = Participation::factory()->forEvent($oldEvent)->create([
         'member_id' => $member->id,
         'session_id' => $oldSession->id,
@@ -166,6 +168,7 @@ test('dashboard medal counts are scoped to the current session', function (): vo
 
     Achievement::factory()->forParticipation($currentGold)->create(['medal_type' => 'GOLD']);
     Achievement::factory()->forParticipation($currentSilver)->create(['medal_type' => 'SILVER']);
+    Achievement::factory()->forParticipation($currentMerit)->create(['medal_type' => 'MERIT']);
     Achievement::factory()->forParticipation($oldBronze)->create(['medal_type' => 'BRONZE']);
 
     $this->actingAs($user)
@@ -176,7 +179,8 @@ test('dashboard medal counts are scoped to the current session', function (): vo
             ->where('stats.medals.gold', 1)
             ->where('stats.medals.silver', 1)
             ->where('stats.medals.bronze', 0)
-            ->where('stats.medals.total', 2)
+            ->where('stats.medals.merit', 1)
+            ->where('stats.medals.total', 3)
         );
 
     $this->actingAs($user)

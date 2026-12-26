@@ -1,5 +1,4 @@
 import { Medal, Shield, Trophy, Users, UsersRound } from 'lucide-react';
-import CoachController from '@/actions/App/Http/Controllers/CoachController';
 import MemberController from '@/actions/App/Http/Controllers/MemberController';
 import TeamController from '@/actions/App/Http/Controllers/TeamController';
 import TournamentController from '@/actions/App/Http/Controllers/TournamentController';
@@ -7,54 +6,62 @@ import { useTranslation } from '@/hooks/use-translation';
 import { coachesUrl } from './helpers';
 import { CountCard, MetricsCard } from './stat-cards';
 import type { Metric } from './stat-cards';
-import type { DashboardSession, DashboardStats } from './types';
+import type {
+    DashboardSession,
+    DashboardStats,
+    SessionKind,
+    StatusCounts,
+} from './types';
 
 /** The numbers at the top. A card is left out when the user may not see its numbers. */
 export function SummaryCards({
     stats: { members, coaches, teams, tournaments, medals },
     session,
+    kind,
 }: {
     stats: DashboardStats;
     session: DashboardSession | null;
+    kind: SessionKind;
 }) {
     const { t } = useTranslation();
 
-    const teamFilter = session ? { session_id: session.id } : {};
-    const teamsUrl = TeamController.index.url({
-        query: { filter: teamFilter },
-    });
-    const inactiveTeamsUrl = TeamController.index.url({
-        query: { filter: { ...teamFilter, is_active: '0' } },
-    });
-
+    /** The total opens nothing, because no list shows active and inactive together. */
     function statusMetrics(
-        counts: { total: number; active: number; inactive: number },
-        urls: { total: string; active: string; inactive: string },
+        counts: StatusCounts,
+        urls?: { active: string; inactive: string },
     ): Metric[] {
         return [
-            {
-                label: t('Total'),
-                value: counts.total,
-                href: urls.total,
-                tone: 'total',
-            },
+            { label: t('Total'), value: counts.total, tone: 'total' },
             {
                 label: t('Active'),
                 value: counts.active,
-                href: urls.active,
+                href: urls?.active,
                 tone: 'active',
             },
             {
                 label: t('Inactive'),
                 value: counts.inactive,
-                href: urls.inactive,
+                href: urls?.inactive,
                 tone: 'inactive',
             },
         ];
     }
 
-    function inSelectedSession(count: number): string | undefined {
-        return session ? `${count} ${t('selected session')}` : undefined;
+    /** The lists of members and coaches only know who is active today. */
+    function todaysUrls(urls: { active: string; inactive: string }) {
+        return kind === 'current' ? urls : undefined;
+    }
+
+    /** Without a session all these numbers are zero, but the lists are not empty. */
+    function teamUrls(sessionId: number) {
+        const filter = { session_id: sessionId };
+
+        return {
+            active: TeamController.index.url({ query: { filter } }),
+            inactive: TeamController.index.url({
+                query: { filter: { ...filter, is_active: '0' } },
+            }),
+        };
     }
 
     return (
@@ -64,20 +71,22 @@ export function SummaryCards({
                     title={t('Members')}
                     icon={Users}
                     color="#6366f1"
-                    metrics={statusMetrics(members, {
-                        total: MemberController.index.url(),
-                        active: MemberController.index.url({
-                            query: {
-                                filter: {
-                                    status_scope: 'active',
-                                    current_status: 'ACTIVE',
+                    metrics={statusMetrics(
+                        members,
+                        todaysUrls({
+                            active: MemberController.index.url({
+                                query: {
+                                    filter: {
+                                        status_scope: 'active',
+                                        current_status: 'ACTIVE',
+                                    },
                                 },
-                            },
+                            }),
+                            inactive: MemberController.index.url({
+                                query: { filter: { status_scope: 'inactive' } },
+                            }),
                         }),
-                        inactive: MemberController.index.url({
-                            query: { filter: { status_scope: 'inactive' } },
-                        }),
-                    })}
+                    )}
                 />
             )}
             {coaches && (
@@ -90,34 +99,35 @@ export function SummaryCards({
                     }
                     icon={UsersRound}
                     color="#8b5cf6"
-                    metrics={statusMetrics(coaches, {
-                        total: CoachController.index.url(),
-                        active: coachesUrl('active'),
-                        inactive: coachesUrl('inactive'),
-                    })}
+                    metrics={statusMetrics(
+                        coaches,
+                        todaysUrls({
+                            active: coachesUrl('active'),
+                            inactive: coachesUrl('inactive'),
+                        }),
+                    )}
                 />
             )}
             {teams && (
                 <MetricsCard
                     title={t('Teams')}
-                    sub={inSelectedSession(teams.current_session)}
                     icon={Shield}
                     color="#0ea5e9"
-                    metrics={statusMetrics(teams, {
-                        total: teamsUrl,
-                        active: teamsUrl,
-                        inactive: inactiveTeamsUrl,
-                    })}
+                    metrics={statusMetrics(
+                        teams,
+                        session ? teamUrls(session.id) : undefined,
+                    )}
                 />
             )}
             {tournaments && (
                 <CountCard
                     title={t('Tournaments')}
-                    sub={inSelectedSession(tournaments.current_session)}
                     icon={Trophy}
                     color="#f59e0b"
                     count={tournaments.total}
-                    href={TournamentController.index.url()}
+                    href={TournamentController.index.url({
+                        query: { filter: { session_id: session?.id } },
+                    })}
                 />
             )}
             {medals && (
@@ -141,6 +151,11 @@ export function SummaryCards({
                             label: t('Bronze'),
                             value: medals.bronze,
                             tone: 'bronze',
+                        },
+                        {
+                            label: t('Merit'),
+                            value: medals.merit,
+                            tone: 'merit',
                         },
                     ]}
                 />
