@@ -1,6 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import {
-    ArrowLeft,
     Dumbbell,
     History,
     Save,
@@ -13,6 +12,7 @@ import { useState } from 'react';
 import type { ComboboxItem } from '@/components/combobox';
 import { Combobox } from '@/components/combobox';
 import { DatePicker } from '@/components/date-picker';
+import { PortalHeader } from '@/components/external-coaching/portal/portal-header';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -27,8 +27,11 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from '@/hooks/use-translation';
-import { formatDate } from '@/lib/dates';
-import { performanceScoreBadgeClass, reviewStatusBadgeClass } from '@/lib/external-coaching';
+import { formatDate, todayIsoDate } from '@/lib/dates';
+import {
+    performanceScoreBadgeClass,
+    reviewStatusBadgeClass,
+} from '@/lib/external-coaching';
 
 type Assignment = {
     id: number;
@@ -81,35 +84,13 @@ export default function ExternalCoachPerformanceIndex({
             <main className="min-h-screen overflow-x-hidden bg-muted/20">
                 <div className="mx-auto grid w-full max-w-6xl min-w-0 gap-4 px-3 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:gap-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:py-8">
                     <section className="min-w-0 space-y-4 sm:space-y-5">
-                        <header className="rounded-lg border bg-card px-4 py-4 shadow-sm sm:px-5">
-                            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                                <div className="min-w-0">
-                                    <div className="flex items-center gap-2 text-xs font-medium tracking-normal text-muted-foreground uppercase">
-                                        <TrendingUp className="size-3.5" />
-                                        {t('External training portal')}
-                                    </div>
-                                    <h1 className="mt-1 text-xl font-semibold tracking-tight">
-                                        {t('Performance updates')}
-                                    </h1>
-                                    <p className="mt-1 text-sm text-muted-foreground">
-                                        {t(
-                                            'Record training progress for assigned athletes and keep updates ready for review.',
-                                        )}
-                                    </p>
-                                </div>
-
-                                <Button
-                                    asChild
-                                    variant="outline"
-                                    className="w-full sm:w-auto"
-                                >
-                                    <Link href="/external-coach/dashboard">
-                                        <ArrowLeft className="size-4" />
-                                        {t('Dashboard')}
-                                    </Link>
-                                </Button>
-                            </div>
-                        </header>
+                        <PortalHeader
+                            icon={TrendingUp}
+                            title={t('Performance updates')}
+                            description={t(
+                                'Record training progress for assigned athletes and keep updates ready for review.',
+                            )}
+                        />
 
                         <SelectedAssignmentPanel
                             assignment={selectedAssignment}
@@ -518,13 +499,4 @@ function performanceLevelBadgeClass(level: string): string {
         default:
             return 'border-muted bg-muted text-muted-foreground';
     }
-}
-
-function todayIsoDate(): string {
-    const date = new Date();
-    const localDate = new Date(
-        date.getTime() - date.getTimezoneOffset() * 60_000,
-    );
-
-    return localDate.toISOString().slice(0, 10);
 }

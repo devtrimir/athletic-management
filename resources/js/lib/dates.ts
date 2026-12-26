@@ -143,6 +143,14 @@ export function formatTimeRange(
     return from && to ? `${from}${separator}${to}` : fallback;
 }
 
+/** Today as YYYY-MM-DD in the time zone of the user; toISOString() alone would use UTC. */
+export function todayIsoDate(): string {
+    const now = new Date();
+    const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
+
+    return local.toISOString().slice(0, 10);
+}
+
 /** Timestamp as date and time in the time zone of the user, e.g. "05 Dec 2026, 05:30 pm". */
 export function formatDateTime(
     value: string | null | undefined,

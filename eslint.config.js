@@ -41,7 +41,6 @@ const filesStillToSplit = [
     'resources/js/components/two-factor-setup-modal.tsx',
     'resources/js/pages/audit-logs/index.tsx',
     'resources/js/pages/external-coach/athletes/show.tsx',
-    'resources/js/pages/external-coach/attendance/index.tsx',
     'resources/js/pages/external-coach/dashboard.tsx',
     'resources/js/pages/external-coach/performance/index.tsx',
     'resources/js/pages/external-coaches/assignments.tsx',
