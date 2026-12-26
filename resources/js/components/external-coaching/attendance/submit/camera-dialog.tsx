@@ -28,7 +28,7 @@ export function CameraDialog({
             onOpenChange={(isOpen) => !isOpen && camera.onClose()}
         >
             <DialogContent className="!top-[50%] !right-3 !bottom-auto !left-3 !h-[76dvh] !max-h-[620px] !w-auto !max-w-none !translate-x-0 !translate-y-[-50%] !gap-3 overflow-x-hidden !p-3 sm:!top-[50%] sm:!right-auto sm:!bottom-auto sm:!left-[50%] sm:!h-auto sm:!max-h-[90dvh] sm:!w-full sm:!max-w-2xl sm:!translate-x-[-50%] sm:!translate-y-[-50%] sm:!p-4">
-                <DialogHeader>
+                <DialogHeader className="pr-9">
                     <DialogTitle>{t('Capture proof photo')}</DialogTitle>
                     <DialogDescription>
                         {t(

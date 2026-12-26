@@ -125,7 +125,7 @@ export default function TwoFactorSetupModal({
             <DialogContent className="sm:max-w-md">
                 <DialogHeader className="flex items-center justify-center">
                     <GridScanIcon />
-                    <DialogTitle>{t(texts.title)}</DialogTitle>
+                    <DialogTitle className="px-5">{t(texts.title)}</DialogTitle>
                     <DialogDescription className="text-center">
                         {t(texts.description)}
                     </DialogDescription>

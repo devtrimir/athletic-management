@@ -69,7 +69,7 @@ export function RelatedMedalsDialog({
                     maxHeight: '94vh',
                 }}
             >
-                <DialogHeader className="border-b px-5 pt-5 pb-3">
+                <DialogHeader className="border-b pt-5 pr-12 pb-3 pl-5">
                     <DialogTitle className="text-base">{title}</DialogTitle>
                     <DialogDescription className="text-xs">
                         {description}
