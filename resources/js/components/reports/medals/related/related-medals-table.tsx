@@ -2,6 +2,7 @@ import {
     SerialCell,
     SerialHead,
 } from '@/components/data-table/table-primitives';
+import { MedalBadge } from '@/components/shared/medal-badge';
 import {
     Table,
     TableBody,
@@ -14,7 +15,6 @@ import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import type { RankOption } from '@/lib/ranks';
 import { resolveRankLabel } from '@/lib/ranks';
-import { MedalBadge } from '../medal-badge';
 import type { MedalRow } from '../types';
 
 type Props = {
@@ -61,7 +61,7 @@ export function RelatedMedalsTable({ rows, ranks, locale }: Props) {
                         <TableRow key={`${row.id}-${row.member.id}`}>
                             <SerialCell number={index + 1} />
                             <TableCell>
-                                <MedalBadge type={row.medal_type} />
+                                <MedalBadge medal={row.medal_type} />
                             </TableCell>
                             <TableCell className="font-medium">
                                 {row.member.full_name}

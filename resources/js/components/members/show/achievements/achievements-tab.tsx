@@ -1,12 +1,12 @@
 import { usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { MedalBadge } from '@/components/shared/medal-badge';
 import { TabSkeleton } from '@/components/shared/tab-skeleton';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import { QuickAddAchievementDialog } from '../quick-add/quick-add-achievement-dialog';
 import type { QuickAddOptions } from '../quick-add/types';
 import type { Member } from '../types';
-import { MedalBadge } from './achievement-badges';
 import { AchievementFilterBar } from './achievement-filter-bar';
 import { AchievementFiltersDialog } from './achievement-filters-dialog';
 import {
@@ -59,7 +59,7 @@ function MedalSummary({ data }: { data: AchievementsData }) {
                     key={medal}
                     className="flex items-center gap-2 rounded-lg border bg-card px-4 py-3"
                 >
-                    <MedalBadge medalType={medal} />
+                    <MedalBadge medal={medal} />
                     <span className="text-xl font-bold">{counts[medal]}</span>
                 </div>
             ))}

@@ -1,9 +1,9 @@
+import { MedalBadge } from '@/components/shared/medal-badge';
 import { DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useTranslation } from '@/hooks/use-translation';
 import { medalEmoji } from '@/lib/medals';
 import type { MedalType } from '@/lib/medals';
 import { cn } from '@/lib/utils';
-import { MedalBadge } from './medal-badge';
 import type { MedalRow } from './types';
 
 const HERO_CLASSES: Record<MedalType, { strip: string; circle: string }> = {
@@ -60,7 +60,7 @@ export function MedalHero({ row, rank }: { row: MedalRow; rank: string }) {
                     {member.unit_name && <span>{member.unit_name}</span>}
                 </div>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    <MedalBadge type={medalType} />
+                    <MedalBadge medal={medalType} />
                     <Tag text={row.tournament.tier_label} />
                     <Tag text={row.session_name} />
                 </div>

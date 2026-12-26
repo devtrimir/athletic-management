@@ -9,12 +9,10 @@ export const EXPORT_COLUMNS = [
     { key: 'mobile', label: 'Mobile' },
 ] as const;
 
-export type ExportColumnKey = (typeof EXPORT_COLUMNS)[number]['key'];
-
 /** Opens a one-row table of the chosen columns in a new window and prints it. */
 export function printCoach(
     coach: Coach,
-    columnKeys: ExportColumnKey[],
+    columnKeys: string[],
     t: (key: string) => string,
 ): void {
     const columns = EXPORT_COLUMNS.filter(({ key }) =>

@@ -9,23 +9,27 @@ const EMPTY_RANK = {
     name: '',
     rank_order: '',
     short_name: '',
-    is_gazetted: false,
-    is_active: true,
+    is_gazetted: '0',
+    is_active: '1',
 };
+
+type RankField = keyof typeof EMPTY_RANK;
 
 /** State and saving for the dialog that creates a rank from the promotion form. */
 export function useInlineRank(onCreated: (rank: OrderedRankOption) => void) {
     const { t } = useTranslation();
     const [open, setOpen] = useState(false);
     const [saving, setSaving] = useState(false);
-    const [errors, setErrors] = useState<Record<string, string>>({});
+    const [errors, setErrors] = useState<Partial<Record<RankField, string>>>(
+        {},
+    );
     const [data, setData] = useState(EMPTY_RANK);
 
-    function setField<K extends keyof typeof EMPTY_RANK>(
-        field: K,
-        value: (typeof EMPTY_RANK)[K],
-    ): void {
-        setData((current) => ({ ...current, [field]: value }));
+    function setField(field: RankField, value: string): void {
+        // Rank codes are written in capitals.
+        const nextValue = field === 'code' ? value.toUpperCase() : value;
+
+        setData((current) => ({ ...current, [field]: nextValue }));
     }
 
     function changeOpen(nextOpen: boolean): void {
@@ -95,5 +99,11 @@ export function useInlineRank(onCreated: (rank: OrderedRankOption) => void) {
         }
     }
 
-    return { open, changeOpen, saving, errors, data, setField, submit };
+    return {
+        open,
+        changeOpen,
+        saving,
+        form: { data, errors, setData: setField },
+        submit,
+    };
 }

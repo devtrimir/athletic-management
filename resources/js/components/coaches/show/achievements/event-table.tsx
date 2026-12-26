@@ -1,3 +1,4 @@
+import { MedalBadge } from '@/components/shared/medal-badge';
 import { Badge } from '@/components/ui/badge';
 import {
     TableBody,
@@ -11,7 +12,7 @@ import { useTranslation } from '@/hooks/use-translation';
 import { formatDateRange } from '@/lib/dates';
 import { MEDAL_TYPES } from '@/lib/medals';
 import { PlayerTable } from './player-table';
-import { CompactTable, ExpandCell, MedalBadge, NestedRow } from './table-parts';
+import { CompactTable, ExpandCell, NestedRow } from './table-parts';
 import type { CoachAchievementGroup } from './types';
 
 const COLUMN_COUNT = 7;

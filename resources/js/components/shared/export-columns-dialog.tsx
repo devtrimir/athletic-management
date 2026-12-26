@@ -27,7 +27,7 @@ export function ExportColumnsDialog({
 }: {
     title: string;
     description: string;
-    columns: ExportColumn[];
+    columns: readonly ExportColumn[];
     /** Keys ticked at first; all columns when left out. */
     defaultColumns?: string[];
     open: boolean;

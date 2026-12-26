@@ -179,6 +179,19 @@ test('inactive training venue can be saved without coordinates', function (): vo
     expect(TrainingVenue::query()->where('name', 'Draft Ground')->exists())->toBeTrue();
 });
 
+test('a training venue cannot take the code of another one', function (): void {
+    $user = rcUser('training-venues.view', 'training-venues.create', 'training-venues.update');
+    TrainingVenue::factory()->create(['organization_id' => $user->organization_id, 'code' => 'TAKEN']);
+    $trainingVenue = TrainingVenue::factory()->create(['organization_id' => $user->organization_id, 'code' => 'OWN']);
+    $data = ['name' => 'Second Ground', 'code' => 'TAKEN', 'allowed_radius_meters' => 200, 'status' => 'inactive'];
+
+    $this->actingAs($user);
+
+    $this->post(route('training-venues.store'), $data)->assertSessionHasErrors('code');
+    $this->put(route('training-venues.update', $trainingVenue), $data)->assertSessionHasErrors('code');
+    $this->put(route('training-venues.update', $trainingVenue), [...$data, 'code' => 'OWN'])->assertSessionHasNoErrors();
+});
+
 test('training venue route binding does not expose another organization records', function (): void {
     $user = rcUser('training-venues.view');
     $otherOrg = Organization::factory()->create();

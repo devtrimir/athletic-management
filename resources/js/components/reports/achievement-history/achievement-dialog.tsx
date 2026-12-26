@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import * as MemberController from '@/actions/App/Http/Controllers/MemberController';
 import * as TournamentController from '@/actions/App/Http/Controllers/TournamentController';
+import { MedalBadge } from '@/components/shared/medal-badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -12,7 +13,6 @@ import {
 import { useTranslation } from '@/hooks/use-translation';
 import type { RankOption } from '@/lib/ranks';
 import { resolveRankLabel } from '@/lib/ranks';
-import { MedalBadge } from './medal-badge';
 import type { AchievementRow } from './types';
 
 /** Everything about one achievement; open while there is a row. */

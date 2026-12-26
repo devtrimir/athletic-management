@@ -1,4 +1,5 @@
 import { DocumentField } from '@/components/shared/promotions/document-field';
+import { InlineRankDialog } from '@/components/shared/promotions/inline-rank-dialog';
 import {
     PromotionDialogFooter,
     PromotionDialogHeader,
@@ -15,7 +16,6 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { useTranslation } from '@/hooks/use-translation';
 import { resolveRankLabel } from '@/lib/ranks';
 import { EvidencePicker } from './evidence-picker';
-import { InlineRankDialog } from './inline-rank-dialog';
 import type {
     CoachedSessionOption,
     CoachPromotion,

@@ -7,8 +7,7 @@ namespace App\Http\Controllers;
 use App\Actions\TrainingVenues\GetVenueFilterOptions;
 use App\Actions\TrainingVenues\GetVenuePrintData;
 use App\Actions\TrainingVenues\ListTrainingVenues;
-use App\Http\Requests\TrainingVenues\StoreTrainingVenueRequest;
-use App\Http\Requests\TrainingVenues\UpdateTrainingVenueRequest;
+use App\Http\Requests\TrainingVenues\SaveTrainingVenueRequest;
 use App\Models\TrainingVenue;
 use App\Support\TrainingVenues\VenueFilters;
 use Illuminate\Http\RedirectResponse;
@@ -51,7 +50,7 @@ class TrainingVenueController extends Controller
         return Inertia::render('training-venues/create', $this->formOptions());
     }
 
-    public function store(StoreTrainingVenueRequest $request): RedirectResponse
+    public function store(SaveTrainingVenueRequest $request): RedirectResponse
     {
         Gate::authorize('create', TrainingVenue::class);
 
@@ -86,7 +85,7 @@ class TrainingVenueController extends Controller
         ]);
     }
 
-    public function update(UpdateTrainingVenueRequest $request, TrainingVenue $trainingVenue): RedirectResponse
+    public function update(SaveTrainingVenueRequest $request, TrainingVenue $trainingVenue): RedirectResponse
     {
         Gate::authorize('update', $trainingVenue);
 

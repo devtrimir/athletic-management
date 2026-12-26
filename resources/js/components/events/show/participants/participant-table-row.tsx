@@ -1,11 +1,11 @@
 import { GraduationCap } from 'lucide-react';
 import type { ComponentProps } from 'react';
+import { MedalBadge } from '@/components/shared/medal-badge';
 import { Badge } from '@/components/ui/badge';
 import { TableCell, TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import type { ParticipationMember } from '../types';
-import { MedalBadge } from './medal-badge';
 import { ParticipantRowActions } from './participant-row-actions';
 import type { ParticipantRowActionsProps } from './participant-row-actions';
 
@@ -34,7 +34,13 @@ export function ParticipantTableRow({
                         )}
                     </Cell>
                     <Cell rowSpan={resultRowSpan}>
-                        <MedalBadge medal={result.achievement?.medal_type} />
+                        {result.achievement?.medal_type ? (
+                            <MedalBadge medal={result.achievement.medal_type} />
+                        ) : (
+                            <span className="text-xs text-muted-foreground">
+                                —
+                            </span>
+                        )}
                     </Cell>
                     <Cell
                         rowSpan={resultRowSpan}

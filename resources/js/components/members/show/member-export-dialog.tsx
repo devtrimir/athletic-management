@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { show as exportMember } from '@/actions/App/Http/Controllers/MemberExportController';
-import { ExportColumnsDialog } from '@/components/members/export-columns-dialog';
+import { ExportColumnsDialog } from '@/components/shared/export-columns-dialog';
 import { useTranslation } from '@/hooks/use-translation';
 import type { RankOption } from '@/lib/ranks';
 import { EXPORT_COLUMNS, printMember } from './member-export';

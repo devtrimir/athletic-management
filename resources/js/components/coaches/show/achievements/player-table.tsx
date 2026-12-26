@@ -2,6 +2,7 @@ import { GraduationCap } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { show as coachOverview } from '@/actions/App/Http/Controllers/CoachController';
 import { events as memberEvents } from '@/actions/App/Http/Controllers/MemberProfileTabController';
+import { MedalBadge } from '@/components/shared/medal-badge';
 import { Badge } from '@/components/ui/badge';
 import {
     TableBody,
@@ -12,7 +13,7 @@ import {
 } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
-import { CompactTable, MedalBadge } from './table-parts';
+import { CompactTable } from './table-parts';
 import type { CoachAchievementGroup, CoachAchievementPlayer } from './types';
 
 /** Opens the member's profile with this achievement highlighted. */
@@ -98,7 +99,6 @@ function PlayerRow({
     number: number;
     eventId: number;
 }) {
-    const { t } = useTranslation();
     const { member } = player;
     const url = achievementUrl(player, eventId);
 
@@ -125,9 +125,7 @@ function PlayerRow({
                 )}
             </TableCell>
             <TableCell>
-                <MedalBadge medal={player.medal_type}>
-                    {t(player.medal_type)}
-                </MedalBadge>
+                <MedalBadge medal={player.medal_type} />
             </TableCell>
             <TableCell>
                 #{player.position ?? player.participation_position ?? '—'}

@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\ExternalCoachingAssignments\StoreExternalCoachingAssignmentRequest;
-use App\Http\Requests\ExternalCoachingAssignments\UpdateExternalCoachingAssignmentRequest;
+use App\Http\Requests\ExternalCoachingAssignments\SaveExternalCoachingAssignmentRequest;
 use App\Models\ExternalCoach;
 use App\Models\ExternalCoachingAssignment;
 use App\Models\Sport;
@@ -85,11 +84,11 @@ class ExternalCoachingAssignmentController extends Controller
         return Inertia::render('external-coaching-assignments/create', $this->formOptions((int) $request->user()->organization_id));
     }
 
-    public function store(StoreExternalCoachingAssignmentRequest $request): RedirectResponse
+    public function store(SaveExternalCoachingAssignmentRequest $request): RedirectResponse
     {
         Gate::authorize('create', ExternalCoachingAssignment::class);
 
-        $payload = $request->safe()->except('permission_document');
+        $payload = $request->safe()->except(['permission_document', 'remove_permission_document']);
         $approvalData = $this->approvalData($payload['status'], $request->user()->id);
 
         $assignment = ExternalCoachingAssignment::create([
@@ -126,7 +125,7 @@ class ExternalCoachingAssignmentController extends Controller
     }
 
     public function update(
-        UpdateExternalCoachingAssignmentRequest $request,
+        SaveExternalCoachingAssignmentRequest $request,
         ExternalCoachingAssignment $externalCoachingAssignment,
     ): RedirectResponse {
         Gate::authorize('update', $externalCoachingAssignment);
@@ -415,7 +414,7 @@ class ExternalCoachingAssignmentController extends Controller
      * @return array<string, mixed>
      */
     private function storePermissionDocument(
-        StoreExternalCoachingAssignmentRequest|UpdateExternalCoachingAssignmentRequest $request,
+        SaveExternalCoachingAssignmentRequest $request,
         int $organizationId,
     ): array {
         $file = $request->file('permission_document');

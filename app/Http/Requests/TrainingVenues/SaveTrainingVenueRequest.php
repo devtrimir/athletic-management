@@ -7,7 +7,7 @@ namespace App\Http\Requests\TrainingVenues;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class UpdateTrainingVenueRequest extends FormRequest
+class SaveTrainingVenueRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -20,13 +20,11 @@ class UpdateTrainingVenueRequest extends FormRequest
     public function rules(): array
     {
         $orgId = (int) $this->user()->organization_id;
-        $trainingVenue = $this->route('training_venue');
-        $trainingVenueId = is_object($trainingVenue) && method_exists($trainingVenue, 'getKey') ? $trainingVenue->getKey() : null;
         $isActive = $this->string('status')->toString() === 'active';
 
         return [
             'name' => ['required', 'string', 'max:255'],
-            'code' => ['nullable', 'string', 'max:50', Rule::unique('training_venues', 'code')->where('organization_id', $orgId)->ignore($trainingVenueId)],
+            'code' => ['nullable', 'string', 'max:50', Rule::unique('training_venues', 'code')->where('organization_id', $orgId)->ignore($this->route('training_venue'))],
             'address' => ['nullable', 'string', 'max:4000'],
             'district_id' => ['nullable', 'integer', Rule::exists('districts', 'id')],
             'unit_id' => ['nullable', 'integer', Rule::exists('units', 'id')->where('organization_id', $orgId)],

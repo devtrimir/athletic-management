@@ -209,8 +209,8 @@ The refactor only splits files and shares code, so the older problems it uncover
 ## Clean-up
 
 - [x] Temporary websocket and import logs still go to the browser console (`app.tsx`, `components/members/import/`). Removed. The page now opens the websocket only where it is used.
-- [ ] Members and coaches have different dialogs for creating a rank. One look would remove about 150 lines.
-- [ ] The coach export dialog is nearly the same as `components/members/export-columns-dialog.tsx`.
+- [x] Members and coaches have different dialogs for creating a rank. One look would remove about 150 lines. Done: both use the dialog in `components/shared/promotions/`, with the fields of the rank form in the settings.
+- [x] The coach export dialog is nearly the same as `components/members/export-columns-dialog.tsx`. The coach uses the same dialog, now in `components/shared/`.
 - [x] `FormField` is used far beyond members; move it from `components/members/form/` to `components/shared/`. Moved.
 - [x] `OptionSelect` is used beyond achievements; move it from `components/shared/achievements/` to `components/shared/`. Moved.
 - [x] `genderLabel` is used far beyond coaches; move it from `lib/coach.ts` to its own file. Moved to `lib/gender.ts`; the copy in `components/members/member-table-cells.tsx` is gone.
@@ -220,7 +220,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [x] `computeRowSpans` in `components/coaches/print/helpers.ts` does the same as `rowSpans` in `components/data-table/row-spans.ts`; use one. The coach print uses `rowSpans`.
 - [ ] The attendance list has its own date presets, because its "This month" ends today and it has "This week". With one set, `dateRangePresets` is enough.
 - [x] `useQuickViewData` also loads the medals report and its related lists; give it a general name. It is now `useFetchedData`.
-- [ ] Medal badges have six different sets of colours: events (`components/events/show/participants/medal-badge.tsx`), the medals report (`components/reports/medals/medal-badge.tsx`), the achievement history (`components/reports/achievement-history/medal-badge.tsx`), members, coaches, and the shared achievement tables. With one set, one badge is enough.
+- [x] Medal badges have six different sets of colours: events (`components/events/show/participants/medal-badge.tsx`), the medals report (`components/reports/medals/medal-badge.tsx`), the achievement history (`components/reports/achievement-history/medal-badge.tsx`), members, coaches, and the shared achievement tables. With one set, one badge is enough. One badge with one set of colours: `components/shared/medal-badge.tsx`.
 - [x] `EventController::show` still sends `lineup_members`, which is always empty and no longer used by the page. Removed.
 - [x] `filesStillToSplit` in `eslint.config.js` had six outdated entries: five team files that no longer exist, and `pages/teams/print.tsx`, which is now short. Removed.
 - [x] `ReportsMedalsController::print` still sends `detailCounts` and `detailTotal`, which the page does not use. Removed.
@@ -228,7 +228,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [x] `PrintDocument` (`components/print/print-document.tsx`) is nearly the same as `PrintSheet`; use one. The athlete list print uses `PrintSheet` now, so it also has the page orientation.
 - [x] The coach print has its own `Section` and `DetailsTable` (`components/coaches/print/shared.tsx`), nearly the same as those in `components/print/profile/`. It uses the shared ones; `DetailsTable` has a `bordered` option for the look of the coach print.
 - [x] The sports calendar and training venue forms started with a "Back" button of their own. Replaced by the breadcrumbs and Cancel.
-- [ ] `StoreExternalCoachingAssignmentRequest` and `UpdateExternalCoachingAssignmentRequest` have the same rules and the same code for dates and times.
+- [x] `StoreExternalCoachingAssignmentRequest` and `UpdateExternalCoachingAssignmentRequest` have the same rules and the same code for dates and times. Merged into `SaveExternalCoachingAssignmentRequest`.
 - [ ] The assignments list of an external coach has a small table inside every cell (`components/external-coaches/assignments/detail-table.tsx`), unlike the other lists.
 - [ ] `pages/external-coaches/show.tsx` and `player-assignments.tsx` are short enough, but still hold their types and all of their content.
 - [x] Table headings: the in-charge, attendance, team and tournament lists still build their headings and column widths by hand; use `components/data-table/listing-columns.tsx`. Done.
@@ -237,7 +237,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [x] `StoreSportsCalendarRequest` and `UpdateSportsCalendarRequest` have nearly the same rules and the same check of the two months. Merged into `SaveSportsCalendarRequest`.
 - [x] `translateValue` is used by the training venues too; move it from `lib/external-coaching.ts` to a file of its own. Moved to `lib/translate-value.ts`.
 - [x] The prints of external coaches and external coaching assignments still hold their columns and types in the page file; the training venue print has them in `components/training-venues/print/`. Moved to a `print` folder of each.
-- [ ] `StoreTrainingVenueRequest` and `UpdateTrainingVenueRequest` have the same rules except for the unique code.
+- [x] `StoreTrainingVenueRequest` and `UpdateTrainingVenueRequest` have the same rules except for the unique code. Merged into `SaveTrainingVenueRequest`.
 - [ ] The text fields of the sports calendar form can use `TextField` from `components/shared/text-fields.tsx`.
 - [ ] The change log pages of athletes, coaches and teams send all entries at once; only the in-charge page loads them in parts. No page uses the audit log addresses of athletes and coaches (`MemberAuditLogController`, `CoachAuditLogController`), and these do not filter.
 - [ ] The settings list pages and the role page are short enough, but still hold their types and constants in the page file, such as `pages/settings/sports/index.tsx`. Done for the form pages.
