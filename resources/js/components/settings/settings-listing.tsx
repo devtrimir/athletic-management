@@ -27,7 +27,7 @@ type SettingsListingProps<Row> = Omit<
     'className' | 'children'
 > & {
     /** Data columns; "S.No." and "Actions" are added around them. */
-    columns: { label: string; width?: string }[];
+    columns: { label: string }[];
     emptyText: string;
     rows: Row[];
     /** The cells of one row, ending with `SettingsRowActions`. */
@@ -46,17 +46,7 @@ export function SettingsListing<Row extends { id: number }>({
 
     return (
         <ListingLayout {...layout} className="h-[calc(100svh-12rem)] min-h-96">
-            <ListingTable minWidth={720}>
-                <colgroup>
-                    <col style={{ width: 44 }} />
-                    {columns.map((column) => (
-                        <col
-                            key={column.label}
-                            style={{ width: column.width }}
-                        />
-                    ))}
-                    <col style={{ width: 104 }} />
-                </colgroup>
+            <ListingTable>
                 <TableHeader className="sticky top-0 z-20">
                     <TableRow className="hover:bg-transparent">
                         <SerialHead />

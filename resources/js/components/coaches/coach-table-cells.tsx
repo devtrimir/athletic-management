@@ -7,7 +7,6 @@ import {
     IconText,
     listingCellClass,
     listingHeadCellClass,
-    listingTableClass,
     stickyLeftBodyCellClass,
     stickyLeftHeadCellClass,
 } from '@/components/data-table/table-primitives';
@@ -25,42 +24,21 @@ export {
     IconText,
 } from '@/components/data-table/table-primitives';
 
-export const coachTableClass = `${listingTableClass} min-w-[1140px]`;
-
 export const coachHeadCellClass = listingHeadCellClass;
 
 export const coachCellClass = listingCellClass;
 
 export const teamGroupEndClass = 'border-b-border';
 
-/** Widths (px) for the leading select / S.No / Coach columns, shared by both listing tables. */
-export const LEADING_COL_WIDTH = {
-    select: 36,
-    sno: 44,
-    coach: 240,
-} as const;
+/** Position of a pinned column. The last one needs no width, because no column follows. */
+export type PinnedColumn = { left: number; width?: number };
 
-/** Left offsets (px) for the sticky select / S.No / Coach columns, derived from their widths. */
-export const STICKY_LEFT = {
-    select: 0,
-    sno: LEADING_COL_WIDTH.select,
-    coach: LEADING_COL_WIDTH.select + LEADING_COL_WIDTH.sno,
-} as const;
+/** Select and S.No. are the first two columns in both listing tables. */
+export const PINNED_SELECT: PinnedColumn = { left: 0, width: 36 };
+export const PINNED_SERIAL: PinnedColumn = { left: 36, width: 44 };
 
-/** Select + S.No columns — always the first two, in both tables. */
-export function LeadingColgroup() {
-    return (
-        <>
-            <col className="w-9" />
-            <col className="w-11" />
-        </>
-    );
-}
-
-/** The Coach identity column's own width, placed wherever it falls in a table's column order. */
-export function CoachColgroupCol() {
-    return <col className="w-60" />;
-}
+/** Left offset (px) of the first column after select and S.No. */
+export const AFTER_SERIAL = 80;
 
 export const stickyHeadCellClass = stickyLeftHeadCellClass;
 export const stickyBodyCellClass = stickyLeftBodyCellClass;
@@ -162,7 +140,7 @@ export function CoachSportsCell({ coach }: { coach: Coach }) {
                     type="button"
                     className="inline-flex max-w-full items-center gap-1.5 rounded-md px-1 py-0.5 text-left hover:bg-accent"
                 >
-                    <span className="truncate">{primary.name}</span>
+                    <span className="min-w-0 break-words">{primary.name}</span>
                     {sports.length > 1 && (
                         <span className="shrink-0 rounded-md border px-1.5 py-0 text-[10px] text-muted-foreground">
                             +{sports.length - 1}

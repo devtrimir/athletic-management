@@ -43,8 +43,8 @@ export default function Index({ roles }: { roles: RoleRow[] }) {
                 }
                 columns={[
                     { label: t('Name') },
-                    { label: t('Permissions'), width: '20%' },
-                    { label: t('Users'), width: '20%' },
+                    { label: t('Permissions') },
+                    { label: t('Users') },
                 ]}
                 emptyText={t('No roles yet.')}
                 rows={roles}

@@ -10,23 +10,21 @@ export const PINNED = {
     date: { left: 88, width: 96 },
 };
 
-export const ACTIONS_WIDTH = 104;
-
-/** The columns between the checkbox and the actions. The member takes the remaining space. */
+/** The columns between the checkbox and the actions. */
 export const COLUMNS: ListingColumn[] = [
     { label: 'S.No.', ...PINNED.serial, headClass: 'text-center' },
     { label: 'Date', ...PINNED.date },
-    { label: 'Entry source', width: 112 },
-    { label: 'Photo', width: 56 },
+    { label: 'Entry source' },
+    { label: 'Photo' },
     { label: 'Member' },
-    { label: 'External coach', width: 180 },
+    { label: 'External coach' },
     { label: 'Venue', headClass: 'min-w-[200px]' },
-    { label: 'Sport', width: 130 },
-    { label: 'Attendance', width: 100 },
-    { label: 'Corrected status', width: 140 },
-    { label: 'Geo status', width: 130 },
-    { label: 'Review action', width: 140 },
-    { label: 'Distance', width: 96, headClass: 'text-right' },
+    { label: 'Sport' },
+    { label: 'Attendance' },
+    { label: 'Corrected status' },
+    { label: 'Geo status' },
+    { label: 'Review action' },
+    { label: 'Distance', headClass: 'text-right' },
 ];
 
 /** Checkbox and actions come on top of COLUMNS. */

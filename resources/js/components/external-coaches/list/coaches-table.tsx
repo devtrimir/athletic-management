@@ -1,7 +1,6 @@
 import {
     ActionsHead,
     ListingColumnHeads,
-    ListingColumnWidths,
 } from '@/components/data-table/listing-columns';
 import { ListingTable } from '@/components/data-table/listing-table';
 import {
@@ -21,14 +20,7 @@ import type { IdSelection } from '@/hooks/use-id-selection';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { CoachRow } from './coach-row';
-import {
-    ACTIONS_WIDTH,
-    CHECKBOX_WIDTH,
-    COLUMNS,
-    COLUMN_COUNT,
-    STICKY_LEFT,
-    TABLE_MIN_WIDTH,
-} from './table-columns';
+import { COLUMNS, COLUMN_COUNT, STICKY_LEFT } from './table-columns';
 import type { PaginatedExternalCoaches } from './types';
 
 export function CoachesTable({
@@ -44,12 +36,7 @@ export function CoachesTable({
     const rows = coaches.data;
 
     return (
-        <ListingTable minWidth={TABLE_MIN_WIDTH}>
-            <colgroup>
-                <col style={{ width: CHECKBOX_WIDTH }} />
-                <ListingColumnWidths columns={COLUMNS} />
-                <col style={{ width: ACTIONS_WIDTH }} />
-            </colgroup>
+        <ListingTable>
             <CoachesTableHeader
                 pageIds={rows.map(({ id }) => id)}
                 selection={selection}

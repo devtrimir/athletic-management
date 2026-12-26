@@ -11,12 +11,12 @@ use Illuminate\Support\Facades\DB;
 
 class MedalsByMemberReport
 {
-    private const MEDAL_TYPES = ['GOLD', 'SILVER', 'BRONZE', 'MERIT'];
+    public const MEDAL_TYPES = ['GOLD', 'SILVER', 'BRONZE', 'MERIT'];
 
     /**
      * Return per-member medal counts ordered by total descending, for all members unless limited.
      *
-     * @param  array{session_id: int|null, sport_id: int|null, unit_id: int|null, tier_id: int|null}  $filters
+     * @param  array<string, mixed>  $filters
      * @return Collection<int, array{member: array{id: int, member_code: string, full_name: string, pno: string|null, photo_path: string|null}, GOLD: int, SILVER: int, BRONZE: int, MERIT: int, total: int}>
      */
     public function run(int $orgId, array $filters, ?int $limit = null): Collection

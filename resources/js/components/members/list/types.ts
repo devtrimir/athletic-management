@@ -1,3 +1,5 @@
+import type { MedalType } from '@/lib/medals';
+
 export type PaginationLink = {
     url: string | null;
     label: string;
@@ -12,7 +14,18 @@ export type Member = {
     pno: string | null;
     photo_path?: string | null;
     full_name: string;
+    father_name: string | null;
+    mobile: string | null;
+    dob: string | null;
+    joining_date: string | null;
+    home_address: string | null;
+    caste: string | null;
     rank: string | null;
+    initial_rank: string | null;
+    promotion_date: string | null;
+    appointment: string | null;
+    team_since: string | null;
+    other_notes: string | null;
     gender?: string | null;
     blood_group?: string | null;
     player_category: string;
@@ -38,6 +51,13 @@ export type Member = {
             notes?: string | null;
         }
     >;
+    /** The team the athlete plays in now, with its coaches. */
+    team: { name: string; role: string | null } | null;
+    coaches: string[];
+    /** Only those the athlete trains with today. */
+    external_coaches: string[];
+    /** Only the medals the athlete has. */
+    medals: Partial<Record<MedalType, number>>;
 };
 
 export type MasterOption = {

@@ -157,7 +157,8 @@ export function RankingTable({
     return (
         <div className="overflow-x-auto rounded-xl border bg-card">
             <Table
-                className={`${listingTableClass} min-w-[960px] [&_td]:text-center [&_th]:text-center`}
+                // The groups stand below each other, so their columns need the same widths.
+                className={`${listingTableClass} w-full min-w-[960px] table-fixed [&_td]:text-center [&_th]:text-center`}
             >
                 <colgroup>
                     <col style={{ width: 44 }} />

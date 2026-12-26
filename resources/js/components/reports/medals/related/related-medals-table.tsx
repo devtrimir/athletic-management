@@ -87,9 +87,7 @@ export function RelatedMedalsTable({ rows, ranks, locale }: Props) {
                                 )}
                             </TableCell>
                             <TableCell>
-                                <div className="truncate">
-                                    {row.tournament.name}
-                                </div>
+                                <div>{row.tournament.name}</div>
                                 <div className="text-xs text-muted-foreground">
                                     {formatDate(row.tournament.date_from)}
                                 </div>

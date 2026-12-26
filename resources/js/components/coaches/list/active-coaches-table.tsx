@@ -2,9 +2,9 @@ import { useTable } from '@tanstack/react-table';
 import type { OnChangeFn, RowSelectionState } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import {
-    CoachColgroupCol,
-    LeadingColgroup,
-    STICKY_LEFT,
+    AFTER_SERIAL,
+    PINNED_SELECT,
+    PINNED_SERIAL,
 } from '@/components/coaches/coach-table-cells';
 import { coachTableFeatures } from '@/components/coaches/coach-table-features';
 import { useTranslation } from '@/hooks/use-translation';
@@ -15,11 +15,11 @@ import { useActiveCoachColumns } from './use-active-coach-columns';
 
 const SPORT_COL_WIDTH = 120;
 
-const STICKY_COLUMNS = {
-    select: STICKY_LEFT.select,
-    sno: STICKY_LEFT.sno,
-    sport: STICKY_LEFT.coach,
-    team: STICKY_LEFT.coach + SPORT_COL_WIDTH,
+const PINNED_COLUMNS = {
+    select: PINNED_SELECT,
+    sno: PINNED_SERIAL,
+    sport: { left: AFTER_SERIAL, width: SPORT_COL_WIDTH },
+    team: { left: AFTER_SERIAL + SPORT_COL_WIDTH },
 };
 
 function isLastOfTeam(row: TeamCoachRow, nextRow: TeamCoachRow | undefined) {
@@ -61,21 +61,7 @@ export function ActiveCoachesTable({
     return (
         <CoachTableGrid
             table={table}
-            minWidth={1140}
-            columnWidths={
-                <>
-                    <LeadingColgroup />
-                    <col className="w-[120px]" />
-                    <col className="w-[140px]" />
-                    <CoachColgroupCol />
-                    <col className="w-[100px]" />
-                    <col className="w-[90px]" />
-                    <col className="w-[90px]" />
-                    <col className="w-[120px]" />
-                    <col />
-                </>
-            }
-            stickyLeft={STICKY_COLUMNS}
+            pinnedColumns={PINNED_COLUMNS}
             hasActiveFilters={hasActiveFilters}
             isGroupEnd={isLastOfTeam}
         />

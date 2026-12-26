@@ -1,6 +1,5 @@
 import { flexRender } from '@tanstack/react-table';
 import type { ReactTable, RowData } from '@tanstack/react-table';
-import type { ReactNode } from 'react';
 import {
     coachCellClass,
     coachHeadCellClass,
@@ -8,8 +7,10 @@ import {
     stickyHeadCellClass,
     teamGroupEndClass,
 } from '@/components/coaches/coach-table-cells';
+import type { PinnedColumn } from '@/components/coaches/coach-table-cells';
 import type { CoachTableFeatures } from '@/components/coaches/coach-table-features';
 import { ListingTable } from '@/components/data-table/listing-table';
+import { pinnedStyle } from '@/components/data-table/table-primitives';
 import {
     TableBody,
     TableCell,
@@ -23,28 +24,27 @@ import { cn } from '@/lib/utils';
 /** Head and body shared by the active and inactive coach tables. */
 export function CoachTableGrid<Row extends RowData>({
     table,
-    columnWidths,
-    minWidth,
-    stickyLeft,
+    pinnedColumns,
     hasActiveFilters,
     isGroupEnd = () => false,
 }: {
     table: ReactTable<CoachTableFeatures, Row>;
-    /** The `<col>` elements, in column order. */
-    columnWidths: ReactNode;
-    minWidth: number;
-    /** Left offset of the columns that stay in view when scrolling sideways. */
-    stickyLeft: Record<string, number | undefined>;
+    /** The columns that stay in view when scrolling sideways. */
+    pinnedColumns: Record<string, PinnedColumn | undefined>;
     hasActiveFilters: boolean;
     /** Rows that close a team, which get a stronger line below them. */
     isGroupEnd?: (row: Row, nextRow: Row | undefined) => boolean;
 }) {
     const { t } = useTranslation();
+    const pinStyle = (columnId: string) => {
+        const pinned = pinnedColumns[columnId];
+
+        return pinned && pinnedStyle(pinned.left, pinned.width);
+    };
     const rows = table.getRowModel().rows;
 
     return (
-        <ListingTable minWidth={minWidth}>
-            <colgroup>{columnWidths}</colgroup>
+        <ListingTable>
             <TableHeader className="sticky top-0 z-20">
                 {table.getHeaderGroups().map((headerGroup) => (
                     <TableRow
@@ -54,12 +54,12 @@ export function CoachTableGrid<Row extends RowData>({
                         {headerGroup.headers.map((header) => (
                             <TableHead
                                 key={header.id}
-                                style={{ left: stickyLeft[header.column.id] }}
+                                style={pinStyle(header.column.id)}
                                 className={cn(
                                     coachHeadCellClass,
                                     header.column.id === 'sno' && 'text-center',
-                                    stickyLeft[header.column.id] !==
-                                        undefined && stickyHeadCellClass,
+                                    pinnedColumns[header.column.id] &&
+                                        stickyHeadCellClass,
                                 )}
                             >
                                 {flexRender(
@@ -105,9 +105,7 @@ export function CoachTableGrid<Row extends RowData>({
                                     <TableCell
                                         key={cell.id}
                                         rowSpan={cell.getRowSpan()}
-                                        style={{
-                                            left: stickyLeft[cell.column.id],
-                                        }}
+                                        style={pinStyle(cell.column.id)}
                                         className={cn(
                                             coachCellClass,
                                             cell.column.id === 'sno' &&
@@ -117,8 +115,7 @@ export function CoachTableGrid<Row extends RowData>({
                                             (endsGroup ||
                                                 cell.getRowSpan() > 1) &&
                                                 teamGroupEndClass,
-                                            stickyLeft[cell.column.id] !==
-                                                undefined &&
+                                            pinnedColumns[cell.column.id] &&
                                                 stickyBodyCellClass,
                                         )}
                                     >

@@ -1,7 +1,6 @@
 import {
     ActionsHead,
     ListingColumnHeads,
-    ListingColumnWidths,
 } from '@/components/data-table/listing-columns';
 import type { ListingColumn } from '@/components/data-table/listing-columns';
 import { ListingTable } from '@/components/data-table/listing-table';
@@ -20,26 +19,23 @@ import { useTranslation } from '@/hooks/use-translation';
 import { TournamentRow } from './tournament-row';
 import type { ListedTournament, PaginatedTournaments } from './types';
 
-const CHECKBOX_WIDTH = 40;
-const ACTIONS_WIDTH = 136;
-
-/** The columns between the checkbox and the actions. The name takes the remaining space. */
+/** The columns between the checkbox and the actions. */
 const COLUMNS: ListingColumn[] = [
-    { label: 'S.No.', width: 48 },
+    { label: 'S.No.' },
     { label: 'Name' },
-    { label: 'Tier', width: 90 },
-    { label: 'Sport', width: 160 },
-    { label: 'Venue', width: 170 },
-    { label: 'Date', width: 215 },
-    { label: 'Status', width: 100 },
-    { label: 'Events', width: 76 },
-    { label: 'Participants', width: 112 },
-    { label: 'Gold', width: 72 },
-    { label: 'Silver', width: 72 },
-    { label: 'Bronze', width: 72 },
-    { label: 'Merit', width: 72 },
-    { label: 'Medals', width: 68 },
-    { label: 'Created', width: 100 },
+    { label: 'Tier' },
+    { label: 'Sport' },
+    { label: 'Venue' },
+    { label: 'Date' },
+    { label: 'Status' },
+    { label: 'Events' },
+    { label: 'Participants' },
+    { label: 'Gold' },
+    { label: 'Silver' },
+    { label: 'Bronze' },
+    { label: 'Merit' },
+    { label: 'Medals' },
+    { label: 'Created' },
 ];
 
 export function TournamentsTable({
@@ -58,12 +54,7 @@ export function TournamentsTable({
     const pageIds = rows.map(({ id }) => id);
 
     return (
-        <ListingTable minWidth={1843} centered>
-            <colgroup>
-                <col style={{ width: CHECKBOX_WIDTH }} />
-                <ListingColumnWidths columns={COLUMNS} />
-                <col style={{ width: ACTIONS_WIDTH }} />
-            </colgroup>
+        <ListingTable>
             <TableHeader className="sticky top-0 z-10">
                 <TableRow className="hover:bg-transparent">
                     <TableHead className={listingHeadCellClass}>

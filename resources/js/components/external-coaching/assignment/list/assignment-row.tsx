@@ -36,22 +36,23 @@ export function AssignmentRow({
         <TableRow className="cursor-pointer" onClick={onView}>
             <StickyLeftCell
                 left={STICKY_LEFT.serial}
+                width={44}
                 className="text-center font-mono text-muted-foreground tabular-nums"
             >
                 {serial}
             </StickyLeftCell>
-            <StickyLeftCell left={STICKY_LEFT.photo}>
+            <StickyLeftCell left={STICKY_LEFT.photo} width={52}>
                 <MemberPhotoPreview
                     photoPath={member?.photo_path}
                     name={member?.full_name ?? ''}
                 />
             </StickyLeftCell>
             <StickyLeftCell left={STICKY_LEFT.member}>
-                <span className="block truncate font-medium">
+                <span className="block font-medium">
                     {member?.full_name ?? t('Unknown member')}
                 </span>
                 {member?.pno && (
-                    <span className="block truncate text-[11px] text-muted-foreground">
+                    <span className="block text-[11px] text-muted-foreground">
                         {member.pno}
                     </span>
                 )}
@@ -59,11 +60,7 @@ export function AssignmentRow({
             <ListingCell>{assignment.external_coach?.name ?? '-'}</ListingCell>
             <ListingCell>{assignment.training_venue?.name ?? '-'}</ListingCell>
             <ListingCell>{assignment.sport?.name ?? '-'}</ListingCell>
-            <ListingCell>
-                <span className="block truncate">
-                    {scheduleLabel(assignment, t)}
-                </span>
-            </ListingCell>
+            <ListingCell>{scheduleLabel(assignment, t)}</ListingCell>
             <ListingCell>
                 {attendanceModeLabel(assignment.attendance_mode, t)}
             </ListingCell>

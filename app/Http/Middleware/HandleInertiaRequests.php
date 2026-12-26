@@ -59,6 +59,7 @@ class HandleInertiaRequests extends Middleware
                 'import_id' => $request->session()->get('flash.import_id'),
             ],
             'sidebarState' => $this->sidebarState($request),
+            'tableColumns' => $this->tableColumns($request),
         ];
     }
 
@@ -88,6 +89,16 @@ class HandleInertiaRequests extends Middleware
             'hidden', 'false' => 'hidden',
             default => 'expanded',
         };
+    }
+
+    /**
+     * The table columns the user chose, exactly as the browser saved them. The browser code reads and checks them.
+     */
+    private function tableColumns(Request $request): ?string
+    {
+        $saved = $request->cookie('table_columns');
+
+        return is_string($saved) ? $saved : null;
     }
 
     /**

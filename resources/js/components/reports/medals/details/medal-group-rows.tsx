@@ -47,7 +47,7 @@ function AthleteCells({
     return (
         <>
             <ListingCell>
-                <div className="truncate font-medium">{member.full_name}</div>
+                <div className="font-medium">{member.full_name}</div>
                 <div className="mt-0.5 text-xs text-muted-foreground">
                     {member.pno ?? '—'}
                 </div>
@@ -72,11 +72,11 @@ function EventCells({
     return (
         <>
             <ListingCell rowSpan={rowSpan}>
-                <div className="truncate text-sm font-medium">{sport.name}</div>
+                <div className="text-sm font-medium">{sport.name}</div>
             </ListingCell>
             <ListingCell rowSpan={rowSpan}>
                 <div className="flex flex-wrap items-center gap-1.5 text-sm font-medium">
-                    <span className="truncate">{event.name}</span>
+                    <span className="min-w-0 break-words">{event.name}</span>
                     {isTeam && (
                         <Badge variant="outline" className="text-[11px]">
                             {t('Team')}
@@ -84,15 +84,13 @@ function EventCells({
                     )}
                 </div>
                 {event.weight_category && (
-                    <div className="mt-0.5 truncate text-xs text-muted-foreground">
+                    <div className="mt-0.5 text-xs text-muted-foreground">
                         {event.weight_category}
                     </div>
                 )}
             </ListingCell>
             <ListingCell rowSpan={rowSpan}>
-                <div className="truncate text-sm font-medium">
-                    {tournament.name}
-                </div>
+                <div className="text-sm font-medium">{tournament.name}</div>
                 {tournament.date_from && (
                     <div className="text-xs text-muted-foreground">
                         {formatDate(tournament.date_from)}
