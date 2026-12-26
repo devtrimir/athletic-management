@@ -7,9 +7,6 @@ use App\Models\Member;
 use App\Models\Organization;
 use App\Models\Permission;
 use App\Models\Role;
-use App\Models\SportSession;
-use App\Models\Team;
-use App\Models\TeamMember;
 use App\Models\TournamentTier;
 use App\Models\Unit;
 use App\Models\User;
@@ -67,23 +64,6 @@ function postingPayload(array $overrides = []): array
         'player_category' => 'GD',
         'player_level' => 'ZONAL',
     ], $overrides);
-}
-
-function connectToActiveTeam(Member $member): void
-{
-    $session = SportSession::factory()->create(['organization_id' => $member->organization_id]);
-    $team = Team::factory()->create([
-        'organization_id' => $member->organization_id,
-        'session_id' => $session->id,
-        'is_active' => true,
-    ]);
-
-    TeamMember::factory()->create([
-        'team_id' => $team->id,
-        'member_id' => $member->id,
-        'session_id' => $session->id,
-        'left_on' => null,
-    ]);
 }
 
 // ---------------------------------------------------------------------------

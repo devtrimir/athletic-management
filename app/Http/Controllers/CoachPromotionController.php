@@ -52,7 +52,11 @@ class CoachPromotionController extends Controller
         ));
 
         $this->syncEvidences($promotion, $coach, $evidences);
-        $this->syncCoachPromotionState($coach);
+
+        if ($this->promotionSyncService->isCoachRankPromotion($promotion)) {
+            $this->syncCoachPromotionState($coach);
+        }
+
         $this->promotionSyncService->syncFromCoach($promotion);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Promotion or reward recorded.')]);
@@ -75,6 +79,7 @@ class CoachPromotionController extends Controller
             'from_rank' => $request->input('from_rank') ?: $promotion->from_rank ?: $coach->rankMaster?->code,
         ]);
 
+        $wasRankPromotion = $this->promotionSyncService->isCoachRankPromotion($promotion);
         $oldDocumentPath = $promotion->document_path;
         $documentData = $this->storeDocument($request, $coach);
 
@@ -89,7 +94,10 @@ class CoachPromotionController extends Controller
             $this->syncEvidences($promotion, $coach, $evidences);
         }
 
-        $this->syncCoachPromotionState($coach);
+        if ($wasRankPromotion || $this->promotionSyncService->isCoachRankPromotion($promotion)) {
+            $this->syncCoachPromotionState($coach);
+        }
+
         $this->promotionSyncService->syncFromCoach($promotion);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Promotion or reward updated.')]);
@@ -109,7 +117,10 @@ class CoachPromotionController extends Controller
 
         $this->promotionSyncService->deleteForCoach($promotion);
         $promotion->delete();
-        $this->syncCoachPromotionState($coach);
+
+        if ($this->promotionSyncService->isCoachRankPromotion($promotion)) {
+            $this->syncCoachPromotionState($coach);
+        }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Promotion or reward removed.')]);
 
@@ -184,6 +195,10 @@ class CoachPromotionController extends Controller
         abort_unless(Storage::disk('local')->exists($promotion->document_path), 404);
     }
 
+    /**
+     * Set the rank from the recorded promotions, or back to the joining rank when none is left.
+     * Only call this after a change to a rank promotion, so that a reward never resets a rank.
+     */
     private function syncCoachPromotionState(Coach $coach): void
     {
         $latestPromotion = CoachPromotion::query()

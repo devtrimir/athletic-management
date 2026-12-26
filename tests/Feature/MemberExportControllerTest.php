@@ -7,9 +7,6 @@ use App\Models\Organization;
 use App\Models\Permission;
 use App\Models\Rank;
 use App\Models\Role;
-use App\Models\SportSession;
-use App\Models\Team;
-use App\Models\TeamMember;
 use App\Models\TournamentTier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -67,25 +64,6 @@ function exportListingUser(string $locale = 'hi'): User
     DB::table('role_permission')->insert(['role_id' => $role->id, 'permission_id' => $perm->id]);
 
     return $user;
-}
-
-function connectToActiveTeam(Member $member): Team
-{
-    $session = SportSession::factory()->create(['organization_id' => $member->organization_id]);
-    $team = Team::factory()->create([
-        'organization_id' => $member->organization_id,
-        'session_id' => $session->id,
-        'is_active' => true,
-    ]);
-
-    TeamMember::factory()->create([
-        'team_id' => $team->id,
-        'member_id' => $member->id,
-        'session_id' => $session->id,
-        'left_on' => null,
-    ]);
-
-    return $team;
 }
 
 function makeRankedMember(User $user, array $overrides = []): Member

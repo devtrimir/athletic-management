@@ -4,48 +4,18 @@ declare(strict_types=1);
 
 use App\Models\Member;
 use App\Models\Organization;
-use App\Models\Permission;
-use App\Models\Role;
 use App\Models\Sport;
 use App\Models\SportSession;
 use App\Models\Team;
 use App\Models\TeamMember;
 use App\Models\TeamSessionStatus;
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-
-function teamUser(string ...$permissions): User
-{
-    $org = Organization::factory()->create();
-    $user = User::factory()->create(['organization_id' => $org->id]);
-
-    if (count($permissions) > 0) {
-        $role = Role::factory()->create(['organization_id' => $org->id]);
-        DB::table('user_role')->insert(['user_id' => $user->id, 'role_id' => $role->id, 'organization_id' => $org->id]);
-
-        foreach ($permissions as $code) {
-            $perm = Permission::firstOrCreate(
-                ['code' => $code],
-                ['group' => explode('.', $code)[0], 'name_hi' => $code, 'name_en' => $code],
-            );
-            DB::table('role_permission')->insert(['role_id' => $role->id, 'permission_id' => $perm->id]);
-        }
-    }
-
-    return $user;
-}
-
-function teamWithOrg(Organization $org): Team
-{
-    return Team::factory()->forOrganization($org)->create();
-}
 
 function playableMember(Organization $org, Team $team, array $attributes = []): Member
 {
@@ -68,7 +38,7 @@ test('unauthenticated POST to teams.members.store redirects to login', function 
 });
 
 test('user without teams.update gets 403 on add member', function (): void {
-    $user = teamUser('teams.view');
+    $user = rcUser('teams.view');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $member = playableMember($org, $team);
@@ -87,7 +57,7 @@ test('user without teams.update gets 403 on add member', function (): void {
 // ---------------------------------------------------------------------------
 
 test('add members inserts rows and redirects to teams.show', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $member = playableMember($org, $team);
@@ -111,7 +81,7 @@ test('add members inserts rows and redirects to teams.show', function (): void {
 });
 
 test('adding an inactive member marks them active and removing them marks them inactive', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $member = playableMember($org, $team, ['current_status' => 'INACTIVE']);
@@ -145,7 +115,7 @@ test('adding an inactive member marks them active and removing them marks them i
 });
 
 test('same member can be added to same team in a later session', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $nextSession = SportSession::factory()->create(['organization_id' => $org->id]);
@@ -174,7 +144,7 @@ test('same member can be added to same team in a later session', function (): vo
 });
 
 test('adding member records roster movement', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $member = playableMember($org, $team);
@@ -204,7 +174,7 @@ test('adding member records roster movement', function (): void {
 // ---------------------------------------------------------------------------
 
 test('adding a member already on the team returns errors for that member_ids index', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $member = playableMember($org, $team);
@@ -225,7 +195,7 @@ test('adding a member already on the team returns errors for that member_ids ind
 });
 
 test('duplicate-add does not create a second team_members row', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $member = playableMember($org, $team);
@@ -246,7 +216,7 @@ test('duplicate-add does not create a second team_members row', function (): voi
 });
 
 test('only the duplicate index carries an error when adding a mixed list', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $existing = playableMember($org, $team);
@@ -272,7 +242,7 @@ test('only the duplicate index carries an error when adding a mixed list', funct
 // ---------------------------------------------------------------------------
 
 test('remove member marks row as left and records movement', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $member = playableMember($org, $team);
@@ -308,7 +278,7 @@ test('remove member marks row as left and records movement', function (): void {
 });
 
 test('removing the last active member marks the team session inactive when no current coaches remain', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $member = playableMember($org, $team);
@@ -335,7 +305,7 @@ test('removing the last active member marks the team session inactive when no cu
 });
 
 test('removing a member keeps the team session active when another active member remains', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $removed = playableMember($org, $team);
@@ -374,7 +344,7 @@ test('removing a member keeps the team session active when another active member
 });
 
 test('remove member requires audited date and reason', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $member = playableMember($org, $team);
@@ -400,7 +370,7 @@ test('remove member requires audited date and reason', function (): void {
 });
 
 test('bulk remove members requires and records the same audited removal details', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $first = playableMember($org, $team);
@@ -448,7 +418,7 @@ test('bulk remove members requires and records the same audited removal details'
 // ---------------------------------------------------------------------------
 
 test('adding a member already in another team for the same session and sport returns errors', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $otherTeam = Team::factory()->forOrganization($org)->create([
@@ -474,7 +444,7 @@ test('adding a member already in another team for the same session and sport ret
 });
 
 test('same session and sport conflict does not insert a row', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $otherTeam = Team::factory()->forOrganization($org)->create([
@@ -501,7 +471,7 @@ test('same session and sport conflict does not insert a row', function (): void 
 });
 
 test('member can join another team in the same session for a different playable sport', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $otherTeam = Team::factory()->forOrganization($org)->create([
@@ -532,7 +502,7 @@ test('member can join another team in the same session for a different playable 
 });
 
 test('member without target team sport is accepted and sport is assigned', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $member = Member::factory()->create(['organization_id' => $org->id, 'current_status' => 'ACTIVE']);
@@ -557,7 +527,7 @@ test('member without target team sport is accepted and sport is assigned', funct
 });
 
 test('retired member is rejected for manual add', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $member = playableMember($org, $team, ['current_status' => 'RETIRED']);
@@ -572,7 +542,7 @@ test('retired member is rejected for manual add', function (): void {
 });
 
 test('historical backfill previews inactive playable member as warning', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $oldSession = SportSession::factory()->create(['organization_id' => $org->id]);
@@ -592,7 +562,7 @@ test('historical backfill previews inactive playable member as warning', functio
 });
 
 test('historical backfill preview explains rejected input', function (array $input, array $fields, ?string $message): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $session = SportSession::factory()->create(['organization_id' => $org->id]);
@@ -615,7 +585,7 @@ test('historical backfill preview explains rejected input', function (array $inp
 ]);
 
 test('historical backfill applies inactive playable member and records movement metadata', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $oldSession = SportSession::factory()->create(['organization_id' => $org->id]);
@@ -647,7 +617,7 @@ test('historical backfill applies inactive playable member and records movement 
 });
 
 test('historical backfill blocks member missing the team sport', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $oldSession = SportSession::factory()->create(['organization_id' => $org->id]);
@@ -679,7 +649,7 @@ test('historical backfill blocks member missing the team sport', function (): vo
 });
 
 test('historical backfill with left date records add and remove movements', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $oldSession = SportSession::factory()->create(['organization_id' => $org->id]);
@@ -718,7 +688,7 @@ test('historical backfill with left date records add and remove movements', func
 });
 
 test('historical backfill blocks same sport active conflict', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $oldSession = SportSession::factory()->create(['organization_id' => $org->id]);
@@ -745,7 +715,7 @@ test('historical backfill blocks same sport active conflict', function (): void 
 });
 
 test('historical backfill is idempotent for already recorded roster rows', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $oldSession = SportSession::factory()->create(['organization_id' => $org->id]);
@@ -773,7 +743,7 @@ test('historical backfill is idempotent for already recorded roster rows', funct
 });
 
 test('membership row can update role and dates', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $member = playableMember($org, $team);
@@ -801,7 +771,7 @@ test('membership row can update role and dates', function (): void {
 });
 
 test('membership update rejects left date before joined date', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $member = playableMember($org, $team);
@@ -821,7 +791,7 @@ test('membership update rejects left date before joined date', function (): void
 });
 
 test('re-adding a removed member reactivates the same row and marks member active', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $member = playableMember($org, $team, ['current_status' => 'ACTIVE']);
@@ -877,7 +847,7 @@ test('unauthenticated GET to teams.members.available redirects to login', functi
 });
 
 test('user without teams.view gets 403 on teams.members.available', function (): void {
-    $user = teamUser('members.view');
+    $user = rcUser('members.view');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
 
@@ -887,7 +857,7 @@ test('user without teams.view gets 403 on teams.members.available', function ():
 });
 
 test('available members returns unassigned members associated with the sport', function (): void {
-    $user = teamUser('teams.view');
+    $user = rcUser('teams.view');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
 
@@ -915,7 +885,7 @@ test('available members returns unassigned members associated with the sport', f
 });
 
 test('available members excludes members currently assigned to an active team', function (): void {
-    $user = teamUser('teams.view');
+    $user = rcUser('teams.view');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
 
@@ -949,7 +919,7 @@ test('available members excludes members currently assigned to an active team', 
 });
 
 test('available members filters by category, level, and query string', function (): void {
-    $user = teamUser('teams.view');
+    $user = rcUser('teams.view');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
 
