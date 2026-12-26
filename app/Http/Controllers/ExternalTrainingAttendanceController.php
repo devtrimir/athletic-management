@@ -161,7 +161,7 @@ class ExternalTrainingAttendanceController extends Controller
                 'venue' => $attendance->trainingVenue?->name,
                 'sport' => $attendance->assignment?->sport?->name,
                 'attendance_status' => $attendance->attendance_status,
-                'corrected_status' => $attendance->review_status === 'corrected' ? $attendance->corrected_attendance_status : null,
+                'corrected_status' => $attendance->corrected_attendance_status,
                 'geo_status' => $attendance->geo_status,
                 'review_status' => $attendance->review_status,
                 'distance_meters' => $attendance->distance_from_venue_meters,
@@ -379,7 +379,7 @@ class ExternalTrainingAttendanceController extends Controller
                 'corrected_attendance_status' => $payload['attendance_status'],
             ],
             'manual_review' => ['review_status' => 'pending', 'geo_status' => 'manual_review_required', 'corrected_attendance_status' => null],
-            'lock' => ['review_status' => 'locked', 'corrected_attendance_status' => null],
+            'lock' => ['review_status' => 'locked'],
         };
     }
 

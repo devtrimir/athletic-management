@@ -136,7 +136,6 @@ function EventActions({
                 tournamentId={tournamentId}
                 event={event}
                 options={options}
-                variantSetsEntryRules
             />
             <DeleteEventDialog
                 tournamentId={tournamentId}

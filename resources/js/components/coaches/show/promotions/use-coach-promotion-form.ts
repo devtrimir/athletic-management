@@ -9,6 +9,7 @@ import {
     initialFormData,
     modeFieldsPayload,
     promotionFormErrors,
+    withoutOtherMode,
 } from '@/components/shared/promotions/promotion-form';
 import type { PromotionMode } from '@/components/shared/promotions/types';
 import { useSavePromotion } from '@/components/shared/promotions/use-save-promotion';
@@ -70,13 +71,19 @@ export function useCoachPromotionForm({
             return;
         }
 
-        save({
+        const payload = {
             ...modeFieldsPayload(form.data, mode),
             from_rank: isReward ? null : fromRank,
             to_rank: isReward ? null : form.data.to_rank || null,
             evidences: selectedKeys.map(evidenceIds),
             document: document.file,
-        });
+        };
+
+        save(
+            promotion?.record_type === 'promotion_reward'
+                ? withoutOtherMode(payload, mode)
+                : payload,
+        );
     }
 
     return {

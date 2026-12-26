@@ -58,7 +58,7 @@ export function CandidateRoster({
 
 function RosterToolbar({ adding }: { adding: AddParticipants }) {
     const { t } = useTranslation();
-    const { isTeamEvent, visible, selected, selection } = adding;
+    const { isTeamEvent, visible, selection } = adding;
     const hasFilter = isFilterActive(adding.filter);
     const allTeamsLabel = hasFilter
         ? t('Filtered roster')
@@ -80,7 +80,7 @@ function RosterToolbar({ adding }: { adding: AddParticipants }) {
                         }
                     >
                         <Check className="mr-1.5 h-4 w-4" />
-                        {selected.length === visible.length
+                        {visible.every(({ id }) => selection.ids.has(id))
                             ? t('Clear shown')
                             : t('Select shown')}
                     </Button>

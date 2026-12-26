@@ -1,12 +1,7 @@
 import { Head, Link, setLayoutProps } from '@inertiajs/react';
 import * as ReportController from '@/actions/App/Http/Controllers/ReportController';
 import Heading from '@/components/heading';
-import {
-    Card,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { useTranslation } from '@/hooks/use-translation';
 
 type ReportMeta = {
@@ -42,9 +37,6 @@ export default function ReportsIndex({ reports }: { reports: ReportMeta[] }) {
                                     <CardTitle className="text-base">
                                         {report.name}
                                     </CardTitle>
-                                    <CardDescription>
-                                        {report.name}
-                                    </CardDescription>
                                 </CardHeader>
                             </Card>
                         </Link>

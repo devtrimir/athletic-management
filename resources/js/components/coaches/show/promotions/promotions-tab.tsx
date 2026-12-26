@@ -54,10 +54,7 @@ export function CoachPromotionsTab({
     const coachRank = coach.rank_master?.code ?? coach.rank_master?.name;
 
     function openEdit(promotion: CoachPromotion): void {
-        // A record with a cash amount opens as a reward, also from the promotions list.
-        const mode = promotion.cash_reward_amount ? 'reward' : view;
-
-        setDialog({ open: true, promotion, mode });
+        setDialog({ open: true, promotion, mode: view });
     }
 
     return (

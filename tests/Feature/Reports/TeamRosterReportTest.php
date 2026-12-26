@@ -159,3 +159,12 @@ test('excludes teams from other organisations', function (): void {
 
     expect($report->run($org->id, rosterNoFilters()))->toBeEmpty();
 });
+
+test('list filters keep every chosen value', function (string $filter, string $column): void {
+    $org = rosterOrg();
+    $chosen = [rosterTeam($org), rosterTeam($org)];
+    rosterTeam($org);
+    $ids = array_map(fn (Team $team): int => $team->{$column}, $chosen);
+
+    expect(app(TeamRosterReport::class)->run($org->id, [$filter => $ids]))->toHaveCount(2);
+})->with([['session_ids', 'session_id'], ['sport_ids', 'sport_id'], ['unit_ids', 'unit_id']]);

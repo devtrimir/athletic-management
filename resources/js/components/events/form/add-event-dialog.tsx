@@ -53,6 +53,12 @@ export function AddEventDialog({
 
     function handleSubmit(event: FormEvent): void {
         event.preventDefault();
+        // Official events get their type and participants from the master data.
+        form.transform((data) =>
+            data.event_mode === 'official'
+                ? { ...data, event_type: '', participants_required: '' }
+                : data,
+        );
         form.post(storeEvent.url(tournament.id), {
             onSuccess: () => {
                 form.reset();
@@ -75,7 +81,7 @@ export function AddEventDialog({
                     className="max-h-[calc(90vh-11rem)] overflow-y-auto pr-1"
                 >
                     <form id={FORM_ID} onSubmit={handleSubmit}>
-                        <EventFormFields form={form} options={options}>
+                        <EventFormFields form={form} options={options} isAdding>
                             <OfficialEventsPicker
                                 form={form}
                                 eventVariants={eventVariants}

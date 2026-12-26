@@ -68,7 +68,7 @@ function StatusBadges({ attendance }: { attendance: AttendanceDetails }) {
     return (
         <div className="mt-2 flex flex-wrap gap-2">
             <AttendanceStatusBadge status={attendance.attendance_status} />
-            {attendance.review_status === 'corrected' && correctedStatus && (
+            {correctedStatus && (
                 <AttendanceStatusBadge
                     status={correctedStatus}
                     prefix={t('Corrected to')}

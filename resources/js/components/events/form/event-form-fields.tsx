@@ -4,6 +4,7 @@ import { FormField } from '@/components/members/form/form-field';
 import { namedItems } from '@/components/members/form/options';
 import { FormGrid } from '@/components/shared/form-grid';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import {
     Select,
     SelectContent,
@@ -23,17 +24,19 @@ import type { EventFormState } from './use-event-form';
 export function EventFormFields({
     form,
     options: { sports, eventVariants },
-    participantsField,
+    isAdding = false,
     children,
 }: {
     form: EventFormState;
     options: EventFormOptions;
-    participantsField?: ReactNode;
+    isAdding?: boolean;
     children: ReactNode;
 }) {
     const { t } = useTranslation();
     const { data, errors } = form;
     const isOfficial = data.event_mode === 'official';
+    // Several official events can be added at once, each with its own type and participants.
+    const usesOwnEntryRules = isAdding && isOfficial;
 
     return (
         <FormGrid>
@@ -72,6 +75,23 @@ export function EventFormFields({
                     searchPlaceholder={t('Search sports…')}
                 />
             </FormField>
+            {!usesOwnEntryRules && <EntryRulesFields form={form} />}
+
+            {isOfficial ? children : <ProvisionalFields form={form} />}
+        </FormGrid>
+    );
+}
+
+function EntryRulesFields({
+    form: { data, errors, update },
+}: {
+    form: EventFormState;
+}) {
+    const { t } = useTranslation();
+    const isOfficial = data.event_mode === 'official';
+
+    return (
+        <>
             <FormField
                 label={t('Event type')}
                 htmlFor="event_type"
@@ -81,7 +101,7 @@ export function EventFormFields({
                 <Select
                     value={data.event_type}
                     onValueChange={(value) =>
-                        form.update({
+                        update({
                             event_type:
                                 value === 'team' ? 'team' : 'individual',
                         })
@@ -98,9 +118,31 @@ export function EventFormFields({
                     </SelectContent>
                 </Select>
             </FormField>
-            {participantsField}
-
-            {isOfficial ? children : <ProvisionalFields form={form} />}
-        </FormGrid>
+            <FormField
+                label={t('Participants per entry')}
+                htmlFor="event_participants_required"
+                error={errors.participants_required}
+            >
+                <Input
+                    id="event_participants_required"
+                    type="number"
+                    min={1}
+                    value={data.participants_required}
+                    onChange={(event) =>
+                        update({ participants_required: event.target.value })
+                    }
+                    placeholder={
+                        isOfficial
+                            ? t('Auto from variant (optional)')
+                            : undefined
+                    }
+                />
+                <p className="text-xs text-muted-foreground">
+                    {t(
+                        'For team events this is players per team. For individual events this is total participant limit.',
+                    )}
+                </p>
+            </FormField>
+        </>
     );
 }

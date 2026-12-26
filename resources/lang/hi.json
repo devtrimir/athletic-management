@@ -1918,5 +1918,7 @@
     "Roles are saved with their own button.": "भूमिकाएं उनके अपने बटन से सहेजी जाती हैं।",
     "The user must set a new password at the first login.": "उपयोगकर्ता को पहले लॉगिन पर नया पासवर्ड सेट करना होगा।",
     "Team details": "टीम विवरण",
-    "Sport, session, location and name": "खेल, सत्र, स्थान और नाम"
+    "Sport, session, location and name": "खेल, सत्र, स्थान और नाम",
+    "This competition is already in the calendar of this year.": "यह प्रतियोगिता इस वर्ष के कैलेंडर में पहले से मौजूद है।",
+    "The report PDF is required when report has arrived.": "रिपोर्ट प्राप्त होने पर रिपोर्ट PDF आवश्यक है।"
 }

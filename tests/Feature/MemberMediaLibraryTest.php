@@ -325,3 +325,19 @@ test('the thumbnail of a sideways phone photo is upright', function (): void {
 
     expect(array_slice(getimagesize(Storage::disk('local')->path($thumbnail)), 0, 2))->toBe([320, 640]);
 });
+
+test('changing the photo on the edit page returns to the edit page', function (): void {
+    $user = libraryUser('members.view', 'members.update');
+    $member = Member::factory()->create(['organization_id' => $user->organization_id]);
+    $editPage = route('members.edit', $member);
+
+    $this->actingAs($user)
+        ->from($editPage)
+        ->post(route('members.photo.store', $member), ['photo' => UploadedFile::fake()->image('member.jpg')])
+        ->assertRedirect($editPage);
+
+    $this->actingAs($user)
+        ->from($editPage)
+        ->delete(route('members.photo.destroy', $member))
+        ->assertRedirect($editPage);
+});

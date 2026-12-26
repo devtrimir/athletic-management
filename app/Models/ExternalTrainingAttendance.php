@@ -110,9 +110,7 @@ class ExternalTrainingAttendance extends Model
      */
     protected function finalAttendanceStatus(): Attribute
     {
-        return Attribute::get(fn (): string => $this->review_status === 'corrected' && $this->corrected_attendance_status !== null
-            ? $this->corrected_attendance_status
-            : $this->attendance_status);
+        return Attribute::get(fn (): string => $this->corrected_attendance_status ?? $this->attendance_status);
     }
 
     /**

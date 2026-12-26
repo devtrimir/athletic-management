@@ -137,6 +137,24 @@ it('keeps showing the correction after later reviews until the admin changes it'
     expect(AuditLog::query()->where('entity', 'ExternalTrainingAttendance')->where('entity_id', $f['attendance']->id)->where('action', 'updated')->count())->toBe(2);
 });
 
+it('keeps the correction when the record is locked', function (): void {
+    $f = reviewVisibilityFixture();
+
+    $this->actingAs($f['admin'])->patch(route('external-training-attendances.review', $f['attendance']), [
+        'action' => 'correct', 'attendance_status' => 'absent', 'review_remarks' => 'Was not at venue.',
+    ]);
+    $this->actingAs($f['admin'])->patch(route('external-training-attendances.review', $f['attendance']), [
+        'action' => 'lock', 'review_remarks' => 'Month closed.',
+    ]);
+
+    $this->actingAs($f['coach'], 'external_coach')
+        ->get(route('external-coach.athletes.attendance', $f['member']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('attendances.0.review_status', 'locked')
+            ->where('attendances.0.final_attendance_status', 'absent')
+            ->etc());
+});
+
 dataset('performance review actions', [
     'accept' => [['action' => 'accept', 'review_remarks' => 'Good progress.'], 'accepted'],
     'reject' => [['action' => 'reject', 'review_remarks' => 'Summary is too short.'], 'rejected'],

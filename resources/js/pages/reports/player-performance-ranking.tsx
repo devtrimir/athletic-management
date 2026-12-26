@@ -28,7 +28,7 @@ export default function PlayerPerformanceRanking({
     ranks,
     ...lists
 }: RankingFilterLists & {
-    report: { key: string; name_en: string };
+    report: { key: string; name: string };
     data: RankingData;
     filters: RankingFilterProps;
     selected_members: MemberOption[];
@@ -50,7 +50,7 @@ export default function PlayerPerformanceRanking({
     setLayoutProps({
         breadcrumbs: [
             { title: t('Reports'), href: ReportController.index().url },
-            { title: report.name_en },
+            { title: report.name },
         ],
     });
 
@@ -85,7 +85,7 @@ export default function PlayerPerformanceRanking({
 
     return (
         <>
-            <Head title={report.name_en} />
+            <Head title={report.name} />
 
             {organizationId && (
                 <PointsUpdatesListener
@@ -95,7 +95,7 @@ export default function PlayerPerformanceRanking({
             )}
 
             <ListingLayout
-                title={report.name_en}
+                title={report.name}
                 description={t(
                     'Review ranked player performance across points, medals, participation, and awards.',
                 )}

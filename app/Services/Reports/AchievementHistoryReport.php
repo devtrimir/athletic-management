@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Reports;
 
+use App\Support\Reports\MedalsFilters;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -17,7 +18,7 @@ class AchievementHistoryReport
      * LEFT JOIN sports (events.sport_id)
      * LEFT JOIN sport_sessions (tournaments.session_id)
      *
-     * @param  array{session_id?: int|null, sport_id?: int|null, unit_id?: int|null, tier_id?: int|null, member_name?: string|null, pno?: string|null, tournament_id?: int|null, event_name?: string|null}  $filters
+     * @param  array<string, mixed>  $filters  Keys of MedalsFilters, as lists or as the older single keys.
      * @return Collection<int, array{
      *     member: array{id: int, member_code: string, pno: string|null, full_name: string, rank: string|null, photo_path: string|null},
      *     tournament: array{id: int, name: string, date_from: string|null, tier_label_hi: string|null, sport_name: string|null},
@@ -29,13 +30,14 @@ class AchievementHistoryReport
      */
     public function run(int $orgId, array $filters): Collection
     {
-        $sessionId = $filters['session_id'] ?? null;
-        $sportId = $filters['sport_id'] ?? null;
-        $tierId = $filters['tier_id'] ?? null;
-        $unitId = $filters['unit_id'] ?? null;
+        $filters = MedalsFilters::withLegacyKeys($filters);
+        $sessionIds = $filters['session_ids'] ?? [];
+        $sportIds = $filters['sport_ids'] ?? [];
+        $tierIds = $filters['tier_ids'] ?? [];
+        $unitIds = $filters['unit_ids'] ?? [];
         $memberName = $filters['member_name'] ?? null;
         $pno = $filters['pno'] ?? null;
-        $tournamentId = $filters['tournament_id'] ?? null;
+        $tournamentIds = $filters['tournament_ids'] ?? [];
         $eventName = $filters['event_name'] ?? null;
 
         $rows = DB::table('achievements as a')
@@ -68,13 +70,13 @@ class AchievementHistoryReport
             ->where('t.organization_id', $orgId)
             ->whereNull('t.deleted_at')
             ->whereNull('m.deleted_at')
-            ->when($sessionId, fn ($q) => $q->where('t.session_id', $sessionId))
-            ->when($sportId, fn ($q) => $q->where('e.sport_id', $sportId))
-            ->when($tierId, fn ($q) => $q->where('t.tier_id', $tierId))
-            ->when($unitId, fn ($q) => $q->where('m.current_unit_id', $unitId))
+            ->when($sessionIds, fn ($q) => $q->whereIn('t.session_id', $sessionIds))
+            ->when($sportIds, fn ($q) => $q->whereIn('e.sport_id', $sportIds))
+            ->when($tierIds, fn ($q) => $q->whereIn('t.tier_id', $tierIds))
+            ->when($unitIds, fn ($q) => $q->whereIn('m.current_unit_id', $unitIds))
             ->when($memberName, fn ($q) => $q->where('m.full_name', 'like', "%{$memberName}%"))
             ->when($pno, fn ($q) => $q->where('m.pno', 'like', "%{$pno}%"))
-            ->when($tournamentId, fn ($q) => $q->where('t.id', $tournamentId))
+            ->when($tournamentIds, fn ($q) => $q->whereIn('t.id', $tournamentIds))
             ->when($eventName, fn ($q) => $q->where('e.name', 'like', "%{$eventName}%"))
             ->orderByDesc('t.date_from')
             ->orderBy('m.full_name')

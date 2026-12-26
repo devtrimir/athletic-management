@@ -253,7 +253,7 @@ test('coach create page delivers prefill data when member_id query parameter is 
             ->where('mobile', '9876543210')
             ->where('rank_master_id', $rank->id)
             ->where('unit_id', $unit->id)
-            ->where('district_id', $district->id)
+            ->where('district_id', null) // A coach has a unit or a district, not both.
             ->where('gender', 'M')
             ->etc()
         )
@@ -785,4 +785,38 @@ test('team event medals show for both regular member and coach in member events 
             ->where('coachAchievements.groups.0.event.name', 'Volleyball Championship')
             ->has('coachAchievements.groups.0.players', 2)
         );
+});
+
+test('coach create page prefers the posting district of a member without a unit', function (): void {
+    $user = lifecycleUser('coaches.create');
+    $posting = District::factory()->create();
+    $member = Member::factory()->create([
+        'organization_id' => $user->organization_id,
+        'current_unit_id' => null,
+        'posting_district_id' => $posting->id,
+        'home_district_id' => District::factory()->create()->id,
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('coaches.create', ['member_id' => $member->id]))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('prefill.unit_id', null)
+            ->where('prefill.district_id', $posting->id));
+});
+
+test('store coach keeps the link to a member without a pno', function (): void {
+    $user = lifecycleUser('coaches.create');
+    $member = Member::factory()->create([
+        'organization_id' => $user->organization_id,
+        'pno' => null,
+    ]);
+
+    $this->actingAs($user)->post(route('coaches.store'), [
+        'member_id' => $member->id,
+        'full_name' => $member->full_name,
+        'pno' => '',
+        'coach_status' => 'ACTIVE',
+    ])->assertSessionHasNoErrors();
+
+    expect(Coach::latest('id')->first()->member_id)->toBe($member->id);
 });

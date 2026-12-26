@@ -121,3 +121,21 @@ test('org isolation — other org members not counted', function (): void {
     expect($result)->toHaveCount(1);
     expect($result[0]['player_level'])->toBe('ZONAL');
 });
+
+test('unit_ids filter counts the members of every chosen unit', function (): void {
+    $org = Organization::factory()->create();
+    $units = Unit::factory()->count(3)->create(['organization_id' => $org->id]);
+
+    foreach ($units as $unit) {
+        Member::factory()->create([
+            'organization_id' => $org->id,
+            'current_unit_id' => $unit->id,
+            'current_status' => 'ACTIVE',
+            'player_level' => 'ZONAL',
+        ]);
+    }
+
+    $result = app(PlayerLevelSummaryReport::class)->run($org->id, ['unit_ids' => [$units[0]->id, $units[1]->id]]);
+
+    expect($result->sole()['total'])->toBe(2);
+});
