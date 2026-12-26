@@ -1,0 +1,69 @@
+import {
+    DateRangePill,
+    OptionFilterPill,
+    dateRangePresets,
+} from '@/components/data-table/filter-pill';
+import { auditLabel } from './labels';
+import type { AuditLogFilterLists } from './types';
+import type { AuditLogFiltersState } from './use-audit-log-filters';
+
+const ACTOR_TYPES = ['user', 'external_coach', 'system'];
+const SOURCES = ['web', 'console'];
+
+/** Lists longer than this get a search box. */
+const MAX_OPTIONS_WITHOUT_SEARCH = 8;
+
+function labelledOptions(values: string[]) {
+    return values.map((value) => ({ value, label: auditLabel(value) }));
+}
+
+/** An array, so that the filter bar can move pills that do not fit behind "More filters". */
+export function auditLogFilterPills(
+    { filters, apply }: AuditLogFiltersState,
+    { entities, actions }: AuditLogFilterLists,
+    t: (key: string) => string,
+) {
+    const searchPlaceholder = (values: string[]) =>
+        values.length > MAX_OPTIONS_WITHOUT_SEARCH ? t('Search…') : undefined;
+
+    return [
+        <OptionFilterPill
+            key="entity"
+            label={t('Record type')}
+            options={entities.map((value) => ({ value, label: value }))}
+            value={filters.entity}
+            onChange={(entity) => apply({ entity: entity ?? null })}
+            searchPlaceholder={searchPlaceholder(entities)}
+        />,
+        <OptionFilterPill
+            key="action"
+            label={t('Action')}
+            options={labelledOptions(actions)}
+            value={filters.action}
+            onChange={(action) => apply({ action: action ?? null })}
+            searchPlaceholder={searchPlaceholder(actions)}
+        />,
+        <OptionFilterPill
+            key="actor_type"
+            label={t('Actor')}
+            options={labelledOptions(ACTOR_TYPES)}
+            value={filters.actor_type}
+            onChange={(type) => apply({ actor_type: type ?? null })}
+        />,
+        <OptionFilterPill
+            key="source"
+            label={t('Source')}
+            options={labelledOptions(SOURCES)}
+            value={filters.source}
+            onChange={(source) => apply({ source: source ?? null })}
+        />,
+        <DateRangePill
+            key="date"
+            label={t('Date')}
+            from={filters.from ?? ''}
+            to={filters.to ?? ''}
+            onChange={(from, to) => apply({ from, to })}
+            presets={dateRangePresets(t)}
+        />,
+    ];
+}

@@ -177,6 +177,9 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Sport page in the settings: a weight category with only one limit shows as "—-55.00 kg" or "100.00-— kg" instead of "up to 55 kg" or "over 100 kg" (`weightRangeLabel` in `components/settings/sports/show/labels.ts`). This applies to 40 of 182 categories in the local data.
 - [ ] Sport page in the settings: "Find event" leaves out the events of the shown sport, so searching for one of them says "No matching event." It also stops at 20 matches without a note.
 - [ ] Sport page in the settings: the type of an event is shown as stored, and "M" and "F" in "Mixed composition" are not translated.
+- [ ] Audit logs: entries made between midnight and 5:30 am India time show the date of the day before next to the right time. The date is cut from the UTC timestamp (`formatDate`), while the time is local (`components/audit/list/audit-log-row.tsx`); `formatDateTime` in `lib/dates.ts` handles both.
+- [ ] Audit logs: an entry can only be opened with the mouse, because the row is not a button.
+- [ ] Audit logs: nearly all texts have no Hindi version, such as the title, the headings and the filter names, and the actions, actors and sources are shown as stored.
 
 ## Clean-up
 

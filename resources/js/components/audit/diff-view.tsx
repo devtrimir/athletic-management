@@ -1,17 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from '@/hooks/use-translation';
+import { humanize } from '@/lib/external-coaching';
 import { cn } from '@/lib/utils';
 
 type Diff = Record<string, unknown>;
 
 const isRecord = (value: unknown): value is Diff =>
     typeof value === 'object' && value !== null && !Array.isArray(value);
-
-function label(key: string): string {
-    const text = key.replaceAll('_', ' ');
-
-    return text.charAt(0).toUpperCase() + text.slice(1);
-}
 
 function format(value: unknown, t: (key: string) => string): string {
     if (value === null || value === undefined || value === '') {
@@ -97,7 +92,7 @@ export function DiffView({ diff }: { diff: Diff | null }) {
                             {rows.map(([key, before, after]) => (
                                 <tr key={key} className="border-t align-top">
                                     <td className="px-2 py-1 font-medium">
-                                        {label(key)}
+                                        {humanize(key)}
                                     </td>
                                     {isUpdate && (
                                         <td className="px-2 py-1 break-words text-muted-foreground line-through decoration-muted-foreground/40">
