@@ -1,7 +1,7 @@
 import { DateRangePill } from '@/components/data-table/filter-pill/date-range-pill';
 import { dateRangePresets } from '@/components/data-table/filter-pill/date-range-presets';
 import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
-import { auditLabel } from './labels';
+import { translateValue } from '@/lib/external-coaching';
 import type { AuditLogFilterLists } from './types';
 import type { AuditLogFiltersState } from './use-audit-log-filters';
 
@@ -11,16 +11,14 @@ const SOURCES = ['web', 'console'];
 /** Lists longer than this get a search box. */
 const MAX_OPTIONS_WITHOUT_SEARCH = 8;
 
-function labelledOptions(values: string[]) {
-    return values.map((value) => ({ value, label: auditLabel(value) }));
-}
-
 /** An array, so that the filter bar can move pills that do not fit behind "More filters". */
 export function auditLogFilterPills(
     { filters, apply }: AuditLogFiltersState,
     { entities, actions }: AuditLogFilterLists,
     t: (key: string) => string,
 ) {
+    const labelledOptions = (values: string[]) =>
+        values.map((value) => ({ value, label: translateValue(value, t) }));
     const searchPlaceholder = (values: string[]) =>
         values.length > MAX_OPTIONS_WITHOUT_SEARCH ? t('Search…') : undefined;
 

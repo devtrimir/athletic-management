@@ -1,7 +1,13 @@
 import { formatDate } from '@/lib/dates';
 
-/** Turns a field name such as "home_district" or "homeDistrict" into "Home District". */
-export function humanizeField(field: string): string {
+/** The translated field name; without a translation, "home_district" or "homeDistrict" becomes "Home District". */
+export function fieldLabel(field: string, t: (key: string) => string): string {
+    const translated = t(field);
+
+    if (translated !== field) {
+        return translated;
+    }
+
     return field
         .replace(/_/g, ' ')
         .replace(/([a-z])([A-Z])/g, '$1 $2')
@@ -10,17 +16,52 @@ export function humanizeField(field: string): string {
         .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
-/** Short words are mostly abbreviations, such as PNO or NIS, so they are written in capitals. */
-function humanizeWord(word: string): string {
-    if (word.length <= 4) {
-        return word.toUpperCase();
-    }
+/** Abbreviations in stored codes, such as the rank HEAD_CONSTABLE_PAC. */
+const ABBREVIATIONS = new Set([
+    'ADDL',
+    'ADG',
+    'AIPSC',
+    'AP',
+    'ASI',
+    'ASP',
+    'CP',
+    'DG',
+    'DIG',
+    'DSP',
+    'GD',
+    'IG',
+    'NIS',
+    'PAC',
+    'PNO',
+    'SP',
+    'SSF',
+    'SSP',
+]);
 
-    return `${word[0].toUpperCase()}${word.slice(1)}`;
+function humanizeWord(word: string): string {
+    const upper = word.toUpperCase();
+
+    return ABBREVIATIONS.has(upper)
+        ? upper
+        : `${upper[0]}${word.slice(1).toLowerCase()}`;
 }
 
-/** Turns a stored value into readable text; an empty value becomes "—". */
-export function humanizeValue(value: string | null): string {
+/** A code is one word in capitals or small letters, or has words joined with "_". */
+function isCode(value: string): boolean {
+    const isSingleWord = /^([A-Z]+|[a-z]+)$/.test(value);
+    const hasJoinedWords = /^[A-Za-z ]+(_[A-Za-z ]+)+$/.test(value);
+
+    return isSingleWord || hasJoinedWords;
+}
+
+/**
+ * Turns a stored value into readable text; an empty value becomes "—". Only
+ * codes are reworded: names, addresses and remarks stay as they were typed.
+ */
+export function humanizeValue(
+    value: string | null,
+    t: (key: string) => string,
+): string {
     const trimmed = value?.trim();
 
     if (!trimmed) {
@@ -28,25 +69,25 @@ export function humanizeValue(value: string | null): string {
     }
 
     if (trimmed.toLowerCase() === 'true') {
-        return 'Yes';
+        return t('Yes');
     }
 
     if (trimmed.toLowerCase() === 'false') {
-        return 'No';
+        return t('No');
     }
 
     if (/^\d{4}-\d{2}-\d{2}(T|$)/.test(trimmed)) {
         return formatDate(trimmed) || '—';
     }
 
-    if (!/^[a-zA-Z]/.test(trimmed)) {
-        return trimmed;
+    if (!isCode(trimmed)) {
+        return t(trimmed);
     }
 
-    return trimmed
-        .toLowerCase()
-        .split(/[\s_-]+/)
-        .filter(Boolean)
-        .map(humanizeWord)
-        .join(' ');
+    return t(
+        trimmed
+            .split(/[\s_]+/)
+            .map(humanizeWord)
+            .join(' '),
+    );
 }

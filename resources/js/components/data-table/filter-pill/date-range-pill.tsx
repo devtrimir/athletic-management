@@ -1,4 +1,5 @@
 import { Input } from '@/components/ui/input';
+import { formatDate } from '@/lib/dates';
 import type { DateRangePreset } from './date-range-presets';
 import { FilterPill } from './filter-pill';
 
@@ -20,8 +21,11 @@ export function DateRangePill({
         <FilterPill
             label={label}
             activeLabel={
-                from || to ? `${from || '…'} – ${to || '…'}` : undefined
+                from || to
+                    ? `${formatDate(from, '…')} – ${formatDate(to, '…')}`
+                    : undefined
             }
+            activeLabelClass="max-w-44"
             onClear={() => onChange('', '')}
         >
             <div className="space-y-2 p-3">

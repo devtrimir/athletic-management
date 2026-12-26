@@ -60,6 +60,7 @@ export default function Index({ levels }: { levels: GameLevel[] }) {
             {editing && (
                 <EditorDialog
                     target={editing}
+                    levels={levels}
                     onClose={() => setEditing(null)}
                 />
             )}

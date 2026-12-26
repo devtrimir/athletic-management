@@ -1,6 +1,8 @@
 import { ActiveBadge } from '@/components/settings/settings-listing';
 import { Badge } from '@/components/ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
+import { translateValue } from '@/lib/external-coaching';
+import { eventAnchor } from './labels';
 import type { SportEvent } from './types';
 import { VariantsTable } from './variants-table';
 
@@ -8,7 +10,10 @@ function EventCard({ event }: { event: SportEvent }) {
     const { t } = useTranslation();
 
     return (
-        <div className="overflow-hidden rounded-lg border">
+        <div
+            id={eventAnchor(event.id)}
+            className="scroll-mt-4 overflow-hidden rounded-lg border"
+        >
             <div className="flex flex-col gap-2 bg-muted/40 px-4 py-3 md:flex-row md:items-center md:justify-between">
                 <div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -18,7 +23,7 @@ function EventCard({ event }: { event: SportEvent }) {
                         </Badge>
                         {event.discipline_type && (
                             <Badge variant="secondary">
-                                {event.discipline_type}
+                                {translateValue(event.discipline_type, t)}
                             </Badge>
                         )}
                     </div>

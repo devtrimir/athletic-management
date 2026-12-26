@@ -3,6 +3,7 @@ import { ColumnsPrint } from '@/components/print/columns-print';
 import { PRINT_COLUMNS } from '@/components/training-venues/print/print-columns';
 import type { VenuesPrintProps } from '@/components/training-venues/print/types';
 import { useTranslation } from '@/hooks/use-translation';
+import { translateValue } from '@/lib/external-coaching';
 
 export default function TrainingVenuesPrint({
     venues,
@@ -19,7 +20,7 @@ export default function TrainingVenuesPrint({
                 printedAt={printedAt}
                 info={[
                     filters.status
-                        ? `${t('Status')}: ${t(filters.status)}`
+                        ? `${t('Status')}: ${translateValue(filters.status, t)}`
                         : null,
                     filters.city ? `${t('City')}: ${filters.city}` : null,
                     filters.state ? `${t('State')}: ${filters.state}` : null,

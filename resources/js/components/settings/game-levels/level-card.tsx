@@ -43,6 +43,7 @@ export function LevelCard({
                         {t('Competition')}
                     </Button>
                     <ItemButtons
+                        name={level.name_en}
                         onEdit={() => onEdit({ kind: 'level', level })}
                         deleteForm={GameLevelController.destroy.form(level.id)}
                     />

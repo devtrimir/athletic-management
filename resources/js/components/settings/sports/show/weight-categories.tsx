@@ -53,7 +53,7 @@ export function WeightCategories({
                                     {category.gender_category || '—'}
                                 </TableCell>
                                 <TableCell>
-                                    {weightRangeLabel(category)}
+                                    {weightRangeLabel(category, t)}
                                 </TableCell>
                                 <TableCell>
                                     <ActiveBadge active={category.is_active} />

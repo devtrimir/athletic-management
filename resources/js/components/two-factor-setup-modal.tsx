@@ -9,6 +9,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { useTranslation } from '@/hooks/use-translation';
 
 function GridScanIcon() {
     return (
@@ -36,6 +37,7 @@ function GridScanIcon() {
     );
 }
 
+/** Untranslated texts of the dialog. */
 function dialogTexts(twoFactorEnabled: boolean, verifying: boolean) {
     if (twoFactorEnabled) {
         return {
@@ -85,6 +87,7 @@ export default function TwoFactorSetupModal({
     fetchSetupData,
     errors,
 }: Props) {
+    const { t } = useTranslation();
     const [showVerificationStep, setShowVerificationStep] =
         useState<boolean>(false);
     const texts = dialogTexts(twoFactorEnabled, showVerificationStep);
@@ -122,9 +125,9 @@ export default function TwoFactorSetupModal({
             <DialogContent className="sm:max-w-md">
                 <DialogHeader className="flex items-center justify-center">
                     <GridScanIcon />
-                    <DialogTitle>{texts.title}</DialogTitle>
+                    <DialogTitle>{t(texts.title)}</DialogTitle>
                     <DialogDescription className="text-center">
-                        {texts.description}
+                        {t(texts.description)}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -138,7 +141,7 @@ export default function TwoFactorSetupModal({
                         <TwoFactorSetupStep
                             qrCodeSvg={qrCodeSvg}
                             manualSetupKey={manualSetupKey}
-                            buttonText={texts.buttonText}
+                            buttonText={t(texts.buttonText)}
                             onNextStep={handleNextStep}
                             errors={errors}
                         />

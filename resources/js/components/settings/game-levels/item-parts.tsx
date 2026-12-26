@@ -27,9 +27,11 @@ export function ItemName({
 
 /** Edit and delete buttons of a level or competition. */
 export function ItemButtons({
+    name,
     onEdit,
     deleteForm,
 }: {
+    name: string;
     onEdit: () => void;
     deleteForm: { action: string; method: 'get' | 'post' };
 }) {
@@ -47,7 +49,9 @@ export function ItemButtons({
             </Button>
             <Form
                 {...deleteForm}
-                onBefore={() => window.confirm(t('Delete'))}
+                onBefore={() =>
+                    window.confirm(t('Delete :name?').replace(':name', name))
+                }
                 className="inline"
             >
                 {({ processing }) => (

@@ -36,8 +36,8 @@ export function humanize(value: string): string {
 
 /**
  * Translates a raw value key ("pending_approval", "monday", "single_mark")
- * through the language files, falling back to readable text when no entry
- * exists yet.
+ * through the language files. Without an entry for the key, the readable
+ * text ("Pending approval") is translated instead.
  */
 export function translateValue(
     value: string | null | undefined,
@@ -49,7 +49,7 @@ export function translateValue(
 
     const translated = t(value);
 
-    return translated !== value ? translated : humanize(value);
+    return translated !== value ? translated : t(humanize(value));
 }
 
 export const attendanceModeLabel = translateValue;

@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import { LoadError } from '@/components/shared/load-error';
 import { useTranslation } from '@/hooks/use-translation';
 import { CompactView } from './compact-view';
 import { EntryCounts } from './entry-counts';
 import { FilterControls } from './filter-controls';
-import { NO_FILTERS, filterEntries, periodFilters } from './filters';
+import { NO_FILTERS, choicesOf, filterEntries, periodFilters } from './filters';
 import type { ChangeLogFilters } from './filters';
 import { TableView } from './table-view';
 import { TimelineView } from './timeline-view';
@@ -54,6 +55,10 @@ export function ChangeLog({
             return <View entries={visible} primaryEntity={primaryEntity} />;
         }
 
+        if (remote.failed) {
+            return <LoadError className="py-6 text-center" />;
+        }
+
         const emptyText = hasFilters
             ? 'No changes match filters.'
             : 'No changes recorded yet.';
@@ -76,7 +81,7 @@ export function ChangeLog({
                         }
                         onClear={() => setFilters(NO_FILTERS)}
                         hasFilters={hasFilters}
-                        entries={entries}
+                        choices={remote.choices ?? choicesOf(entries)}
                     />
                     <div className="ml-auto flex items-center gap-3">
                         {hasFilters && (
@@ -89,7 +94,8 @@ export function ChangeLog({
                 </div>
                 <EntryCounts entries={visible} />
                 {remote.hasMore && (
-                    <div className="mt-3 flex justify-center">
+                    <div className="mt-3 flex items-center justify-center gap-3">
+                        {remote.failed && <LoadError className="text-xs" />}
                         <button
                             type="button"
                             className="rounded-md border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground"

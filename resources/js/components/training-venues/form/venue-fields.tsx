@@ -2,7 +2,11 @@ import { FormField } from '@/components/members/form/form-field';
 import { OptionSelect } from '@/components/shared/achievements/option-select';
 import { LongTextField, TextField } from '@/components/shared/text-fields';
 import { useTranslation } from '@/hooks/use-translation';
+import { translateValue } from '@/lib/external-coaching';
 import type { VenueFormState } from './use-venue-form';
+
+/** The database keeps seven decimals; the browser refuses more than the step allows. */
+const COORDINATE_STEP = '0.0000001';
 
 export function VenueFields({
     form,
@@ -36,14 +40,14 @@ export function VenueFields({
                 name="latitude"
                 label={t('Latitude')}
                 type="number"
-                step="0.000001"
+                step={COORDINATE_STEP}
             />
             <TextField
                 form={form}
                 name="longitude"
                 label={t('Longitude')}
                 type="number"
-                step="0.000001"
+                step={COORDINATE_STEP}
             />
             <TextField
                 form={form}
@@ -65,7 +69,7 @@ export function VenueFields({
                     value={form.data.status}
                     options={statuses.map((status) => ({
                         value: status,
-                        label: status,
+                        label: translateValue(status, t),
                     }))}
                     required
                     onChange={(status) => form.setData('status', status)}
