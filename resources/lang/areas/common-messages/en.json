@@ -1,8 +1,5 @@
 {
-    "Current session dates cannot be older than the selected session year. Choose an older session to back fill older entries.": "Current session dates cannot be older than the selected session year. Choose an older session to back fill older entries.",
-    "Level is required.": "Level is required.",
     "No achievements yet.": "No achievements yet.",
-    "No documents uploaded.": "No documents uploaded.",
     "No promotions yet.": "No promotions yet.",
     "No rewards yet.": "No rewards yet.",
     "No sports found.": "No sports found.",
@@ -11,6 +8,5 @@
     "Restore :name?": "Restore :name?",
     "S. No.": "S. No.",
     "S.No.": "S.No.",
-    "This PNO is currently in use by an active :role (:name).": "This PNO is currently in use by an active :role (:name).",
-    "Use YYYY-MM-DD format.": "Use YYYY-MM-DD format."
+    "This PNO is currently in use by an active :role (:name).": "This PNO is currently in use by an active :role (:name)."
 }
