@@ -24,7 +24,7 @@ export function CalendarRow({
             <ListingCell className="font-medium">
                 {calendar.competition_name}
             </ListingCell>
-            <ListingCell>{calendar.proposed_month}</ListingCell>
+            <ListingCell>{calendar.proposed_month ?? '-'}</ListingCell>
             <ListingCell>{calendar.proposed_month_annual ?? '-'}</ListingCell>
             <ListingCell>{calendar.proposed_venue}</ListingCell>
             <ListingCell>

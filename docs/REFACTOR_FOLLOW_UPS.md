@@ -25,8 +25,9 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] **Locking a corrected attendance record removes the correction.** `ExternalTrainingAttendanceController::reviewData` empties the corrected status on "Lock review", so the status of the coach counts again, and a locked record can no longer be changed.
 - [x] **Assignment form: removing all training days was not saved.** Fixed in #332: the form now sends an empty value instead of nothing.
 - [x] **A training could not be changed or completed once its athlete, coach, venue or sport was no longer active.** Fixed in #331: only a new choice has to be active, and the form marks the current one as inactive.
-- [ ] **A sports calendar entry cannot be added without a report**, and no message says why. The form sends an empty `report_pdf`, and `StoreSportsCalendarRequest` has no `nullable` for it, unlike `UpdateSportsCalendarRequest`. The error belongs to the report card, which is hidden.
-- [ ] **A sports calendar entry with only the UP Police annual month causes a server error.** Both requests accept one of the two months, but the column `proposed_month` cannot be empty. The form marks both months as required.
+- [x] **A sports calendar entry could not be added without a report**, and no message said why. Fixed in #337: the report file may be empty unless "Report arrived" is ticked.
+- [x] **A sports calendar entry with only the UP Police annual month caused a server error.** Fixed in #337: the first month may be empty in the database, and the form no longer marks both months as required.
+- [ ] **Adding the same competition twice in one year causes a server error.** Only the database checks for it (`sc_org_year_comp_idx`); `StoreSportsCalendarRequest` and `UpdateSportsCalendarRequest` need a rule with a message.
 
 ## Missing or wrong feedback
 
@@ -202,4 +203,4 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] The full suite crashes, because `connectToActiveTeam` and `promotionUser` are each defined in two test files.
 - [ ] `PlayerPerformanceReportPageTest` cannot run alone, because `pprSeedParticipation` is defined in `PlayerPerformanceReportTest`.
 - [ ] `TeamCoachControllerTest` cannot run alone, because its helper functions are in another test file.
-- [ ] Sports calendars have no tests.
+- [x] Sports calendars had no tests. Added in #337 for saving; the list, filters and report download still have none.

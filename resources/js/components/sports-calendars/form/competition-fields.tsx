@@ -93,13 +93,7 @@ function MonthField({
     const { t } = useTranslation();
 
     return (
-        <FormField
-            label={label}
-            htmlFor={name}
-            required
-            wide
-            error={errors[name]}
-        >
+        <FormField label={label} htmlFor={name} wide error={errors[name]}>
             <Input
                 id={name}
                 value={data[name]}
