@@ -1,5 +1,6 @@
 import { Dumbbell, UserRound } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
+import { Tag } from '../../portal/tag';
 import type { PortalAssignment } from '../../portal/types';
 
 export function SelectedAthletePanel({
@@ -28,13 +29,9 @@ export function SelectedAthletePanel({
                             {assignment ? (
                                 <>
                                     {assignment.member.pno && (
-                                        <span className="rounded-md border px-2 py-1">
-                                            {assignment.member.pno}
-                                        </span>
+                                        <Tag>{assignment.member.pno}</Tag>
                                     )}
-                                    <span className="rounded-md border px-2 py-1">
-                                        {assignment.sport.name}
-                                    </span>
+                                    <Tag>{assignment.sport.name}</Tag>
                                 </>
                             ) : (
                                 <span>
