@@ -1,5 +1,6 @@
 import { downloadCsv } from '@/lib/csv';
 import { formatDate } from '@/lib/dates';
+import { escapeHtml } from '@/lib/escape-html';
 import type { MedalType } from '@/lib/medals';
 import { printInNewWindow } from '@/lib/print-window';
 import type { RankOption } from '@/lib/ranks';
@@ -81,9 +82,11 @@ function printedRow(
 ): string {
     const [medal, ...values] = medalValues(row, ranks, locale);
     const color = PRINT_MEDAL_COLORS[row.medal_type];
-    const cells = values.map((value) => `<td>${value}</td>`).join('');
+    const cells = values
+        .map((value) => `<td>${escapeHtml(value)}</td>`)
+        .join('');
 
-    return `<tr><td style="color:${color};font-weight:600">${medal}</td>${cells}</tr>`;
+    return `<tr><td style="color:${color};font-weight:600">${escapeHtml(medal)}</td>${cells}</tr>`;
 }
 
 export function printRelatedMedals(
@@ -102,10 +105,10 @@ export function printRelatedMedals(
 
     printInNewWindow(`<!DOCTYPE html><html><head>
         <meta charset="utf-8"/>
-        <title>${title}</title>
+        <title>${escapeHtml(title)}</title>
         <style>${PRINT_STYLES}</style>
     </head><body>
-        <h2>${title}</h2>
+        <h2>${escapeHtml(title)}</h2>
         <p class="sub">${printedOn}</p>
         <table>
             <thead><tr>${headings.join('')}</tr></thead>

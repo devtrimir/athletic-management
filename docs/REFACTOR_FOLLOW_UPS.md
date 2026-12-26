@@ -7,7 +7,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 
 ## Fix first
 
-- [ ] **Print windows insert text without escaping HTML**, so a name or remark that contains HTML could run as code. Use `escapeHtml` from `resources/js/lib/escape-html.ts`. Affected: `components/coaches/show/coach-export.ts`, `components/members/show/member-export.ts`, the quick view prints of members and coaches (`print-html.ts`, `lib/print-window.ts`), `components/reports/medals/related/related-medals-output.ts`, and the name and email of the coach in `components/external-coaches/assignments/print-assignments.ts`.
+- [x] **Print windows inserted text without escaping HTML**, so a name or remark that contained HTML could run as code. Fixed: the prints use `escapeHtml`, and `printRow`, `printTable` and `printTableRow` in `lib/print-window.ts` escape by themselves. The team quick view, which was missing here, is fixed too.
 - [x] **In-charge achievements send the raw form**, and dates in dd/mm/yyyy are rejected. Typing a position also emptied every other field. Fixed by using the shared achievement form.
 - [ ] **A coach record with both a promotion and a reward cannot be saved** from the edit dialog. It opens as a reward and sends an empty rank, which the server rejects. No reason is shown.
 - [ ] **Registering a player as a coach can fail or lose the link.** `CoachController::create` fills in both the unit and the district when the player has both, and the server rejects that. A player without a PNO is shown as linked and the PNO field is locked, but `store` drops the link. The home district is also preferred over the posting district.

@@ -1,6 +1,7 @@
 import { achievementsByPeriod, genderLabel } from '@/lib/coach';
 import { formatDate } from '@/lib/dates';
-import { printRow, printTable } from '@/lib/print-window';
+import { escapeHtml } from '@/lib/escape-html';
+import { printRow, printTable, printTableRow } from '@/lib/print-window';
 import {
     legacyAchievementCells,
     legacyAchievementHeadings,
@@ -28,13 +29,9 @@ const PRINT_STYLES = `
 const GROUP_STYLE =
     'background:#f0f0f0;font-weight:bold;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#555';
 
-function tableRow(cells: (string | null)[]): string {
-    return `<tr>${cells.map((cell) => `<td>${cell ?? ''}</td>`).join('')}</tr>`;
-}
-
 function certificationsTable(data: CoachPreview, t: Translate): string {
     const rows = data.certifications.map((certification) =>
-        tableRow([
+        printTableRow([
             certification.name,
             certification.certificate_type,
             certification.issuer,
@@ -51,7 +48,7 @@ function certificationsTable(data: CoachPreview, t: Translate): string {
 
 function sportsTable(data: CoachPreview, t: Translate): string {
     const rows = data.sports.map((sport) =>
-        tableRow([
+        printTableRow([
             sport.name,
             sport.level,
             sport.is_primary ? t('Primary') : t('Secondary'),
@@ -76,7 +73,7 @@ function specialAchievementsTable(data: CoachPreview, t: Translate): string {
         t('Place'),
     ];
     const rows = data.special_achievements.map((achievement) =>
-        tableRow([
+        printTableRow([
             achievement.title,
             achievement.achievement_type,
             formatDate(achievement.awarded_on),
@@ -93,7 +90,7 @@ function playingAchievementsTable(data: CoachPreview, t: Translate): string {
 
     if (data.playing_achievements_source === 'member') {
         const rows = data.playing_achievements.map((achievement) =>
-            tableRow(memberAchievementCells(achievement, t)),
+            printTableRow(memberAchievementCells(achievement, t)),
         );
 
         return printTable(title, memberAchievementHeadings(t), rows);
@@ -102,9 +99,9 @@ function playingAchievementsTable(data: CoachPreview, t: Translate): string {
     const headings = legacyAchievementHeadings(t);
     const rows = achievementsByPeriod(data.playing_achievements, t).flatMap(
         ({ label, achievements }) => [
-            `<tr><td colspan="${headings.length}" style="${GROUP_STYLE}">${label}</td></tr>`,
+            `<tr><td colspan="${headings.length}" style="${GROUP_STYLE}">${escapeHtml(label)}</td></tr>`,
             ...achievements.map((achievement) =>
-                tableRow(legacyAchievementCells(achievement, t)),
+                printTableRow(legacyAchievementCells(achievement, t)),
             ),
         ],
     );
@@ -122,7 +119,7 @@ function assignmentsTable(data: CoachPreview, t: Translate): string {
         t('Removed'),
     ];
     const rows = data.assignment_history.map((assignment) =>
-        tableRow([
+        printTableRow([
             assignment.role,
             assignment.team_name,
             assignment.session_name,
@@ -139,16 +136,18 @@ function printHeader(data: CoachPreview, t: Translate): string {
     // The server sends the full name when a coach has no display name.
     const displayName =
         data.display_name && data.display_name !== data.full_name
-            ? ` <small>(${data.display_name})</small>`
+            ? ` <small>(${escapeHtml(data.display_name)})</small>`
             : '';
     const profileStatus = data.coach_status
-        ? `<p>${t('Profile status')}: ${t(data.coach_status)}</p>`
+        ? `<p>${t('Profile status')}: ${escapeHtml(t(data.coach_status))}</p>`
         : '';
-    const email = data.email ? `<p>${t('Email')}: ${data.email}</p>` : '';
+    const email = data.email
+        ? `<p>${t('Email')}: ${escapeHtml(data.email)}</p>`
+        : '';
 
     return `<div class="header">
-        <h1>${data.full_name}${displayName}</h1>
-        <span class="meta">${data.pno ?? ''}</span>
+        <h1>${escapeHtml(data.full_name)}${displayName}</h1>
+        <span class="meta">${escapeHtml(data.pno)}</span>
         <p>${t('Team status')}: ${teamStatusLabel(data, t)}</p>
         ${profileStatus}
         ${email}
@@ -157,7 +156,7 @@ function printHeader(data: CoachPreview, t: Translate): string {
 
 export function buildPrintHtml(data: CoachPreview, t: Translate): string {
     return `<!DOCTYPE html><html><head>
-    <meta charset="utf-8"><title>${data.full_name}</title>
+    <meta charset="utf-8"><title>${escapeHtml(data.full_name)}</title>
     <style>${PRINT_STYLES}</style></head><body>
     ${printHeader(data, t)}
     <h2>${t('Contact')}</h2>

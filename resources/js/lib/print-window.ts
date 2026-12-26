@@ -1,3 +1,5 @@
+import { escapeHtml } from './escape-html';
+
 /** Writes the document into a new window; null when the browser blocks it. */
 export function openHtmlWindow(html: string): Window | null {
     const win = window.open('', '_blank', 'width=900,height=700');
@@ -29,11 +31,21 @@ export function printRow(
     value: string | null | undefined,
 ): string {
     return value
-        ? `<div class="row"><span class="label">${label}</span><span class="val">${value}</span></div>`
+        ? `<div class="row"><span class="label">${escapeHtml(label)}</span><span class="val">${escapeHtml(value)}</span></div>`
         : '';
 }
 
-/** A table with its heading; prints nothing when there are no rows. */
+/** A table row of plain texts; an empty value gives an empty cell. */
+export function printTableRow(cells: (string | null | undefined)[]): string {
+    const printedCells = cells.map((cell) => `<td>${escapeHtml(cell)}</td>`);
+
+    return `<tr>${printedCells.join('')}</tr>`;
+}
+
+/**
+ * A table with its heading; prints nothing when there are no rows. The rows
+ * are HTML and inserted as they are, so build them with `printTableRow`.
+ */
 export function printTable(
     title: string,
     headings: string[],
@@ -43,9 +55,11 @@ export function printTable(
         return '';
     }
 
-    const headingCells = headings.map((h) => `<th>${h}</th>`).join('');
+    const headingCells = headings
+        .map((heading) => `<th>${escapeHtml(heading)}</th>`)
+        .join('');
 
-    return `<h2>${title}</h2>
+    return `<h2>${escapeHtml(title)}</h2>
     <table><thead><tr>${headingCells}</tr></thead>
     <tbody>${rows.join('')}</tbody></table>`;
 }

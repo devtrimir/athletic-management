@@ -1,4 +1,5 @@
 import { formatDate } from '@/lib/dates';
+import { escapeHtml } from '@/lib/escape-html';
 import { playerCategoryLabel } from '@/lib/player-category';
 import { resolveRankLabel } from '@/lib/ranks';
 import type { RankOption } from '@/lib/ranks';
@@ -114,10 +115,11 @@ export function printMember(
     const cells = cols
         .map(
             (c) =>
-                `<td style="border:1px solid #ccc;padding:6px 10px">${columnValue(member, c.key, context)}</td>`,
+                `<td style="border:1px solid #ccc;padding:6px 10px">${escapeHtml(columnValue(member, c.key, context))}</td>`,
         )
         .join('');
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${member.full_name}</title><style>body{font-family:sans-serif;padding:20px}table{border-collapse:collapse;width:100%}@media print{@page{size:landscape}}</style></head><body><h2 style="margin-bottom:12px">${member.full_name}</h2><table><thead><tr>${headers}</tr></thead><tbody><tr>${cells}</tr></tbody></table></body></html>`;
+    const name = escapeHtml(member.full_name);
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${name}</title><style>body{font-family:sans-serif;padding:20px}table{border-collapse:collapse;width:100%}@media print{@page{size:landscape}}</style></head><body><h2 style="margin-bottom:12px">${name}</h2><table><thead><tr>${headers}</tr></thead><tbody><tr>${cells}</tr></tbody></table></body></html>`;
     const win = window.open('', '_blank', 'width=900,height=600');
 
     if (!win) {
