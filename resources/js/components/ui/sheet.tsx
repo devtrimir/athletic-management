@@ -1,8 +1,7 @@
 import * as SheetPrimitive from "@radix-ui/react-dialog"
-import { XIcon } from "lucide-react"
 import * as React from "react"
 
-import { useTranslation } from "@/hooks/use-translation"
+import { DialogCloseButton } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
@@ -51,8 +50,6 @@ function SheetContent({
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
 }) {
-  const { t } = useTranslation()
-
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -73,10 +70,7 @@ function SheetContent({
         {...props}
       >
         {children}
-        <SheetPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
-          <XIcon className="size-4" />
-          <span className="sr-only">{t('Close')}</span>
-        </SheetPrimitive.Close>
+        <DialogCloseButton />
       </SheetPrimitive.Content>
     </SheetPortal>
   )
@@ -109,7 +103,7 @@ function SheetTitle({
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn("text-foreground font-semibold", className)}
+      className={cn("text-foreground pr-7 font-semibold", className)}
       {...props}
     />
   )
