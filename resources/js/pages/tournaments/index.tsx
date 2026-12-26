@@ -13,6 +13,7 @@ import type {
     ListedTournament,
     TournamentsIndexProps,
 } from '@/components/tournaments/list/types';
+import { useSeenTournaments } from '@/components/tournaments/list/use-seen-tournaments';
 import { useTournamentFilters } from '@/components/tournaments/list/use-tournament-filters';
 import { useOrganisationName } from '@/hooks/use-organisation-name';
 import { useTranslation } from '@/hooks/use-translation';
@@ -33,13 +34,13 @@ export default function TournamentsIndex({
 
     setLayoutProps({ breadcrumbs: [{ title: t('Tournaments') }] });
 
-    function printList(): void {
-        const selected = tournaments.data.filter(({ id }) =>
-            selection.ids.has(id),
-        );
+    const seenTournaments = useSeenTournaments(tournaments.data);
 
+    function printList(): void {
         printTournaments(
-            selection.ids.size > 0 ? selected : tournaments.data,
+            selection.ids.size > 0
+                ? seenTournaments(selection.ids)
+                : tournaments.data,
             organisationName,
             t,
         );

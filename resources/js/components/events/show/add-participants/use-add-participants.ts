@@ -86,8 +86,7 @@ export function useAddParticipants({
         filter,
         changeFilter: (patch: Partial<CandidateFilter>) =>
             setFilter((current) => ({ ...current, ...patch })),
-        /** Keeps the choice between athletes and coaches. */
-        resetFilter: () => setFilter(({ role }) => ({ ...EMPTY_FILTER, role })),
+        resetFilter: () => setFilter(EMPTY_FILTER),
         error: Object.values<string>(errors)[0],
         processing,
         canSave: canSave && !processing,

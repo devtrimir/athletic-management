@@ -1,6 +1,5 @@
 import { router } from '@inertiajs/react';
 import { Trash2 } from 'lucide-react';
-import type { ComponentProps } from 'react';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -16,32 +15,8 @@ import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import { hasServerErrors } from './use-achievement-dialog';
 
-type DeleteConfirmation = { title: string; description: string };
-
-function TrashButton(props: ComponentProps<typeof Button>) {
-    const { t } = useTranslation();
-
-    return (
-        <Button
-            size="icon"
-            variant="ghost"
-            className="size-8 text-destructive hover:text-destructive"
-            {...props}
-        >
-            <Trash2 className="size-4" />
-            <span className="sr-only">{t('Delete')}</span>
-        </Button>
-    );
-}
-
-/** Deletes at once, or asks first when a confirmation text is given. */
-export function DeleteAchievementButton({
-    url,
-    confirmation,
-}: {
-    url: string;
-    confirmation?: DeleteConfirmation;
-}) {
+/** Asks before the achievement is deleted. */
+export function DeleteAchievementButton({ url }: { url: string }) {
     const { t } = useTranslation();
 
     function deleteAchievement(): void {
@@ -51,20 +26,25 @@ export function DeleteAchievementButton({
         });
     }
 
-    if (!confirmation) {
-        return <TrashButton onClick={deleteAchievement} />;
-    }
-
     return (
         <AlertDialog>
             <AlertDialogTrigger asChild>
-                <TrashButton />
+                <Button
+                    size="icon"
+                    variant="ghost"
+                    className="size-8 text-destructive hover:text-destructive"
+                >
+                    <Trash2 className="size-4" />
+                    <span className="sr-only">{t('Delete')}</span>
+                </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
                 <AlertDialogHeader>
-                    <AlertDialogTitle>{confirmation.title}</AlertDialogTitle>
+                    <AlertDialogTitle>
+                        {t('Remove achievement')}
+                    </AlertDialogTitle>
                     <AlertDialogDescription>
-                        {confirmation.description}
+                        {t('Do you want to remove this achievement?')}
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>

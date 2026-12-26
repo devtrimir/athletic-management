@@ -10,7 +10,7 @@ import type { CoachFormData, CoachFormOptions } from './types';
 
 export type CoachFormState = InertiaFormProps<CoachFormData>;
 
-function SectionHeading() {
+function SectionHeading({ hasErrors }: { hasErrors: boolean }) {
     const { t } = useTranslation();
 
     return (
@@ -19,7 +19,12 @@ function SectionHeading() {
                 <IdCard className="h-4 w-4" />
             </div>
             <div>
-                <h3 className="text-sm font-semibold">{t('Coach details')}</h3>
+                <h3 className="text-sm font-semibold">
+                    {t('Coach details')}
+                    {hasErrors && (
+                        <span className="ml-2 inline-flex size-1.5 rounded-full bg-destructive" />
+                    )}
+                </h3>
                 <p className="text-xs text-muted-foreground">
                     {t('Identity, contact, and service profile')}
                 </p>
@@ -44,8 +49,6 @@ export function CoachForm({
     pnoNotice: ReactNode;
     onSave: () => void;
 }) {
-    const { t } = useTranslation();
-
     function submit(event: FormEvent): void {
         event.preventDefault();
         onSave();
@@ -53,27 +56,19 @@ export function CoachForm({
 
     return (
         <form id={COACH_FORM_ID} onSubmit={submit}>
-            <div className="overflow-hidden rounded-xl border bg-card">
-                <div className="border-b px-6 py-3 text-sm font-medium">
-                    {t('Coach details')}
-                    {form.hasErrors && (
-                        <span className="ml-2 inline-flex size-1.5 rounded-full bg-destructive" />
-                    )}
-                </div>
-                <div className="space-y-5 p-6">
-                    <SectionHeading />
-                    <FormGrid>
-                        <IdentityFields
-                            form={form}
-                            options={options}
-                            isLinkedToPlayer={isLinkedToPlayer}
-                            pnoNotice={pnoNotice}
-                        />
-                        <PersonalFields form={form} options={options} />
-                        <ServiceFields form={form} options={options} />
-                        <NoteFields form={form} />
-                    </FormGrid>
-                </div>
+            <div className="space-y-5 rounded-xl border bg-card p-6">
+                <SectionHeading hasErrors={form.hasErrors} />
+                <FormGrid>
+                    <IdentityFields
+                        form={form}
+                        options={options}
+                        isLinkedToPlayer={isLinkedToPlayer}
+                        pnoNotice={pnoNotice}
+                    />
+                    <PersonalFields form={form} options={options} />
+                    <ServiceFields form={form} options={options} />
+                    <NoteFields form={form} />
+                </FormGrid>
             </div>
         </form>
     );

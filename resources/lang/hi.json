@@ -1921,5 +1921,15 @@
     "Sport, session, location and name": "खेल, सत्र, स्थान और नाम",
     "This competition is already in the calendar of this year.": "यह प्रतियोगिता इस वर्ष के कैलेंडर में पहले से मौजूद है।",
     "The report PDF is required when report has arrived.": "रिपोर्ट प्राप्त होने पर रिपोर्ट PDF आवश्यक है।",
-    "The athletes could not be loaded.": "खिलाड़ियों की सूची लोड नहीं हो सकी।"
+    "The athletes could not be loaded.": "खिलाड़ियों की सूची लोड नहीं हो सकी।",
+    "No achievements match your filters.": "आपके फ़िल्टर से कोई उपलब्धि मेल नहीं खाती।",
+    "Remove achievement": "उपलब्धि हटाएं",
+    "Do you want to remove this achievement?": "क्या आप यह उपलब्धि हटाना चाहते हैं?",
+    "Do you want to replace the current photo?": "क्या आप वर्तमान फोटो बदलना चाहते हैं?",
+    "Do you want to remove the incharge photo?": "क्या आप प्रभारी की फोटो हटाना चाहते हैं?",
+    "Are you sure you want to remove this member's photo?": "क्या आप वाकई इस खिलाड़ी की फोटो हटाना चाहते हैं?",
+    "athlete": "खिलाड़ी",
+    "coach": "प्रशिक्षक",
+    "Select the tournament event achievements justifying this promotion.": "इस पदोन्नति का आधार बनने वाली प्रतियोगिता उपलब्धियां चुनें।",
+    "Select the tournament event achievements justifying this cash reward.": "इस नकद पुरस्कार का आधार बनने वाली प्रतियोगिता उपलब्धियां चुनें।"
 }

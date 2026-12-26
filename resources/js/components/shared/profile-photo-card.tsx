@@ -14,8 +14,6 @@ type Props = {
     removeUrl: string;
     /** Question shown before the photo is removed. */
     removeQuestion: string;
-    /** Question shown before a new photo replaces the current one; without it the new photo is saved at once. */
-    replaceQuestion?: string;
     badges: ReactNode;
     caption: string;
 };
@@ -27,7 +25,6 @@ export function ProfilePhotoCard({
     uploadUrl,
     removeUrl,
     removeQuestion,
-    replaceQuestion,
     badges,
     caption,
 }: Props) {
@@ -48,7 +45,7 @@ export function ProfilePhotoCard({
             return;
         }
 
-        if (photoUrl && replaceQuestion) {
+        if (photoUrl) {
             setReplacement(file);
 
             return;
@@ -153,7 +150,7 @@ export function ProfilePhotoCard({
                 open={replacement !== null}
                 onOpenChange={() => setReplacement(null)}
                 title={t('Update photo')}
-                description={replaceQuestion}
+                description={t('Do you want to replace the current photo?')}
                 confirmLabel={t('Update')}
                 onConfirm={replacePhoto}
             />

@@ -52,20 +52,3 @@ export function targetRankItems(
 
     return ranksAboveCurrent(items, ranks, fromRank, toRank);
 }
-
-/** Adds a newly created rank in rank order, then by name. */
-export function addRank(
-    ranks: OrderedRankOption[],
-    newRank: OrderedRankOption,
-): OrderedRankOption[] {
-    if (ranks.some((rank) => rank.code === newRank.code)) {
-        return ranks;
-    }
-
-    return [...ranks, newRank].sort((left, right) => {
-        const leftOrder = left.rank_order ?? Number.MAX_SAFE_INTEGER;
-        const rightOrder = right.rank_order ?? Number.MAX_SAFE_INTEGER;
-
-        return leftOrder - rightOrder || left.name.localeCompare(right.name);
-    });
-}

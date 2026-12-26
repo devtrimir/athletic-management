@@ -18,15 +18,14 @@ import { useEventForm } from './use-event-form';
 
 const FORM_ID = 'edit-event-form';
 
+/** Rendered only while it is open, so each opening starts with the saved values. */
 export function EditEventDialog({
-    open,
-    onOpenChange,
+    onClose,
     tournamentId,
     event,
     options,
 }: {
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
+    onClose: () => void;
     tournamentId: number;
     event: EditableEvent;
     options: EventFormOptions;
@@ -41,17 +40,12 @@ export function EditEventDialog({
         submitEvent.preventDefault();
         form.patch(
             updateEvent.url({ tournament: tournamentId, event: event.id }),
-            {
-                onSuccess: () => {
-                    form.reset();
-                    onOpenChange(false);
-                },
-            },
+            { onSuccess: onClose },
         );
     }
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
+        <Dialog open onOpenChange={onClose}>
             <DialogContent className="sm:max-w-3xl">
                 <DialogHeader>
                     <DialogTitle>{t('Edit event')}</DialogTitle>
@@ -66,11 +60,7 @@ export function EditEventDialog({
                     </EventFormFields>
                 </form>
                 <DialogFooter>
-                    <Button
-                        variant="outline"
-                        type="button"
-                        onClick={() => onOpenChange(false)}
-                    >
+                    <Button variant="outline" type="button" onClick={onClose}>
                         {t('Cancel')}
                     </Button>
                     <Button

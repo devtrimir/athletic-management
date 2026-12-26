@@ -23,10 +23,6 @@ export function InchargeAchievementsTab({
     const addButton = (
         <InchargeAchievementDialog incharge={incharge} options={options} />
     );
-    const deleteConfirmation = {
-        title: t('Remove achievement'),
-        description: t('Do you want to remove this achievement?'),
-    };
 
     return (
         <div className="space-y-5">
@@ -59,7 +55,6 @@ export function InchargeAchievementsTab({
                             />
                             <DeleteAchievementButton
                                 url={destroy.url({ incharge, achievement })}
-                                confirmation={deleteConfirmation}
                             />
                         </>
                     )}

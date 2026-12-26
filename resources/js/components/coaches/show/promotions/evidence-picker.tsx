@@ -24,6 +24,7 @@ import type { CoachedSessionOption } from './types';
 export function EvidencePicker({
     sessions,
     mode,
+    usageMode,
     promotionId,
     selectedKeys,
     onToggle,
@@ -31,6 +32,8 @@ export function EvidencePicker({
 }: {
     sessions: CoachedSessionOption[];
     mode: PromotionMode;
+    /** The kind of record for which events that are already used cannot be chosen again. */
+    usageMode: PromotionMode;
     promotionId: number | undefined;
     selectedKeys: string[];
     onToggle: (key: string) => void;
@@ -96,7 +99,7 @@ export function EvidencePicker({
                         <EvidenceGroupCard
                             key={group.key}
                             group={group}
-                            mode={mode}
+                            mode={usageMode}
                             promotionId={promotionId}
                             selectedKeys={selectedKeys}
                             onToggle={onToggle}

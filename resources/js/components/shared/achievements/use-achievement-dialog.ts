@@ -79,7 +79,7 @@ export function useAchievementDialog<TForm extends FormDataType<TForm>>({
         isOpen: isOpen || form.hasErrors,
         isEditing,
         changeOpen,
-        cancel: () => setIsOpen(false),
+        cancel: () => changeOpen(false),
         data: form.data,
         errors: form.errors,
         processing: form.processing,

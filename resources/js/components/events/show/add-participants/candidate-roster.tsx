@@ -3,7 +3,7 @@ import type { FilterOption } from '@/components/shared/filter-select';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from '@/hooks/use-translation';
-import type { CandidateTeam } from '../types';
+import type { CandidateTeam, ParticipantCandidate } from '../types';
 import { CandidateCard } from './candidate-card';
 import { isFilterActive } from './candidate-filter';
 import { NoCandidates } from './no-candidates';
@@ -110,6 +110,22 @@ function RosterSkeleton() {
     );
 }
 
+function rosterCountLabel(
+    members: ParticipantCandidate[],
+    t: (key: string) => string,
+): string {
+    const coaches = members.filter(({ is_coach }) => is_coach).length;
+    const athletes = members.length - coaches;
+    const athletesLabel = `${athletes} ${t(athletes === 1 ? 'athlete' : 'athletes')}`;
+    const coachesLabel = `${coaches} ${t(coaches === 1 ? 'coach' : 'coaches')}`;
+
+    if (coaches === 0) {
+        return athletesLabel;
+    }
+
+    return athletes === 0 ? coachesLabel : `${athletesLabel}, ${coachesLabel}`;
+}
+
 function TeamCandidates({
     team,
     levels,
@@ -120,7 +136,6 @@ function TeamCandidates({
     selection: AddParticipants['selection'];
 }) {
     const { t } = useTranslation();
-    const count = team.members.length;
 
     return (
         <div className="border-b last:border-b-0">
@@ -129,7 +144,7 @@ function TeamCandidates({
                     {team.name}
                 </p>
                 <p className="text-xs text-sky-700 dark:text-sky-300">
-                    {count} {t(count === 1 ? 'athlete' : 'athletes')}
+                    {rosterCountLabel(team.members, t)}
                 </p>
             </div>
             <div className="grid gap-2 p-3 sm:grid-cols-2">

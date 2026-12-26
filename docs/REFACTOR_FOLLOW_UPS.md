@@ -53,24 +53,25 @@ The refactor only splits files and shares code, so the older problems it uncover
 
 ## Awkward to use
 
-- [ ] Playing and special achievement dialogs: after a failed save, Cancel does not close the dialog. Correcting the last error then closes it.
-- [ ] Same dialogs: Cancel keeps the typed values for the next opening, while the X and Escape clear them. This and the item above also apply to in-charges, which use the same dialogs.
-- [ ] Same lists: Delete removes an achievement without asking. In-charges do ask (`confirmDelete` on `SpecialAchievementsTab`, `confirmation` on `DeleteAchievementButton`); asking everywhere makes these options unnecessary.
-- [ ] "Remove achievement", "Remove special achievement" and their two questions ("Do you want to remove this …?") have no Hindi text.
-- [ ] Athletes and coaches: a new profile photo replaces the old one without asking, and the old file is deleted. In-charges do ask (`replaceQuestion` on `ProfilePhotoCard`), but their two photo questions have no Hindi text.
-- [ ] In-charge achievement form: medal and position follow each other, so a merit medal or certificate cannot be saved together with a position.
-- [ ] Athlete achievements tab: the filter bar disappears when nothing matches, so the filters cannot be cleared.
-- [ ] Coach promotion dialog: a newly created rank is selected but missing from the list until the page reloads.
-- [ ] Event page: after Cancel, the edit dialog keeps the typed values for the next opening.
-- [ ] Add participants: "Reset filters" keeps the choice between athletes and coaches, so the button does nothing when only that choice hides everyone.
-- [ ] Add participants: the number below a team name says "athletes" for coaches too.
-- [ ] Event page: the gender is "Male" or "Female", while the lists and the event form say "Men" or "Women". With one wording, `eventGenderLabel` is not needed.
+- [x] Playing and special achievement dialogs: after a failed save, Cancel does not close the dialog. Correcting the last error then closes it. Fixed: Cancel does the same as the X and Escape.
+- [x] Same dialogs: Cancel keeps the typed values for the next opening, while the X and Escape clear them. This and the item above also apply to in-charges, which use the same dialogs. Fixed with the item above.
+- [x] Same lists: Delete removes an achievement without asking. In-charges do ask (`confirmDelete` on `SpecialAchievementsTab`, `confirmation` on `DeleteAchievementButton`); asking everywhere makes these options unnecessary. Fixed: Delete asks everywhere, and the two options are gone.
+- [x] "Remove achievement", "Remove special achievement" and their two questions ("Do you want to remove this …?") have no Hindi text. Fixed: both lists ask the same question, with a Hindi text.
+- [x] Athletes and coaches: a new profile photo replaces the old one without asking, and the old file is deleted. In-charges do ask (`replaceQuestion` on `ProfilePhotoCard`), but their two photo questions have no Hindi text. Fixed: all three profiles ask the same question, and the photo questions have Hindi texts.
+- [x] In-charge achievement form: medal and position follow each other, so a merit medal or certificate cannot be saved together with a position. Fixed: a merit medal or certificate goes with any position.
+- [x] Athlete achievements tab: the filter bar disappears when nothing matches, so the filters cannot be cleared. Fixed: the bar stays, with a message below it.
+- [x] Coach promotion dialog: a newly created rank is selected but missing from the list until the page reloads. Fixed with `useRankList`, which the athlete dialog uses too.
+- [x] Event page: after Cancel, the edit dialog keeps the typed values for the next opening. Fixed: each opening starts with the saved values.
+- [ ] Tournament page: after Cancel, the "Add event" dialog keeps the typed values for the next opening (`components/events/form/add-event-dialog.tsx`).
+- [x] Add participants: "Reset filters" keeps the choice between athletes and coaches, so the button does nothing when only that choice hides everyone. Fixed: the button resets this choice too.
+- [x] Add participants: the number below a team name says "athletes" for coaches too. Fixed: coaches are counted on their own.
+- [x] Event page: the gender is "Male" or "Female", while the lists and the event form say "Men" or "Women". With one wording, `eventGenderLabel` is not needed. Fixed: "Men" and "Women" everywhere, and `eventGenderLabel` is gone.
 - [ ] Event page: "All tournaments", "Team event", "Individual event", "Players per team", "participant", "participants", "Filter", "Edit medal" and the note on the disabled "Edit" button have no Hindi text.
 - [ ] Participant dialogs: most texts have no Hindi text, such as "Eligible roster", "Select shown", "Reset filters", "Choose a team", "Team medal result", "Save medal" and the messages for an empty list.
 - [ ] Event form: "Player limit", "Official event details", "Selected official events", "Already added", "Auto from variant (optional)", the default reason and the note below "Participants per entry" have no Hindi text.
 - [ ] Tournament page: the print and export buttons, the headings of the overview tables, "events shown", "filtered", "medals", "No participants", "Unknown sport", "Player Name" and "Date pending" have no Hindi text.
-- [ ] Tournament list: "Print :n selected" prints only the selected rows of the current page, although the selection is kept across pages. Export does include all of them.
-- [ ] Lists: searching for exactly "all" shows everything, because `appendFilters` in `use-listing-filters.ts` reads that word as "no filter".
+- [x] Tournament list: "Print :n selected" prints only the selected rows of the current page, although the selection is kept across pages. Export does include all of them. Fixed: the rows of all opened pages are printed.
+- [x] Lists: searching for exactly "all" shows everything, because `appendFilters` in `use-listing-filters.ts` reads that word as "no filter". Fixed: no list sends "all" for "no filter" any more, so the word is searched like any other.
 - [ ] Tournament list: "Print listing", "Print :n selected", "Print report", "Excel export", "Quick overview", the two sentences in the export dialog, "tournaments" below the table, and four texts on the print sheet have no Hindi text.
 - [ ] Medals report: the lists behind "All in tournament", "All in event" and "All medals" show, export and print at most 50 medals, although the server allows 100 per page. An athlete without a PNO has no "All medals" button.
 - [ ] Medals report: "PNO: :pno", "Printed: :date", ":total records" and ":shown / :total records" have no Hindi text. The headings of the exported CSV are always in English, and medal names in the CSV and the print are shown as codes.
@@ -161,11 +162,11 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] The rank and designation forms have labels without a Hindi translation, such as "Short name", "Cadre type", "Gazetted" and "Mapped rank".
 - [ ] Seven team tests fail, on the branch and before it: two of the team list in `TeamControllerTest`, two of the unique team name in `TeamsMigrationTest`, and three about closing a session in `TeamSessionStatusControllerTest`. The first two expect teams in the list that are no longer in it.
 - [ ] The athlete aliases tab exists, but nothing links to it.
-- [ ] Member print: "Story timeline" and "Compact timeline" print the same table, because the choice is never used.
+- [x] Member print: "Story timeline" and "Compact timeline" print the same table, because the choice is never used. Fixed: the choice is removed.
 - [ ] Member print: "Weight", "Promotion", "No team memberships.", "No achievements yet.", "No promotions yet." and "No status records." have no Hindi text.
 - [ ] Member and in-charge prints use different Hindi words for the same label, such as "Rank" (रैंक and पद) and "Special achievements". The member words are in `components/members/print/labels.ts`, the others in `hi.json`. With one wording, `labels.ts` and the member versions of `PrintTable` and `DetailsTable` are not needed.
 - [ ] Coach print: "Show player data in promotions / rewards" has no Hindi text.
-- [ ] The coach form shows the heading "Coach details" twice.
+- [x] The coach form shows the heading "Coach details" twice. Fixed.
 - [ ] Training venue form: latitude and longitude allow 6 decimals (`step`), but the database keeps 7. Pressing Enter in such a field with 7 decimals is still refused by the browser.
 - [ ] Training venues: the form and the print show the status as stored ("active", "under_review"), while the list says "Active" and "Under review" (`translateValue`).
 - [ ] Training venues: "under_review" has no Hindi text, although "Under review" has. Many other texts have none either, such as "Add venue", "Venue details", "Latitude", "Longitude", "Allowed radius (meters)", "Coordinates", "Radius" and the descriptions.
@@ -190,7 +191,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Two-factor setup: none of the texts can be translated, and the copy button has no name for screen readers (`components/two-factor-setup-step.tsx`).
 - [ ] Date fields: a typed date outside the allowed range changes to the first or last allowed day without a message (`components/date-picker.tsx`).
 - [ ] Date fields: the month names in the calendar are always in English (`components/date-picker-popover.tsx`).
-- [ ] Coach promotion dialog: the evidence section says "justifying this cash reward" for a promotion too (`components/coaches/show/promotions/evidence-picker.tsx`).
+- [x] Coach promotion dialog: the evidence section says "justifying this cash reward" for a promotion too (`components/coaches/show/promotions/evidence-picker.tsx`). Fixed.
 
 ## Clean-up
 
