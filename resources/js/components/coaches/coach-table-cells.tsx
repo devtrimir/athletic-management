@@ -162,7 +162,7 @@ export function CoachSportsCell({ coach }: { coach: Coach }) {
                     type="button"
                     className="inline-flex max-w-full items-center gap-1.5 rounded-md px-1 py-0.5 text-left hover:bg-accent"
                 >
-                    <span className="truncate">{primary.name}</span>
+                    <span className="min-w-0 break-words">{primary.name}</span>
                     {sports.length > 1 && (
                         <span className="shrink-0 rounded-md border px-1.5 py-0 text-[10px] text-muted-foreground">
                             +{sports.length - 1}

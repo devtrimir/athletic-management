@@ -48,11 +48,7 @@ export function ActionsHead() {
 
     return (
         <TableHead
-            className={cn(
-                listingHeadCellClass,
-                stickyRightHeadCellClass,
-                'text-right',
-            )}
+            className={cn(listingHeadCellClass, stickyRightHeadCellClass)}
         >
             {t('Actions')}
         </TableHead>

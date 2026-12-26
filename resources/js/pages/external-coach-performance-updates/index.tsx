@@ -186,7 +186,7 @@ export default function ExternalCoachPerformanceUpdatesIndex({
                     />
                 }
             >
-                <ListingTable minWidth={950}>
+                <ListingTable minWidth={1100}>
                     <colgroup>
                         <col className="w-11" />
                         <col className="w-[110px]" />
@@ -262,7 +262,7 @@ export default function ExternalCoachPerformanceUpdatesIndex({
                                         {formatDate(update.update_date)}
                                     </TableCell>
                                     <TableCell className={listingCellClass}>
-                                        <span className="block truncate">
+                                        <span className="block">
                                             <span className="font-medium">
                                                 {update.member.full_name}
                                             </span>

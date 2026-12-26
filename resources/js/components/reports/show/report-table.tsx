@@ -54,7 +54,7 @@ export function ReportTable({
     ];
 
     return (
-        <ListingTable minWidth={Math.max(600, columns.length * 140)} centered>
+        <ListingTable minWidth={Math.max(600, columns.length * 140)}>
             <TableHeader className="sticky top-0 z-10">
                 <TableRow className="hover:bg-transparent">
                     <SerialHead />

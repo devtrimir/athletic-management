@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Table } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
-import { listingTableClass } from './table-primitives';
+import { centeredCellsClass, listingTableClass } from './table-primitives';
 import { TableScrollButtons } from './table-scroll-buttons';
 import { useTableScroll } from './use-table-scroll';
 
@@ -17,13 +17,10 @@ import { useTableScroll } from './use-table-scroll';
 export function ListingTable({
     minWidth = 1000,
     className,
-    centered = false,
     children,
 }: {
     minWidth?: number;
     className?: string;
-    /** Center every header and cell horizontally (cells are always vertically centered). */
-    centered?: boolean;
     children: ReactNode;
 }) {
     const { frameRef, edge, scrollTo } = useTableScroll();
@@ -34,12 +31,7 @@ export function ListingTable({
             className="group/table relative h-full min-h-0 max-w-full min-w-0 overflow-hidden rounded-xl border border-table-border bg-card [&>[data-slot=table-container]]:h-full"
         >
             <Table
-                className={cn(
-                    listingTableClass,
-                    centered &&
-                        '[&_td]:text-center [&_td_.justify-end]:justify-center [&_th]:text-center [&_th_.justify-end]:justify-center',
-                    className,
-                )}
+                className={cn(listingTableClass, centeredCellsClass, className)}
                 style={{ minWidth }}
             >
                 {children}

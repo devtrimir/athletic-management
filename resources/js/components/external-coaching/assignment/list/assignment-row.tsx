@@ -47,11 +47,11 @@ export function AssignmentRow({
                 />
             </StickyLeftCell>
             <StickyLeftCell left={STICKY_LEFT.member}>
-                <span className="block truncate font-medium">
+                <span className="block font-medium">
                     {member?.full_name ?? t('Unknown member')}
                 </span>
                 {member?.pno && (
-                    <span className="block truncate text-[11px] text-muted-foreground">
+                    <span className="block text-[11px] text-muted-foreground">
                         {member.pno}
                     </span>
                 )}
@@ -59,11 +59,7 @@ export function AssignmentRow({
             <ListingCell>{assignment.external_coach?.name ?? '-'}</ListingCell>
             <ListingCell>{assignment.training_venue?.name ?? '-'}</ListingCell>
             <ListingCell>{assignment.sport?.name ?? '-'}</ListingCell>
-            <ListingCell>
-                <span className="block truncate">
-                    {scheduleLabel(assignment, t)}
-                </span>
-            </ListingCell>
+            <ListingCell>{scheduleLabel(assignment, t)}</ListingCell>
             <ListingCell>
                 {attendanceModeLabel(assignment.attendance_mode, t)}
             </ListingCell>

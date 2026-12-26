@@ -27,7 +27,7 @@ const ACTIONS_WIDTH = 136;
 const COLUMNS: ListingColumn[] = [
     { label: 'S.No.', width: 48 },
     { label: 'Name' },
-    { label: 'Tier', width: 90 },
+    { label: 'Tier', width: 150 },
     { label: 'Sport', width: 160 },
     { label: 'Venue', width: 170 },
     { label: 'Date', width: 215 },
@@ -58,7 +58,7 @@ export function TournamentsTable({
     const pageIds = rows.map(({ id }) => id);
 
     return (
-        <ListingTable minWidth={1843} centered>
+        <ListingTable minWidth={1903}>
             <colgroup>
                 <col style={{ width: CHECKBOX_WIDTH }} />
                 <ListingColumnWidths columns={COLUMNS} />

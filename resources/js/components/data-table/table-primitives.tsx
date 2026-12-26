@@ -9,11 +9,19 @@ import { cn } from '@/lib/utils';
 export const listingTableClass =
     'w-full table-fixed border-separate border-spacing-0 text-xs';
 
+/**
+ * Centers the headings and cells of a table. Cells across several columns are
+ * left out: they hold messages and opened details, which set their own alignment.
+ */
+export const centeredCellsClass =
+    '[&>thead>tr>th]:text-center [&>tbody>tr>td:not([colspan])]:text-center [&>tbody>tr>td:not([colspan])_.flex]:justify-center [&>tbody>tr>td>[data-slot=avatar]]:mx-auto';
+
 export const listingHeadCellClass =
     'h-7 overflow-hidden border-r border-b border-table-border bg-card px-1.5 text-[11px] text-ellipsis whitespace-nowrap last:border-r-0';
 
+/** A cell hides what does not fit, so long text and badges wrap (Hindi labels are often longer). */
 export const listingCellClass =
-    'overflow-hidden border-r border-b border-table-border px-1.5 py-0.5 align-middle text-xs break-words last:border-r-0';
+    'overflow-hidden border-r border-b border-table-border px-1.5 py-0.5 align-middle text-xs break-words last:border-r-0 [&_[data-slot=badge]]:max-w-full [&_[data-slot=badge]]:whitespace-normal';
 
 /** A body cell in the shared listing style. */
 export function ListingCell({
@@ -82,9 +90,17 @@ export function StickyLeftCell({
     );
 }
 
+/**
+ * The colored line marks a pinned column while the others scroll under it. It is
+ * a shadow because it then covers the line of the cell before it, instead of
+ * making it a double line.
+ */
+const pinnedRightEdgeClass =
+    'shadow-[-1px_0_0_0_color-mix(in_oklab,var(--primary)_55%,var(--card))]';
+
 /** A sticky trailing column (e.g. row actions) pinned to the right edge. */
-export const stickyRightHeadCellClass = 'sticky right-0 z-20 bg-card';
-export const stickyRightBodyCellClass = `sticky right-0 z-10 ${stickyBodyBackgroundClass}`;
+export const stickyRightHeadCellClass = `sticky right-0 z-20 bg-card ${pinnedRightEdgeClass}`;
+export const stickyRightBodyCellClass = `sticky right-0 z-10 ${pinnedRightEdgeClass} ${stickyBodyBackgroundClass}`;
 
 export function SelectionHeaderCheckbox({
     checked,

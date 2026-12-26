@@ -45,7 +45,7 @@ export function AchievementsTable({
     const { t } = useTranslation();
 
     return (
-        <ListingTable minWidth={1100} centered>
+        <ListingTable minWidth={1100}>
             <colgroup>
                 {COLUMNS.map(({ heading, width }) => (
                     <col key={heading} style={{ width }} />

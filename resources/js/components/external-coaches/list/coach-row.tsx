@@ -54,11 +54,9 @@ export function CoachRow({
                 <MemberAvatar photoPath={coach.photo_path} name={coach.name} />
             </StickyLeftCell>
             <StickyLeftCell left={STICKY_LEFT.name}>
-                <span className="block truncate font-medium">{coach.name}</span>
+                <span className="font-medium">{coach.name}</span>
             </StickyLeftCell>
-            <ListingCell>
-                <span className="block truncate">{coach.email}</span>
-            </ListingCell>
+            <ListingCell>{coach.email}</ListingCell>
             <ListingCell>{coach.phone ?? '-'}</ListingCell>
             <ListingCell>
                 <NameList items={coach.sports} />

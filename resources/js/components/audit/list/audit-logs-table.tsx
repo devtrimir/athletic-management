@@ -6,6 +6,7 @@ import {
 } from '@/components/data-table/listing-columns';
 import {
     ListingCell,
+    centeredCellsClass,
     listingTableClass,
 } from '@/components/data-table/table-primitives';
 import { Table, TableBody, TableHeader, TableRow } from '@/components/ui/table';
@@ -45,7 +46,9 @@ export function AuditLogsTable({
                     </p>
                 }
             >
-                <Table className={`${listingTableClass} min-w-[1000px]`}>
+                <Table
+                    className={`${listingTableClass} ${centeredCellsClass} min-w-[1100px]`}
+                >
                     <colgroup>
                         <ListingColumnWidths columns={COLUMNS} />
                     </colgroup>

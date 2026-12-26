@@ -40,7 +40,7 @@ export function AttendanceTable({
     const spans = attendanceSpans(rows);
 
     return (
-        <ListingTable minWidth={1600} className="table-auto" centered>
+        <ListingTable minWidth={1600} className="table-auto">
             <colgroup>
                 <col style={{ width: PINNED.checkbox.width }} />
                 <ListingColumnWidths columns={COLUMNS} />

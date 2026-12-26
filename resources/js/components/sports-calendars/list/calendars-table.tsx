@@ -22,7 +22,7 @@ export function CalendarsTable({
     const { t } = useTranslation();
 
     return (
-        <ListingTable minWidth={1000} centered>
+        <ListingTable minWidth={1000}>
             <colgroup>
                 <col style={{ width: 56 }} />
                 <col style={{ width: 64 }} />
