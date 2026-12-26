@@ -38,7 +38,7 @@ class MediaFileController extends Controller
 
         if ($participation->media()->count() >= StoreMediaFileRequest::MAX_FILES_PER_CONTEXT) {
             return response()->json([
-                'message' => __('validation.max_files', ['max' => StoreMediaFileRequest::MAX_FILES_PER_CONTEXT]),
+                'message' => __('You can upload at most :max files.', ['max' => StoreMediaFileRequest::MAX_FILES_PER_CONTEXT]),
             ], 422);
         }
 

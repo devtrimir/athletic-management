@@ -211,5 +211,6 @@
     "Venue and timing": "स्थान और समय",
     "Will be added to selected tournament on save.": "सहेजने पर चयनित प्रतियोगिता में जोड़ा जाएगा।",
     "With participants": "प्रतिभागियों वाली",
-    "Without participants": "बिना प्रतिभागियों वाली"
+    "Without participants": "बिना प्रतिभागियों वाली",
+    "{1} Event created.|[2,*] :count events created.": "{1} स्पर्धा बनाई गई।|[2,*] :count स्पर्धाएँ बनाई गईं।"
 }

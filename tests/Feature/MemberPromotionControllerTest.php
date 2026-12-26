@@ -395,7 +395,7 @@ test('cash reward validation explains when selected event has no achievement', f
     ]);
 
     $response->assertInvalid([
-        'benefitable_type' => 'Cash reward can only be added for an event that has a recorded achievement.',
+        'benefitable_type' => __('Cash reward can only be added for an event that has a recorded achievement.'),
     ]);
 });
 

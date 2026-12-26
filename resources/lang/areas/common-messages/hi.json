@@ -9,6 +9,7 @@
     "Choose the print orientation for the report.": "रिपोर्ट के लिए प्रिंट दिशा चुनें।",
     "Could not load details.": "विवरण लोड नहीं हो सका।",
     "Current session dates cannot be older than the selected session year. Choose an older session to back fill older entries.": "वर्तमान सत्र की तारीख चयनित सत्र वर्ष से पुरानी नहीं हो सकती। पुरानी प्रविष्टि बैकफिल करने के लिए पुराना सत्र चुनें।",
+    "Date range must not exceed 365 days.": "तिथि सीमा 365 दिनों से अधिक नहीं हो सकती।",
     "Do you want to replace the current photo?": "क्या आप वर्तमान फोटो बदलना चाहते हैं?",
     "Don't have an account?": "खाता नहीं है?",
     "Draft resumed from :source. Saved :time.": ":source से ड्राफ्ट फिर शुरू किया गया। :time पर सहेजा गया।",
@@ -56,5 +57,6 @@
     "This table shows sport-wise totals for the active filters.": "यह तालिका लागू फ़िल्टर के अनुसार खेलवार योग दिखाती है।",
     "Unable to prepare removal for :name.": ":name को हटाने की तैयारी नहीं हो सकी।",
     "Use YYYY-MM-DD format.": "YYYY-MM-DD प्रारूप का प्रयोग करें।",
-    "You can undo this removal from the success message.": "सफलता संदेश से इस हटाने की क्रिया को पूर्ववत किया जा सकता है।"
+    "You can undo this removal from the success message.": "सफलता संदेश से इस हटाने की क्रिया को पूर्ववत किया जा सकता है।",
+    "You can upload at most :max files.": "अधिकतम :max फ़ाइलें अपलोड की जा सकती हैं।"
 }
