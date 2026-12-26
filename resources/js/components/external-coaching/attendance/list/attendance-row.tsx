@@ -173,7 +173,7 @@ function SharedCell({
 function CorrectedStatus({ attendance }: { attendance: ListedAttendance }) {
     const correctedStatus = attendance.corrected_attendance_status;
 
-    if (attendance.review_status !== 'corrected' || !correctedStatus) {
+    if (!correctedStatus) {
         return <span className="text-muted-foreground">-</span>;
     }
 
