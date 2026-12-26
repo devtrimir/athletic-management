@@ -7,7 +7,7 @@ import { SavedDocumentRow } from './saved-document-row';
 import type { EditableExternalCoach, NewDocument } from './types';
 import type { ExternalCoachFormState } from './use-external-coach-form';
 
-/** Saved documents, which are removed straight away, and new ones, which are sent with the form. */
+/** Saved documents, which are removed as soon as the user confirms, and new ones, which are sent with the form. */
 export function DocumentsCard({
     form: { data, errors, setData },
     coach,

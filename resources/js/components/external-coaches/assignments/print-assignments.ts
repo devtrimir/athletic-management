@@ -19,18 +19,13 @@ const PRINT_STYLES = `
     .muted{color:#666;font-size:8px;margin-bottom:4px}
 `;
 
-/** Opens the list in a new window, which prints and then closes itself. */
-export function printAssignments(
+/** Writes the list into the opened window, which prints and then closes itself. */
+export function writeAssignmentsPrint(
+    printWindow: Window,
     coach: AssignedCoach,
     assignments: AssignmentDescription[],
     t: Translate,
 ): void {
-    const printWindow = window.open('', '_blank', 'width=1100,height=800');
-
-    if (!printWindow) {
-        return;
-    }
-
     printWindow.document.write(printDocument(coach, assignments, t));
     printWindow.document.close();
 }

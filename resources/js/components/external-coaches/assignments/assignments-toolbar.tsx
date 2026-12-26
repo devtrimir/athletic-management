@@ -6,10 +6,12 @@ import { useTranslation } from '@/hooks/use-translation';
 /** Number of shown assignments, with the print and export buttons. */
 export function AssignmentsToolbar({
     paginator,
+    disabled,
     onPrint,
     onExport,
 }: {
     paginator: PaginatedListing;
+    disabled: boolean;
     onPrint: () => void;
     onExport: () => void;
 }) {
@@ -22,11 +24,21 @@ export function AssignmentsToolbar({
             <span className="text-xs text-muted-foreground">
                 {`${t('Showing')} ${shown} ${t('of')} ${total}`}
             </span>
-            <Button type="button" variant="outline" onClick={onPrint}>
+            <Button
+                type="button"
+                variant="outline"
+                disabled={disabled}
+                onClick={onPrint}
+            >
                 <Printer className="mr-2 size-4" />
                 {t('Print')}
             </Button>
-            <Button type="button" variant="outline" onClick={onExport}>
+            <Button
+                type="button"
+                variant="outline"
+                disabled={disabled}
+                onClick={onExport}
+            >
                 <Download className="mr-2 size-4" />
                 {t('Export CSV')}
             </Button>

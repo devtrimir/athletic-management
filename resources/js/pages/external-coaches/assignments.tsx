@@ -4,13 +4,12 @@ import { AssignmentFilters } from '@/components/external-coaches/assignments/ass
 import { AssignmentsTable } from '@/components/external-coaches/assignments/assignments-table';
 import { AssignmentsToolbar } from '@/components/external-coaches/assignments/assignments-toolbar';
 import { describeAssignment } from '@/components/external-coaches/assignments/describe-assignment';
-import { exportAssignments } from '@/components/external-coaches/assignments/export-assignments';
-import { printAssignments } from '@/components/external-coaches/assignments/print-assignments';
 import type {
     AssignedCoach,
     AssignmentFilters as Filters,
     PaginatedCoachAssignments,
 } from '@/components/external-coaches/assignments/types';
+import { useAssignmentsOutput } from '@/components/external-coaches/assignments/use-assignments-output';
 import { CoachTabs } from '@/components/external-coaches/coach-tabs';
 import { ListingPagination } from '@/components/listing-pagination';
 import { Button } from '@/components/ui/button';
@@ -19,7 +18,6 @@ import { useTranslation } from '@/hooks/use-translation';
 export default function ExternalCoachesAssignments({
     externalCoach: coach,
     assignments,
-    activeAssignmentMemberIds,
     activeAssignmentsCount,
     filters,
     statusOptions,
@@ -27,15 +25,15 @@ export default function ExternalCoachesAssignments({
 }: {
     externalCoach: AssignedCoach;
     assignments: PaginatedCoachAssignments;
-    activeAssignmentMemberIds: number[];
     activeAssignmentsCount: number;
     filters: Filters;
     statusOptions: string[];
     perPage: number;
 }) {
     const { t } = useTranslation();
+    const output = useAssignmentsOutput(coach);
     const described = assignments.data.map((assignment) =>
-        describeAssignment(assignment, activeAssignmentMemberIds, t),
+        describeAssignment(assignment, t),
     );
 
     return (
@@ -77,16 +75,14 @@ export default function ExternalCoachesAssignments({
                         />
                         <AssignmentsToolbar
                             paginator={assignments}
-                            onPrint={() =>
-                                printAssignments(coach, described, t)
-                            }
-                            onExport={() =>
-                                exportAssignments(coach.id, described, t)
-                            }
+                            disabled={output.isLoading}
+                            onPrint={output.print}
+                            onExport={output.exportCsv}
                         />
                         <AssignmentsTable
                             coachId={coach.id}
                             assignments={described}
+                            firstSerial={assignments.from ?? 1}
                         />
                         <ListingPagination
                             paginator={assignments}

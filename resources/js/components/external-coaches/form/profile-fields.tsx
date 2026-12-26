@@ -4,19 +4,30 @@ import { LongTextField, TextField } from '@/components/shared/text-fields';
 import { useTranslation } from '@/hooks/use-translation';
 import type { ExternalCoachFormState } from './use-external-coach-form';
 
-const MOBILE_PATTERN = '(?:\\+91[-\\s]?|0)?[6-9][0-9]{9}';
+/**
+ * Accepts what the server accepts: spaces and dashes between the digits are
+ * fine. The dash in the brackets needs its backslash, or browsers ignore the
+ * whole pattern.
+ */
+const MOBILE_PATTERN =
+    '\\s*(?:\\+?91[\\-\\s]*|0)?[6-9](?:[\\-\\s]*[0-9]){9}\\s*';
+
+/** The server asks for a reason when a coach gets one of these. */
+const STATUSES_WITH_REASON = ['suspended', 'blacklisted'];
 
 export function ProfileFields({
     form,
     statuses,
-    isNew,
+    savedStatus,
 }: {
     form: ExternalCoachFormState;
     statuses: string[];
-    /** A new coach needs a password; for an existing one it can stay empty. */
-    isNew: boolean;
+    /** Left out for a new coach, who also needs a password. */
+    savedStatus?: string;
 }) {
     const { t } = useTranslation();
+    const isNew = savedStatus === undefined;
+    const { status } = form.data;
 
     return (
         <>
@@ -77,21 +88,25 @@ export function ProfileFields({
                 <OptionSelect
                     id="status"
                     className="w-full"
-                    value={form.data.status}
-                    options={statuses.map((status) => ({
-                        value: status,
-                        label: status,
+                    value={status}
+                    options={statuses.map((value) => ({
+                        value,
+                        label: value,
                     }))}
                     required
-                    onChange={(status) => form.setData('status', status)}
+                    onChange={(value) => form.setData('status', value)}
                 />
             </FormField>
-            <LongTextField
-                form={form}
-                name="status_reason"
-                label={t('Status reason')}
-                wide
-            />
+            {/* The reason is stored with the change, so it is asked only for a new status. */}
+            {status !== savedStatus && (
+                <LongTextField
+                    form={form}
+                    name="status_reason"
+                    label={t('Status reason')}
+                    required={STATUSES_WITH_REASON.includes(status)}
+                    wide
+                />
+            )}
             <LongTextField
                 form={form}
                 name="remarks"

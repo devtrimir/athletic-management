@@ -29,11 +29,9 @@ export const COLUMN_LABELS = [
 /** The texts of one assignment, shared by the table, the CSV file and the print. */
 export function describeAssignment(
     assignment: CoachAssignment,
-    activeMemberIds: number[],
     t: Translate,
 ): AssignmentDescription {
-    const { member } = assignment;
-    const isActiveNow = member ? activeMemberIds.includes(member.id) : false;
+    const { member, is_active_now: isActiveNow } = assignment;
 
     return {
         id: assignment.id,
@@ -41,7 +39,7 @@ export function describeAssignment(
         isActiveNow,
         player: playerRows(member, t),
         training: trainingRows(assignment, t),
-        status: statusRows(assignment, isActiveNow, t),
+        status: statusRows(assignment, t),
         timeline: timelineRows(assignment, t),
     };
 }
@@ -79,11 +77,7 @@ function trainingRows(assignment: CoachAssignment, t: Translate) {
     ];
 }
 
-function statusRows(
-    assignment: CoachAssignment,
-    isActiveNow: boolean,
-    t: Translate,
-) {
+function statusRows(assignment: CoachAssignment, t: Translate) {
     return [
         {
             key: 'assignment',
@@ -98,7 +92,7 @@ function statusRows(
         {
             key: 'active-now',
             label: t('Active now'),
-            value: isActiveNow ? t('Yes') : t('No'),
+            value: assignment.is_active_now ? t('Yes') : t('No'),
         },
     ];
 }

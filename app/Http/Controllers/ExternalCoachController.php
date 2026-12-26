@@ -8,6 +8,7 @@ use App\Actions\ExternalCoaches\SaveExternalCoach;
 use App\Http\Requests\ExternalCoaches\StoreExternalCoachRequest;
 use App\Http\Requests\ExternalCoaches\UpdateExternalCoachRequest;
 use App\Models\ExternalCoach;
+use App\Models\ExternalCoachingAssignment;
 use App\Models\ExternalTrainingAttendance;
 use App\Models\Member;
 use App\Models\Sport;
@@ -175,19 +176,13 @@ class ExternalCoachController extends Controller
         $active = (string) ($validated['active'] ?? 'all');
         $perPage = (int) ($validated['per_page'] ?? 25);
 
-        $activeMemberIds = $externalCoach->externalCoachingAssignments()
-            ->currentlyActive()
-            ->pluck('member_id')
-            ->unique()
-            ->values();
-
         $assignmentsQuery = $externalCoach->externalCoachingAssignments()
             ->with([
                 'member:id,full_name,pno,mobile,current_status,rank',
                 'sport:id,name',
                 'trainingVenue:id,name',
             ])
-            ->filterListing($status, $active, $search, $activeMemberIds)
+            ->filterListing($status, $active, $search)
             ->select([
                 'id',
                 'member_id',
@@ -206,13 +201,19 @@ class ExternalCoachController extends Controller
             ])
             ->orderByDesc('id');
 
-        $assignments = $assignmentsQuery->paginate($perPage)->withQueryString();
+        $markActive = fn (ExternalCoachingAssignment $assignment): ExternalCoachingAssignment => $assignment
+            ->setAttribute('is_active_now', $assignment->isCurrentlyActive());
+        $assignments = (clone $assignmentsQuery)->paginate($perPage)->withQueryString()->through($markActive);
 
         return Inertia::render('external-coaches/assignments', [
             'externalCoach' => $externalCoach->only(['id', 'name', 'email', 'phone']),
             'assignments' => $assignments,
-            'activeAssignmentMemberIds' => $activeMemberIds,
-            'activeAssignmentsCount' => $activeMemberIds->count(),
+            // Loaded only for the print and the CSV file, which contain all pages.
+            'allAssignments' => Inertia::optional(fn () => $assignmentsQuery->get()->map($markActive)),
+            'activeAssignmentsCount' => $externalCoach->externalCoachingAssignments()
+                ->currentlyActive()
+                ->distinct()
+                ->count('member_id'),
             'filters' => [
                 'search' => $search,
                 'status' => $status,

@@ -29,6 +29,8 @@ export type CoachAssignment = {
     cancellation_reason: string | null;
     completion_remarks: string | null;
     remarks: string | null;
+    /** Runs today; another training of the same player does not count. */
+    is_active_now: boolean;
 };
 
 export type PaginatedCoachAssignments = PaginatedListing & {
