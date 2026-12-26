@@ -162,7 +162,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Performance updates print: the notes on injuries or fitness and the next focus are missing.
 - [ ] External coach list: the CSV file contains only the current page, without a note.
 - [ ] Attendance review list: the Excel file shows statuses as codes, and the line with the filters on the print names only some of them.
-- [ ] All print pages with `PrintSheet`: in dark mode the letterhead and title are dark on dark on the screen. Paper is not affected.
+- [x] All print pages with `PrintSheet`: in dark mode the letterhead and title are dark on dark on the screen. Paper is not affected. Fixed: the sheet is always white.
 - [x] The text and buttons below every list ("Showing 1-25 of 60 …", "Rows", "Previous", "Next") are always in English (`components/listing-pagination.tsx`). Fixed: they follow the chosen language.
 - [x] Form fields stretched over the whole page. Done with `FormGrid` for all page forms of this list: members, coaches, in-charges, tournaments, external coaches, external coaching assignments, sports calendars and training venues.
 - [x] The team and settings forms still need `FormPage` and `FormActionBar`, so they are not centered and have no floating save bar. Done for the new and edit pages of teams, ranks, designations, districts, units, unit types, sessions, sports, tournament tiers and users, the new role page and the organisation page. The role page keeps its own layout, because it is a detail page with three separate parts.
@@ -225,18 +225,18 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [x] `filesStillToSplit` in `eslint.config.js` had six outdated entries: five team files that no longer exist, and `pages/teams/print.tsx`, which is now short. Removed.
 - [x] `ReportsMedalsController::print` still sends `detailCounts` and `detailTotal`, which the page does not use. Removed.
 - [x] The ranking report has its own page buttons (`components/reports/player-performance/ranking-pagination.tsx`), because `ListingPagination` has no Hindi text. Once it has, use it here too. Done.
-- [ ] `PrintDocument` (`components/print/print-document.tsx`) is nearly the same as `PrintSheet`; use one.
-- [ ] The coach print has its own `Section` and `DetailsTable` (`components/coaches/print/shared.tsx`), nearly the same as those in `components/print/profile/`.
+- [x] `PrintDocument` (`components/print/print-document.tsx`) is nearly the same as `PrintSheet`; use one. The athlete list print uses `PrintSheet` now, so it also has the page orientation.
+- [x] The coach print has its own `Section` and `DetailsTable` (`components/coaches/print/shared.tsx`), nearly the same as those in `components/print/profile/`. It uses the shared ones; `DetailsTable` has a `bordered` option for the look of the coach print.
 - [x] The sports calendar and training venue forms started with a "Back" button of their own. Replaced by the breadcrumbs and Cancel.
 - [ ] `StoreExternalCoachingAssignmentRequest` and `UpdateExternalCoachingAssignmentRequest` have the same rules and the same code for dates and times.
 - [ ] The assignments list of an external coach has a small table inside every cell (`components/external-coaches/assignments/detail-table.tsx`), unlike the other lists.
 - [ ] `pages/external-coaches/show.tsx` and `player-assignments.tsx` are short enough, but still hold their types and all of their content.
-- [ ] Table headings: the in-charge, attendance, team and tournament lists still build their headings and column widths by hand; use `components/data-table/listing-columns.tsx`.
-- [ ] Pinned cells: the team and attendance lists still build theirs by hand; use `StickyLeftCell` from `components/data-table/table-primitives.tsx`.
-- [ ] The coach, member, tournament and external coach assignment prints open their window by hand; use `openHtmlWindow` from `lib/print-window.ts`.
+- [x] Table headings: the in-charge, attendance, team and tournament lists still build their headings and column widths by hand; use `components/data-table/listing-columns.tsx`. Done.
+- [x] Pinned cells: the team and attendance lists still build theirs by hand; use `StickyLeftCell` from `components/data-table/table-primitives.tsx`. Done.
+- [x] The coach, member, tournament and external coach assignment prints open their window by hand; use `openHtmlWindow` from `lib/print-window.ts`. Done; the assignment print opens its window before loading, so it uses `writeHtml` from the same file.
 - [x] `StoreSportsCalendarRequest` and `UpdateSportsCalendarRequest` have nearly the same rules and the same check of the two months. Merged into `SaveSportsCalendarRequest`.
 - [x] `translateValue` is used by the training venues too; move it from `lib/external-coaching.ts` to a file of its own. Moved to `lib/translate-value.ts`.
-- [ ] The prints of external coaches and external coaching assignments still hold their columns and types in the page file; the training venue print has them in `components/training-venues/print/`.
+- [x] The prints of external coaches and external coaching assignments still hold their columns and types in the page file; the training venue print has them in `components/training-venues/print/`. Moved to a `print` folder of each.
 - [ ] `StoreTrainingVenueRequest` and `UpdateTrainingVenueRequest` have the same rules except for the unique code.
 - [ ] The text fields of the sports calendar form can use `TextField` from `components/shared/text-fields.tsx`.
 - [ ] The change log pages of athletes, coaches and teams send all entries at once; only the in-charge page loads them in parts. No page uses the audit log addresses of athletes and coaches (`MemberAuditLogController`, `CoachAuditLogController`), and these do not filter.
@@ -249,6 +249,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] `lineup_member_ids` is no longer filled, because a team result is stored as one row per player. The medal reports and `TournamentProfileData` still read it.
 - [x] `MemberController::memberViewProps` and the methods only it uses are no longer called. Removed.
 - [ ] Coach print: the status is shown in English on the Hindi print (`humanize` in `components/coaches/print/sections/coach-profile-section.tsx`).
+- [ ] Athlete list, print and Excel: the status is shown as a code ("ACTIVE") in both languages (`MemberExportController::memberRow`).
 - [ ] `npm run lint:check` reports four errors in `ecosystem.config.cjs`, because the rules do not know Node files, and `npm run format:check` lists 12 files that are not formatted.
 
 ## Tests
