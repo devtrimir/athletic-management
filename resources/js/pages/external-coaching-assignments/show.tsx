@@ -7,6 +7,7 @@ import {
 } from '@/actions/App/Http/Controllers/ExternalCoachingAssignmentController';
 import Heading from '@/components/heading';
 import { ConfidentialDocumentPreview } from '@/components/shared/confidential-document-preview';
+import { LabelledValue } from '@/components/shared/labelled-value';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
@@ -82,7 +83,7 @@ export default function ExternalCoachingAssignmentsShow({
 
                 <div className="overflow-hidden rounded-xl border bg-card">
                     <div className="grid gap-5 p-6 sm:grid-cols-2 lg:grid-cols-3">
-                        <Detail
+                        <LabelledValue
                             label={t('Status')}
                             value={
                                 <Badge>
@@ -90,34 +91,34 @@ export default function ExternalCoachingAssignmentsShow({
                                 </Badge>
                             }
                         />
-                        <Detail
+                        <LabelledValue
                             label={t('Member PNO')}
                             value={assignment.member?.pno || t('Not set')}
                         />
-                        <Detail
+                        <LabelledValue
                             label={t('Coach')}
                             value={
                                 assignment.external_coach?.name || t('Not set')
                             }
                         />
-                        <Detail
+                        <LabelledValue
                             label={t('Venue')}
                             value={
                                 assignment.training_venue?.name || t('Not set')
                             }
                         />
-                        <Detail
+                        <LabelledValue
                             label={t('Sport')}
                             value={assignment.sport?.name || t('Not set')}
                         />
-                        <Detail
+                        <LabelledValue
                             label={t('Attendance mode')}
                             value={attendanceModeLabel(
                                 assignment.attendance_mode,
                                 t,
                             )}
                         />
-                        <Detail
+                        <LabelledValue
                             label={t('Training time')}
                             value={formatTimeRange(
                                 assignment.training_start_time,
@@ -126,7 +127,7 @@ export default function ExternalCoachingAssignmentsShow({
                                 t('Not set'),
                             )}
                         />
-                        <Detail
+                        <LabelledValue
                             label={t('Training days')}
                             value={
                                 assignment.training_days?.length
@@ -136,7 +137,7 @@ export default function ExternalCoachingAssignmentsShow({
                                     : t('Not set')
                             }
                         />
-                        <Detail
+                        <LabelledValue
                             label={t('Permission reference')}
                             value={
                                 assignment.permission_reference_number ||
@@ -203,7 +204,7 @@ export default function ExternalCoachingAssignmentsShow({
                     ) : null}
                     {assignment.remarks ? (
                         <div className="border-t p-6">
-                            <Detail
+                            <LabelledValue
                                 label={t('Remarks')}
                                 value={assignment.remarks}
                             />
@@ -212,16 +213,5 @@ export default function ExternalCoachingAssignmentsShow({
                 </div>
             </div>
         </>
-    );
-}
-
-function Detail({ label, value }: { label: string; value: React.ReactNode }) {
-    return (
-        <div className="space-y-1">
-            <div className="text-xs font-medium text-muted-foreground">
-                {label}
-            </div>
-            <div className="text-sm">{value}</div>
-        </div>
     );
 }

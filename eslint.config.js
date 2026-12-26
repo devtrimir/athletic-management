@@ -37,7 +37,6 @@ const filesStillToSplit = [
     'resources/js/pages/audit-logs/index.tsx',
     'resources/js/pages/settings/game-levels/index.tsx',
     'resources/js/pages/settings/sports/show.tsx',
-    'resources/js/pages/training-venues/index.tsx',
 ];
 
 /** @type {import('eslint').Linter.Config[]} */
