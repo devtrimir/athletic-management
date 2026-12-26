@@ -12,6 +12,11 @@ export type Member = {
     pno: string | null;
     photo_path?: string | null;
     full_name: string;
+    father_name: string | null;
+    mobile: string | null;
+    dob: string | null;
+    joining_date: string | null;
+    home_address: string | null;
     rank: string | null;
     gender?: string | null;
     blood_group?: string | null;

@@ -105,6 +105,33 @@ test('user with members.view sees index', function () {
         );
 });
 
+test('index sends the fields of the columns a user can add', function () {
+    $user = memberUser('members.view');
+    connectMemberToActiveTeam(Member::factory()->create([
+        'organization_id' => $user->organization_id,
+        'father_name' => 'Ram Singh',
+        'mobile' => '9876543210',
+        'dob' => '1995-05-01',
+        'joining_date' => '2018-07-02',
+        'home_district_id' => null,
+        'other_home_district' => 'Patna',
+        'home_address' => 'Civil Lines',
+        'current_status' => 'ACTIVE',
+    ]));
+
+    $this->actingAs($user)
+        ->get(route('members.index'))
+        ->assertInertia(fn ($page) => $page
+            ->where('members.data.0.father_name', 'Ram Singh')
+            ->where('members.data.0.mobile', '9876543210')
+            ->where('members.data.0.dob', '1995-05-01')
+            ->where('members.data.0.joining_date', '2018-07-02')
+            ->where('members.data.0.home_district.name', 'Patna')
+            ->where('members.data.0.home_address', 'Civil Lines')
+            ->where('members.data.0.current_status', 'ACTIVE')
+        );
+});
+
 test('user without members.view gets 403', function () {
     $user = memberUser();
 

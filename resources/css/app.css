@@ -80,6 +80,43 @@
     --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
     --animate-apple-rise: apple-rise 900ms var(--ease-apple) both;
 
+    /* Showing and hiding table columns, see use-column-transition.ts. */
+    --animate-column-open: column-open 220ms ease-out;
+    --animate-column-close: column-close 220ms ease-out forwards;
+    --animate-column-cell-in: column-cell-in 750ms ease-out backwards;
+    --animate-column-cell-out: column-cell-out 150ms ease-out forwards;
+
+    @keyframes column-open {
+        from {
+            width: 1px;
+        }
+    }
+
+    @keyframes column-close {
+        to {
+            width: 1px;
+        }
+    }
+
+    /* The tint shows where the new column is, then fades. */
+    @keyframes column-cell-in {
+        from {
+            opacity: 0;
+            background-color: var(--table-hover);
+        }
+
+        35% {
+            opacity: 1;
+            background-color: var(--table-hover);
+        }
+    }
+
+    @keyframes column-cell-out {
+        to {
+            opacity: 0;
+        }
+    }
+
     @keyframes apple-rise {
         from {
             opacity: 0;
