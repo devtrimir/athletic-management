@@ -1,16 +1,16 @@
 import type { MemberTeamRow } from '@/components/members/member-teams-tab';
+import { PrintTable } from '@/components/print/profile/print-table';
+import type { PrintColumn } from '@/components/print/profile/print-table';
+import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import { printValue } from '@/lib/print-values';
 import { DeferredPrintSection } from '../print-section';
-import { PrintTable } from '../print-table';
-import type { PrintColumn } from '../print-table';
-import { usePrintText } from '../use-print-text';
 
 // These cells keep their full padding on paper, unlike the other tables.
 const FULL_PADDING = 'p-2';
 
 export function TeamsSection({ teams }: { teams: MemberTeamRow[] }) {
-    const { t, text } = usePrintText();
+    const { t } = useTranslation();
     const columns: PrintColumn<MemberTeamRow>[] = [
         { label: 'Team', value: (row) => row.team?.name },
         {
@@ -45,14 +45,11 @@ export function TeamsSection({ teams }: { teams: MemberTeamRow[] }) {
     ];
 
     return (
-        <DeferredPrintSection
-            title={text('Team memberships')}
-            data="memberTeams"
-        >
+        <DeferredPrintSection title={t('Team memberships')} data="memberTeams">
             <PrintTable
                 columns={columns}
                 rows={teams}
-                emptyText={text('No team memberships.')}
+                emptyText={t('No team memberships.')}
             />
         </DeferredPrintSection>
     );

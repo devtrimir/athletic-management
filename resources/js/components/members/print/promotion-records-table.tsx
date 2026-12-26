@@ -1,10 +1,14 @@
 import { Fragment } from 'react';
+import {
+    PrintCells,
+    PrintTableFrame,
+    visibleColumns,
+} from '@/components/print/profile/print-table';
+import type { PrintColumn } from '@/components/print/profile/print-table';
+import { useTranslation } from '@/hooks/use-translation';
 import { hasPrintableValue } from '@/lib/print-values';
 import { EvidenceTable } from './evidence-table';
-import { PrintCells, PrintTableFrame, visibleColumns } from './print-table';
-import type { PrintColumn } from './print-table';
 import type { PrintPromotion } from './types';
-import { usePrintText } from './use-print-text';
 
 type DetailItem = {
     label: string;
@@ -21,7 +25,7 @@ const NUMBER_COLUMN: PrintColumn<PrintPromotion> = {
 };
 
 function DetailStack({ items }: { items: DetailItem[] }) {
-    const { text } = usePrintText();
+    const { t } = useTranslation();
 
     return (
         <table className="w-full border-collapse overflow-hidden rounded-sm border border-border/70 bg-background text-xs leading-4 print:text-[9px]">
@@ -29,7 +33,7 @@ function DetailStack({ items }: { items: DetailItem[] }) {
                 {items.map(({ label, value, muted }) => (
                     <tr key={label} className="border-b last:border-b-0">
                         <th className="w-36 border-r bg-muted/30 px-2 py-1.5 text-left align-top font-medium text-muted-foreground print:w-28 print:px-1.5 print:py-1">
-                            {text(label)}
+                            {t(label)}
                         </th>
                         <td
                             className={`px-2 py-1.5 align-top break-words ${muted ? 'text-muted-foreground' : 'text-foreground'} print:px-1.5 print:py-1`}
@@ -53,7 +57,7 @@ function RecordDetailsRow({
     items: DetailItem[];
     columnCount: number;
 }) {
-    const { text } = usePrintText();
+    const { t } = useTranslation();
     const visibleItems = items.filter((item) => hasPrintableValue(item.value));
     const hasEvidence = record.evidences.length > 0;
 
@@ -73,7 +77,7 @@ function RecordDetailsRow({
                 {hasEvidence && (
                     <div className="mt-2 space-y-1">
                         <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase print:text-[9px]">
-                            {text('Evidence')}
+                            {t('Evidence')}
                         </p>
                         <EvidenceTable evidences={record.evidences} />
                     </div>

@@ -1,15 +1,11 @@
+import { PrintTable } from '@/components/print/profile/print-table';
+import type { PrintColumn } from '@/components/print/profile/print-table';
+import { fieldLabel } from '@/components/shared/change-log/humanize';
+import { useTranslation } from '@/hooks/use-translation';
 import { printValue } from '@/lib/print-values';
 import { DeferredPrintSection } from '../print-section';
-import { PrintTable } from '../print-table';
-import type { PrintColumn } from '../print-table';
-import {
-    timelineField,
-    timelineSubject,
-    timelineTime,
-    timelineValue,
-} from '../timeline-text';
+import { timelineTime, timelineValue } from '../timeline-text';
 import type { PrintAuditEntry } from '../types';
-import { usePrintText } from '../use-print-text';
 
 type TimelineRow = {
     id: string;
@@ -31,21 +27,20 @@ function timelineRows(entry: PrintAuditEntry): TimelineRow[] {
 }
 
 export function TimelineSection({ entries }: { entries: PrintAuditEntry[] }) {
-    const { t, text, locale } = usePrintText();
+    const { t } = useTranslation();
     const rows = entries
         .filter((entry) => entry.subject !== 'Alias')
         .flatMap(timelineRows);
     const columns: PrintColumn<TimelineRow>[] = [
         {
             label: 'Subject',
-            value: ({ entry }) => timelineSubject(entry.subject, locale),
+            value: ({ entry }) => fieldLabel(entry.subject || 'Other', t),
         },
         { label: 'Action', value: ({ entry }) => printValue(entry.action, t) },
         { label: 'Date', value: ({ entry }) => timelineTime(entry.at) },
         {
             label: 'Field',
-            value: ({ change }) =>
-                change && timelineField(change.field, locale, t),
+            value: ({ change }) => change && fieldLabel(change.field, t),
         },
         {
             label: 'Old value',
@@ -60,11 +55,11 @@ export function TimelineSection({ entries }: { entries: PrintAuditEntry[] }) {
     ];
 
     return (
-        <DeferredPrintSection title={text('Record timeline')} data="auditLog">
+        <DeferredPrintSection title={t('Record timeline')} data="auditLog">
             <PrintTable
                 columns={columns}
                 rows={rows}
-                emptyText={text('No timeline entries.')}
+                emptyText={t('No timeline entries.')}
             />
         </DeferredPrintSection>
     );

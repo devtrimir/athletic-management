@@ -14,9 +14,9 @@ import { StatusSection } from '@/components/members/print/sections/status-sectio
 import { TeamsSection } from '@/components/members/print/sections/teams-section';
 import { TimelineSection } from '@/components/members/print/sections/timeline-section';
 import type { MemberPrintPreviewProps } from '@/components/members/print/types';
-import { usePrintText } from '@/components/members/print/use-print-text';
 import { ProfilePrintSheet } from '@/components/print/profile/profile-print-sheet';
 import { usePrintSections } from '@/components/print/profile/use-print-sections';
+import { useTranslation } from '@/hooks/use-translation';
 
 export default function PrintPreview({
     member,
@@ -29,15 +29,15 @@ export default function PrintPreview({
     auditLog = [],
     ranks = [],
 }: MemberPrintPreviewProps) {
-    const { t, text } = usePrintText();
+    const { t } = useTranslation();
     const sections = usePrintSections(DEFAULT_SECTIONS);
     const { isSelected } = sections;
 
     return (
         <>
-            <Head title={`${member.full_name} - ${text('Print preview')}`} />
+            <Head title={`${member.full_name} - ${t('Print preview')}`} />
             <ProfilePrintSheet
-                title={text('Member profile record')}
+                title={t('Member profile record')}
                 breadcrumb={`${t('Members')} / ${member.full_name}`}
                 backUrl={MemberController.show.url(member)}
                 options={<MemberPrintOptions choice={sections} />}

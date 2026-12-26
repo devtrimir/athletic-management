@@ -1,13 +1,13 @@
 import type { Member } from '@/components/members/show/types';
+import { DetailsTable } from '@/components/print/profile/details-table';
+import { PrintTable } from '@/components/print/profile/print-table';
+import type { PrintColumn } from '@/components/print/profile/print-table';
+import { useTranslation } from '@/hooks/use-translation';
 import { printValue } from '@/lib/print-values';
-import { DetailsTable } from '../details-table';
 import { PrintSection } from '../print-section';
-import { PrintTable } from '../print-table';
-import type { PrintColumn } from '../print-table';
-import { usePrintText } from '../use-print-text';
 
 export function SportsSection({ member }: { member: Member }) {
-    const { t, text } = usePrintText();
+    const { t } = useTranslation();
     const columns: PrintColumn<Member['playable_sports'][number]>[] = [
         { label: 'Sport', value: (sport) => sport.name },
         {
@@ -34,7 +34,7 @@ export function SportsSection({ member }: { member: Member }) {
     ];
 
     return (
-        <PrintSection title={text('Sports and eligibility')}>
+        <PrintSection title={t('Sports and eligibility')}>
             <div className="space-y-3">
                 <DetailsTable
                     rows={[

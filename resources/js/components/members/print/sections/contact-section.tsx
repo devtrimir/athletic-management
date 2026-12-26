@@ -1,13 +1,13 @@
 import type { Member } from '@/components/members/show/types';
-import { DetailsTable } from '../details-table';
+import { DetailsTable } from '@/components/print/profile/details-table';
+import { useTranslation } from '@/hooks/use-translation';
 import { PrintSection } from '../print-section';
-import { usePrintText } from '../use-print-text';
 
 export function ContactSection({ member }: { member: Member }) {
-    const { text } = usePrintText();
+    const { t } = useTranslation();
 
     return (
-        <PrintSection title={text('Contact and address')}>
+        <PrintSection title={t('Contact and address')}>
             <DetailsTable
                 rows={[
                     { label: 'Mobile', value: member.mobile },

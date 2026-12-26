@@ -1,17 +1,22 @@
+import { usePage } from '@inertiajs/react';
 import { Fragment } from 'react';
 import { countMedals } from '@/components/members/show/achievements/achievement-groups';
 import { isOtherTier } from '@/components/members/show/promotions/evidence';
+import {
+    PrintCells,
+    PrintEmptyText,
+    PrintTableFrame,
+} from '@/components/print/profile/print-table';
+import { useTranslation } from '@/hooks/use-translation';
 import { printValue } from '@/lib/print-values';
 import { achievementColumns } from '../achievement-columns';
 import { groupAchievements } from '../achievement-groups';
 import { tierLabel } from '../helpers';
 import { DeferredPrintSection } from '../print-section';
-import { PrintCells, PrintEmptyText, PrintTableFrame } from '../print-table';
 import type { PrintAchievement } from '../types';
-import { usePrintText } from '../use-print-text';
 
 function MedalSummary({ achievements }: { achievements: PrintAchievement[] }) {
-    const { t, text } = usePrintText();
+    const { t } = useTranslation();
     const countedAchievements = achievements.filter(
         (row) => !isOtherTier(row.tournament.tier_code),
     );
@@ -25,7 +30,7 @@ function MedalSummary({ achievements }: { achievements: PrintAchievement[] }) {
     return (
         <div className="grid gap-2 rounded-md border bg-muted/20 p-3 text-sm sm:grid-cols-5">
             <div className="font-medium">
-                {text('Achievements')}: {countedAchievements.length}
+                {t('Achievements')}: {countedAchievements.length}
             </div>
             {Object.entries(medals).map(([medal, count]) => (
                 <div key={medal}>
@@ -41,8 +46,9 @@ function AchievementsTable({
 }: {
     achievements: PrintAchievement[];
 }) {
-    const { t, text, locale } = usePrintText();
-    const columns = achievementColumns(text, t);
+    const { t } = useTranslation();
+    const { locale } = usePage().props;
+    const columns = achievementColumns(t);
 
     return (
         <PrintTableFrame
@@ -84,12 +90,12 @@ export function AchievementsSection({
 }: {
     achievements: PrintAchievement[];
 }) {
-    const { text } = usePrintText();
+    const { t } = useTranslation();
 
     return (
-        <DeferredPrintSection title={text('Achievements')} data="achievements">
+        <DeferredPrintSection title={t('Achievements')} data="achievements">
             {achievements.length === 0 ? (
-                <PrintEmptyText>{text('No achievements yet.')}</PrintEmptyText>
+                <PrintEmptyText>{t('No achievements yet.')}</PrintEmptyText>
             ) : (
                 <div className="space-y-4">
                     <MedalSummary achievements={achievements} />

@@ -1,10 +1,10 @@
 import type { ExternalCoachingData } from '@/components/members/show/types';
+import { PrintTable } from '@/components/print/profile/print-table';
+import type { PrintColumn } from '@/components/print/profile/print-table';
+import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import { printValue } from '@/lib/print-values';
 import { DeferredPrintSection } from '../print-section';
-import { PrintTable } from '../print-table';
-import type { PrintColumn } from '../print-table';
-import { usePrintText } from '../use-print-text';
 
 type Assignment = ExternalCoachingData['assignments'][number];
 
@@ -19,7 +19,7 @@ export function ExternalCoachingSection({
 }: {
     assignments: Assignment[];
 }) {
-    const { t, text } = usePrintText();
+    const { t } = useTranslation();
     const columns: PrintColumn<Assignment>[] = [
         { label: 'Period', value: assignmentPeriod },
         { label: 'Coach', value: (row) => row.external_coach?.name ?? '-' },
@@ -33,13 +33,13 @@ export function ExternalCoachingSection({
 
     return (
         <DeferredPrintSection
-            title={text('External coaching assignments')}
+            title={t('External coaching assignments')}
             data="externalCoaching"
         >
             <PrintTable
                 columns={columns}
                 rows={assignments}
-                emptyText={text('No external coaching assignments.')}
+                emptyText={t('No external coaching assignments.')}
             />
         </DeferredPrintSection>
     );

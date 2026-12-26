@@ -1,10 +1,11 @@
+import { usePage } from '@inertiajs/react';
 import type { Member } from '@/components/members/show/types';
+import { DetailsTable } from '@/components/print/profile/details-table';
+import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import { resolveRankLabel } from '@/lib/ranks';
 import type { RankOption } from '@/lib/ranks';
-import { DetailsTable } from '../details-table';
 import { PrintSection } from '../print-section';
-import { usePrintText } from '../use-print-text';
 
 export function ServiceSection({
     member,
@@ -13,10 +14,11 @@ export function ServiceSection({
     member: Member;
     ranks: RankOption[];
 }) {
-    const { text, locale } = usePrintText();
+    const { t } = useTranslation();
+    const { locale } = usePage().props;
 
     return (
-        <PrintSection title={text('Service and posting')}>
+        <PrintSection title={t('Service and posting')}>
             <DetailsTable
                 rows={[
                     {

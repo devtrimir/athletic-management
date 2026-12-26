@@ -1,14 +1,14 @@
+import { PrintTable } from '@/components/print/profile/print-table';
+import type { PrintColumn } from '@/components/print/profile/print-table';
 import type { StatusEntry } from '@/components/shared/status-history-card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import { printValue } from '@/lib/print-values';
 import { DeferredPrintSection } from '../print-section';
-import { PrintTable } from '../print-table';
-import type { PrintColumn } from '../print-table';
-import { usePrintText } from '../use-print-text';
 
 export function StatusSection({ entries }: { entries: StatusEntry[] }) {
-    const { t, text } = usePrintText();
+    const { t } = useTranslation();
     const columns: PrintColumn<StatusEntry>[] = [
         { label: 'Status', value: (row) => printValue(row.status, t) },
         { label: 'Effective on', value: (row) => formatDate(row.effective_on) },
@@ -22,7 +22,7 @@ export function StatusSection({ entries }: { entries: StatusEntry[] }) {
 
     return (
         <DeferredPrintSection
-            title={text('Status history')}
+            title={t('Status history')}
             data="statusHistory"
             fallback={
                 <div className="space-y-2">
@@ -35,7 +35,7 @@ export function StatusSection({ entries }: { entries: StatusEntry[] }) {
             <PrintTable
                 columns={columns}
                 rows={entries}
-                emptyText={text('No status records.')}
+                emptyText={t('No status records.')}
             />
         </DeferredPrintSection>
     );

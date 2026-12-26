@@ -1,7 +1,7 @@
+import type { PrintColumn } from '@/components/print/profile/print-table';
 import { formatDateRange } from '@/lib/dates';
 import { hasPrintableValue, printValue } from '@/lib/print-values';
 import { genderClassLabel } from './helpers';
-import type { PrintColumn } from './print-table';
 import type { PrintAchievement } from './types';
 
 type Translate = (key: string) => string;
@@ -11,14 +11,14 @@ const WRAPPING_CELL =
 const SINGLE_LINE_CELL =
     'p-3 align-top text-xs leading-4 whitespace-nowrap text-foreground print:p-2 print:text-[9px]';
 
-function resultLabel(row: PrintAchievement, text: Translate, t: Translate) {
+function resultLabel(row: PrintAchievement, t: Translate) {
     if (row.medal_type) {
         return printValue(row.medal_type, t);
     }
 
     const position = row.position ?? row.participation_position;
 
-    return position ? `${text('Position')}: ${position}` : null;
+    return position ? `${t('Position')}: ${position}` : null;
 }
 
 function CompetitionCell({
@@ -43,7 +43,6 @@ function CompetitionCell({
 }
 
 export function achievementColumns(
-    text: Translate,
     t: Translate,
 ): PrintColumn<PrintAchievement>[] {
     return [
@@ -57,7 +56,7 @@ export function achievementColumns(
         {
             label: 'Competition',
             value: (row) => (
-                <CompetitionCell row={row} remarksLabel={text('Remarks')} />
+                <CompetitionCell row={row} remarksLabel={t('Remarks')} />
             ),
             headClassName: 'p-2 align-top',
             cellClassName: 'p-3 align-top print:p-2',
@@ -77,7 +76,7 @@ export function achievementColumns(
         {
             label: 'Event type',
             value: (row) =>
-                text(row.event.event_type === 'team' ? 'Team' : 'Individual'),
+                t(row.event.event_type === 'team' ? 'Team' : 'Individual'),
             headClassName: 'w-[9%] p-2 align-top whitespace-nowrap',
             cellClassName: SINGLE_LINE_CELL,
         },
@@ -103,7 +102,7 @@ export function achievementColumns(
         {
             label: 'Result',
             value: (row) => {
-                const result = resultLabel(row, text, t);
+                const result = resultLabel(row, t);
 
                 return (
                     result && (
