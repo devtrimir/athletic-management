@@ -1,9 +1,9 @@
 import { UserRound } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Combobox } from '@/components/combobox';
 import InputError from '@/components/input-error';
 import { Label } from '@/components/ui/label';
 import { useTranslation } from '@/hooks/use-translation';
+import { ATHLETE_FIELD, AthletePicker } from '../../portal/athlete-picker';
 import type { CoachAssignment } from './types';
 
 export function AthleteField({
@@ -25,29 +25,12 @@ export function AthleteField({
 
     return (
         <section className="grid max-w-full min-w-0 gap-3">
-            <Label htmlFor="external_coaching_assignment_id">
-                {t('Assigned athlete')}
-            </Label>
-            <input
-                type="hidden"
-                name="external_coaching_assignment_id"
+            <Label htmlFor={ATHLETE_FIELD}>{t('Assigned athlete')}</Label>
+            <AthletePicker
+                assignments={assignments}
                 value={value}
-            />
-            <Combobox
-                id="external_coaching_assignment_id"
-                value={value}
-                onValueChange={onChange}
-                items={assignments.map(({ id, member, sport, ...rest }) => ({
-                    value: String(id),
-                    label: member.full_name,
-                    badge: sport.name,
-                    description: [member.pno, rest.training_venue.name]
-                        .filter(Boolean)
-                        .join(' · '),
-                }))}
-                placeholder={t('Search assigned athlete')}
+                onChange={onChange}
                 searchPlaceholder={t('Search by athlete, PNO, venue, or sport')}
-                emptyMessage={t('No assigned athlete found.')}
             />
             <SelectedAthlete assignment={selected} />
             <InputError message={error} />

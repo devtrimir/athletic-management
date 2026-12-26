@@ -101,6 +101,21 @@ export function reviewStatusBadgeClass(reviewStatus: string): string {
     }
 }
 
+export function performanceLevelBadgeClass(level: string): string {
+    switch (level) {
+        case 'excellent':
+            return 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-700/70 dark:bg-emerald-900/20 dark:text-emerald-200';
+        case 'improving':
+            return 'border-sky-300 bg-sky-50 text-sky-900 dark:border-sky-700/70 dark:bg-sky-900/20 dark:text-sky-200';
+        case 'stable':
+            return 'border-slate-300 bg-slate-50 text-slate-900 dark:border-slate-700/70 dark:bg-slate-900/20 dark:text-slate-200';
+        case 'needs_attention':
+            return 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-700/70 dark:bg-rose-900/20 dark:text-rose-200';
+        default:
+            return 'border-muted bg-muted text-muted-foreground';
+    }
+}
+
 export function performanceScoreBadgeClass(score: number | null): string {
     if (score === null) {
         return 'border-muted bg-muted text-muted-foreground';

@@ -1,7 +1,5 @@
-/** An athlete the coach trains, with the venue and sport. */
-export type CoachAssignment = {
-    id: number;
-    member: { pno: string | null; full_name: string };
+import type { PortalAssignment } from '../../portal/types';
+
+export type CoachAssignment = PortalAssignment & {
     training_venue: { name: string };
-    sport: { name: string };
 };
