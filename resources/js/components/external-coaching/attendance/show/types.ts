@@ -1,6 +1,7 @@
 export type AttendanceDetails = {
     id: number;
     attendance_date: string;
+    submitted_at: string | null;
     attendance_status: string;
     corrected_attendance_status: string | null;
     geo_status: string;
@@ -28,7 +29,11 @@ export type AttendanceDetails = {
     training_venue: { name: string };
     assignment: { sport: { name: string } | null } | null;
     reviewer: { name: string } | null;
-    photo: { name: string | null; preview_url: string } | null;
+    photo: {
+        name: string | null;
+        preview_url: string;
+        download_url: string;
+    } | null;
 };
 
 /** The other records that still wait for a review. */

@@ -168,6 +168,21 @@ test('external coach attendance page only lists their assigned athletes', functi
             ->etc());
 });
 
+test('the attendance page knows when an athlete was last reported', function (): void {
+    $fixture = externalAttendanceFixture();
+    $lastDate = fn (): ?string => $this->actingAs($fixture['coach'], 'external_coach')
+        ->get(route('external-coach.attendance.index'))
+        ->viewData('page')['props']['assignments'][0]['last_attendance_date'];
+
+    expect($lastDate())->toBeNull();
+
+    $this->actingAs($fixture['coach'], 'external_coach')
+        ->post(route('external-coach.attendance.store'), externalAttendancePayload($fixture['assignment'], ['attendance_status' => 'absent']))
+        ->assertSessionHasNoErrors();
+
+    expect($lastDate())->toBe(today()->toDateString());
+});
+
 test('outside radius attendance is saved and flagged for review', function (): void {
     Storage::fake('local');
     $fixture = externalAttendanceFixture();

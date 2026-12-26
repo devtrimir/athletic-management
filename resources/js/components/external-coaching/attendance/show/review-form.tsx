@@ -17,6 +17,14 @@ const ACTION_LABELS: Record<string, string> = {
     lock: 'Lock review',
 };
 
+/** The same rule as in ReviewExternalTrainingAttendanceRequest. */
+function needsRemarks(action: string, attendance: AttendanceDetails): boolean {
+    return (
+        ['reject', 'manual_review'].includes(action) ||
+        (action === 'accept' && attendance.geo_status !== 'valid')
+    );
+}
+
 export type ReviewFormProps = {
     attendance: AttendanceDetails;
     /** What this user may do with the record. */
@@ -37,6 +45,7 @@ export function ReviewForm({
         currentStatus(attendance),
     );
     const [remarks, setRemarks] = useState(attendance.review_remarks ?? '');
+    const remarksRequired = needsRemarks(action, attendance);
 
     function correctStatus(status: string): void {
         setCorrectedStatus(status);
@@ -121,12 +130,14 @@ export function ReviewForm({
                     <FormField
                         label={t('Review remarks')}
                         htmlFor="review_remarks"
+                        required={remarksRequired}
                         error={errors.review_remarks}
                     >
                         <Textarea
                             id="review_remarks"
                             name="review_remarks"
                             rows={3}
+                            required={remarksRequired}
                             value={remarks}
                             onChange={(event) => setRemarks(event.target.value)}
                         />

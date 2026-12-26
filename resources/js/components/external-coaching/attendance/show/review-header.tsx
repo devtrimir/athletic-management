@@ -1,12 +1,10 @@
 import { Link } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight, ClipboardCheck } from 'lucide-react';
-import {
-    index,
-    show,
-} from '@/actions/App/Http/Controllers/ExternalTrainingAttendanceController';
+import { show } from '@/actions/App/Http/Controllers/ExternalTrainingAttendanceController';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
+import { backToList } from '../list-address';
 import {
     AttendanceStatusBadge,
     GeoStatusBadge,
@@ -50,11 +48,9 @@ export function ReviewHeader({
                         </Link>
                     </Button>
                 )}
-                <Button asChild variant="outline">
-                    <Link href={index.url()}>
-                        <ArrowLeft className="size-4" />
-                        {t('Back')}
-                    </Link>
+                <Button variant="outline" onClick={backToList}>
+                    <ArrowLeft className="size-4" />
+                    {t('Back')}
                 </Button>
             </div>
         </div>

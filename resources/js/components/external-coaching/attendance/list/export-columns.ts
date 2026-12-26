@@ -1,4 +1,4 @@
-/** Columns the Excel file can have. The keys must match EXPORT_COLUMNS in ExternalTrainingAttendanceController. */
+/** Columns the Excel file and the print can have. The keys must match EXPORT_COLUMNS in ExternalTrainingAttendanceController. */
 export const COLUMN_GROUPS: {
     label: string;
     columns: { key: string; label: string }[];

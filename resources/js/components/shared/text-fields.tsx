@@ -56,18 +56,21 @@ export function LongTextField<Name extends string>({
     name,
     label,
     wide,
+    required,
     placeholder,
-}: TextFieldProps<Name> & { placeholder?: string }) {
+}: TextFieldProps<Name> & { required?: boolean; placeholder?: string }) {
     return (
         <FormField
             label={label}
             htmlFor={name}
+            required={required}
             wide={wide}
             error={form.errors[name]}
         >
             <Textarea
                 id={name}
                 rows={3}
+                required={required}
                 placeholder={placeholder}
                 value={form.data[name]}
                 onChange={(event) => form.setData(name, event.target.value)}

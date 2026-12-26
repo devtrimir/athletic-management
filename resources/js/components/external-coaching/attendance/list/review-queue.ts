@@ -53,23 +53,30 @@ const MOST_SPECIFIC_FIRST = [
 
 export function activeQueue(filters: AttendanceFilters): string | undefined {
     return MOST_SPECIFIC_FIRST.find((value) => {
-        const queue = REVIEW_QUEUES.find((item) => item.value === value);
+        const queue = findQueue(value);
 
         return queue && filters[queue.filter] === queue.filterValue;
     });
 }
 
-/** Filter changes that open a queue, or leave it when no queue is given. */
+/**
+ * Filter changes that leave the shown queue and open another one, if given.
+ * Only the filter of the shown queue is reset, so a review status that was
+ * chosen next to a queue stays.
+ */
 export function queueFilters(
     value: string | undefined,
+    filters: AttendanceFilters,
 ): Partial<AttendanceFilters> {
-    const queue = REVIEW_QUEUES.find((item) => item.value === value);
+    const shown = findQueue(activeQueue(filters));
+    const next = findQueue(value);
 
     return {
-        flagged_only: null,
-        outside_radius_only: null,
-        missing_location_only: null,
-        low_accuracy_only: null,
-        ...(queue && { [queue.filter]: queue.filterValue }),
+        ...(shown && { [shown.filter]: null }),
+        ...(next && { [next.filter]: next.filterValue }),
     };
+}
+
+function findQueue(value: string | undefined): ReviewQueue | undefined {
+    return REVIEW_QUEUES.find((queue) => queue.value === value);
 }
