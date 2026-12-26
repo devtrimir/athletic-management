@@ -14,7 +14,7 @@ import { TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import { cn } from '@/lib/utils';
-import { STICKY_LEFT } from './sticky-columns';
+import { STICKY_LEFT, TEAM_COLUMNS } from './table-columns';
 import type { ListedIncharge, ListedTeamAssignment } from './types';
 
 /**
@@ -49,7 +49,10 @@ export function InchargeRows({
         return (
             <TableRow>
                 {identityCells}
-                <ListingCell colSpan={5} className="text-muted-foreground">
+                <ListingCell
+                    colSpan={TEAM_COLUMNS.length}
+                    className="text-muted-foreground"
+                >
                     {t('Not assigned')}
                 </ListingCell>
                 {actionsCell}
