@@ -60,7 +60,6 @@ class ReportsMedalsController extends Controller
             : $this->tallyReport->run($orgId, $filters);
         $detailPaginator = $this->detailReport->run($orgId, $filters, 10000);
         $detailRows = $detailPaginator->items();
-        $detailCounts = $this->detailReport->countByType($orgId, $filters);
         $ranks = Rank::active()
             ->ordered()
             ->get(['code', 'name', 'short_name']);
@@ -73,8 +72,6 @@ class ReportsMedalsController extends Controller
             'printSections' => $printSections,
             'tallyRows' => $tallyRows->values(),
             'detailRows' => array_values($detailRows),
-            'detailCounts' => $detailCounts,
-            'detailTotal' => array_sum($detailCounts),
             'reportMeta' => [
                 'title' => $tab === 'detail' ? 'Medal Details' : 'Medal Tally',
                 'printedAt' => now()->timezone('Asia/Kolkata')->format('d M Y, h:i A').' IST',
