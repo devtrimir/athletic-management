@@ -25,6 +25,8 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] **Locking a corrected attendance record removes the correction.** `ExternalTrainingAttendanceController::reviewData` empties the corrected status on "Lock review", so the status of the coach counts again, and a locked record can no longer be changed.
 - [x] **Assignment form: removing all training days was not saved.** Fixed in #332: the form now sends an empty value instead of nothing.
 - [x] **A training could not be changed or completed once its athlete, coach, venue or sport was no longer active.** Fixed in #331: only a new choice has to be active, and the form marks the current one as inactive.
+- [ ] **A sports calendar entry cannot be added without a report**, and no message says why. The form sends an empty `report_pdf`, and `StoreSportsCalendarRequest` has no `nullable` for it, unlike `UpdateSportsCalendarRequest`. The error belongs to the report card, which is hidden.
+- [ ] **A sports calendar entry with only the UP Police annual month causes a server error.** Both requests accept one of the two months, but the column `proposed_month` cannot be empty. The form marks both months as required.
 
 ## Missing or wrong feedback
 
@@ -42,6 +44,9 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Event page, participant result: remarks without a medal are not saved, because the server keeps them only with a medal. The dialog offers the field anyway.
 - [ ] Event page, team event: participants without a team all show the result of the first one, and "Edit medal" changes that one (`teamRows` in `components/events/show/participants/participant-rows.ts`).
 - [ ] Coach print: an achievement typed in on the coach profile that has a position but no medal shows "—" as its result.
+- [ ] Sports calendar form: choosing a report file and then unticking "Report arrived" makes the save fail without a message, because the file is still sent and the server rejects it.
+- [ ] Sports calendar edit page: the description always says "for the 2026 calendar", whatever the year of the entry.
+- [ ] Sports calendar list: "Add competition" and "Edit" also show for users without the permission, who then get an error page.
 
 ## Awkward to use
 
@@ -178,12 +183,14 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] The ranking report has its own page buttons (`components/reports/player-performance/ranking-pagination.tsx`), because `ListingPagination` has no Hindi text. Once it has, use it here too.
 - [ ] `PrintDocument` (`components/print/print-document.tsx`) is nearly the same as `PrintSheet`; use one.
 - [ ] The coach print has its own `Section` and `DetailsTable` (`components/coaches/print/shared.tsx`), nearly the same as those in `components/print/profile/`.
-- [ ] The sports calendar and training venue forms still start with a "Back" button of their own. With `FormPage` and `FormActionBar` they do not need it; they can also use `FormCard` and `StoredDocument` from `components/shared/`.
+- [ ] The training venue form still starts with a "Back" button of its own. With `FormPage` and `FormActionBar` it does not need it; it can also use `FormCard` from `components/shared/`.
 - [ ] `StoreExternalCoachingAssignmentRequest` and `UpdateExternalCoachingAssignmentRequest` have the same rules and the same code for dates and times.
 - [ ] The assignments list of an external coach has a small table inside every cell (`components/external-coaches/assignments/detail-table.tsx`), unlike the other lists.
 - [ ] `pages/external-coaches/show.tsx` and `player-assignments.tsx` are short enough, but still hold their types and all of their content.
 - [ ] Table headings: the in-charge, attendance, team and tournament lists still build their headings and column widths by hand; use `components/data-table/listing-columns.tsx`.
 - [ ] Pinned cells: the team and attendance lists still build theirs by hand; use `StickyLeftCell` from `components/data-table/table-primitives.tsx`.
+- [ ] The coach, member, tournament and external coach assignment prints open their window by hand; use `openHtmlWindow` from `lib/print-window.ts`.
+- [ ] `StoreSportsCalendarRequest` and `UpdateSportsCalendarRequest` have nearly the same rules and the same check of the two months.
 
 ## Tests
 
@@ -195,3 +202,4 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] The full suite crashes, because `connectToActiveTeam` and `promotionUser` are each defined in two test files.
 - [ ] `PlayerPerformanceReportPageTest` cannot run alone, because `pprSeedParticipation` is defined in `PlayerPerformanceReportTest`.
 - [ ] `TeamCoachControllerTest` cannot run alone, because its helper functions are in another test file.
+- [ ] Sports calendars have no tests.

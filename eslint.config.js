@@ -37,8 +37,6 @@ const filesStillToSplit = [
     'resources/js/pages/audit-logs/index.tsx',
     'resources/js/pages/settings/game-levels/index.tsx',
     'resources/js/pages/settings/sports/show.tsx',
-    'resources/js/pages/sports-calendars/form.tsx',
-    'resources/js/pages/sports-calendars/index.tsx',
     'resources/js/pages/training-venues/index.tsx',
 ];
 

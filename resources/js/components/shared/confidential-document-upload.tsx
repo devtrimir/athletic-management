@@ -14,6 +14,7 @@ export function ConfidentialDocumentUpload({
     title,
     description,
     note,
+    accept = CONFIDENTIAL_DOCUMENT_TYPES.join(','),
     onChange,
 }: {
     /** The chosen file's name, or what to upload. */
@@ -21,6 +22,8 @@ export function ConfidentialDocumentUpload({
     /** Which files are allowed, when it differs from the usual text. */
     description?: string;
     note?: string;
+    /** File types the browser offers, when they differ from the usual ones. */
+    accept?: string;
     onChange: (event: ChangeEvent<HTMLInputElement>) => void;
 }) {
     const { t } = useTranslation();
@@ -49,7 +52,7 @@ export function ConfidentialDocumentUpload({
             <input
                 className="sr-only"
                 type="file"
-                accept={CONFIDENTIAL_DOCUMENT_TYPES.join(',')}
+                accept={accept}
                 onChange={onChange}
             />
         </label>
