@@ -3,13 +3,11 @@
 declare(strict_types=1);
 
 use App\Exports\ReportExport;
-use App\Jobs\ExportReportJob;
 use App\Models\Member;
 use App\Models\MemberStatusHistory;
 use App\Models\Unit;
 use App\Services\Reports\MedalTallyReport;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Queue;
 use Maatwebsite\Excel\Facades\Excel;
 
 uses(RefreshDatabase::class);
@@ -60,7 +58,7 @@ test('invalid format returns 422', function (): void {
 });
 
 // ---------------------------------------------------------------------------
-// Inline XLSX download (small dataset)
+// XLSX download
 // ---------------------------------------------------------------------------
 
 test('valid xlsx export streams file inline for small dataset', function (): void {
@@ -76,29 +74,15 @@ test('valid xlsx export streams file inline for small dataset', function (): voi
         ->toContain('medal-tally-'.now()->format('Y-m-d').'.xlsx');
 });
 
-// ---------------------------------------------------------------------------
-// Queued path (large dataset)
-// ---------------------------------------------------------------------------
+test('a large report is downloaded like a small one', function (): void {
+    $this->mock(MedalTallyReport::class)
+        ->shouldReceive('run')
+        ->andReturn(collect(range(1, 501))->map(fn (int $rank): array => ['rank' => $rank, 'sport' => 'test']));
 
-test('large dataset dispatches ExportReportJob and returns 202', function (): void {
-    Queue::fake();
-
-    $mock = $this->mock(MedalTallyReport::class);
-    $mock->shouldReceive('run')
-        ->andReturn(collect(range(1, 501))->map(fn ($i) => (object) ['rank' => $i, 'sport' => 'test']));
-
-    $user = rcUser('reports.view');
-
-    $response = $this->actingAs($user)
-        ->get(route('reports.export', ['key' => 'medal-tally', 'format' => 'xlsx']));
-
-    $response->assertStatus(202)
-        ->assertJsonFragment(['status' => 'queued'])
-        ->assertJsonStructure(['status', 'job_id']);
-
-    Queue::assertPushed(ExportReportJob::class, function (ExportReportJob $job): bool {
-        return $job->key === 'medal-tally';
-    });
+    $this->actingAs(rcUser('reports.view'))
+        ->get(route('reports.export', ['key' => 'medal-tally', 'format' => 'xlsx']))
+        ->assertOk()
+        ->assertDownload('medal-tally-'.now()->format('Y-m-d').'.xlsx');
 });
 
 test('resignation dismissal export honours applied filters', function (): void {

@@ -201,3 +201,27 @@ test('results ordered by date_from desc then full_name asc', function (): void {
     expect($result[0]['tournament']['date_from'])->toBe('2026-01-01');
     expect($result[1]['tournament']['date_from'])->toBe('2025-06-01');
 });
+
+test('list filters keep every chosen value', function (): void {
+    $org = ahOrg();
+    $chosen = [ahSetup($org), ahSetup($org)];
+    ahSetup($org);
+    $report = app(AchievementHistoryReport::class);
+
+    foreach (['session' => 'session_ids', 'sport' => 'sport_ids', 'tournament' => 'tournament_ids'] as $record => $filter) {
+        $ids = array_map(fn (array $setup): int => $setup[$record]->id, $chosen);
+
+        expect($report->run($org->id, [$filter => $ids]))->toHaveCount(2, $filter);
+    }
+});
+
+test('list filters scope to units and tiers', function (): void {
+    $org = ahOrg();
+    $unit = Unit::factory()->create(['organization_id' => $org->id]);
+    $setup = ahSetup($org, 'STATE', member: ahMember($org, $unit->id));
+    ahSetup($org, 'NATIONAL');
+    $report = app(AchievementHistoryReport::class);
+
+    expect($report->run($org->id, ['unit_ids' => [$unit->id]]))->toHaveCount(1)
+        ->and($report->run($org->id, ['tier_ids' => [$setup['tier']->id]]))->toHaveCount(1);
+});

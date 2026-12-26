@@ -191,10 +191,12 @@ class MedalsFilters
     }
 
     /**
+     * Turns the older single keys, such as `sport_id`, into the lists that the queries use.
+     *
      * @param  array<string, mixed>  $filters
      * @return array<string, mixed>
      */
-    private static function withLegacyKeys(array $filters): array
+    public static function withLegacyKeys(array $filters): array
     {
         foreach ([
             'sport_ids' => 'sport_id',

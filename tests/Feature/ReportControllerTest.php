@@ -33,6 +33,16 @@ test('authenticated user with reports.view sees reports gallery', function (): v
     );
 });
 
+test('reports are named in the language of the user', function (string $locale, string $name): void {
+    $user = rcUser('reports.view');
+    $user->update(['locale' => $locale]);
+
+    $this->actingAs($user)->get(route('reports.index'))
+        ->assertInertia(fn ($page) => $page->where('reports.0.name', $name));
+    $this->actingAs($user)->get(route('reports.show', 'medal-tally'))
+        ->assertInertia(fn ($page) => $page->where('report.name', $name));
+})->with([['hi', 'पदक तालिका'], ['en', 'Medal Tally']]);
+
 // ---------------------------------------------------------------------------
 // Show tests
 // ---------------------------------------------------------------------------

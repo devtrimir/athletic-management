@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Exports\ReportExport;
-use App\Jobs\ExportReportJob;
 use App\Models\District;
 use App\Models\Member;
 use App\Models\Rank;
@@ -29,7 +28,6 @@ use App\Services\Reports\UnitHeadcountReport;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -71,9 +69,8 @@ class ReportController extends Controller
         abort_unless($request->user()->can('reports.view'), 403);
 
         $reports = array_map(
-            static fn (string $key, array $meta) => ['key' => $key, ...$meta],
+            $this->reportMeta(...),
             array_keys(self::REPORTS),
-            array_values(self::REPORTS),
         );
 
         return Inertia::render('reports/index', [
@@ -92,7 +89,7 @@ class ReportController extends Controller
 
         if ($key === 'achievement-history') {
             return Inertia::render('reports/achievement-history', [
-                'report' => ['key' => $key, ...self::REPORTS[$key]],
+                'report' => $this->reportMeta($key),
                 'data' => $data,
                 'filters' => $filters,
                 ...$this->filterOptions($orgId),
@@ -106,7 +103,7 @@ class ReportController extends Controller
 
         if ($key === 'player-performance-ranking') {
             return Inertia::render('reports/player-performance-ranking', [
-                'report' => ['key' => $key, ...self::REPORTS[$key]],
+                'report' => $this->reportMeta($key),
                 'data' => $this->playerPerformancePage->run($orgId, $filters),
                 'filters' => $filters,
                 'selected_members' => $this->selectedMembers($orgId, $filters),
@@ -115,14 +112,14 @@ class ReportController extends Controller
         }
 
         return Inertia::render('reports/show', [
-            'report' => ['key' => $key, ...self::REPORTS[$key]],
+            'report' => $this->reportMeta($key),
             'data' => $data,
             'filters' => $filters,
             ...$this->filterOptions($orgId),
         ]);
     }
 
-    public function export(Request $request, string $key): BinaryFileResponse|JsonResponse
+    public function export(Request $request, string $key): BinaryFileResponse
     {
         abort_unless($request->user()->can('reports.view'), 403);
         abort_unless(array_key_exists($key, self::REPORTS), 404);
@@ -137,14 +134,6 @@ class ReportController extends Controller
         $filename = Str::slug(self::REPORTS[$key]['name_en']).'-'.now()->format('Y-m-d').'.xlsx';
         $headerRows = [];
         $mergeRanges = [];
-
-        if ($data->count() > 500) {
-            $uuid = (string) Str::uuid();
-            Cache::put("export:{$uuid}", ['status' => 'queued'], now()->addMinutes(30));
-            ExportReportJob::dispatch($uuid, $orgId, $key, $filters, $title);
-
-            return response()->json(['status' => 'queued', 'job_id' => $uuid], 202);
-        }
 
         if ($key === 'resignation-dismissal-log') {
             $data = $data->values()->map(
@@ -161,6 +150,7 @@ class ReportController extends Controller
             ? $this->resignationDismissalExportHeadings($locale)
             : ($data->isNotEmpty() ? array_keys((array) $data->first()) : []);
 
+        // ponytail: built in the request, about 170 MB for 20,000 rows; queue it like the medals report if reports outgrow that.
         return Excel::download(new ReportExport($data, $headings, $title, $headerRows, $mergeRanges), $filename);
     }
 
@@ -351,6 +341,16 @@ class ReportController extends Controller
             'new-joiners' => $this->newJoiners->run($orgId, $filters),
             'achievement-history' => $this->achievementHistory->run($orgId, $filters),
         };
+    }
+
+    /** @return array{key: string, name: string, name_hi: string, name_en: string} */
+    private function reportMeta(string $key): array
+    {
+        return [
+            'key' => $key,
+            'name' => $this->reportTitle($key, app()->getLocale()),
+            ...self::REPORTS[$key],
+        ];
     }
 
     private function reportTitle(string $key, string $locale): string
