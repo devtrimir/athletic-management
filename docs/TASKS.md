@@ -404,7 +404,7 @@ This is the largest single phase — broken into 6 logical sub-sprints.
 See [phases/P07R-reports-suite.md](phases/P07R-reports-suite.md) for the details of each task.
 
 **R1 — Shared base and strength**
-- [ ] **P7R-T01** Shared columns, print and Excel for the reports, and the Strength Report
+- [x] **P7R-T01** Shared columns, print and Excel for the reports, and the Strength Report
 
 **R2 — Athletes and teams**
 - [ ] **P7R-T02** Team Roster with one row per player
