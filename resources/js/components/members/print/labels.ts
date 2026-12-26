@@ -14,8 +14,6 @@ export const PRINT_LABELS: Record<string, { en: string; hi: string }> = {
         en: 'Official print preview',
         hi: 'आधिकारिक प्रिंट पूर्वावलोकन',
     },
-    'Story timeline': { en: 'Story timeline', hi: 'कथा समयरेखा' },
-    'Compact timeline': { en: 'Compact timeline', hi: 'संक्षिप्त समयरेखा' },
     'Identity and personal details': {
         en: 'Identity and personal details',
         hi: 'पहचान और व्यक्तिगत विवरण',
