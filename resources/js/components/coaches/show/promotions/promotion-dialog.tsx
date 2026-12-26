@@ -104,7 +104,8 @@ function PromotionFormBody({
                 )}
                 <EvidencePicker
                     sessions={evidenceSessions}
-                    mode={mode}
+                    // The server counts the events of a record with a cash amount as used for a reward.
+                    mode={promotion?.cash_reward_amount ? 'reward' : mode}
                     promotionId={promotion?.id}
                     selectedKeys={selectedKeys}
                     onToggle={toggleEvidence}

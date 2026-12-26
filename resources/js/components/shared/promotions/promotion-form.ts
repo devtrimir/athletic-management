@@ -91,3 +91,32 @@ export function modeFieldsPayload(
         remarks: promotionValue(data.remarks),
     };
 }
+
+const PROMOTION_FIELDS = [
+    'promotion_date',
+    'from_rank',
+    'to_rank',
+    'reason',
+    'remarks',
+];
+const REWARD_FIELDS = [
+    'cash_reward_amount',
+    'cash_reward_date',
+    'cash_reward_reference',
+    'cash_reward_remarks',
+];
+
+/**
+ * For a record that is both a promotion and a reward: leaves out the half that
+ * is not being edited, so the server keeps its saved values.
+ */
+export function withoutOtherMode<T extends object>(
+    payload: T,
+    mode: PromotionMode,
+): Partial<T> {
+    const otherFields = mode === 'reward' ? PROMOTION_FIELDS : REWARD_FIELDS;
+
+    return Object.fromEntries(
+        Object.entries(payload).filter(([key]) => !otherFields.includes(key)),
+    ) as Partial<T>;
+}

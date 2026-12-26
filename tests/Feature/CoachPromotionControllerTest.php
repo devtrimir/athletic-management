@@ -328,3 +328,45 @@ test('audit log labels promotion records as Promotion and reward records as Rewa
     expect($subjects)->toContain('Promotion')
         ->and($subjects)->toContain('Reward');
 });
+
+test('updating one half of a promotion with a cash reward keeps the other half', function (): void {
+    $user = promotionUser('coaches.view', 'coaches.managePromotions');
+    $from = promotionRank('CONSTABLE', 10);
+    $to = promotionRank('HEAD_CONSTABLE', 20);
+    $coach = Coach::factory()->create(['organization_id' => $user->organization_id]);
+    $promotion = CoachPromotion::factory()->create([
+        'coach_id' => $coach->id,
+        'organization_id' => $user->organization_id,
+        'from_rank' => $from->code,
+        'to_rank' => $to->code,
+        'promotion_date' => '2026-09-01',
+        'cash_reward_amount' => '25000',
+        'cash_reward_date' => '2026-09-01',
+        'cash_reward_reference' => 'REF-001',
+    ]);
+
+    $this->actingAs($user)
+        ->patch(route('coaches.promotions.update', [$coach, $promotion]), [
+            'cash_reward_amount' => '30000',
+            'cash_reward_date' => '2026-09-02',
+            'cash_reward_reference' => 'REF-002',
+            'cash_reward_remarks' => null,
+        ])
+        ->assertSessionHasNoErrors();
+
+    $this->actingAs($user)
+        ->patch(route('coaches.promotions.update', [$coach, $promotion]), [
+            'promotion_date' => '2026-09-05',
+            'from_rank' => $from->code,
+            'to_rank' => $to->code,
+            'reason' => 'National medal',
+            'remarks' => null,
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($promotion->refresh())
+        ->to_rank->toBe($to->code)
+        ->reason->toBe('National medal')
+        ->cash_reward_reference->toBe('REF-002')
+        ->and((float) $promotion->cash_reward_amount)->toBe(30000.0);
+});
