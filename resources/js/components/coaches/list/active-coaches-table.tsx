@@ -30,12 +30,14 @@ function isLastOfTeam(row: TeamCoachRow, nextRow: TeamCoachRow | undefined) {
 export function ActiveCoachesTable({
     coaches,
     sports,
+    firstTeamNumber,
     hasActiveFilters,
     rowSelection,
     onRowSelectionChange,
 }: {
     coaches: PaginatedCoaches;
     sports: SportOption[];
+    firstTeamNumber: number;
     hasActiveFilters: boolean;
     rowSelection: RowSelectionState;
     onRowSelectionChange: OnChangeFn<RowSelectionState>;
@@ -43,8 +45,8 @@ export function ActiveCoachesTable({
     const { t } = useTranslation();
     const columns = useActiveCoachColumns();
     const rows = useMemo(
-        () => teamCoachRows(coaches.data, sports, coaches.from ?? 1, t),
-        [coaches, sports, t],
+        () => teamCoachRows(coaches.data, sports, firstTeamNumber, t),
+        [coaches, sports, firstTeamNumber, t],
     );
     const table = useTable({
         features: coachTableFeatures,

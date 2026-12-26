@@ -20,24 +20,29 @@ const FILTER_KEYS = [
     'assignment_role',
 ] as const;
 
-const ASSIGNMENT_BY_SCOPE = {
-    active: 'true',
-    inactive: 'false',
-    player_coaches: undefined,
-};
+const ASSIGNMENT_BY_SCOPE = { active: 'true', inactive: 'false' };
 
 /**
  * The status tab decides the assignment filter: active coaches have a current
- * assignment, inactive ones do not, and player-coaches can be either.
+ * assignment, inactive ones do not. Only player-coaches can be either, so that
+ * tab has a filter for it, which does not go along to another tab.
  */
 function withAssignmentScope(
     filters: CoachFilters,
     statusScope: CoachStatusScope,
 ): CoachFilters {
+    const chosenAssignment =
+        filters.status_scope === 'player_coaches'
+            ? filters.has_active_assignment
+            : undefined;
+
     return {
         ...filters,
         status_scope: statusScope,
-        has_active_assignment: ASSIGNMENT_BY_SCOPE[statusScope],
+        has_active_assignment:
+            statusScope === 'player_coaches'
+                ? chosenAssignment
+                : ASSIGNMENT_BY_SCOPE[statusScope],
     };
 }
 
@@ -102,7 +107,10 @@ export function useCoachFilters(
         sorting,
         setSorting,
         statusScope,
-        hasFilters: FILTER_KEYS.some((key) => Boolean(filters[key])),
+        hasFilters:
+            FILTER_KEYS.some((key) => Boolean(filters[key])) ||
+            (statusScope === 'player_coaches' &&
+                Boolean(filters.has_active_assignment)),
         clearAll: () => reload({ status_scope: statusScope }),
         statusScopeUrl: (scope: CoachStatusScope) =>
             listingUrl(indexUrl, withAssignmentScope(filters, scope), pageSize),

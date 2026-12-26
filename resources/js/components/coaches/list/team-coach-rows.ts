@@ -10,7 +10,12 @@ import type {
 type Translate = (key: string) => string;
 type Assignment = NonNullable<Coach['current_assignments']>[number];
 
-function toTeamCoach(coach: Coach, team: string, role: string): TeamCoach {
+function toTeamCoach(
+    coach: Coach,
+    team: string,
+    role: string,
+    order: number,
+): TeamCoach {
     return {
         id: coach.id,
         rank: coach.rank_master?.name ?? coach.rank_master?.short_name ?? null,
@@ -22,6 +27,7 @@ function toTeamCoach(coach: Coach, team: string, role: string): TeamCoach {
             .join(' - '),
         team,
         role,
+        roleOrder: order,
         nis_master_name: coach.nis_master?.name ?? null,
         photo_path: coach.photo_path,
         member_id: coach.member_id,
@@ -30,8 +36,8 @@ function toTeamCoach(coach: Coach, team: string, role: string): TeamCoach {
 }
 
 /** Head coaches first, then assistants, then the rest. */
-function roleOrder(role: string): number {
-    const normalizedRole = role.toLowerCase();
+function roleOrder(role: string | null | undefined): number {
+    const normalizedRole = (role ?? '').toLowerCase();
 
     if (normalizedRole.includes('head')) {
         return 0;
@@ -42,7 +48,7 @@ function roleOrder(role: string): number {
 
 function compareCoaches(left: TeamCoach, right: TeamCoach): number {
     return (
-        roleOrder(left.role) - roleOrder(right.role) ||
+        left.roleOrder - right.roleOrder ||
         (left.rank ?? '-').localeCompare(right.rank ?? '-')
     );
 }
@@ -84,7 +90,9 @@ function groupByTeam(
             unassigned.push({
                 sport: t('Unassigned'),
                 team: '-',
-                coaches: [toTeamCoach(coach, '-', t('Inactive'))],
+                coaches: [
+                    toTeamCoach(coach, '-', t('Inactive'), roleOrder(null)),
+                ],
             });
         }
 
@@ -98,7 +106,9 @@ function groupByTeam(
             const role = coachRoleLabel(assignment.role, t) || t('Coach');
             const team = assignment.team?.name ?? t('Unspecified team');
 
-            group.coaches.push(toTeamCoach(coach, team, role));
+            group.coaches.push(
+                toTeamCoach(coach, team, role, roleOrder(assignment.role)),
+            );
         }
     }
 

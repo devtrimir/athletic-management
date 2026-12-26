@@ -23,6 +23,21 @@ export function humanize(value: string | null | undefined): string {
         .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
+/** The medal, or the position of a result without one. */
+export function resultLabel(
+    {
+        medal_type: medal,
+        position,
+    }: { medal_type: string | null; position: number | null },
+    t: (key: string) => string,
+): string | null {
+    if (medal) {
+        return humanize(medal);
+    }
+
+    return position ? `${t('Position')}: ${position}` : null;
+}
+
 export { formatDate };
 
 export function formatTournamentDateRange(tournament: {

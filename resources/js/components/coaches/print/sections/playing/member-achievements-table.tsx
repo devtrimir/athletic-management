@@ -4,7 +4,7 @@ import {
     computeRowSpans,
     formatTournamentDateRange,
     groupRowsBy,
-    humanize,
+    resultLabel,
     tierLabel,
 } from '../../helpers';
 import {
@@ -28,17 +28,6 @@ function tournamentKey({
         formatTournamentDateRange(tournament),
         tournament.venue,
     ].join('|');
-}
-
-function resultLabel(
-    { medal_type: medal, position }: MemberPlayingAchievementRecord,
-    t: Translate,
-): string | null {
-    if (medal) {
-        return humanize(medal);
-    }
-
-    return position ? `${t('Position')}: ${position}` : null;
 }
 
 /** Achievements from the linked athlete record; the tournament cells span all its events. */
