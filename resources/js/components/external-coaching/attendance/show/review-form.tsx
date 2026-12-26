@@ -34,7 +34,7 @@ export function ReviewForm({
     const { t } = useTranslation();
     const [action, setAction] = useState('');
     const [correctedStatus, setCorrectedStatus] = useState(
-        attendance.corrected_attendance_status ?? attendance.attendance_status,
+        currentStatus(attendance),
     );
 
     function correctStatus(status: string): void {
@@ -42,8 +42,31 @@ export function ReviewForm({
         setAction('correct');
     }
 
+    /**
+     * Inertia keeps this page after a save, also when the next record is shown.
+     * Without this, the choices for one athlete would be saved for the next.
+     * When nothing is left to review, the list opens and there is no record.
+     */
+    function startNewReview(shownAttendance?: AttendanceDetails): void {
+        if (!shownAttendance) {
+            return;
+        }
+
+        setAction('');
+        setCorrectedStatus(currentStatus(shownAttendance));
+    }
+
     return (
-        <Form {...review.form(attendance.id)} className="space-y-4">
+        <Form
+            {...review.form(attendance.id)}
+            onSuccess={(page) =>
+                startNewReview(
+                    page.props.attendance as AttendanceDetails | undefined,
+                )
+            }
+            resetOnSuccess={['review_remarks']}
+            className="space-y-4"
+        >
             {({ errors, processing }) => (
                 <>
                     <input type="hidden" name="action" value={action} />
@@ -110,6 +133,12 @@ export function ReviewForm({
                 </>
             )}
         </Form>
+    );
+}
+
+function currentStatus(attendance: AttendanceDetails): string {
+    return (
+        attendance.corrected_attendance_status ?? attendance.attendance_status
     );
 }
 

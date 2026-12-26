@@ -20,7 +20,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] **The reports overview (`/reports`) shows nine empty cards.** The page reads `name`, but `ReportController::index` sends only `name_hi` and `name_en`.
 - [ ] **Exporting a report with more than 500 rows gives no file.** `ReportController::export` creates the file in the background and answers with JSON, which the browser shows instead of the report. No route offers the finished file.
 - [x] **The attendance export can put values under the wrong heading.** Fixed in #320: the values now follow the chosen order too.
-- [ ] **"Save & next review" carries the choices over to the next attendance record.** The next record opens with the action, the corrected status and the remarks of the one before, so a second click saves them for the wrong athlete. Inertia keeps the page after a save; giving `ReviewForm` the record id as its `key` fixes it (`components/external-coaching/attendance/show/review-panel.tsx`).
+- [x] **"Save & next review" carries the choices over to the next attendance record.** Fixed in #323: after a save, the form starts empty with the status of the shown record.
 - [ ] **Locking a corrected attendance record removes the correction.** `ExternalTrainingAttendanceController::reviewData` empties the corrected status on "Lock review", so the status of the coach counts again, and a locked record can no longer be changed.
 
 ## Missing or wrong feedback
