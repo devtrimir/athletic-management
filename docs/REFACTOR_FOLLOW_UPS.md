@@ -20,6 +20,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] **The reports overview (`/reports`) shows nine empty cards.** The page reads `name`, but `ReportController::index` sends only `name_hi` and `name_en`.
 - [ ] **Exporting a report with more than 500 rows gives no file.** `ReportController::export` creates the file in the background and answers with JSON, which the browser shows instead of the report. No route offers the finished file.
 - [x] **The attendance export can put values under the wrong heading.** Fixed in #320: the values now follow the chosen order too.
+- [ ] **"Save & next review" carries the choices over to the next attendance record.** The next record opens with the action, the corrected status and the remarks of the one before, so a second click saves them for the wrong athlete. Inertia keeps the page after a save; giving `ReviewForm` the record id as its `key` fixes it (`components/external-coaching/attendance/show/review-panel.tsx`).
 - [ ] **Locking a corrected attendance record removes the correction.** `ExternalTrainingAttendanceController::reviewData` empties the corrected status on "Lock review", so the status of the coach counts again, and a locked record can no longer be changed.
 
 ## Missing or wrong feedback
@@ -28,7 +29,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] The promotion dialogs of members and coaches show only the document's server error.
 - [ ] The coach form does not show errors for rank, NIS info and tier / level.
 - [ ] Adding a team member: no message when the athlete list fails to load.
-- [ ] Default dates are a day early before 5:30 am India time, because they use `toISOString()`: coach status dialog, removing team players, closing a session (`todayIso` in `components/teams/show/helpers.ts`).
+- [ ] Default dates are a day early before 5:30 am India time, because they use `toISOString()`: coach status dialog, removing team players, closing a session (`todayIso` in `components/teams/show/helpers.ts`). Use `todayIsoDate` from `lib/dates.ts`.
 - [ ] Coach list, "Assignment" filter: choosing an option changes nothing, because the status tab always overwrites it (`withAssignmentScope` in `components/coaches/list/use-coach-filters.ts`).
 - [ ] Coach list in Hindi: head coaches are not listed first in their team, because `roleOrder` looks for "head" and "assistant" in the translated role (`components/coaches/list/team-coach-rows.ts`).
 - [ ] Coach list, active tab: a coach in two teams has two rows with the same id, so both rows share one checkbox state (`getRowId` in `components/coaches/list/active-coaches-table.tsx`).
@@ -106,6 +107,12 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Attendance review: "Back" opens the list without its filters and page.
 - [ ] Attendance review: missing locations show as "-, -" and "- m".
 - [ ] Attendance review: most texts have no Hindi text, such as "Review attendance", "Location verification", "Review remarks", "Save review" and the review actions.
+- [ ] Coach portal, attendance: when access to the location is blocked, the message comes only after about 45 seconds, because the other two attempts still run (`components/external-coaching/attendance/submit/find-position.ts`).
+- [ ] Coach portal, attendance: the date is fixed when the page opens and cannot be changed, so a page left open past midnight is rejected until it is loaded again.
+- [ ] Coach portal, attendance: on a wide screen, the error of the photo is shown below the location instead of the photo.
+- [ ] Coach portal, attendance: the label "Proof photo" belongs to no field, because its `htmlFor` names an id that does not exist.
+- [ ] Coach portal, attendance: athletes whose attendance was already sent today are still offered; only the server rejects them.
+- [ ] Coach portal, attendance: most texts have no Hindi text, such as "Selected athlete", "Training location", "Use current location", "Camera", "Use photo" and all messages about the camera and the location.
 - [ ] Attendance print: the line with the filters says "Under review" where the table says "Pending review". The page has its own labels (`REVIEW_LABELS` in `pages/external-training-attendances/print.tsx`); use `attendanceReviewLabel` for both.
 - [ ] All print pages with `PrintSheet`: in dark mode the letterhead and title are dark on dark on the screen. Paper is not affected.
 - [ ] The text and buttons below every list ("Showing 1-25 of 60 …", "Rows", "Previous", "Next") are always in English (`components/listing-pagination.tsx`).
