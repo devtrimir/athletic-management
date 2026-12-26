@@ -468,6 +468,7 @@ test('other tier medals are shown as display only and excluded from calculated m
 
 test('team medal tally export returns tier rows scoped to team events', function () {
     $user = medalsUser('reports.view');
+    $user->update(['locale' => 'en']);
     $setup = medalsSetup($user, 'NATIONAL', 'SILVER');
     $team = Team::factory()->create([
         'organization_id' => $user->organization_id,
@@ -489,7 +490,7 @@ test('team medal tally export returns tier rows scoped to team events', function
 
     $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
     expect($response->streamedContent())
-        ->toContain('Rank,Tier')
+        ->toContain('Position,Tier')
         ->toContain('NATIONAL')
         ->toContain('Gold,Silver,Bronze,Merit')
         ->toContain(',0,1,0,0,1,0');

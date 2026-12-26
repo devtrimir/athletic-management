@@ -47,12 +47,12 @@ class MedalsExportController extends Controller
             // BOM for Excel UTF-8 compatibility
             fwrite($out, "\xEF\xBB\xBF");
 
-            fputcsv($out, [
+            fputcsv($out, array_map(__(...), [
                 'Medal', 'Position', 'Member Code', 'PNO', 'Name',
                 'Rank', 'Gender', 'Unit', 'Session', 'Tournament',
                 'Tier', 'Sport', 'Event', 'Discipline', 'Weight Category',
                 'Gender Class', 'Venue', 'Date From', 'Date To', 'Remarks',
-            ]);
+            ]));
 
             foreach ($rows as $row) {
                 fputcsv($out, [
@@ -100,10 +100,10 @@ class MedalsExportController extends Controller
 
             fwrite($out, "\xEF\xBB\xBF");
 
-            fputcsv($out, [
-                'Rank', 'Tier', 'Gold', 'Silver', 'Bronze', 'Merit',
+            fputcsv($out, array_map(__(...), [
+                'Position', 'Tier', 'Gold', 'Silver', 'Bronze', 'Merit',
                 'Calculated Total', 'Display Only',
-            ]);
+            ]));
 
             foreach ($rows as $index => $row) {
                 fputcsv($out, [
