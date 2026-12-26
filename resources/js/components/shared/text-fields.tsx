@@ -4,13 +4,13 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 
 /** The parts of an Inertia form that a text field needs. */
-type TextForm<Name extends string> = {
+export type TextForm<Name extends string> = {
     data: Record<Name, string>;
     errors: Partial<Record<Name, string>>;
     setData: (name: Name, value: string) => void;
 };
 
-type TextFieldProps<Name extends string> = {
+export type TextFieldProps<Name extends string> = {
     form: TextForm<Name>;
     /** Also the id of the input. */
     name: Name;
@@ -56,7 +56,8 @@ export function LongTextField<Name extends string>({
     name,
     label,
     wide,
-}: TextFieldProps<Name>) {
+    placeholder,
+}: TextFieldProps<Name> & { placeholder?: string }) {
     return (
         <FormField
             label={label}
@@ -67,6 +68,7 @@ export function LongTextField<Name extends string>({
             <Textarea
                 id={name}
                 rows={3}
+                placeholder={placeholder}
                 value={form.data[name]}
                 onChange={(event) => form.setData(name, event.target.value)}
             />

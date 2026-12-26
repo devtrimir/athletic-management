@@ -1,45 +1,41 @@
 import { X } from 'lucide-react';
-import { useState } from 'react';
 import { Combobox } from '@/components/combobox';
-import InputError from '@/components/input-error';
+import { FormField } from '@/components/members/form/form-field';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { useTranslation } from '@/hooks/use-translation';
 
-type District = { id: number; name: string };
+export type DistrictOption = { id: number; name: string };
 
 /**
  * Optional district picker for a unit: searchable, and it can be detached again
  * (an empty value is submitted, which the server stores as no district).
  */
-export function OptionalDistrictField({
+export function DistrictField({
     districts,
-    initialValue,
+    value,
     error,
+    onChange,
 }: {
-    districts: District[];
-    initialValue: number | null;
+    districts: DistrictOption[];
+    value: string;
     error?: string;
+    onChange: (value: string) => void;
 }) {
     const { t } = useTranslation();
-    const [value, setValue] = useState(
-        initialValue ? String(initialValue) : '',
-    );
 
     return (
-        <div className="grid gap-2">
-            <Label htmlFor="district_id">
-                {t('District')}{' '}
-                <span className="font-normal text-muted-foreground">
-                    {t('(optional)')}
-                </span>
-            </Label>
-            <input type="hidden" name="district_id" value={value} />
+        <FormField
+            label={t('District')}
+            htmlFor="district_id"
+            hint={t('(optional)')}
+            wide
+            error={error}
+        >
             <div className="flex items-center gap-2">
                 <Combobox
                     id="district_id"
                     value={value}
-                    onValueChange={setValue}
+                    onValueChange={onChange}
                     items={districts.map((district) => ({
                         value: String(district.id),
                         label: district.name,
@@ -56,13 +52,12 @@ export function OptionalDistrictField({
                         size="icon"
                         title={t('Detach district')}
                         aria-label={t('Detach district')}
-                        onClick={() => setValue('')}
+                        onClick={() => onChange('')}
                     >
                         <X className="size-4" />
                     </Button>
                 )}
             </div>
-            <InputError message={error} />
-        </div>
+        </FormField>
     );
 }
