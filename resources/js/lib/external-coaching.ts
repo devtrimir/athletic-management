@@ -136,19 +136,14 @@ export function performanceScoreBadgeClass(score: number | null): string {
     return 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-700/70 dark:bg-rose-900/20 dark:text-rose-200';
 }
 
-/** Status of the athlete, not of the training. */
+/** Status of the athlete, not of the training; the ones not listed stay grey. */
 export function athleteStatusBadgeClass(status: string): string {
     switch (status) {
-        case 'active':
-        case 'approved':
+        case 'ACTIVE':
             return 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-700/70 dark:bg-emerald-900/20 dark:text-emerald-200';
-        case 'inactive':
-        case 'suspended':
-        case 'blocked':
+        case 'INACTIVE':
+        case 'DISMISSED':
             return 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-700/70 dark:bg-rose-900/20 dark:text-rose-200';
-        case 'pending':
-        case 'pending_invite':
-            return 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700/70 dark:bg-amber-900/20 dark:text-amber-200';
         default:
             return 'border-muted bg-muted text-muted-foreground';
     }
