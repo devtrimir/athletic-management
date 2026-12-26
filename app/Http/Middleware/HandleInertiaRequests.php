@@ -7,7 +7,9 @@ use App\Models\User;
 use App\Support\Organisation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Lang;
+use Inertia\Inertia;
 use Inertia\Middleware;
+use Inertia\OnceProp;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -52,12 +54,26 @@ class HandleInertiaRequests extends Middleware
                     : [],
             ],
             'locale' => fn (): string => app()->getLocale(),
-            'translations' => fn (): array => $this->loadTranslations(),
             'flash' => fn (): array => [
                 'toast' => $request->session()->get('flash.toast'),
                 'import_id' => $request->session()->get('flash.import_id'),
             ],
             'sidebarState' => $this->sidebarState($request),
+        ];
+    }
+
+    /**
+     * The texts are large, so the browser gets them once and keeps them. The key holds the
+     * language, because the browser needs the other texts after a change of language.
+     *
+     * @return array<string, OnceProp>
+     */
+    public function shareOnce(Request $request): array
+    {
+        return [
+            ...parent::shareOnce($request),
+            'translations' => Inertia::once(fn (): array => $this->loadTranslations())
+                ->as('translations-'.app()->getLocale()),
         ];
     }
 
