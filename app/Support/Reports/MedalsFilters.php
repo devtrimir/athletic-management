@@ -253,10 +253,10 @@ class MedalsFilters
      */
     private static function ids(Request $request, string $key, ?string $legacyKey = null): array
     {
-        return array_values(array_unique(array_map(
-            intval(...),
-            self::values($request, $key, $legacyKey),
-        )));
+        $ids = array_map(intval(...), self::values($request, $key, $legacyKey));
+
+        // No record has the id 0, so 0 means "no filter".
+        return array_values(array_unique(array_filter($ids)));
     }
 
     /**

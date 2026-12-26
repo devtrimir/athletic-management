@@ -49,7 +49,11 @@ class MemberPromotionController extends Controller
         ));
 
         $this->syncEvidences($promotion, $member, $request->validated('evidences', []));
-        $this->syncMemberPromotionState($member);
+
+        if ($this->promotionSyncService->isMemberRankPromotion($promotion)) {
+            $this->syncMemberPromotionState($member);
+        }
+
         $this->promotionSyncService->syncFromMember($promotion);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Promotion recorded.')]);
@@ -72,6 +76,7 @@ class MemberPromotionController extends Controller
             $promotion->from_rank ?: $member->rank,
         );
 
+        $wasRankPromotion = $this->promotionSyncService->isMemberRankPromotion($promotion);
         $oldDocumentPath = $promotion->document_path;
         $documentData = $this->storeDocument($request, $member);
 
@@ -86,7 +91,10 @@ class MemberPromotionController extends Controller
             $this->syncEvidences($promotion, $member, $request->validated('evidences', []));
         }
 
-        $this->syncMemberPromotionState($member);
+        if ($wasRankPromotion || $this->promotionSyncService->isMemberRankPromotion($promotion)) {
+            $this->syncMemberPromotionState($member);
+        }
+
         $this->promotionSyncService->syncFromMember($promotion);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Promotion updated.')]);
@@ -106,7 +114,10 @@ class MemberPromotionController extends Controller
 
         $this->promotionSyncService->deleteForMember($promotion);
         $promotion->delete();
-        $this->syncMemberPromotionState($member);
+
+        if ($this->promotionSyncService->isMemberRankPromotion($promotion)) {
+            $this->syncMemberPromotionState($member);
+        }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Promotion removed.')]);
 
@@ -244,6 +255,11 @@ class MemberPromotionController extends Controller
         }
     }
 
+    /**
+     * Set the rank from the recorded promotions, or back to the joining rank when none is left.
+     * Only call this after a change to a rank promotion: most athletes have no recorded
+     * promotions, and a cash reward must not reset their rank.
+     */
     private function syncMemberPromotionState(Member $member): void
     {
         $latestPromotionDate = MemberPromotion::query()

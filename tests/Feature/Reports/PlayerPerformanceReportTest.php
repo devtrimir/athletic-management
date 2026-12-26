@@ -2,20 +2,13 @@
 
 declare(strict_types=1);
 
-use App\Models\Achievement;
-use App\Models\Competition;
-use App\Models\Event;
 use App\Models\Member;
 use App\Models\Organization;
-use App\Models\Participation;
-use App\Models\ParticipationAward;
 use App\Models\Sport;
 use App\Models\SportSession;
-use App\Models\Tournament;
 use App\Models\TournamentTier;
 use App\Models\Unit;
 use App\Services\Reports\PlayerPerformanceReport;
-use Database\Seeders\PointSchemeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -23,73 +16,6 @@ uses(RefreshDatabase::class);
 function pprOrg(): Organization
 {
     return Organization::factory()->create();
-}
-
-/**
- * @return array{member: Member, participation: Participation, session: SportSession, sport: Sport, tier: TournamentTier, tournament: Tournament}
- */
-function pprSeedParticipation(
-    Organization $org,
-    array $overrides = [],
-): array {
-    $member = $overrides['member']
-        ?? Member::factory()->create([
-            'organization_id' => $org->id,
-            'current_unit_id' => $overrides['unit_id'] ?? null,
-        ]);
-    $session = $overrides['session']
-        ?? SportSession::factory()->create(['organization_id' => $org->id]);
-    $sport = $overrides['sport']
-        ?? Sport::factory()->create(['organization_id' => $org->id]);
-    $tier = $overrides['tier']
-        ?? TournamentTier::firstOrCreate(
-            ['code' => $overrides['tier_code'] ?? 'NATIONAL'],
-            [
-                'label_hi' => $overrides['tier_code'] ?? 'NATIONAL',
-                'label_en' => $overrides['tier_code'] ?? 'NATIONAL',
-                'weight' => 80,
-            ],
-        );
-
-    // Classify under National Games so results score from the seeded Version 1 (national gold = 60).
-    (new PointSchemeSeeder)->run();
-    $competition = Competition::withoutGlobalScopes()->where('organization_id', $org->id)->where('name_en', 'National Games')->first();
-
-    $tournament = Tournament::factory()->create([
-        'organization_id' => $org->id,
-        'session_id' => $session->id,
-        'tier_id' => $tier->id,
-        'sport_id' => $sport->id,
-        'competition_id' => $competition->id,
-        'date_from' => '2026-03-01',
-    ]);
-    $event = Event::factory()->create([
-        'tournament_id' => $tournament->id,
-        'sport_id' => $sport->id,
-    ]);
-    $participation = Participation::factory()->create([
-        'member_id' => $member->id,
-        'event_id' => $event->id,
-        'session_id' => $session->id,
-    ]);
-
-    if (($overrides['with_achievement'] ?? true) === true) {
-        Achievement::factory()->create([
-            'participation_id' => $participation->id,
-            'medal_type' => $overrides['medal_type'] ?? 'GOLD',
-        ]);
-    }
-
-    if (($overrides['award_type'] ?? null) !== null) {
-        ParticipationAward::factory()->forParticipation($participation)->create([
-            'organization_id' => $org->id,
-            'award_type' => $overrides['award_type'],
-            'title' => $overrides['award_title'] ?? 'Best Player',
-            'points_override' => $overrides['award_points_override'] ?? null,
-        ]);
-    }
-
-    return compact('member', 'participation', 'session', 'sport', 'tier', 'tournament');
 }
 
 function pprNoFilters(): array

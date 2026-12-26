@@ -95,13 +95,12 @@ class PromotionSyncService
                     if ($coachPromotion) {
                         $coachPromotion->evidences()->delete();
                         $coachPromotion->delete();
+                        $this->syncPromotionStates($member, $coach, isRankPromotionRemoved: true);
                     }
 
                     if ($memberPromotion->coach_promotion_id !== null) {
                         $memberPromotion->updateQuietly(['coach_promotion_id' => null]);
                     }
-
-                    $this->syncPromotionStates($member, $coach);
 
                     return null;
                 }
@@ -186,13 +185,12 @@ class PromotionSyncService
                     if ($memberPromotion) {
                         $memberPromotion->evidences()->delete();
                         $memberPromotion->delete();
+                        $this->syncPromotionStates($member, $coach, isRankPromotionRemoved: true);
                     }
 
                     if ($coachPromotion->member_promotion_id !== null) {
                         $coachPromotion->updateQuietly(['member_promotion_id' => null]);
                     }
-
-                    $this->syncPromotionStates($member, $coach);
 
                     return null;
                 }
@@ -268,7 +266,7 @@ class PromotionSyncService
                 $coachPromotion->delete();
 
                 if ($member && $coach) {
-                    $this->syncPromotionStates($member, $coach);
+                    $this->syncPromotionStates($member, $coach, isRankPromotionRemoved: true);
                 }
             }
         } finally {
@@ -304,7 +302,7 @@ class PromotionSyncService
                 $memberPromotion->delete();
 
                 if ($member && $coach) {
-                    $this->syncPromotionStates($member, $coach);
+                    $this->syncPromotionStates($member, $coach, isRankPromotionRemoved: true);
                 }
             }
         } finally {
@@ -374,8 +372,11 @@ class PromotionSyncService
 
     /**
      * Synchronize rank and latest promotion date across both Member and Coach.
+     *
+     * Without a recorded rank promotion the rank and date entered by hand stay as they are.
+     * They go back to the joining rank only when a rank promotion was just removed.
      */
-    public function syncPromotionStates(Member $member, Coach $coach): void
+    public function syncPromotionStates(Member $member, Coach $coach, bool $isRankPromotionRemoved = false): void
     {
         $latestRankPromotion = MemberPromotion::query()
             ->where('member_id', $member->id)
@@ -435,6 +436,11 @@ class PromotionSyncService
             $promotionDate = $latestCoachDatePromo?->promotion_date;
         } else {
             $promotionDate = $latestDatePromotion?->promotion_date;
+        }
+
+        if ($rankValue === null && ! $isRankPromotionRemoved) {
+            $rankValue = $member->rank;
+            $promotionDate = $member->promotion_date;
         }
 
         $targetRankCode = $rankValue ?: $member->initial_rank ?: $member->rank;

@@ -245,15 +245,20 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] `FilterOption` is used by all lists; move it from `components/shared/filter-select.tsx` to a file of its own. The achievement and ranking filters still have their own copy.
 - [ ] All texts of the current language (about 300 KB) are sent with every page visit (`HandleInertiaRequests::loadTranslations`). Send them only once per language, with Inertia once props.
 - [ ] About 440 texts in `resources/lang/areas` are not found as a whole in the code. Some are built from codes, the others are no longer used; check and remove those.
+- [ ] The coach list calls a coach active when there is any current assignment; the coach profile also asks for an active team in the current session (`Coach::hasActiveCurrentSessionTeamAssignment`). Decide on one meaning.
+- [ ] `lineup_member_ids` is no longer filled, because a team result is stored as one row per player. The medal reports and `TournamentProfileData` still read it.
+- [ ] `MemberController::memberViewProps` and the methods only it uses are no longer called.
 
 ## Tests
 
-- [ ] `CoachExportControllerTest`: "coaches export defaults to listing columns" and the test for duplicate columns and ids fail.
-- [ ] `CoachControllerTest`: "index defaults to active coaches assigned to active team in current session" fails.
-- [ ] `MemberPromotionControllerTest`: "cash reward only record does not change member rank or promotion date" fails.
-- [ ] `EventControllerTest`: "show deferred participant candidates exclude existing team lineup members" fails, because it adds a participation without a member.
-- [ ] `MedalsPivotApiTest`: four team medal tests fail, because they add a participation without a member.
-- [ ] The full suite crashes, because `connectToActiveTeam` and `promotionUser` are each defined in two test files.
-- [ ] `PlayerPerformanceReportPageTest` cannot run alone, because `pprSeedParticipation` is defined in `PlayerPerformanceReportTest`.
-- [ ] `TeamCoachControllerTest` cannot run alone, because its helper functions are in another test file.
+- [x] `CoachExportControllerTest`: "coaches export defaults to listing columns" and the test for duplicate columns and ids fail. Updated: the list export is grouped by sport and team now.
+- [x] `CoachControllerTest`: "index defaults to active coaches assigned to active team in current session" fails. Updated: the list shows every coach with a current assignment.
+- [x] `MemberPromotionControllerTest`: "cash reward only record does not change member rank or promotion date" fails. A real bug: a cash reward set the rank back to the joining rank. Fixed.
+- [x] `EventControllerTest`: "show deferred participant candidates exclude existing team lineup members" fails, because it adds a participation without a member. Updated: a team result is stored as one row per player.
+- [x] `MedalsPivotApiTest`: four team medal tests fail, because they add a participation without a member. Updated in the same way.
+- [x] The full suite crashes, because `connectToActiveTeam` and `promotionUser` are each defined in two test files. Fixed: shared test helpers are in `tests/Pest.php`, and the full suite runs in one go.
+- [x] `PlayerPerformanceReportPageTest` cannot run alone, because `pprSeedParticipation` is defined in `PlayerPerformanceReportTest`. Fixed.
+- [x] `TeamCoachControllerTest` cannot run alone, because its helper functions are in another test file. Fixed.
 - [x] Sports calendars had no tests. Added in #337 for saving; the list, filters and report download still have none.
+- [x] Ten more test files failed, mostly because they described older behaviour. Repaired. Two had a real cause: users were no longer linked to their organisation in the database, and the English district names were missing in the seed file.
+- [ ] Sports calendars: the list, filters and report download have no tests.

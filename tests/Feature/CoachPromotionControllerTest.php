@@ -8,11 +8,8 @@ use App\Models\CoachAssignment;
 use App\Models\CoachPromotion;
 use App\Models\Event;
 use App\Models\Member;
-use App\Models\Organization;
 use App\Models\Participation;
-use App\Models\Permission;
 use App\Models\Rank;
-use App\Models\Role;
 use App\Models\Sport;
 use App\Models\SportSession;
 use App\Models\Team;
@@ -22,34 +19,12 @@ use App\Models\TournamentTier;
 use App\Models\User;
 use App\Services\AuditLogBuilder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-
-function promotionUser(string ...$permissions): User
-{
-    $org = Organization::factory()->create();
-    $user = User::factory()->create(['organization_id' => $org->id]);
-
-    if (count($permissions) > 0) {
-        $role = Role::factory()->create(['organization_id' => $org->id]);
-        DB::table('user_role')->insert(['user_id' => $user->id, 'role_id' => $role->id, 'organization_id' => $org->id]);
-
-        foreach ($permissions as $code) {
-            $perm = Permission::firstOrCreate(
-                ['code' => $code],
-                ['group' => explode('.', $code)[0], 'name_hi' => $code, 'name_en' => $code],
-            );
-            DB::table('role_permission')->insert(['role_id' => $role->id, 'permission_id' => $perm->id]);
-        }
-    }
-
-    return $user;
-}
 
 function promotionRank(string $code, int $order): Rank
 {
@@ -112,7 +87,7 @@ function promotionEvidence(User $user): array
 // ---------------------------------------------------------------------------
 
 test('store requires managePromotions or update permission', function (): void {
-    $user = promotionUser('coaches.view');
+    $user = rcUser('coaches.view');
     $coach = Coach::factory()->create(['organization_id' => $user->organization_id]);
     $evidence = promotionEvidence($user);
 
@@ -144,7 +119,7 @@ test('store requires managePromotions or update permission', function (): void {
 // ---------------------------------------------------------------------------
 
 test('store rejects a promotion without promotion date and to rank', function (): void {
-    $user = promotionUser('coaches.view', 'coaches.managePromotions');
+    $user = rcUser('coaches.view', 'coaches.managePromotions');
     $coach = Coach::factory()->create(['organization_id' => $user->organization_id]);
 
     $this->actingAs($user)
@@ -158,7 +133,7 @@ test('store rejects a promotion without promotion date and to rank', function ()
 });
 
 test('store rejects a reward without cash reward amount', function (): void {
-    $user = promotionUser('coaches.view', 'coaches.managePromotions');
+    $user = rcUser('coaches.view', 'coaches.managePromotions');
     $coach = Coach::factory()->create(['organization_id' => $user->organization_id]);
 
     $this->actingAs($user)
@@ -172,7 +147,7 @@ test('store rejects a reward without cash reward amount', function (): void {
 });
 
 test('store persists a promotion and falls back to coach current rank', function (): void {
-    $user = promotionUser('coaches.view', 'coaches.managePromotions');
+    $user = rcUser('coaches.view', 'coaches.managePromotions');
     $fromRank = promotionRank('CONSTABLE', 10);
     $toRank = promotionRank('HEAD_CONSTABLE', 20);
     $coach = Coach::factory()->create([
@@ -212,7 +187,7 @@ test('store persists a promotion and falls back to coach current rank', function
 });
 
 test('store persists a cash reward with evidence', function (): void {
-    $user = promotionUser('coaches.view', 'coaches.managePromotions');
+    $user = rcUser('coaches.view', 'coaches.managePromotions');
     $coach = Coach::factory()->create(['organization_id' => $user->organization_id]);
     $evidence = promotionEvidence($user);
 
@@ -250,7 +225,7 @@ test('store persists a cash reward with evidence', function (): void {
 // ---------------------------------------------------------------------------
 
 test('update rejects clearing required promotion fields', function (): void {
-    $user = promotionUser('coaches.view', 'coaches.managePromotions');
+    $user = rcUser('coaches.view', 'coaches.managePromotions');
     $rank = promotionRank('CONSTABLE', 10);
     $coach = Coach::factory()->create(['organization_id' => $user->organization_id]);
     $promotion = CoachPromotion::factory()->create([
@@ -272,7 +247,7 @@ test('update rejects clearing required promotion fields', function (): void {
 });
 
 test('update rejects clearing required reward fields', function (): void {
-    $user = promotionUser('coaches.view', 'coaches.managePromotions');
+    $user = rcUser('coaches.view', 'coaches.managePromotions');
     $coach = Coach::factory()->create(['organization_id' => $user->organization_id]);
     $promotion = CoachPromotion::factory()->create([
         'coach_id' => $coach->id,
@@ -295,7 +270,7 @@ test('update rejects clearing required reward fields', function (): void {
 // ---------------------------------------------------------------------------
 
 test('audit log labels promotion records as Promotion and reward records as Reward', function (): void {
-    $user = promotionUser('coaches.view', 'coaches.managePromotions');
+    $user = rcUser('coaches.view', 'coaches.managePromotions');
     $coach = Coach::factory()->create(['organization_id' => $user->organization_id]);
 
     CoachPromotion::factory()->create([
@@ -330,7 +305,7 @@ test('audit log labels promotion records as Promotion and reward records as Rewa
 });
 
 test('updating one half of a promotion with a cash reward keeps the other half', function (): void {
-    $user = promotionUser('coaches.view', 'coaches.managePromotions');
+    $user = rcUser('coaches.view', 'coaches.managePromotions');
     $from = promotionRank('CONSTABLE', 10);
     $to = promotionRank('HEAD_CONSTABLE', 20);
     $coach = Coach::factory()->create(['organization_id' => $user->organization_id]);
