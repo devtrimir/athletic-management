@@ -1,4 +1,6 @@
+import { usePage } from '@inertiajs/react';
 import { addMonths, format, setMonth, setYear } from 'date-fns';
+import { enUS, hi } from 'date-fns/locale';
 import { CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import type { ComponentProps } from 'react';
@@ -21,15 +23,15 @@ import { useTranslation } from '@/hooks/use-translation';
 const FIRST_YEAR = 1950;
 const LAST_YEAR = 2050;
 
-const MONTH_OPTIONS = Array.from({ length: 12 }, (_, index) => ({
-    value: String(index),
-    label: format(new Date(2026, index, 1), 'MMM'),
-}));
-
 const YEAR_OPTIONS = Array.from(
     { length: LAST_YEAR - FIRST_YEAR + 1 },
     (_, index) => String(FIRST_YEAR + index),
 );
+
+/** Language of the month and day names. */
+function useDateLocale() {
+    return usePage().props.locale === 'hi' ? hi : enUS;
+}
 
 /** The calendar button of a `DatePicker` and the calendar it opens. */
 export function DatePickerPopover({
@@ -45,6 +47,7 @@ export function DatePickerPopover({
     disabled?: boolean;
     disabledDays: ComponentProps<typeof Calendar>['disabled'];
 }) {
+    const locale = useDateLocale();
     const [open, setOpen] = useState(false);
     const [month, setDisplayMonth] = useState(selected ?? new Date());
 
@@ -81,6 +84,7 @@ export function DatePickerPopover({
                 <MonthNavigation month={month} onChange={setDisplayMonth} />
                 <Calendar
                     mode="single"
+                    locale={locale}
                     selected={selected}
                     onSelect={handleSelect}
                     month={month}
@@ -108,6 +112,10 @@ function MonthNavigation({
     onChange: (month: Date) => void;
 }) {
     const { t } = useTranslation();
+    const locale = useDateLocale();
+    const monthNames = Array.from({ length: 12 }, (_, index) =>
+        format(new Date(2026, index, 1), 'MMM', { locale }),
+    );
 
     return (
         <div className="flex items-center gap-2 border-b p-2">
@@ -131,9 +139,9 @@ function MonthNavigation({
                     <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                    {MONTH_OPTIONS.map(({ value, label }) => (
-                        <SelectItem key={value} value={value}>
-                            {label}
+                    {monthNames.map((name, index) => (
+                        <SelectItem key={name} value={String(index)}>
+                            {name}
                         </SelectItem>
                     ))}
                 </SelectContent>
