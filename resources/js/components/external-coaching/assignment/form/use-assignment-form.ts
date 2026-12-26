@@ -79,6 +79,13 @@ export function useAssignmentForm(assignment?: EditableAssignment) {
             return;
         }
 
+        // Form data leaves out an empty list, and the server would keep the old days.
+        form.transform((data) => ({
+            ...data,
+            training_days:
+                data.training_days.length > 0 ? data.training_days : null,
+        }));
+
         if (assignment) {
             form.put(
                 ExternalCoachingAssignmentController.update.url(assignment.id),
