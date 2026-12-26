@@ -1,41 +1,11 @@
 import { FormField } from '@/components/members/form/form-field';
+import { CheckboxField } from '@/components/shared/checkbox-field';
 import type { ConfidentialDocument } from '@/components/shared/confidential-document-preview';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from '@/hooks/use-translation';
 import { PermissionDocumentField } from './permission-document-field';
 import type { AssignmentFormState } from './use-assignment-form';
-
-function HistoryAccessField({
-    checked,
-    onChange,
-}: {
-    checked: boolean;
-    onChange: (checked: boolean) => void;
-}) {
-    const { t } = useTranslation();
-
-    return (
-        <label className="col-span-full flex items-start gap-3 rounded-lg border bg-muted/30 px-4 py-3">
-            <Checkbox
-                checked={checked}
-                onCheckedChange={(next) => onChange(next === true)}
-                className="mt-0.5"
-            />
-            <span className="grid gap-0.5">
-                <span className="text-sm font-medium">
-                    {t('Let the coach view this history after training ends')}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                    {t(
-                        'Once the assignment is completed, cancelled or expired, the coach can still open the attendance and performance history, read-only. Off by default.',
-                    )}
-                </span>
-            </span>
-        </label>
-    );
-}
 
 export function PermissionFields({
     form,
@@ -71,7 +41,11 @@ export function PermissionFields({
                 storedDocument={storedDocument}
             />
 
-            <HistoryAccessField
+            <CheckboxField
+                label={t('Let the coach view this history after training ends')}
+                help={t(
+                    'Once the assignment is completed, cancelled or expired, the coach can still open the attendance and performance history, read-only. Off by default.',
+                )}
                 checked={data.coach_history_access}
                 onChange={(checked) =>
                     setField('coach_history_access', checked)
