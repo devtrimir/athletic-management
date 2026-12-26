@@ -1,12 +1,8 @@
 import InputError from '@/components/input-error';
-import {
-    CONFIDENTIAL_DOCUMENT_TYPES,
-    ConfidentialDocumentUpload,
-} from '@/components/shared/confidential-document-upload';
+import { ConfidentialDocumentUpload } from '@/components/shared/confidential-document-upload';
+import { documentProblem } from '@/components/shared/document-problem';
 import { useTranslation } from '@/hooks/use-translation';
 import type { PromotionDocument } from './use-save-promotion';
-
-const MAX_BYTES = 5 * 1024 * 1024;
 
 /** Private order or sanction document of a promotion. */
 export function DocumentField({
@@ -19,21 +15,9 @@ export function DocumentField({
 }) {
     const { t } = useTranslation();
 
-    function fileProblem(file: File): string | null {
-        if (!CONFIDENTIAL_DOCUMENT_TYPES.includes(file.type)) {
-            return t('Only PDF, JPG, PNG, or WEBP files are allowed.');
-        }
-
-        if (file.size > MAX_BYTES) {
-            return t('The document must not be larger than 5 MB.');
-        }
-
-        return null;
-    }
-
     function changeFile(event: React.ChangeEvent<HTMLInputElement>): void {
         const file = event.target.files?.[0] ?? null;
-        const problem = file && fileProblem(file);
+        const problem = file && documentProblem(file, t);
 
         document.setError(problem);
 

@@ -34,8 +34,9 @@ function formValues(assignment?: EditableAssignment): AssignmentFormData {
         permission_reference_number:
             assignment?.permission_reference_number ?? '',
         permission_document: null,
+        remove_permission_document: false,
         status: assignment?.status ?? 'draft',
-        // These two have no field in the form and are sent back unchanged.
+        // The form shows each of these two only for its own status, but always sends both.
         cancellation_reason: assignment?.cancellation_reason ?? '',
         completion_remarks: assignment?.completion_remarks ?? '',
         coach_history_access: assignment?.coach_history_access ?? false,

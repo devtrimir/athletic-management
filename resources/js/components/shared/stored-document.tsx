@@ -9,10 +9,13 @@ import { fileSizeLabel } from '@/lib/utils';
 export function StoredDocument({
     document,
     unnamedLabel,
+    onRemove,
 }: {
     document: ConfidentialDocument;
     /** Shown when the name of the file is not known. */
     unnamedLabel: string;
+    /** Shows a remove button when given. */
+    onRemove?: () => void;
 }) {
     const { t } = useTranslation();
     const size = fileSizeLabel(document.size_bytes);
@@ -39,6 +42,16 @@ export function StoredDocument({
                         {t('Download')}
                     </a>
                 </Button>
+                {onRemove && (
+                    <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={onRemove}
+                    >
+                        {t('Remove')}
+                    </Button>
+                )}
             </div>
         </div>
     );

@@ -58,6 +58,7 @@ export type AssignmentFormData = {
     attendance_mode: string;
     permission_reference_number: string;
     permission_document: File | null;
+    remove_permission_document: boolean;
     status: string;
     cancellation_reason: string;
     completion_remarks: string;
