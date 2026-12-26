@@ -12,18 +12,11 @@ import {
     SettingsListing,
     SettingsRowActions,
 } from '@/components/settings/settings-listing';
+import { CategoryBadge } from '@/components/settings/sports/category-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { matchesOption, useLocalFilters } from '@/hooks/use-listing-filters';
 import { useTranslation } from '@/hooks/use-translation';
-
-const CATEGORY_VARIANTS: Record<string, string> = {
-    INDIVIDUAL:
-        'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
-    TEAM: 'bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-300',
-    COMBAT: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300',
-    WATER: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-300',
-};
 
 type Sport = {
     id: number;
@@ -146,14 +139,7 @@ export default function Index({ sports }: { sports: Sport[] }) {
                             )}
                         </ListingCell>
                         <ListingCell>
-                            <Badge
-                                variant="outline"
-                                className={
-                                    CATEGORY_VARIANTS[sport.category] ?? ''
-                                }
-                            >
-                                {t(sport.category)}
-                            </Badge>
+                            <CategoryBadge category={sport.category} />
                         </ListingCell>
                         <ListingCell className="tabular-nums">
                             {sport.sport_events_count}

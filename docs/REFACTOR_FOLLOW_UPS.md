@@ -174,6 +174,9 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Change log of in-charges: the search loads the list again on every key press, and when loading fails it says "No changes match filters." instead of naming the problem.
 - [ ] Change log of in-charges: "Year", "Action" and "Subject" offer only what is in the loaded entries, so older years cannot be chosen until they are loaded.
 - [ ] Change log: "Load more", the field names, and "Yes" and "No" in the values have no Hindi text.
+- [ ] Sport page in the settings: a weight category with only one limit shows as "—-55.00 kg" or "100.00-— kg" instead of "up to 55 kg" or "over 100 kg" (`weightRangeLabel` in `components/settings/sports/show/labels.ts`). This applies to 40 of 182 categories in the local data.
+- [ ] Sport page in the settings: "Find event" leaves out the events of the shown sport, so searching for one of them says "No matching event." It also stops at 20 matches without a note.
+- [ ] Sport page in the settings: the type of an event is shown as stored, and "M" and "F" in "Mixed composition" are not translated.
 
 ## Clean-up
 
@@ -209,6 +212,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] `StoreTrainingVenueRequest` and `UpdateTrainingVenueRequest` have the same rules except for the unique code.
 - [ ] The text fields of the sports calendar form can use `TextField` from `components/shared/text-fields.tsx`.
 - [ ] The change log pages of athletes, coaches and teams send all entries at once; only the in-charge page loads them in parts. No page uses the audit log addresses of athletes and coaches (`MemberAuditLogController`, `CoachAuditLogController`), and these do not filter.
+- [ ] Most settings pages are short enough, but still hold their types and constants in the page file, such as `pages/settings/sports/index.tsx`.
 
 ## Tests
 
