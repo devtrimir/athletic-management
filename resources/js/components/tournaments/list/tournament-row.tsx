@@ -3,7 +3,6 @@ import { show as showTournament } from '@/actions/App/Http/Controllers/Tournamen
 import {
     ListingCell,
     SelectionRowCheckbox,
-    stickyRightBodyCellClass,
 } from '@/components/data-table/table-primitives';
 import { Badge } from '@/components/ui/badge';
 import { TableRow } from '@/components/ui/table';
@@ -32,17 +31,20 @@ export function TournamentRow({
 
     return (
         <TableRow>
-            <ListingCell>
+            <ListingCell column="select">
                 <SelectionRowCheckbox
                     checked={isSelected}
                     onCheckedChange={onToggle}
                     label={t('Select row')}
                 />
             </ListingCell>
-            <ListingCell className="text-muted-foreground tabular-nums">
+            <ListingCell
+                column="sno"
+                className="text-muted-foreground tabular-nums"
+            >
                 {serial}
             </ListingCell>
-            <ListingCell>
+            <ListingCell column="name">
                 <Link
                     href={showTournament.url(id)}
                     className="font-medium hover:underline"
@@ -50,7 +52,10 @@ export function TournamentRow({
                     {name}
                 </Link>
             </ListingCell>
-            <ListingCell>
+            <ListingCell column="session">
+                {tournament.session?.name ?? <Dash />}
+            </ListingCell>
+            <ListingCell column="tier">
                 {tier ? (
                     <Badge
                         variant="secondary"
@@ -62,43 +67,58 @@ export function TournamentRow({
                     <Dash />
                 )}
             </ListingCell>
-            <ListingCell>
+            <ListingCell column="sport">
                 <SportBadges tournament={tournament} />
             </ListingCell>
-            <ListingCell>{venue ?? <Dash />}</ListingCell>
-            <ListingCell className="whitespace-nowrap">
+            <ListingCell column="venue">{venue ?? <Dash />}</ListingCell>
+            <ListingCell column="date" className="whitespace-nowrap">
                 {formatDateRange(date_from, date_to)}
             </ListingCell>
-            <ListingCell>
+            <ListingCell column="status">
                 <Badge variant="outline">
                     {tournamentStatus(tournament, t)}
                 </Badge>
             </ListingCell>
-            <ListingCell className="tabular-nums">
+            <ListingCell column="events" className="tabular-nums">
                 {tournament.events_count}
             </ListingCell>
-            <ListingCell className="tabular-nums">
+            <ListingCell column="teams" className="tabular-nums">
+                {tournament.teams_count}
+            </ListingCell>
+            <ListingCell column="participants" className="tabular-nums">
                 {tournament.participants_count}
             </ListingCell>
-            <ListingCell className="font-medium text-amber-700 tabular-nums dark:text-amber-300">
+            <ListingCell
+                column="gold"
+                className="font-medium text-amber-700 tabular-nums dark:text-amber-300"
+            >
                 {tournament.gold_medals_count}
             </ListingCell>
-            <ListingCell className="font-medium text-slate-600 tabular-nums dark:text-slate-300">
+            <ListingCell
+                column="silver"
+                className="font-medium text-slate-600 tabular-nums dark:text-slate-300"
+            >
                 {tournament.silver_medals_count}
             </ListingCell>
-            <ListingCell className="font-medium text-orange-700 tabular-nums dark:text-orange-300">
+            <ListingCell
+                column="bronze"
+                className="font-medium text-orange-700 tabular-nums dark:text-orange-300"
+            >
                 {tournament.bronze_medals_count}
             </ListingCell>
-            <ListingCell className="font-medium text-emerald-700 tabular-nums dark:text-emerald-300">
+            <ListingCell
+                column="merit"
+                className="font-medium text-emerald-700 tabular-nums dark:text-emerald-300"
+            >
                 {tournament.merit_medals_count}
             </ListingCell>
-            <ListingCell className="font-semibold tabular-nums">
+            <ListingCell column="medals" className="font-semibold tabular-nums">
                 {tournament.medals_count}
             </ListingCell>
-            <ListingCell className="text-muted-foreground">
+            <ListingCell column="created" className="text-muted-foreground">
                 {formatDate(tournament.created_at)}
             </ListingCell>
-            <ListingCell className={stickyRightBodyCellClass}>
+            <ListingCell column="actions">
                 <TournamentRowActions
                     tournamentId={id}
                     onQuickOverview={onQuickOverview}

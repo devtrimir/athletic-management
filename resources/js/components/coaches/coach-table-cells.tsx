@@ -3,13 +3,7 @@ import { IdCard } from 'lucide-react';
 import CoachController from '@/actions/App/Http/Controllers/CoachController';
 import { CoachAvatar } from '@/components/coaches/coach-avatar';
 import type { Coach } from '@/components/coaches/list/types';
-import {
-    IconText,
-    listingCellClass,
-    listingHeadCellClass,
-    stickyLeftBodyCellClass,
-    stickyLeftHeadCellClass,
-} from '@/components/data-table/table-primitives';
+import { IconText } from '@/components/data-table/table-primitives';
 import PlayerCoachBadge from '@/components/player-coach-badge';
 import {
     Popover,
@@ -23,25 +17,6 @@ export {
     SelectionRowCheckbox,
     IconText,
 } from '@/components/data-table/table-primitives';
-
-export const coachHeadCellClass = listingHeadCellClass;
-
-export const coachCellClass = listingCellClass;
-
-export const teamGroupEndClass = 'border-b-border';
-
-/** Position of a pinned column. The last one needs no width, because no column follows. */
-export type PinnedColumn = { left: number; width?: number };
-
-/** Select and S.No. are the first two columns in both listing tables. */
-export const PINNED_SELECT: PinnedColumn = { left: 0, width: 36 };
-export const PINNED_SERIAL: PinnedColumn = { left: 36, width: 44 };
-
-/** Left offset (px) of the first column after select and S.No. */
-export const AFTER_SERIAL = 80;
-
-export const stickyHeadCellClass = stickyLeftHeadCellClass;
-export const stickyBodyCellClass = stickyLeftBodyCellClass;
 
 export function CoachIdentity({
     id,

@@ -1,9 +1,15 @@
 import type { LucideIcon } from 'lucide-react';
-import type { ComponentProps, CSSProperties, ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { TableCell, TableHead } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
+import { useTableColumn } from './table-columns';
+import {
+    columnAnimation,
+    delayCellAnimation,
+    scrollToNewColumn,
+} from './use-column-transition';
 
 /**
  * Base class for a dense listing table. It is as wide as its content needs, and
@@ -26,13 +32,10 @@ export const listingHeadCellClass =
 export const listingCellClass =
     'max-w-80 overflow-hidden border-r border-b border-table-border px-2.5 py-0.5 align-middle text-xs break-words last:border-r-0 [&:has([role=checkbox])]:pr-2.5 [&_[data-slot=badge]]:max-w-full [&_[data-slot=badge]]:whitespace-normal';
 
-/** A body cell in the shared listing style. */
-export function ListingCell({
-    className,
-    ...props
-}: ComponentProps<typeof TableCell>) {
-    return <TableCell className={cn(listingCellClass, className)} {...props} />;
-}
+type ColumnProps = {
+    /** Id of the column, in a table whose columns the user can choose. */
+    column?: string;
+};
 
 /** Header of the serial number column every table starts with. */
 export function SerialHead() {
@@ -45,9 +48,15 @@ export function SerialHead() {
     );
 }
 
-export function SerialCell({ number }: { number: number }) {
+export function SerialCell({
+    number,
+    column = 'sno',
+}: { number: number } & ColumnProps) {
     return (
-        <ListingCell className="text-center text-muted-foreground tabular-nums">
+        <ListingCell
+            column={column}
+            className="text-center text-muted-foreground tabular-nums"
+        >
             {number}
         </ListingCell>
     );
@@ -65,35 +74,6 @@ export const stickyLeftHeadCellClass = `sticky z-20 bg-card ${pinnedPaddingClass
 export const stickyLeftBodyCellClass = `sticky z-10 ${pinnedPaddingClass} ${stickyBodyBackgroundClass}`;
 
 /**
- * Columns size themselves to their content, but the offset of a pinned column
- * needs the exact width of those before it. So these get a fixed width. The last
- * pinned column has none after it and can leave its width out.
- */
-export function pinnedStyle(left: number, width?: number): CSSProperties {
-    return { left, width, minWidth: width, maxWidth: width };
-}
-
-/** A body cell pinned to the left edge. `left` is the total width (px) of the columns before it. */
-export function StickyLeftCell({
-    left,
-    width,
-    className,
-    ...props
-}: Omit<ComponentProps<typeof TableCell>, 'width'> & {
-    left: number;
-    /** Needed when another pinned column follows. */
-    width?: number;
-}) {
-    return (
-        <ListingCell
-            style={pinnedStyle(left, width)}
-            className={cn(stickyLeftBodyCellClass, className)}
-            {...props}
-        />
-    );
-}
-
-/**
  * The colored line marks a pinned column while the others scroll under it. It is
  * a shadow because it then covers the line of the cell before it, instead of
  * making it a double line.
@@ -104,6 +84,64 @@ const pinnedRightEdgeClass =
 /** A sticky trailing column (e.g. row actions) pinned to the right edge. */
 export const stickyRightHeadCellClass = `sticky right-0 z-20 bg-card ${pinnedRightEdgeClass}`;
 export const stickyRightBodyCellClass = `sticky right-0 z-10 ${pinnedRightEdgeClass} ${stickyBodyBackgroundClass}`;
+
+/** A heading in the shared listing style. */
+export function ListingHead({
+    column,
+    className,
+    style,
+    ...props
+}: ComponentProps<typeof TableHead> & ColumnProps) {
+    const { isShown, phase, pinned, pinStyle } = useTableColumn(column);
+
+    if (!isShown) {
+        return null;
+    }
+
+    return (
+        <TableHead
+            ref={phase === 'entering' ? scrollToNewColumn : undefined}
+            style={{ ...pinStyle, ...style }}
+            className={cn(
+                listingHeadCellClass,
+                pinned === 'left' && stickyLeftHeadCellClass,
+                pinned === 'right' && stickyRightHeadCellClass,
+                columnAnimation(phase),
+                className,
+            )}
+            {...props}
+        />
+    );
+}
+
+/** A body cell in the shared listing style. */
+export function ListingCell({
+    column,
+    className,
+    style,
+    ...props
+}: ComponentProps<typeof TableCell> & ColumnProps) {
+    const { isShown, phase, pinned, pinStyle } = useTableColumn(column);
+
+    if (!isShown) {
+        return null;
+    }
+
+    return (
+        <TableCell
+            ref={phase === 'entering' ? delayCellAnimation : undefined}
+            style={{ ...pinStyle, ...style }}
+            className={cn(
+                listingCellClass,
+                pinned === 'left' && stickyLeftBodyCellClass,
+                pinned === 'right' && stickyRightBodyCellClass,
+                columnAnimation(phase),
+                className,
+            )}
+            {...props}
+        />
+    );
+}
 
 export function SelectionHeaderCheckbox({
     checked,
@@ -160,5 +198,20 @@ export function IconText({
             <Icon className={cn('size-3 shrink-0', iconClassName)} />
             <span className="min-w-0 break-words">{children}</span>
         </span>
+    );
+}
+
+/** The value with its icon, or a dash when there is none. */
+export function iconValue(
+    icon: LucideIcon,
+    iconClassName: string,
+    value: string | null | undefined,
+) {
+    return value ? (
+        <IconText icon={icon} iconClassName={iconClassName}>
+            {value}
+        </IconText>
+    ) : (
+        '-'
     );
 }

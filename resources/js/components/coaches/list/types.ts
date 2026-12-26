@@ -86,6 +86,9 @@ export type TeamCoach = {
     pno: string | null;
     full_name: string;
     mobile: string | null;
+    email: string | null;
+    gender?: string | null;
+    blood_group?: string | null;
     posting: string;
     /** Translated. */
     role: string;

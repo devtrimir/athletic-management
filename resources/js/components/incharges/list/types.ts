@@ -8,6 +8,7 @@ export type ListedTeamAssignment = {
         | (NamedItem & {
               location_type: 'unit' | 'district' | null;
               location_label: string | null;
+              sport?: NamedItem | null;
               session?: NamedItem | null;
           })
         | null;
@@ -19,6 +20,8 @@ export type ListedIncharge = {
     full_name: string;
     pno: string;
     rank: string | null;
+    mobile: string | null;
+    email: string | null;
     current_team_assignments: ListedTeamAssignment[];
 };
 

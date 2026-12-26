@@ -7,6 +7,8 @@ import {
     PopoverTrigger,
 } from '@/components/ui/popover';
 import { useTranslation } from '@/hooks/use-translation';
+import type { ColumnChoice } from './table-columns';
+import { useColumnVisibility } from './use-column-visibility';
 import type { ColumnVisibility } from './use-column-visibility';
 
 type PickerColumn = {
@@ -57,21 +59,13 @@ function ColumnGroup({
 }
 
 /** Button with a panel to show or hide the columns of a table. */
-export function ColumnPicker({
-    columns,
-    visibility,
-    isDefault,
-    onChange,
-    onReset,
-}: {
-    /** Only the columns that may be hidden. */
-    columns: PickerColumn[];
-    visibility: ColumnVisibility;
-    isDefault: boolean;
-    onChange: (columnId: string, visible: boolean) => void;
-    onReset: () => void;
-}) {
+export function ColumnPicker({ name, columns: allColumns }: ColumnChoice) {
     const { t } = useTranslation();
+    const { visibility, isDefault, setColumnVisible, resetColumns } =
+        useColumnVisibility(name, allColumns);
+    const columns = Object.entries(allColumns)
+        .map(([id, column]) => ({ id, ...column }))
+        .filter(({ required }) => !required);
     const shownCount = columns.filter(({ id }) => visibility[id]).length;
     const groups = [...new Set(columns.map(({ group }) => group))];
     const count = `${shownCount}/${columns.length}`;
@@ -107,7 +101,7 @@ export function ColumnPicker({
                         size="sm"
                         className="h-7 gap-1.5 px-2 text-xs"
                         disabled={isDefault}
-                        onClick={onReset}
+                        onClick={resetColumns}
                     >
                         <RotateCcw className="size-3" />
                         {t('Reset')}
@@ -122,7 +116,7 @@ export function ColumnPicker({
                                 (column) => column.group === group,
                             )}
                             visibility={visibility}
-                            onChange={onChange}
+                            onChange={setColumnVisible}
                         />
                     ))}
                 </div>

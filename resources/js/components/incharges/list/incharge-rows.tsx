@@ -3,18 +3,17 @@ import type { LucideIcon } from 'lucide-react';
 import { Edit, Eye } from 'lucide-react';
 import type { ReactNode } from 'react';
 import InchargeController from '@/actions/App/Http/Controllers/InchargeController';
+import { useTableColumns } from '@/components/data-table/table-columns';
 import {
     ListingCell,
     SerialCell,
-    StickyLeftCell,
-    stickyRightBodyCellClass,
 } from '@/components/data-table/table-primitives';
 import { Button } from '@/components/ui/button';
 import { TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import { cn } from '@/lib/utils';
-import { STICKY_LEFT, TEAM_COLUMNS } from './table-columns';
+import { TEAM_COLUMN_IDS } from './table-columns';
 import type { ListedIncharge, ListedTeamAssignment } from './types';
 
 /**
@@ -31,6 +30,10 @@ export function InchargeRows({
     rank: string;
 }) {
     const { t } = useTranslation();
+    const { shownIds } = useTableColumns();
+    const teamColumnCount = TEAM_COLUMN_IDS.filter((id) =>
+        shownIds.includes(id),
+    ).length;
     const assignments = incharge.current_team_assignments ?? [];
     const rowSpan = Math.max(assignments.length, 1);
     const identityCells = (
@@ -50,7 +53,7 @@ export function InchargeRows({
             <TableRow>
                 {identityCells}
                 <ListingCell
-                    colSpan={TEAM_COLUMNS.length}
+                    colSpan={teamColumnCount}
                     className="text-muted-foreground"
                 >
                     {t('Not assigned')}
@@ -82,35 +85,32 @@ function IdentityCells({
 }) {
     return (
         <>
-            <StickyLeftCell
-                left={STICKY_LEFT.sno}
-                width={44}
+            <ListingCell
+                column="sno"
                 rowSpan={rowSpan}
                 className="text-center font-mono text-muted-foreground tabular-nums"
             >
                 {serialNumber}
-            </StickyLeftCell>
-            <StickyLeftCell
-                left={STICKY_LEFT.pno}
-                width={110}
-                rowSpan={rowSpan}
-            >
+            </ListingCell>
+            <ListingCell column="pno" rowSpan={rowSpan}>
                 <ProfileLink inchargeId={incharge.id}>
                     {incharge.pno}
                 </ProfileLink>
-            </StickyLeftCell>
-            <StickyLeftCell
-                left={STICKY_LEFT.rank}
-                width={120}
-                rowSpan={rowSpan}
-            >
+            </ListingCell>
+            <ListingCell column="rank" rowSpan={rowSpan}>
                 {rank}
-            </StickyLeftCell>
-            <StickyLeftCell left={STICKY_LEFT.name} rowSpan={rowSpan}>
+            </ListingCell>
+            <ListingCell column="name" rowSpan={rowSpan}>
                 <ProfileLink inchargeId={incharge.id} className="font-medium">
                     {incharge.full_name}
                 </ProfileLink>
-            </StickyLeftCell>
+            </ListingCell>
+            <ListingCell column="mobile" rowSpan={rowSpan}>
+                {incharge.mobile || '-'}
+            </ListingCell>
+            <ListingCell column="email" rowSpan={rowSpan}>
+                {incharge.email || '-'}
+            </ListingCell>
         </>
     );
 }
@@ -148,11 +148,12 @@ function TeamCells({
 
     return (
         <>
-            <SerialCell number={position} />
-            <ListingCell>{team?.name}</ListingCell>
-            <ListingCell>{team?.session?.name}</ListingCell>
-            <ListingCell>{team?.location_label}</ListingCell>
-            <ListingCell>
+            <SerialCell column="team_sno" number={position} />
+            <ListingCell column="team">{team?.name}</ListingCell>
+            <ListingCell column="sport">{team?.sport?.name ?? '-'}</ListingCell>
+            <ListingCell column="session">{team?.session?.name}</ListingCell>
+            <ListingCell column="location">{team?.location_label}</ListingCell>
+            <ListingCell column="assigned_at">
                 {formatDate(assignedAt) || t('Not assigned')}
             </ListingCell>
         </>
@@ -169,7 +170,7 @@ function ActionsCell({
     const { t } = useTranslation();
 
     return (
-        <ListingCell rowSpan={rowSpan} className={stickyRightBodyCellClass}>
+        <ListingCell column="actions" rowSpan={rowSpan}>
             <div className="flex items-center justify-end gap-0.5">
                 <IconLink
                     href={InchargeController.show.url(inchargeId)}

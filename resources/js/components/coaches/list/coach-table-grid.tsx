@@ -1,46 +1,30 @@
 import { flexRender } from '@tanstack/react-table';
 import type { ReactTable, RowData } from '@tanstack/react-table';
-import {
-    coachCellClass,
-    coachHeadCellClass,
-    stickyBodyCellClass,
-    stickyHeadCellClass,
-    teamGroupEndClass,
-} from '@/components/coaches/coach-table-cells';
-import type { PinnedColumn } from '@/components/coaches/coach-table-cells';
 import type { CoachTableFeatures } from '@/components/coaches/coach-table-features';
+import { EmptyRow } from '@/components/data-table/listing-columns';
 import { ListingTable } from '@/components/data-table/listing-table';
-import { pinnedStyle } from '@/components/data-table/table-primitives';
 import {
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+    ListingCell,
+    ListingHead,
+} from '@/components/data-table/table-primitives';
+import { TableBody, TableHeader, TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
+
+const TEAM_GROUP_END_CLASS = 'border-b-border';
 
 /** Head and body shared by the active and inactive coach tables. */
 export function CoachTableGrid<Row extends RowData>({
     table,
-    pinnedColumns,
     hasActiveFilters,
     isGroupEnd = () => false,
 }: {
     table: ReactTable<CoachTableFeatures, Row>;
-    /** The columns that stay in view when scrolling sideways. */
-    pinnedColumns: Record<string, PinnedColumn | undefined>;
     hasActiveFilters: boolean;
     /** Rows that close a team, which get a stronger line below them. */
     isGroupEnd?: (row: Row, nextRow: Row | undefined) => boolean;
 }) {
     const { t } = useTranslation();
-    const pinStyle = (columnId: string) => {
-        const pinned = pinnedColumns[columnId];
-
-        return pinned && pinnedStyle(pinned.left, pinned.width);
-    };
     const rows = table.getRowModel().rows;
 
     return (
@@ -52,37 +36,26 @@ export function CoachTableGrid<Row extends RowData>({
                         className="hover:bg-transparent"
                     >
                         {headerGroup.headers.map((header) => (
-                            <TableHead
+                            <ListingHead
                                 key={header.id}
-                                style={pinStyle(header.column.id)}
-                                className={cn(
-                                    coachHeadCellClass,
-                                    header.column.id === 'sno' && 'text-center',
-                                    pinnedColumns[header.column.id] &&
-                                        stickyHeadCellClass,
-                                )}
+                                column={header.column.id}
                             >
                                 {flexRender(
                                     header.column.columnDef.header,
                                     header.getContext(),
                                 )}
-                            </TableHead>
+                            </ListingHead>
                         ))}
                     </TableRow>
                 ))}
             </TableHeader>
             <TableBody>
                 {rows.length === 0 && (
-                    <TableRow>
-                        <TableCell
-                            colSpan={table.getAllLeafColumns().length}
-                            className="py-12 text-center text-muted-foreground"
-                        >
-                            {hasActiveFilters
-                                ? t('No coaches match your filters.')
-                                : t('No coaches yet.')}
-                        </TableCell>
-                    </TableRow>
+                    <EmptyRow>
+                        {hasActiveFilters
+                            ? t('No coaches match your filters.')
+                            : t('No coaches yet.')}
+                    </EmptyRow>
                 )}
                 {rows.map((row, index) => {
                     const endsGroup = isGroupEnd(
@@ -102,28 +75,25 @@ export function CoachTableGrid<Row extends RowData>({
                                 .getVisibleCells()
                                 .filter((cell) => !cell.getIsCovered())
                                 .map((cell) => (
-                                    <TableCell
+                                    <ListingCell
                                         key={cell.id}
                                         rowSpan={cell.getRowSpan()}
-                                        style={pinStyle(cell.column.id)}
+                                        column={cell.column.id}
                                         className={cn(
-                                            coachCellClass,
                                             cell.column.id === 'sno' &&
                                                 'text-center font-semibold text-muted-foreground tabular-nums',
                                             cell.column.id === 'sport' &&
                                                 'font-medium',
                                             (endsGroup ||
                                                 cell.getRowSpan() > 1) &&
-                                                teamGroupEndClass,
-                                            pinnedColumns[cell.column.id] &&
-                                                stickyBodyCellClass,
+                                                TEAM_GROUP_END_CLASS,
                                         )}
                                     >
                                         {flexRender(
                                             cell.column.columnDef.cell,
                                             cell.getContext(),
                                         )}
-                                    </TableCell>
+                                    </ListingCell>
                                 ))}
                         </TableRow>
                     );

@@ -1,12 +1,4 @@
 import { UserRound } from 'lucide-react';
-import {
-    listingCellClass,
-    listingHeadCellClass,
-    stickyLeftBodyCellClass,
-    stickyLeftHeadCellClass,
-    stickyRightBodyCellClass,
-    stickyRightHeadCellClass,
-} from '@/components/data-table/table-primitives';
 import type { Member } from '@/components/members/list/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -17,13 +9,6 @@ import {
 } from '@/components/ui/popover';
 import { useTranslation } from '@/hooks/use-translation';
 import { playerCategoryLabel } from '@/lib/player-category';
-
-export const memberHeadCellClass = listingHeadCellClass;
-export const memberCellClass = listingCellClass;
-export const memberStickyLeftHeadClass = stickyLeftHeadCellClass;
-export const memberStickyLeftBodyClass = stickyLeftBodyCellClass;
-export const memberStickyRightHeadClass = stickyRightHeadCellClass;
-export const memberStickyRightBodyClass = stickyRightBodyCellClass;
 
 export const CATEGORY_BADGE_CLASS: Record<string, string> = {
     GD: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300',

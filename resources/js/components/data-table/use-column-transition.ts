@@ -70,14 +70,24 @@ export function columnAnimation(phase: ColumnPhase): string | undefined {
     );
 }
 
-/** The column opens at once, and its cells appear from top to bottom. */
-export function rowAnimationDelay(
-    phase: ColumnPhase,
-    rowIndex: number,
-): string | undefined {
-    return phase === 'entering'
-        ? `0ms, ${(rowIndex % ROWS_IN_WAVE) * ROW_DELAY}ms`
-        : undefined;
+/**
+ * Ref for the cells of a new column: the column opens at once, and its cells
+ * appear from top to bottom. The delay goes away with the ref, because it would
+ * also slow down the closing of the column.
+ */
+export function delayCellAnimation(cell: HTMLTableCellElement | null) {
+    const row = cell?.parentElement;
+
+    if (!cell || !(row instanceof HTMLTableRowElement)) {
+        return;
+    }
+
+    const delay = (row.sectionRowIndex % ROWS_IN_WAVE) * ROW_DELAY;
+    cell.style.animationDelay = `0ms, ${delay}ms`;
+
+    return () => {
+        cell.style.animationDelay = '';
+    };
 }
 
 /** Ref for the heading of a new column, which may open outside the visible part of the table. */

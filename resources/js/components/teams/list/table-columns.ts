@@ -1,22 +1,22 @@
-import type { ListingColumn } from '@/components/data-table/listing-columns';
+import {
+    ACTIONS_COLUMN,
+    SELECT_COLUMN,
+    SERIAL_COLUMN,
+} from '@/components/data-table/table-columns';
+import type { ColumnChoice } from '@/components/data-table/table-columns';
 
-/** Left offsets (px) of the pinned columns; each one is the sum of the widths before it. */
-export const STICKY_LEFT = { checkbox: 0, serial: 36, team: 80 };
-
-/** The columns between the checkbox and the actions. */
-export const COLUMNS: ListingColumn[] = [
-    {
-        label: 'S.No.',
-        width: 44,
-        left: STICKY_LEFT.serial,
-        headClass: 'text-center',
+export const TEAMS_TABLE = {
+    name: 'teams',
+    columns: {
+        select: SELECT_COLUMN,
+        sno: SERIAL_COLUMN,
+        team: { label: 'Team', pinned: 'left', required: true },
+        sport: { label: 'Sport', hiddenByDefault: true },
+        session: { label: 'Session', hiddenByDefault: true },
+        location: { label: 'Location' },
+        incharge: { label: 'Team Prabhari' },
+        players: { label: 'Players' },
+        staff: { label: 'Staff' },
+        actions: ACTIONS_COLUMN,
     },
-    { label: 'Team', left: STICKY_LEFT.team },
-    { label: 'Location' },
-    { label: 'Team Prabhari' },
-    { label: 'Players' },
-    { label: 'Staff' },
-];
-
-/** Checkbox and actions come on top of COLUMNS. */
-export const COLUMN_COUNT = COLUMNS.length + 2;
+} satisfies ColumnChoice;

@@ -1,5 +1,5 @@
 import {
-    ActionsHead,
+    EmptyRow,
     ListingColumnHeads,
 } from '@/components/data-table/listing-columns';
 import { ListingTable } from '@/components/data-table/listing-table';
@@ -7,21 +7,9 @@ import {
     ListingCell,
     SelectionHeaderCheckbox,
     SelectionRowCheckbox,
-    StickyLeftCell,
-    listingHeadCellClass,
-    stickyLeftHeadCellClass,
-    stickyRightBodyCellClass,
 } from '@/components/data-table/table-primitives';
-import {
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { TableBody, TableHeader, TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
-import { cn } from '@/lib/utils';
-import { COLUMNS, COLUMN_COUNT, STICKY_LEFT } from './table-columns';
 import type { RowActions } from './team-cells';
 import {
     ActionsCell,
@@ -57,36 +45,27 @@ export function TeamsTable({
         <ListingTable>
             <TableHeader className="sticky top-0 z-20">
                 <TableRow className="hover:bg-transparent">
-                    <TableHead
-                        style={{ left: STICKY_LEFT.checkbox }}
-                        className={cn(
-                            listingHeadCellClass,
-                            stickyLeftHeadCellClass,
-                        )}
-                    >
-                        <SelectionHeaderCheckbox
-                            checked={allSelected}
-                            indeterminate={!allSelected && selectedCount > 0}
-                            onCheckedChange={onTogglePage}
-                            label={t('Select all on page')}
-                        />
-                    </TableHead>
-                    <ListingColumnHeads columns={COLUMNS} />
-                    <ActionsHead />
+                    <ListingColumnHeads
+                        selectAll={
+                            <SelectionHeaderCheckbox
+                                checked={allSelected}
+                                indeterminate={
+                                    !allSelected && selectedCount > 0
+                                }
+                                onCheckedChange={onTogglePage}
+                                label={t('Select all on page')}
+                            />
+                        }
+                    />
                 </TableRow>
             </TableHeader>
             <TableBody>
                 {teams.data.length === 0 && (
-                    <TableRow>
-                        <TableCell
-                            colSpan={COLUMN_COUNT}
-                            className="py-12 text-center text-muted-foreground"
-                        >
-                            {hasActiveFilters
-                                ? t('No teams match your filters.')
-                                : t('No teams yet.')}
-                        </TableCell>
-                    </TableRow>
+                    <EmptyRow>
+                        {hasActiveFilters
+                            ? t('No teams match your filters.')
+                            : t('No teams yet.')}
+                    </EmptyRow>
                 )}
                 {teams.data.map((team, index) => (
                     <TableRow
@@ -97,42 +76,44 @@ export function TeamsTable({
                         className="cursor-pointer"
                         onClick={() => actions.onQuickView(team.id)}
                     >
-                        <StickyLeftCell left={STICKY_LEFT.checkbox} width={36}>
+                        <ListingCell column="select">
                             <SelectionRowCheckbox
                                 checked={selectedIds.has(team.id)}
                                 onCheckedChange={() => onToggleRow(team.id)}
                                 label={t('Select row')}
                             />
-                        </StickyLeftCell>
-                        <StickyLeftCell
-                            left={STICKY_LEFT.serial}
-                            width={44}
+                        </ListingCell>
+                        <ListingCell
+                            column="sno"
                             className="text-center font-mono text-muted-foreground tabular-nums"
                         >
                             {(teams.from ?? 1) + index}
-                        </StickyLeftCell>
-                        <StickyLeftCell
-                            left={STICKY_LEFT.team}
-                            className="font-medium"
-                        >
+                        </ListingCell>
+                        <ListingCell column="team" className="font-medium">
                             {team.name}
-                        </StickyLeftCell>
-                        <ListingCell>
+                        </ListingCell>
+                        <ListingCell column="sport">
+                            {team.sport?.name ?? '-'}
+                        </ListingCell>
+                        <ListingCell column="session">
+                            {team.session?.name ?? '-'}
+                        </ListingCell>
+                        <ListingCell column="location">
                             <LocationCell team={team} />
                         </ListingCell>
-                        <ListingCell>
+                        <ListingCell column="incharge">
                             <InchargeCell
                                 team={team}
                                 onOpen={() => actions.onOpenIncharge(team)}
                             />
                         </ListingCell>
-                        <ListingCell>
+                        <ListingCell column="players">
                             <PlayersCell team={team} />
                         </ListingCell>
-                        <ListingCell>
+                        <ListingCell column="staff">
                             <StaffCell team={team} />
                         </ListingCell>
-                        <ListingCell className={stickyRightBodyCellClass}>
+                        <ListingCell column="actions">
                             <ActionsCell team={team} {...actions} />
                         </ListingCell>
                     </TableRow>

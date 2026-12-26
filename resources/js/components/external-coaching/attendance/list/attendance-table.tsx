@@ -1,28 +1,15 @@
 import {
-    ActionsHead,
+    EmptyRow,
     ListingColumnHeads,
 } from '@/components/data-table/listing-columns';
 import { ListingTable } from '@/components/data-table/listing-table';
-import {
-    SelectionHeaderCheckbox,
-    listingHeadCellClass,
-    pinnedStyle,
-    stickyLeftHeadCellClass,
-} from '@/components/data-table/table-primitives';
-import {
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { SelectionHeaderCheckbox } from '@/components/data-table/table-primitives';
+import { TableBody, TableHeader, TableRow } from '@/components/ui/table';
 import { headerCheckedState } from '@/hooks/use-id-selection';
 import type { IdSelection } from '@/hooks/use-id-selection';
 import { useTranslation } from '@/hooks/use-translation';
-import { cn } from '@/lib/utils';
 import { AttendanceRow } from './attendance-row';
 import { attendanceSpans } from './attendance-spans';
-import { COLUMNS, COLUMN_COUNT, PINNED } from './table-columns';
 import type { PaginatedAttendances } from './types';
 
 export function AttendanceTable({
@@ -46,14 +33,7 @@ export function AttendanceTable({
             />
             <TableBody>
                 {rows.length === 0 && (
-                    <TableRow>
-                        <TableCell
-                            colSpan={COLUMN_COUNT}
-                            className="py-12 text-center text-muted-foreground"
-                        >
-                            {t('No attendance records found.')}
-                        </TableCell>
-                    </TableRow>
+                    <EmptyRow>{t('No attendance records found.')}</EmptyRow>
                 )}
                 {rows.map((attendance, index) => (
                     <AttendanceRow
@@ -84,26 +64,18 @@ function AttendanceTableHeader({
     return (
         <TableHeader className="sticky top-0 z-20">
             <TableRow className="hover:bg-transparent">
-                <TableHead
-                    style={pinnedStyle(
-                        PINNED.checkbox.left,
-                        PINNED.checkbox.width,
-                    )}
-                    className={cn(
-                        listingHeadCellClass,
-                        stickyLeftHeadCellClass,
-                        'print:hidden',
-                    )}
-                >
-                    <SelectionHeaderCheckbox
-                        checked={checkedState === true}
-                        indeterminate={checkedState === 'indeterminate'}
-                        onCheckedChange={() => selection.togglePage(pageIds)}
-                        label={t('Select all visible attendances')}
-                    />
-                </TableHead>
-                <ListingColumnHeads columns={COLUMNS} />
-                <ActionsHead />
+                <ListingColumnHeads
+                    selectAll={
+                        <SelectionHeaderCheckbox
+                            checked={checkedState === true}
+                            indeterminate={checkedState === 'indeterminate'}
+                            onCheckedChange={() =>
+                                selection.togglePage(pageIds)
+                            }
+                            label={t('Select all visible attendances')}
+                        />
+                    }
+                />
             </TableRow>
         </TableHeader>
     );

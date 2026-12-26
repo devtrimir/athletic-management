@@ -2,9 +2,7 @@ import { Head, usePage } from '@inertiajs/react';
 import type { RowSelectionState } from '@tanstack/react-table';
 import { useState } from 'react';
 import MemberController from '@/actions/App/Http/Controllers/MemberController';
-import { ColumnPicker } from '@/components/data-table/column-picker';
 import { ListingLayout } from '@/components/data-table/listing-layout';
-import { useColumnVisibility } from '@/components/data-table/use-column-visibility';
 import { ListingPagination } from '@/components/listing-pagination';
 import { MemberImportDialog } from '@/components/members/import/member-import-dialog';
 import { ExportMembersDialog } from '@/components/members/list/export-members-dialog';
@@ -12,10 +10,7 @@ import { ListActions } from '@/components/members/list/list-actions';
 import { memberFilterPills } from '@/components/members/list/member-filter-pills';
 import { MembersTable } from '@/components/members/list/members-table';
 import { StatusTabs } from '@/components/members/list/status-tabs';
-import {
-    DEFAULT_VISIBILITY,
-    OPTIONAL_COLUMNS,
-} from '@/components/members/list/table-columns';
+import { MEMBERS_TABLE } from '@/components/members/list/table-columns';
 import type { MembersIndexProps } from '@/components/members/list/types';
 import { useMemberFilters } from '@/components/members/list/use-member-filters';
 import { MemberQuickView } from '@/components/members/quick-view/member-quick-view';
@@ -33,8 +28,6 @@ export default function MembersIndex({
     const { locale, auth } = usePage().props;
     const memberFilters = useMemberFilters(filters, perPage);
     const { search, setSearch, statusScope, hasFilters } = memberFilters;
-    const { visibility, isDefault, setColumnVisible, resetColumns } =
-        useColumnVisibility('members', DEFAULT_VISIBILITY);
     const [exportOpen, setExportOpen] = useState(false);
     const [importOpen, setImportOpen] = useState(false);
     const [quickViewId, setQuickViewId] = useState<number | null>(null);
@@ -56,21 +49,13 @@ export default function MembersIndex({
                     onChange: setSearch,
                     placeholder: t('Search members…'),
                 }}
+                columnChoice={MEMBERS_TABLE}
                 actions={
-                    <>
-                        <ColumnPicker
-                            columns={OPTIONAL_COLUMNS}
-                            visibility={visibility}
-                            isDefault={isDefault}
-                            onChange={setColumnVisible}
-                            onReset={resetColumns}
-                        />
-                        <ListActions
-                            selectedCount={selectedIds.length}
-                            onImport={() => setImportOpen(true)}
-                            onExport={() => setExportOpen(true)}
-                        />
-                    </>
+                    <ListActions
+                        selectedCount={selectedIds.length}
+                        onImport={() => setImportOpen(true)}
+                        onExport={() => setExportOpen(true)}
+                    />
                 }
                 tabs={
                     <StatusTabs
@@ -101,7 +86,6 @@ export default function MembersIndex({
                     levels={lists.levels}
                     statusScope={statusScope}
                     hasFilters={hasFilters}
-                    columnVisibility={visibility}
                     rowSelection={rowSelection}
                     onRowSelectionChange={setRowSelection}
                     onQuickView={setQuickViewId}

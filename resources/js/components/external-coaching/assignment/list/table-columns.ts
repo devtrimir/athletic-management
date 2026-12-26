@@ -1,24 +1,26 @@
-import type { ListingColumn } from '@/components/data-table/listing-columns';
+import {
+    ACTIONS_COLUMN,
+    SERIAL_COLUMN,
+} from '@/components/data-table/table-columns';
+import type { ColumnChoice } from '@/components/data-table/table-columns';
 
-/** Left offsets (px) of the pinned columns; each one is the sum of the widths before it. */
-export const STICKY_LEFT = { serial: 0, photo: 44, member: 96 };
-
-/** The columns before the actions. */
-export const COLUMNS: ListingColumn[] = [
-    {
-        label: 'S.No.',
-        width: 44,
-        left: STICKY_LEFT.serial,
-        headClass: 'text-center',
+export const ASSIGNMENTS_TABLE = {
+    name: 'external-coaching-assignments',
+    columns: {
+        sno: SERIAL_COLUMN,
+        photo: { label: 'Photo', width: 60, pinned: 'left' },
+        member: { label: 'Member', pinned: 'left', required: true },
+        coach: { label: 'Coach' },
+        phone: { label: 'Phone', hiddenByDefault: true },
+        venue: { label: 'Venue' },
+        sport: { label: 'Sport' },
+        schedule: { label: 'Schedule' },
+        attendance_mode: { label: 'Attendance mode' },
+        start: { label: 'Start' },
+        end: { label: 'End' },
+        permission: { label: 'Permission reference', hiddenByDefault: true },
+        remarks: { label: 'Remarks', hiddenByDefault: true },
+        status: { label: 'Status' },
+        actions: ACTIONS_COLUMN,
     },
-    { label: 'Photo', width: 52, left: STICKY_LEFT.photo },
-    { label: 'Member', width: 230, left: STICKY_LEFT.member },
-    { label: 'Coach' },
-    { label: 'Venue' },
-    { label: 'Sport' },
-    { label: 'Schedule' },
-    { label: 'Attendance mode' },
-    { label: 'Start' },
-    { label: 'End' },
-    { label: 'Status' },
-];
+} satisfies ColumnChoice;

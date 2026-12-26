@@ -22,6 +22,9 @@ function toTeamCoach(
         pno: coach.pno,
         full_name: coach.full_name,
         mobile: coach.mobile,
+        email: coach.email,
+        gender: coach.gender,
+        blood_group: coach.blood_group,
         posting: [coach.unit?.name, coach.district?.name]
             .filter(Boolean)
             .join(' - '),

@@ -1,19 +1,12 @@
-import type { ColumnPhase } from '@/components/data-table/use-column-transition';
-import type { ColumnVisibility } from '@/components/data-table/use-column-visibility';
-
-type MemberColumn = {
-    label: string;
-    /** Heading in the column picker. */
-    group?: string;
-    /** Stays in view when scrolling sideways. Pinned columns come first. */
-    pinned?: boolean;
-    /** In px, for the position of the pinned columns after it. */
-    width?: number;
-    /** Always shown, so the user cannot hide it. */
-    required?: boolean;
-    /** Shown only after the user chooses it. */
-    hiddenByDefault?: boolean;
-};
+import {
+    ACTIONS_COLUMN,
+    SELECT_COLUMN,
+    SERIAL_COLUMN,
+} from '@/components/data-table/table-columns';
+import type {
+    ColumnChoice,
+    ListingColumns,
+} from '@/components/data-table/table-columns';
 
 const PERSONAL = 'Personal information';
 const SERVICE = 'Service information';
@@ -21,15 +14,10 @@ const SPORT = 'Sport details';
 
 /** Columns of the members list, in the order of the table. */
 export const MEMBER_COLUMNS = {
-    select: {
-        label: 'Select all on page',
-        width: 36,
-        pinned: true,
-        required: true,
-    },
-    sno: { label: 'S.No.', width: 56, pinned: true, required: true },
-    photo: { label: 'Photo', group: PERSONAL, width: 60, pinned: true },
-    name: { label: 'Name', pinned: true, required: true },
+    select: SELECT_COLUMN,
+    sno: SERIAL_COLUMN,
+    photo: { label: 'Photo', group: PERSONAL, width: 60, pinned: 'left' },
+    name: { label: 'Name', pinned: 'left', required: true },
     pno: { label: 'PNO', group: SERVICE },
     member_code: {
         label: 'Member code',
@@ -95,44 +83,12 @@ export const MEMBER_COLUMNS = {
         group: PERSONAL,
         hiddenByDefault: true,
     },
-    actions: { label: 'Actions', required: true },
-} satisfies Record<string, MemberColumn>;
+    actions: ACTIONS_COLUMN,
+} satisfies ListingColumns;
 
 export type MemberColumnId = keyof typeof MEMBER_COLUMNS;
 
-const COLUMN_LIST = Object.entries<MemberColumn>(MEMBER_COLUMNS).map(
-    ([id, column]) => ({ id, ...column }),
-);
-
-/** The columns a user may show or hide. */
-export const OPTIONAL_COLUMNS = COLUMN_LIST.filter(
-    (column) => !column.required,
-);
-
-export const DEFAULT_VISIBILITY: ColumnVisibility = Object.fromEntries(
-    OPTIONAL_COLUMNS.map(({ id, hiddenByDefault }) => [id, !hiddenByDefault]),
-);
-
-/** Positions of the pinned columns, which depend on the ones that are shown. */
-export function pinnedColumns(
-    rendered: ColumnVisibility,
-    phaseOf: (columnId: string) => ColumnPhase,
-) {
-    const positions: Record<string, { left: number; width?: number }> = {};
-    let left = 0;
-
-    for (const { id, pinned, required, width } of COLUMN_LIST) {
-        if (!pinned || !(required || rendered[id])) {
-            continue;
-        }
-
-        positions[id] = { left, width };
-
-        // The next column moves up while this one closes.
-        if (phaseOf(id) !== 'leaving') {
-            left += width ?? 0;
-        }
-    }
-
-    return positions;
-}
+export const MEMBERS_TABLE: ColumnChoice = {
+    name: 'members',
+    columns: MEMBER_COLUMNS,
+};

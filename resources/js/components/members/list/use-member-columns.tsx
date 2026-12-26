@@ -6,11 +6,10 @@ import {
     tableFeatures,
 } from '@tanstack/react-table';
 import { IdCard, MapPinned, ShieldCheck, UserCheck } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 import {
-    IconText,
     SelectionHeaderCheckbox,
     SelectionRowCheckbox,
+    iconValue,
 } from '@/components/data-table/table-primitives';
 import {
     CategoryBadge,
@@ -44,20 +43,6 @@ export const membersTableFeatures = tableFeatures({
 });
 
 const columnHelper = createColumnHelper<typeof membersTableFeatures, Member>();
-
-function iconValue(
-    icon: LucideIcon,
-    iconClassName: string,
-    value: string | null | undefined,
-) {
-    return value ? (
-        <IconText icon={icon} iconClassName={iconClassName}>
-            {value}
-        </IconText>
-    ) : (
-        '-'
-    );
-}
 
 function textColumn(
     id:
