@@ -435,7 +435,7 @@ class PlayerPerformanceReportPage
             ],
             default => [
                 'key' => 'overall',
-                'label' => 'Overall',
+                'label' => __('Overall'),
                 'dimension' => 'overall',
                 'dimension_id' => null,
             ],

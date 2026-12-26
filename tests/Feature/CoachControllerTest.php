@@ -527,7 +527,7 @@ test('coaches print follows coaches listing layout columns', function () {
             'filter' => ['status_scope' => 'active'],
         ]))
         ->assertOk()
-        ->assertSeeText('Coach Listing Report')
+        ->assertSeeText(__('Coach Listing Report'))
         ->assertSeeText(__('Sport'))
         ->assertSeeText(__('Team'))
         ->assertSeeText(__('Coaches in team'))

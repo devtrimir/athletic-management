@@ -22,7 +22,9 @@ export function AssignmentsToolbar({
     return (
         <div className="mb-3 flex items-center justify-end gap-3">
             <span className="text-xs text-muted-foreground">
-                {`${t('Showing')} ${shown} ${t('of')} ${total}`}
+                {t('Showing :shown of :total')
+                    .replace(':shown', shown)
+                    .replace(':total', String(total))}
             </span>
             <Button
                 type="button"

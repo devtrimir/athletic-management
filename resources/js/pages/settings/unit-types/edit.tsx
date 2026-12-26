@@ -8,6 +8,7 @@ import { useTranslation } from '@/hooks/use-translation';
 
 export default function Edit({ unitType }: { unitType: UnitType }) {
     const { t } = useTranslation();
+    const title = t('Edit :name').replace(':name', unitType.name);
 
     setLayoutProps({
         breadcrumbs: [
@@ -27,7 +28,7 @@ export default function Edit({ unitType }: { unitType: UnitType }) {
             <FormPage>
                 <Heading
                     variant="small"
-                    title={`${t('Edit')} ${unitType.name}`}
+                    title={title}
                     description={t('Update unit type reference details')}
                 />
                 <UnitTypeForm unitType={unitType} />

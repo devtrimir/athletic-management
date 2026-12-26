@@ -1,4 +1,5 @@
 import { useTranslation } from '@/hooks/use-translation';
+import { translateValue } from '@/lib/external-coaching';
 import type { SessionView } from './helpers';
 import { TeamHeaderActions } from './team-header-actions';
 import type { Session, Team, TeamSessionStatus } from './types';
@@ -93,7 +94,7 @@ export function TeamProfileHeader({
                 <div className="space-y-4">
                     <div className="space-y-2">
                         <div className="inline-flex items-center rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-medium tracking-wide text-sky-700 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-200">
-                            {team.location_type}
+                            {translateValue(team.location_type, t)}
                         </div>
                         <h1 className="text-3xl font-semibold tracking-tight">
                             {team.name}

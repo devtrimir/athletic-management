@@ -137,7 +137,7 @@ export function AppSidebar({
                     {isMobile || state === 'expanded' ? (
                         <>
                             <span className="text-xs font-medium tracking-wide text-sidebar-foreground/60 uppercase">
-                                Language
+                                {t('Language')}
                             </span>
                             <LocaleSwitcher className="border-sidebar-border bg-sidebar-accent/30" />
                         </>

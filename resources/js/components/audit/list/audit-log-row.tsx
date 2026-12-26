@@ -4,6 +4,7 @@ import {
     ListingCell,
     SerialCell,
 } from '@/components/data-table/table-primitives';
+import { fieldLabel } from '@/components/shared/change-log/humanize';
 import { Badge } from '@/components/ui/badge';
 import { TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
@@ -66,7 +67,7 @@ export function AuditLogRow({
                     </Badge>
                 </ListingCell>
                 <ListingCell>
-                    {log.entity}
+                    {fieldLabel(log.entity, t)}
                     {log.entity_id ? ` #${log.entity_id}` : ''}
                 </ListingCell>
                 <ListingCell>{translateValue(log.source, t)}</ListingCell>

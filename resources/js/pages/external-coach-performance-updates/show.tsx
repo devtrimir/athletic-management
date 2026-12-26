@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from '@/hooks/use-translation';
+import { translateValue } from '@/lib/external-coaching';
 
 type Update = {
     id: number;
@@ -76,7 +77,7 @@ export default function ExternalCoachPerformanceUpdatesShow({
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
                             <Badge variant="outline">
-                                {t(update.review_status)}
+                                {translateValue(update.review_status, t)}
                             </Badge>
                             <Button asChild variant="outline" size="sm">
                                 <Link href="/external-coach-performance-updates">
@@ -106,7 +107,10 @@ export default function ExternalCoachPerformanceUpdatesShow({
                             </dt>
                             <dd>
                                 {update.performance_level
-                                    ? t(update.performance_level)
+                                    ? translateValue(
+                                          update.performance_level,
+                                          t,
+                                      )
                                     : '-'}
                             </dd>
                         </div>
@@ -154,7 +158,7 @@ export default function ExternalCoachPerformanceUpdatesShow({
                                                 key={action}
                                                 value={action}
                                             >
-                                                {t(action)}
+                                                {translateValue(action, t)}
                                             </SelectItem>
                                         ))}
                                     </SelectContent>

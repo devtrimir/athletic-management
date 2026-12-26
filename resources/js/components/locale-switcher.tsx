@@ -7,6 +7,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { update } from '@/routes/locale';
 
@@ -23,6 +24,7 @@ type Props = {
 };
 
 export function LocaleSwitcher({ className, collapsed = false }: Props) {
+    const { t } = useTranslation();
     const { locale } = usePage().props;
 
     const handleSwitch = (next: Locale) => {
@@ -44,7 +46,7 @@ export function LocaleSwitcher({ className, collapsed = false }: Props) {
                             'h-8 w-8 rounded-md border border-sidebar-border bg-sidebar-accent/30',
                             className,
                         )}
-                        aria-label="Change language"
+                        aria-label={t('Change language')}
                     >
                         <Languages className="size-4" />
                     </Button>

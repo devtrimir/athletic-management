@@ -39,9 +39,9 @@ export default function Index({ tiers }: { tiers: Tier[] }) {
 
     return (
         <>
-            <Head title="Tournament Tiers" />
+            <Head title={t('Tournament Tiers')} />
 
-            <h1 className="sr-only">Tournament Tiers</h1>
+            <h1 className="sr-only">{t('Tournament Tiers')}</h1>
 
             <SettingsListing
                 title={t('Tournament Tiers')}

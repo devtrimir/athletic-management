@@ -14,6 +14,7 @@ export default function Edit({
     ...options
 }: UnitFormOptions & { unit: Unit }) {
     const { t } = useTranslation();
+    const title = t('Edit :name').replace(':name', unit.name);
 
     setLayoutProps({
         breadcrumbs: [
@@ -30,15 +31,13 @@ export default function Edit({
 
     return (
         <>
-            <Head title={`${t('Edit')} ${unit.name}`} />
-            <h1 className="sr-only">
-                {t('Edit')} {unit.name}
-            </h1>
+            <Head title={title} />
+            <h1 className="sr-only">{title}</h1>
 
             <FormPage>
                 <Heading
                     variant="small"
-                    title={`${t('Edit')} ${unit.name}`}
+                    title={title}
                     description={t('Update unit details')}
                 />
                 <UnitForm unit={unit} {...options} />

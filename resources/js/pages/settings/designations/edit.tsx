@@ -17,6 +17,7 @@ export default function Edit({
     ranks: MappedRank[];
 }) {
     const { t } = useTranslation();
+    const title = t('Edit :name').replace(':name', designation.name);
 
     setLayoutProps({
         breadcrumbs: [
@@ -36,7 +37,7 @@ export default function Edit({
             <FormPage>
                 <Heading
                     variant="small"
-                    title={`${t('Edit')} ${designation.name}`}
+                    title={title}
                     description={t('Update designation reference details')}
                 />
                 <DesignationForm designation={designation} ranks={ranks} />

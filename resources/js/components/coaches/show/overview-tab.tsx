@@ -39,7 +39,7 @@ export function CoachOverviewTab({ coach }: { coach: Coach }) {
                     <DetailItem label={t('Team status')} value={teamStatus} />
                     <DetailItem
                         label={t('Profile status')}
-                        value={coach.coach_status}
+                        value={coach.coach_status && t(coach.coach_status)}
                     />
                     <DetailItem label={t('PNO')} value={coach.pno} />
                     <DetailItem label={t('Mobile')} value={coach.mobile} />

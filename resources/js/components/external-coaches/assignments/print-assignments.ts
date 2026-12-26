@@ -41,7 +41,7 @@ function printDocument(
     return `<!doctype html><html><head><meta charset="utf-8">
         <title>${t('External coach assignments')}</title>
         <style>${PRINT_STYLES}</style></head><body>
-        <h2>${t('Assignments for')} ${name}</h2>
+        <h2>${t('Assignments of :name').replace(':name', () => name)}</h2>
         <div class="muted">${t('External coach')}: ${name} (${escapeHtml(coach.email)})</div>
         <table>
             <thead><tr>${headings.join('')}</tr></thead>

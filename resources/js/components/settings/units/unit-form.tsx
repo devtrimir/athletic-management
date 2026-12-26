@@ -78,7 +78,7 @@ export function UnitForm({
                 form={form}
                 name="commandant"
                 label={t('Commandant')}
-                placeholder="Officer name"
+                placeholder={t('Officer name')}
                 maxLength={100}
                 wide
             />
