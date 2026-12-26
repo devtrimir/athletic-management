@@ -27,6 +27,7 @@ import {
     COLUMNS,
     COLUMN_COUNT,
     STICKY_LEFT,
+    TABLE_MIN_WIDTH,
 } from './table-columns';
 import type { PaginatedExternalCoaches } from './types';
 
@@ -43,7 +44,7 @@ export function CoachesTable({
     const rows = coaches.data;
 
     return (
-        <ListingTable minWidth={1400}>
+        <ListingTable minWidth={TABLE_MIN_WIDTH}>
             <colgroup>
                 <col style={{ width: CHECKBOX_WIDTH }} />
                 <ListingColumnWidths columns={COLUMNS} />

@@ -49,6 +49,7 @@ class UpdateExternalCoachingAssignmentRequest extends FormRequest
             'coach_history_access' => ['sometimes', 'boolean'],
             'permission_reference_number' => ['nullable', 'string', 'max:100'],
             'permission_document' => ['nullable', 'file', 'mimes:pdf,jpeg,jpg,png,webp', 'max:5120'],
+            'remove_permission_document' => ['sometimes', 'boolean'],
             'status' => ['required', Rule::in(['draft', 'pending_approval', 'approved', 'active', 'paused', 'completed', 'cancelled', 'rejected', 'expired'])],
             'cancellation_reason' => ['nullable', 'string', 'max:4000'],
             'completion_remarks' => ['nullable', 'string', 'max:4000'],

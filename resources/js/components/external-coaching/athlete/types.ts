@@ -33,6 +33,8 @@ export type AthletePerformanceUpdate = {
     performance_score: number | null;
     training_summary: string;
     improvement_notes: string | null;
+    injury_or_fitness_notes: string | null;
+    next_focus: string | null;
     review_status: string;
     review_remarks: string | null;
     sport: { name: string };

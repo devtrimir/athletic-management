@@ -25,7 +25,7 @@ export type PaginatedAttendances = PaginatedListing & {
     per_page?: number;
 };
 
-/** The filters this page uses; the "only" filters are '1' or '0'. */
+/** The filters this page uses; the "only" filters are '1' when they are on. */
 export type AttendanceFilters = {
     q: string | null;
     member_query: string | null;

@@ -25,7 +25,8 @@ export function useAttendanceFilters(
         clear,
         search,
         setSearch,
-        hasFilters: Object.values(filters).some(Boolean),
+        // The server also sends a list of ids, which is empty for most visits.
+        hasFilters: Object.values(filters).flat().some(Boolean),
     };
 }
 

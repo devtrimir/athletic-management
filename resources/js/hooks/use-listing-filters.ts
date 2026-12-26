@@ -61,19 +61,19 @@ export function useListingFilters(
 /**
  * Opens `<path>/print` in a new tab with the listing's current filters (and
  * the selected row ids, when any) so the print view shows what is on screen.
+ * Columns are only for print views that let the user choose them beforehand.
  */
 export function openPrintView(
     path: string,
     values: FilterValues,
     ids: (number | string)[] = [],
+    columns: string[] = [],
 ) {
     const params = new URLSearchParams();
-    const activeValues = Object.fromEntries(
-        Object.entries(values).filter(([, value]) => value !== '0'),
-    );
 
-    appendFilters(params, activeValues);
+    appendFilters(params, values);
     ids.forEach((id) => params.append('ids[]', String(id)));
+    columns.forEach((column) => params.append('columns[]', column));
     window.open(`${path}/print?${params.toString()}`, '_blank', 'noopener');
 }
 

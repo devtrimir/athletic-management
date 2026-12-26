@@ -1,4 +1,5 @@
-import { Camera } from 'lucide-react';
+import { Camera, Download } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDateTime } from '@/lib/dates';
 import { fileSizeLabel } from '@/lib/utils';
@@ -38,10 +39,7 @@ export function PhotoPanel({ attendance }: { attendance: AttendanceDetails }) {
                                 className="aspect-[4/3] w-full object-cover"
                             />
                         </a>
-                        <FileDetails
-                            attendance={attendance}
-                            fileName={photo.name}
-                        />
+                        <FileDetails attendance={attendance} photo={photo} />
                     </>
                 ) : (
                     <div className="flex aspect-[4/3] items-center justify-center bg-muted text-sm text-muted-foreground">
@@ -55,10 +53,10 @@ export function PhotoPanel({ attendance }: { attendance: AttendanceDetails }) {
 
 function FileDetails({
     attendance,
-    fileName,
+    photo,
 }: {
     attendance: AttendanceDetails;
-    fileName: string | null;
+    photo: NonNullable<AttendanceDetails['photo']>;
 }) {
     const { t } = useTranslation();
     const {
@@ -70,7 +68,7 @@ function FileDetails({
 
     return (
         <dl className="grid content-start gap-3 border-t p-4 text-sm sm:grid-cols-2 lg:border-t-0 lg:border-l">
-            <Detail label={t('File name')} value={fileName ?? '-'} />
+            <Detail label={t('File name')} value={photo.name ?? '-'} />
             <Detail
                 label={t('File type')}
                 value={attendance.submitted_photo_mime_type ?? '-'}
@@ -96,6 +94,14 @@ function FileDetails({
                     '-',
                 )}
             />
+            <div className="sm:col-span-2">
+                <Button asChild variant="outline" size="sm">
+                    <a href={photo.download_url}>
+                        <Download className="size-4" />
+                        {t('Download')}
+                    </a>
+                </Button>
+            </div>
         </dl>
     );
 }

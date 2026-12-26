@@ -1,4 +1,5 @@
 import { formatTimeRange } from '@/lib/dates';
+import { sortedTrainingDays } from '@/lib/external-coaching';
 import type { ListedAssignment } from './types';
 
 const SHORT_DAYS: Record<string, string> = {
@@ -16,7 +17,7 @@ export function scheduleLabel(
     assignment: ListedAssignment,
     t: (key: string) => string,
 ): string {
-    const days = (assignment.training_days ?? [])
+    const days = sortedTrainingDays(assignment.training_days)
         .map((day) => t(SHORT_DAYS[day] ?? day))
         .join(', ');
     const time = formatTimeRange(

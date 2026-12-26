@@ -5,8 +5,8 @@ export const STICKY_LEFT = { serial: 0, photo: 44, member: 96 };
 
 export const ACTIONS_WIDTH = 84;
 
-/** All fixed widths below and the actions (1402 px), plus at least 190 px for the schedule. */
-export const TABLE_MIN_WIDTH = 1592;
+/** All fixed widths below and the actions (1456 px), plus at least 190 px for the schedule. */
+export const TABLE_MIN_WIDTH = 1646;
 
 /** The columns before the actions. The schedule takes the remaining space. */
 export const COLUMNS: ListingColumn[] = [
@@ -22,8 +22,8 @@ export const COLUMNS: ListingColumn[] = [
     { label: 'Venue', width: 240 },
     { label: 'Sport', width: 140 },
     { label: 'Schedule' },
-    { label: 'Attendance mode', width: 120 },
+    { label: 'Attendance mode', width: 150 },
     { label: 'Start', width: 96 },
     { label: 'End', width: 96 },
-    { label: 'Status', width: 110 },
+    { label: 'Status', width: 134 },
 ];

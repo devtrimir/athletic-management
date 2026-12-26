@@ -152,6 +152,7 @@ test('admin can narrow external training attendances by coach and review queue',
             ->component('external-training-attendances/index')
             ->where('filters.external_coach_id', (string) $fixture['coach']->id)
             ->where('filters.flagged_only', '1')
+            ->where('filters.low_accuracy_only', null)
             ->where('attendances.total', 1)
             ->where('attendances.data.0.external_coach.name', $fixture['coach']->name));
 });

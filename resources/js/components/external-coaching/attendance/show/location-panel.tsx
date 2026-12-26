@@ -1,6 +1,7 @@
 import { MapPin } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDateTime } from '@/lib/dates';
+import { metersLabel } from '@/lib/external-coaching';
 import { Detail } from './detail';
 import { Panel } from './panel';
 import type { AttendanceDetails } from './types';
@@ -37,15 +38,17 @@ export function LocationPanel({
                 />
                 <Detail
                     label={t('Allowed radius')}
-                    value={meters(attendance.allowed_radius_meters_snapshot)}
+                    value={metersLabel(
+                        attendance.allowed_radius_meters_snapshot,
+                    )}
                 />
                 <Detail
                     label={t('Distance')}
-                    value={meters(attendance.distance_from_venue_meters)}
+                    value={metersLabel(attendance.distance_from_venue_meters)}
                 />
                 <Detail
                     label={t('GPS accuracy')}
-                    value={meters(attendance.submitted_gps_accuracy)}
+                    value={metersLabel(attendance.submitted_gps_accuracy)}
                 />
                 <Detail
                     label={t('IP address')}
@@ -65,9 +68,5 @@ export function LocationPanel({
 }
 
 function coordinates(latitude: string | null, longitude: string | null) {
-    return `${latitude ?? '-'}, ${longitude ?? '-'}`;
-}
-
-function meters(value: string | number | null) {
-    return `${value ?? '-'} m`;
+    return latitude && longitude ? `${latitude}, ${longitude}` : '-';
 }

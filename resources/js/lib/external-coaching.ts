@@ -9,6 +9,18 @@ export const WEEKDAYS = [
     'sunday',
 ];
 
+/** The days are stored in the order they were ticked; this puts them in the order of the week. */
+export function sortedTrainingDays(
+    days: string[] | null | undefined,
+): string[] {
+    return WEEKDAYS.filter((day) => days?.includes(day));
+}
+
+/** "120 m", or a dash when the location is not known. */
+export function metersLabel(value: string | number | null): string {
+    return value === null ? '-' : `${value} m`;
+}
+
 const ATTENDANCE_MODE_HINTS: Record<string, string> = {
     single_mark: 'The coach marks attendance once per training day.',
     check_in_check_out:
@@ -75,6 +87,16 @@ export function isAutoMarked(attendance: {
     flag_reason: string | null;
 }): boolean {
     return attendance.flag_reason === AUTO_MARKED_REASON;
+}
+
+/** The remark of the server as it is, except for records it created itself. */
+export function flagReasonLabel(
+    flagReason: string | null,
+    t: (key: string) => string,
+): string | null {
+    return isAutoMarked({ flag_reason: flagReason })
+        ? t('Coach did not submit attendance for the day')
+        : flagReason;
 }
 
 const ATTENDANCE_REVIEW_LABELS: Record<string, string> = {

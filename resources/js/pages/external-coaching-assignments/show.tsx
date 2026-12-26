@@ -12,7 +12,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDateRange, formatTimeRange } from '@/lib/dates';
-import { attendanceModeLabel, translateValue } from '@/lib/external-coaching';
+import {
+    attendanceModeLabel,
+    sortedTrainingDays,
+    translateValue,
+} from '@/lib/external-coaching';
 import { fileSizeLabel } from '@/lib/utils';
 
 type Assignment = {
@@ -33,6 +37,8 @@ type Assignment = {
         download_url: string;
     } | null;
     status: string;
+    cancellation_reason: string | null;
+    completion_remarks: string | null;
     remarks: string | null;
     member?: { full_name: string; pno: string | null } | null;
     external_coach?: {
@@ -58,6 +64,11 @@ export default function ExternalCoachingAssignmentsShow({
         ' - ',
         '',
     );
+    const notes: [string, string | null][] = [
+        ['Cancellation reason', assignment.cancellation_reason],
+        ['Completion remarks', assignment.completion_remarks],
+        ['Remarks', assignment.remarks],
+    ];
 
     return (
         <>
@@ -130,11 +141,9 @@ export default function ExternalCoachingAssignmentsShow({
                         <LabelledValue
                             label={t('Training days')}
                             value={
-                                assignment.training_days?.length
-                                    ? assignment.training_days
-                                          .map((day) => t(day))
-                                          .join(', ')
-                                    : t('Not set')
+                                sortedTrainingDays(assignment.training_days)
+                                    .map((day) => translateValue(day, t))
+                                    .join(', ') || t('Not set')
                             }
                         />
                         <LabelledValue
@@ -202,14 +211,17 @@ export default function ExternalCoachingAssignmentsShow({
                             </div>
                         </div>
                     ) : null}
-                    {assignment.remarks ? (
-                        <div className="border-t p-6">
-                            <LabelledValue
-                                label={t('Remarks')}
-                                value={assignment.remarks}
-                            />
-                        </div>
-                    ) : null}
+                    {notes.map(
+                        ([label, note]) =>
+                            note && (
+                                <div key={label} className="border-t p-6">
+                                    <LabelledValue
+                                        label={t(label)}
+                                        value={note}
+                                    />
+                                </div>
+                            ),
+                    )}
                 </div>
             </div>
         </>

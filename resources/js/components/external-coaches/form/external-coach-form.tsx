@@ -40,7 +40,7 @@ export function ExternalCoachForm({
                     <ProfileFields
                         form={form}
                         statuses={options.statuses}
-                        isNew={!coach}
+                        savedStatus={coach?.status}
                     />
                 </FormGrid>
             </FormCard>

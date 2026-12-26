@@ -1,6 +1,6 @@
 import { FileText } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
-import { isAutoMarked } from '@/lib/external-coaching';
+import { flagReasonLabel } from '@/lib/external-coaching';
 import { cn } from '@/lib/utils';
 import { Panel } from './panel';
 import type { AttendanceDetails } from './types';
@@ -17,9 +17,7 @@ export function RemarksPanel({
     attendance: AttendanceDetails;
 }) {
     const { t } = useTranslation();
-    const flagReason = isAutoMarked(attendance)
-        ? t('Coach did not submit attendance for the day')
-        : attendance.flag_reason;
+    const flagReason = flagReasonLabel(attendance.flag_reason, t);
 
     return (
         <Panel

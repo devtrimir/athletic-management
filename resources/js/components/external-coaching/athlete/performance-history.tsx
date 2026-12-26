@@ -16,7 +16,7 @@ export function PerformanceHistory({
     filters: MonthFilters;
 }) {
     const { t } = useTranslation();
-    const [month, selectMonth] = useSelectedMonth(filters.month);
+    const [month, selectMonth] = useSelectedMonth(filters);
     const updates = allUpdates.filter(({ update_date }) =>
         update_date.startsWith(month),
     );

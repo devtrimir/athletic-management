@@ -2,9 +2,9 @@ import type { ReactNode } from 'react';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate, formatTimeRange } from '@/lib/dates';
 import {
-    WEEKDAYS,
     attendanceModeHint,
     attendanceModeLabel,
+    sortedTrainingDays,
     translateValue,
 } from '@/lib/external-coaching';
 import type { ListedAssignment } from './types';
@@ -18,9 +18,9 @@ export function AssignmentDetails({
     const { t } = useTranslation();
     const notSet = t('Not set');
     const coach = assignment.external_coach;
-    const days = WEEKDAYS.filter((day) =>
-        assignment.training_days?.includes(day),
-    ).map((day) => translateValue(day, t));
+    const days = sortedTrainingDays(assignment.training_days).map((day) =>
+        translateValue(day, t),
+    );
     const remarks = [
         assignment.remarks,
         assignment.cancellation_reason,

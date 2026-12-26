@@ -9,6 +9,7 @@ import type {
     PaginatedAttendances,
 } from '@/components/external-coaching/attendance/list/types';
 import { useAttendanceFilters } from '@/components/external-coaching/attendance/list/use-attendance-filters';
+import { useRememberListAddress } from '@/components/external-coaching/attendance/list-address';
 import { ListingPagination } from '@/components/listing-pagination';
 import { useIdSelection } from '@/components/teams/show/use-id-selection';
 import { Badge } from '@/components/ui/badge';
@@ -28,6 +29,7 @@ export default function ExternalTrainingAttendanceIndex({
     const perPage = attendances.per_page ?? 25;
     const filterState = useAttendanceFilters(filters, perPage);
     const selection = useIdSelection();
+    useRememberListAddress();
 
     return (
         <>

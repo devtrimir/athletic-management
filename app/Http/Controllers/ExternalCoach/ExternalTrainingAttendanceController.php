@@ -13,6 +13,7 @@ use App\Models\Scopes\BelongsToOrganization;
 use App\Models\TrainingVenue;
 use App\Services\ExternalCoaching\ExternalTrainingAttendanceFlaggingService;
 use App\Services\ExternalCoaching\GeoDistanceService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,7 +36,11 @@ class ExternalTrainingAttendanceController extends Controller
             ->where('external_coach_id', $coach->id)
             ->where('status', 'active')
             ->orderBy('end_date')
-            ->get(['id', 'organization_id', 'member_id', 'training_venue_id', 'sport_id', 'start_date', 'end_date', 'training_start_time', 'training_end_time', 'status']);
+            ->select(['id', 'organization_id', 'member_id', 'training_venue_id', 'sport_id', 'start_date', 'end_date', 'training_start_time', 'training_end_time', 'status'])
+            // Only one record per athlete and day is accepted, so the page has to know the last one.
+            ->withMax(['attendances as last_attendance_date' => fn (Builder $query) => $query->withoutGlobalScope(BelongsToOrganization::class)], 'attendance_date')
+            ->withCasts(['last_attendance_date' => 'date:Y-m-d'])
+            ->get();
         $selectedAssignmentId = (string) $request->integer('assignment');
 
         return Inertia::render('external-coach/attendance/index', [

@@ -123,6 +123,43 @@ test('external coach performance page only lists their assigned athletes and upd
             ->etc());
 });
 
+test('the coach sees the remarks, the later notes and the number of all updates', function (): void {
+    $fixture = performanceUpdateFixture();
+    $ids = [
+        'organization_id' => $fixture['organization']->id,
+        'external_coaching_assignment_id' => $fixture['assignment']->id,
+        'member_id' => $fixture['member']->id,
+        'external_coach_id' => $fixture['coach']->id,
+        'sport_id' => $fixture['sport']->id,
+    ];
+    ExternalCoachPerformanceUpdate::factory()->count(50)
+        ->sequence(fn ($sequence) => ['update_date' => today()->subDays($sequence->index + 1)])
+        ->create($ids);
+    ExternalCoachPerformanceUpdate::factory()->create([
+        ...$ids,
+        'update_date' => today(),
+        'injury_or_fitness_notes' => 'Sore knee.',
+        'next_focus' => 'Starts.',
+        'review_status' => 'needs_correction',
+        'review_remarks' => 'Add the distance.',
+    ]);
+
+    $this->actingAs($fixture['coach'], 'external_coach')
+        ->get(route('external-coach.performance.index'))
+        ->assertInertia(fn ($page) => $page
+            ->has('updates', 50)
+            ->where('updatesTotal', 51)
+            ->where('updates.0.review_remarks', 'Add the distance.')
+            ->etc());
+
+    $this->actingAs($fixture['coach'], 'external_coach')
+        ->get(route('external-coach.athletes.performance', $fixture['member']))
+        ->assertInertia(fn ($page) => $page
+            ->where('performanceUpdates.0.injury_or_fitness_notes', 'Sore knee.')
+            ->where('performanceUpdates.0.next_focus', 'Starts.')
+            ->etc());
+});
+
 test('external coach cannot submit performance for another coach assignment or invalid dates', function (): void {
     $fixture = performanceUpdateFixture();
     $otherCoach = ExternalCoach::factory()->create([

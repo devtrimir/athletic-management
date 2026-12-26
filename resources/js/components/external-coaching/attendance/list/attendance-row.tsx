@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
+import { metersLabel } from '@/lib/external-coaching';
 import { cn } from '@/lib/utils';
 import {
     AttendanceStatusBadge,
@@ -135,7 +136,7 @@ export function AttendanceRow({
                 <ReviewStatusBadge status={attendance.review_status} small />
             </SharedCell>
             <ListingCell className="text-right tabular-nums">
-                {attendance.distance_from_venue_meters ?? '-'} m
+                {metersLabel(attendance.distance_from_venue_meters)}
             </ListingCell>
             <ListingCell className={stickyRightBodyCellClass}>
                 <div className="flex justify-end">

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ALL_COLUMNS, DEFAULT_COLUMNS } from './export-columns';
 
-/** Columns ticked for the Excel file. At least one always stays ticked. */
+/** Columns ticked for the Excel file or the print. At least one always stays ticked. */
 export function useColumnChoice() {
     const [chosen, setChosen] = useState(DEFAULT_COLUMNS);
 

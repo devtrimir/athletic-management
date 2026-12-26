@@ -2,12 +2,12 @@ import { Form } from '@inertiajs/react';
 import { Save } from 'lucide-react';
 import { useState } from 'react';
 import { store } from '@/actions/App/Http/Controllers/ExternalCoach/ExternalTrainingAttendanceController';
-import InputError from '@/components/input-error';
 import { FormField } from '@/components/members/form/form-field';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from '@/hooks/use-translation';
 import { TodayField } from '../../portal/today-field';
+import { useToday } from '../../portal/use-today';
 import { AthleteField } from './athlete-field';
 import { LocationField } from './location-field';
 import { PhotoField } from './photo-field';
@@ -74,12 +74,21 @@ function AttendanceFields({
         currentLocation.location !== null &&
         photo !== null &&
         photoProblem(photo) === null;
-    const canSubmit = assignmentId !== '' && (hasProof || !proofRequired);
+    const today = useToday();
+    // The server accepts one record per athlete and day.
+    const sentTodayIds = assignments
+        .filter(({ last_attendance_date }) => last_attendance_date === today)
+        .map(({ id }) => String(id));
+    const canSubmit =
+        assignmentId !== '' &&
+        !sentTodayIds.includes(assignmentId) &&
+        (hasProof || !proofRequired);
 
     return (
         <>
             <AthleteField
                 assignments={assignments}
+                sentTodayIds={sentTodayIds}
                 value={assignmentId}
                 onChange={setAssignmentId}
                 error={errors.external_coaching_assignment_id}
@@ -89,6 +98,7 @@ function AttendanceFields({
             <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
                 <TodayField
                     name="attendance_date"
+                    today={today}
                     error={errors.attendance_date}
                 />
                 <FormField
@@ -116,8 +126,8 @@ function AttendanceFields({
                     onChange={setPhoto}
                     required={proofRequired}
                     uploadPercentage={uploadPercentage}
+                    error={errors.submitted_photo}
                 />
-                <InputError message={errors.submitted_photo} />
             </div>
 
             <FormField

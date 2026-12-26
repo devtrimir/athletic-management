@@ -93,6 +93,7 @@ export function ExportDialog({
                                 attendancesIndex.url(),
                                 filters,
                                 selectedIds,
+                                choice.chosen,
                             )
                         }
                     >

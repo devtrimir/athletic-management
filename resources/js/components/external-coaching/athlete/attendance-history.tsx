@@ -16,7 +16,7 @@ export function AttendanceHistory({
     filters: MonthFilters;
 }) {
     const { t } = useTranslation();
-    const [month, selectMonth] = useSelectedMonth(filters.month);
+    const [month, selectMonth] = useSelectedMonth(filters);
     const attendances = allAttendances.filter(({ attendance_date }) =>
         attendance_date.startsWith(month),
     );

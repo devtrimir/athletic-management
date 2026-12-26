@@ -8,11 +8,14 @@ import type { CoachAssignment } from './types';
 
 export function AthleteField({
     assignments,
+    sentTodayIds,
     value,
     onChange,
     error,
 }: {
     assignments: CoachAssignment[];
+    /** Assignments that already have attendance for today. */
+    sentTodayIds: string[];
     /** Id of the chosen assignment, or an empty string. */
     value: string;
     onChange: (assignmentId: string) => void;
@@ -28,12 +31,21 @@ export function AthleteField({
             <Label htmlFor={ATHLETE_FIELD}>{t('Assigned athlete')}</Label>
             <AthletePicker
                 assignments={assignments}
+                sentTodayIds={sentTodayIds}
                 value={value}
                 onChange={onChange}
                 searchPlaceholder={t('Search by athlete, PNO, venue, or sport')}
             />
             <SelectedAthlete assignment={selected} />
-            <InputError message={error} />
+            <InputError
+                message={
+                    sentTodayIds.includes(value)
+                        ? t(
+                              'Attendance for this athlete was already sent today.',
+                          )
+                        : error
+                }
+            />
         </section>
     );
 }

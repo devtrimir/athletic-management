@@ -77,7 +77,7 @@ export function AttendanceFilterPills({
                     label: t(label),
                 }))}
                 value={activeQueue(filters)}
-                onChange={(queue) => apply(queueFilters(queue))}
+                onChange={(queue) => apply(queueFilters(queue, filters))}
             />
             <DateRangePill
                 label={t('Date')}

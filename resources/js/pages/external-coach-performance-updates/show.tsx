@@ -2,6 +2,7 @@ import { Form, Head, Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 
 import InputError from '@/components/input-error';
+import { LabelledValue } from '@/components/shared/labelled-value';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -50,6 +51,13 @@ export default function ExternalCoachPerformanceUpdatesShow({
     reviewActions,
 }: Props) {
     const { t } = useTranslation();
+    const notes: [string, string | null][] = [
+        ['Training summary', update.training_summary],
+        ['Improvement notes', update.improvement_notes],
+        ['Injury or fitness notes', update.injury_or_fitness_notes],
+        ['Next focus', update.next_focus],
+        ['Review remarks', update.review_remarks],
+    ];
 
     return (
         <>
@@ -110,18 +118,17 @@ export default function ExternalCoachPerformanceUpdatesShow({
                         </div>
                     </dl>
 
-                    <div className="space-y-3 text-sm">
-                        <p>{update.training_summary}</p>
-                        <p className="text-muted-foreground">
-                            {update.improvement_notes ?? ''}
-                        </p>
-                        <p className="text-muted-foreground">
-                            {update.injury_or_fitness_notes ?? ''}
-                        </p>
-                        <p className="text-muted-foreground">
-                            {update.next_focus ?? ''}
-                        </p>
-                        <p>{update.review_remarks ?? ''}</p>
+                    <div className="space-y-3">
+                        {notes.map(
+                            ([label, note]) =>
+                                note && (
+                                    <LabelledValue
+                                        key={label}
+                                        label={t(label)}
+                                        value={note}
+                                    />
+                                ),
+                        )}
                     </div>
                 </section>
 

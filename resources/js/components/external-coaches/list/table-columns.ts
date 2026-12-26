@@ -6,7 +6,10 @@ export const STICKY_LEFT = { checkbox: 0, serial: 36, photo: 80, name: 132 };
 export const CHECKBOX_WIDTH = 36;
 export const ACTIONS_WIDTH = 80;
 
-/** The columns between the checkbox and the actions. The status takes the remaining space. */
+/** All fixed widths and the actions (1342 px), plus at least 220 px for the email. */
+export const TABLE_MIN_WIDTH = 1562;
+
+/** The columns between the checkbox and the actions. The email takes the remaining space. */
 export const COLUMNS: ListingColumn[] = [
     {
         label: 'S.No.',
@@ -16,13 +19,13 @@ export const COLUMNS: ListingColumn[] = [
     },
     { label: 'Photo', width: 52, left: STICKY_LEFT.photo },
     { label: 'Coach', width: 220, left: STICKY_LEFT.name },
-    { label: 'Email', width: 260 },
+    { label: 'Email' },
     { label: 'Phone', width: 140 },
     { label: 'Sports', width: 200 },
     { label: 'Training venues', width: 240 },
     { label: 'Experience', width: 100 },
     { label: 'Active players', width: 120 },
-    { label: 'Status' },
+    { label: 'Status', width: 110 },
 ];
 
 /** Checkbox and actions come on top of COLUMNS. */

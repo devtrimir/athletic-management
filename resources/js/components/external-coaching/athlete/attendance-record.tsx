@@ -2,8 +2,8 @@ import { useTranslation } from '@/hooks/use-translation';
 import { formatDate, formatDateTime } from '@/lib/dates';
 import { AttendanceStatusBadge } from '../attendance/status-badges';
 import { ReviewBadge } from '../portal/review-badge';
+import { ReviewRemarks } from '../portal/review-remarks';
 import { LocationCheckBadge } from './location-check-badge';
-import { ReviewRemarks } from './review-remarks';
 import type { AthleteAttendance } from './types';
 
 export function AttendanceRecord({

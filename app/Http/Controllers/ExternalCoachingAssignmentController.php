@@ -39,6 +39,13 @@ class ExternalCoachingAssignmentController extends Controller
         'expired',
     ];
 
+    private const array NO_PERMISSION_DOCUMENT = [
+        'permission_document_path' => null,
+        'permission_document_original_name' => null,
+        'permission_document_mime_type' => null,
+        'permission_document_size_bytes' => null,
+    ];
+
     public function index(Request $request): Response
     {
         Gate::authorize('viewAny', ExternalCoachingAssignment::class);
@@ -67,7 +74,7 @@ class ExternalCoachingAssignmentController extends Controller
                 'start_date_to' => $startDateTo,
             ],
             'statuses' => $this->assignmentStatuses((int) $request->user()->organization_id),
-            'sports' => Sport::query()->where('organization_id', (int) $request->user()->organization_id)->where('is_active', true)->orderBy('name')->get(['id', 'name']),
+            'sports' => Sport::query()->where('organization_id', (int) $request->user()->organization_id)->orderBy('name')->get(['id', 'name']),
         ]);
     }
 
@@ -126,7 +133,11 @@ class ExternalCoachingAssignmentController extends Controller
 
         $oldDocumentPath = $externalCoachingAssignment->permission_document_path;
         $documentData = $this->storePermissionDocument($request, (int) $request->user()->organization_id);
-        $payload = $request->safe()->except('permission_document');
+        $payload = $request->safe()->except(['permission_document', 'remove_permission_document']);
+
+        if ($documentData === [] && $request->boolean('remove_permission_document')) {
+            $documentData = self::NO_PERMISSION_DOCUMENT;
+        }
 
         $externalCoachingAssignment->update([
             ...$payload,

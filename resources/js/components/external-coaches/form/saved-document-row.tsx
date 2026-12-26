@@ -1,9 +1,11 @@
 import { router } from '@inertiajs/react';
 import { Download, FileText, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import {
     destroy,
     show,
 } from '@/actions/App/Http/Controllers/ExternalCoachDocumentController';
+import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { DocumentViewer } from '@/components/external-coaches/document-viewer';
 import type { CoachDocument } from '@/components/external-coaches/document-viewer';
 import { Button } from '@/components/ui/button';
@@ -18,7 +20,18 @@ export function SavedDocumentRow({
     document: CoachDocument;
 }) {
     const { t } = useTranslation();
+    const [isConfirming, setIsConfirming] = useState(false);
+    const [isRemoving, setIsRemoving] = useState(false);
     const ids = { externalCoach: coachId, document: document.id };
+
+    function remove(): void {
+        router.delete(destroy.url(ids), {
+            preserveScroll: true,
+            onStart: () => setIsRemoving(true),
+            onSuccess: () => setIsConfirming(false),
+            onFinish: () => setIsRemoving(false),
+        });
+    }
 
     return (
         <div className="flex items-center gap-3 rounded-md border px-3 py-2 text-sm">
@@ -47,12 +60,20 @@ export function SavedDocumentRow({
                 variant="ghost"
                 size="icon"
                 title={t('Remove')}
-                onClick={() =>
-                    router.delete(destroy.url(ids), { preserveScroll: true })
-                }
+                onClick={() => setIsConfirming(true)}
             >
                 <Trash2 className="size-4" />
             </Button>
+            <ConfirmationDialog
+                open={isConfirming}
+                onOpenChange={setIsConfirming}
+                variant="destructive"
+                title={t('Remove document?')}
+                description={`${documentTypeLabel(document.type, t)}: ${document.original_name}. ${t('It is deleted straight away, without saving the form.')}`}
+                confirmLabel={t('Remove')}
+                processing={isRemoving}
+                onConfirm={remove}
+            />
         </div>
     );
 }

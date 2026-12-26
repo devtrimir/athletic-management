@@ -1,5 +1,6 @@
 import { FormField } from '@/components/members/form/form-field';
 import { OptionSelect } from '@/components/shared/achievements/option-select';
+import { LongTextField } from '@/components/shared/text-fields';
 import { useTranslation } from '@/hooks/use-translation';
 import {
     attendanceModeHint,
@@ -10,13 +11,14 @@ import type { AssignmentFormOptions } from './types';
 import type { AssignmentFormState } from './use-assignment-form';
 
 export function ModeAndStatusFields({
-    form: { data, errors, setField },
+    form,
     options: { attendanceModes, statuses },
 }: {
     form: AssignmentFormState;
     options: AssignmentFormOptions;
 }) {
     const { t } = useTranslation();
+    const { data, errors, setField } = form;
 
     return (
         <>
@@ -58,6 +60,22 @@ export function ModeAndStatusFields({
                     onChange={(value) => setField('status', value)}
                 />
             </FormField>
+            {data.status === 'cancelled' && (
+                <LongTextField
+                    form={form}
+                    name="cancellation_reason"
+                    label={t('Cancellation reason')}
+                    wide
+                />
+            )}
+            {data.status === 'completed' && (
+                <LongTextField
+                    form={form}
+                    name="completion_remarks"
+                    label={t('Completion remarks')}
+                    wide
+                />
+            )}
         </>
     );
 }

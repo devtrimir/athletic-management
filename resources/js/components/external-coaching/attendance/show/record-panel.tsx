@@ -2,7 +2,7 @@ import { UserRound } from 'lucide-react';
 import { show as showCoach } from '@/actions/App/Http/Controllers/ExternalCoachController';
 import { show as showMember } from '@/actions/App/Http/Controllers/MemberController';
 import { useTranslation } from '@/hooks/use-translation';
-import { formatDate } from '@/lib/dates';
+import { formatDate, formatDateTime } from '@/lib/dates';
 import { Detail } from './detail';
 import { Panel } from './panel';
 import type { AttendanceDetails } from './types';
@@ -36,6 +36,10 @@ export function RecordPanel({ attendance }: { attendance: AttendanceDetails }) {
                 <Detail
                     label={t('Date')}
                     value={formatDate(attendance.attendance_date)}
+                />
+                <Detail
+                    label={t('Submitted at')}
+                    value={formatDateTime(attendance.submitted_at, '-')}
                 />
                 <Detail
                     label={t('Sport')}

@@ -21,9 +21,12 @@ const CELL_CLASS = 'border p-3 text-xs';
 export function AssignmentsTable({
     coachId,
     assignments,
+    firstSerial,
 }: {
     coachId: number;
     assignments: AssignmentDescription[];
+    /** The numbers go on from the page before. */
+    firstSerial: number;
 }) {
     const { t } = useTranslation();
 
@@ -53,7 +56,7 @@ export function AssignmentsTable({
                                 key={assignment.id}
                                 coachId={coachId}
                                 assignment={assignment}
-                                serial={index + 1}
+                                serial={firstSerial + index}
                             />
                         ))}
                         {assignments.length === 0 && (
