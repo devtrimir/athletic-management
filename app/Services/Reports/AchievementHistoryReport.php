@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Services\Reports;
 
 use App\Support\Reports\MedalsFilters;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -34,6 +34,7 @@ class AchievementHistoryReport
      * One page of the same rows, because a list of all achievements only gets longer.
      *
      * @param  array<string, mixed>  $filters
+     * @return LengthAwarePaginator<int, array<string, mixed>>
      */
     public function paginate(int $orgId, array $filters, int $perPage): LengthAwarePaginator
     {
