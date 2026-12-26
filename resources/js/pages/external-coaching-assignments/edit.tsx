@@ -1,33 +1,15 @@
 import { Head } from '@inertiajs/react';
-
-import { update } from '@/actions/App/Http/Controllers/ExternalCoachingAssignmentController';
+import { AssignmentForm } from '@/components/external-coaching/assignment/form/assignment-form';
+import type {
+    AssignmentFormOptions,
+    EditableAssignment,
+} from '@/components/external-coaching/assignment/form/types';
 import { useTranslation } from '@/hooks/use-translation';
-import { AssignmentForm } from './form';
-import type { Assignment } from './form';
-
-type Option = { id: number; name: string };
-type CoachOption = {
-    id: number;
-    name: string;
-    email: string | null;
-    phone: string | null;
-};
 
 export default function ExternalCoachingAssignmentsEdit({
     assignment,
-    externalCoaches,
-    trainingVenues,
-    sports,
-    statuses,
-    attendanceModes,
-}: {
-    assignment: Assignment;
-    externalCoaches: CoachOption[];
-    trainingVenues: Option[];
-    sports: Option[];
-    statuses: string[];
-    attendanceModes: string[];
-}) {
+    ...options
+}: AssignmentFormOptions & { assignment: EditableAssignment }) {
     const { t } = useTranslation();
 
     return (
@@ -38,13 +20,8 @@ export default function ExternalCoachingAssignmentsEdit({
                 description={t(
                     'Update the coach, venue, approval status, and training schedule.',
                 )}
-                action={update(assignment)}
+                options={options}
                 assignment={assignment}
-                externalCoaches={externalCoaches}
-                trainingVenues={trainingVenues}
-                sports={sports}
-                statuses={statuses}
-                attendanceModes={attendanceModes}
             />
         </>
     );

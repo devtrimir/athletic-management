@@ -43,7 +43,6 @@ const filesStillToSplit = [
     'resources/js/pages/external-coaches/assignments.tsx',
     'resources/js/pages/external-coaches/create.tsx',
     'resources/js/pages/external-coaches/index.tsx',
-    'resources/js/pages/external-coaching-assignments/form.tsx',
     'resources/js/pages/external-coaching-assignments/index.tsx',
     'resources/js/pages/settings/game-levels/index.tsx',
     'resources/js/pages/settings/sports/show.tsx',

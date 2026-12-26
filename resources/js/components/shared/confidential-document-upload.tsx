@@ -12,11 +12,14 @@ export const CONFIDENTIAL_DOCUMENT_TYPES = [
 /** Upload box for one private document. The server checks the file again. */
 export function ConfidentialDocumentUpload({
     title,
+    description,
     note,
     onChange,
 }: {
     /** The chosen file's name, or what to upload. */
     title: string;
+    /** Which files are allowed, when it differs from the usual text. */
+    description?: string;
     note?: string;
     onChange: (event: ChangeEvent<HTMLInputElement>) => void;
 }) {
@@ -32,9 +35,10 @@ export function ConfidentialDocumentUpload({
                     {title}
                 </span>
                 <span className="mt-1 block text-xs break-words text-muted-foreground">
-                    {t(
-                        'PDF, JPG, PNG, or WEBP. Stored privately and available only to authorized users.',
-                    )}
+                    {description ??
+                        t(
+                            'PDF, JPG, PNG, or WEBP. Stored privately and available only to authorized users.',
+                        )}
                 </span>
                 {note && (
                     <span className="mt-1 block text-xs break-words text-muted-foreground">

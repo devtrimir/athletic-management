@@ -3,6 +3,7 @@ import InputError from '@/components/input-error';
 import { FormField } from '@/components/members/form/form-field';
 import { FieldRow } from '@/components/shared/achievements/achievement-dialog';
 import { ConfidentialDocumentUpload } from '@/components/shared/confidential-document-upload';
+import { UploadProgress } from '@/components/shared/upload-progress';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -40,14 +41,7 @@ function OrderDocumentField({
                     setField('order_document', event.target.files?.[0] ?? null)
                 }
             />
-            {progress ? (
-                <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                    <div
-                        className="h-full rounded-full bg-primary transition-all"
-                        style={{ width: `${progress.percentage ?? 0}%` }}
-                    />
-                </div>
-            ) : null}
+            <UploadProgress progress={progress} />
             <InputError message={errors.order_document} />
         </div>
     );

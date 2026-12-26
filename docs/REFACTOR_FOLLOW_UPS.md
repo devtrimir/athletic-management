@@ -23,6 +23,8 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [x] **"Save & next review" carries the choices over to the next attendance record.** Fixed in #323: after a save, the form starts empty with the status of the shown record.
 - [x] **Coach portal: the performance form keeps everything after a save.** Fixed in #325: after a save, the athlete, score, level and notes are empty again.
 - [ ] **Locking a corrected attendance record removes the correction.** `ExternalTrainingAttendanceController::reviewData` empties the corrected status on "Lock review", so the status of the coach counts again, and a locked record can no longer be changed.
+- [ ] **Assignment form: removing all training days is not saved.** The form sends nothing for an empty list, so `ExternalCoachingAssignmentController::update` keeps the old days and still reports success.
+- [ ] **A training cannot be changed or completed once its athlete, coach, venue or sport is no longer active.** `UpdateExternalCoachingAssignmentRequest` accepts only active ones, also when they stay the same. The form then shows the coach, venue or sport as empty.
 
 ## Missing or wrong feedback
 
@@ -126,6 +128,9 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Coach portal, dashboard: the status of an athlete is shown as a code, such as "ACTIVE", also in Hindi. The athlete page does translate it.
 - [ ] Coach portal, dashboard: a PNO search without a result says "No assigned athletes", as if the coach had none, and there is no button to clear the search. The three numbers at the top also count only the athletes found.
 - [ ] Coach portal, dashboard: only the latest 50 past athletes are listed, without a note.
+- [ ] Assignment form: the reason of a cancellation and the remarks on completion are stored, but the form has no fields for them.
+- [ ] Assignment form: a permission document can be replaced but not removed, and a wrong type or more than 5 MB is noticed only after the upload.
+- [ ] Assignment form: 32 texts have no Hindi text, such as "Start date", "End time", "Search coach", "Permission document" and all messages about the dates and times. "Clear Start time" on the buttons beside the times is never translated.
 - [ ] Attendance print: the line with the filters says "Under review" where the table says "Pending review". The page has its own labels (`REVIEW_LABELS` in `pages/external-training-attendances/print.tsx`); use `attendanceReviewLabel` for both.
 - [ ] All print pages with `PrintSheet`: in dark mode the letterhead and title are dark on dark on the screen. Paper is not affected.
 - [ ] The text and buttons below every list ("Showing 1-25 of 60 …", "Rows", "Previous", "Next") are always in English (`components/listing-pagination.tsx`).
@@ -159,6 +164,8 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] The ranking report has its own page buttons (`components/reports/player-performance/ranking-pagination.tsx`), because `ListingPagination` has no Hindi text. Once it has, use it here too.
 - [ ] `PrintDocument` (`components/print/print-document.tsx`) is nearly the same as `PrintSheet`; use one.
 - [ ] The coach print has its own `Section` and `DetailsTable` (`components/coaches/print/shared.tsx`), nearly the same as those in `components/print/profile/`.
+- [ ] Four forms start with the same heading and "Back" button: external coaching assignments, external coaches, sports calendars and training venues. Share it when the others are split; they can also use `FormCard` and `StoredDocument` from `components/shared/`.
+- [ ] `StoreExternalCoachingAssignmentRequest` and `UpdateExternalCoachingAssignmentRequest` have the same rules and the same code for dates and times.
 
 ## Tests
 
