@@ -7,7 +7,7 @@ import {
     store,
 } from '@/actions/App/Http/Controllers/TeamMemberController';
 import { useTranslation } from '@/hooks/use-translation';
-import { todayIso } from '../helpers';
+import { todayIsoDate } from '@/lib/dates';
 import type { RosterMember, TeamMemberRow } from '../types';
 import type { PlayersTabState } from './use-players-tab';
 
@@ -26,13 +26,13 @@ export function useRemoveMembers(
     const { t } = useTranslation();
     const [open, setOpen] = useState(false);
     const [rows, setRows] = useState<MemberRow[]>([]);
-    const [leftOn, setLeftOn] = useState(todayIso);
+    const [leftOn, setLeftOn] = useState(todayIsoDate);
     const [reason, setReason] = useState('');
     const canSubmit = leftOn !== '' && reason.trim() !== '';
 
     function start(rowsToRemove: TeamMemberRow[]) {
         setRows(rowsToRemove.filter(hasMember));
-        setLeftOn(todayIso());
+        setLeftOn(todayIsoDate());
         setReason('');
         setOpen(true);
     }

@@ -87,7 +87,10 @@ export type TeamCoach = {
     full_name: string;
     mobile: string | null;
     posting: string;
+    /** Translated. */
     role: string;
+    /** Head coaches first; from the untranslated role. */
+    roleOrder: number;
     team: string;
     nis_master_name: string | null;
     photo_path?: string | null;
@@ -159,4 +162,6 @@ export type CoachesIndexProps = CoachFilterLists & {
     inactiveCoachCount: number;
     playerCoachCount: number;
     perPage: number;
+    /** S. No. of the first team on this page of the active tab. */
+    firstTeamNumber: number;
 };

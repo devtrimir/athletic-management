@@ -220,6 +220,79 @@ test('index only shows coaches from own org', function () {
         ->assertInertia(fn ($page) => $page->where('coaches.total', 0));
 });
 
+test('index numbers the teams of the active tab across pages', function () {
+    $user = coachUser('coaches.view');
+    $session = SportSession::factory()->create(['organization_id' => $user->organization_id, 'is_current' => true]);
+    [$teamA, $teamB, $teamC] = Team::factory()->count(3)->create([
+        'organization_id' => $user->organization_id,
+        'session_id' => $session->id,
+        'is_active' => true,
+    ]);
+
+    foreach (range(1, 51) as $number) {
+        $coach = Coach::factory()->create([
+            'organization_id' => $user->organization_id,
+            'full_name' => sprintf('Coach %02d', $number),
+        ]);
+        $teams = match (true) {
+            $number <= 25 => [$teamA],
+            $number <= 50 => [$teamA, $teamB],
+            default => [$teamC],
+        };
+
+        foreach ($teams as $team) {
+            CoachAssignment::factory()->create([
+                'coach_id' => $coach->id,
+                'team_id' => $team->id,
+                'session_id' => $session->id,
+                'is_current' => true,
+            ]);
+        }
+    }
+
+    // Page 1 shows one team, page 2 shows two, so page 3 starts with the fourth.
+    foreach ([1 => 1, 2 => 2, 3 => 4] as $page => $firstTeamNumber) {
+        $this->actingAs($user)
+            ->get(route('coaches.index', ['per_page' => 25, 'page' => $page]))
+            ->assertOk()
+            ->assertInertia(fn ($inertia) => $inertia->where('firstTeamNumber', $firstTeamNumber));
+    }
+});
+
+test('index filters player-coaches by whether they have an assignment', function () {
+    $user = coachUser('coaches.view');
+    $session = SportSession::factory()->create(['organization_id' => $user->organization_id, 'is_current' => true]);
+    $team = Team::factory()->create(['organization_id' => $user->organization_id, 'session_id' => $session->id, 'is_active' => true]);
+    $coaches = [];
+
+    foreach (['Assigned', 'Free'] as $name) {
+        $coaches[$name] = Coach::factory()->create([
+            'organization_id' => $user->organization_id,
+            'full_name' => $name,
+            'member_id' => Member::factory()->create(['organization_id' => $user->organization_id])->id,
+        ]);
+    }
+
+    CoachAssignment::factory()->create([
+        'coach_id' => $coaches['Assigned']->id,
+        'team_id' => $team->id,
+        'session_id' => $session->id,
+        'is_current' => true,
+    ]);
+
+    foreach (['true' => 'Assigned', 'false' => 'Free'] as $hasAssignment => $name) {
+        $filter = ['status_scope' => 'player_coaches', 'has_active_assignment' => $hasAssignment];
+
+        $this->actingAs($user)
+            ->get(route('coaches.index', ['filter' => $filter]))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('filters.status_scope', 'player_coaches')
+                ->where('coaches.total', 1)
+                ->where('coaches.data.0.full_name', $name));
+    }
+});
+
 test('index no longer narrows results by the nis_certified filter', function () {
     $user = coachUser('coaches.view');
     $session = SportSession::factory()->create(['organization_id' => $user->organization_id, 'is_current' => true]);

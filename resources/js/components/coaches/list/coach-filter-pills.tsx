@@ -9,7 +9,7 @@ import type { CoachFiltersState } from './use-coach-filters';
 
 /** One element per filter, because the list layout moves those that do not fit behind "More filters". */
 export function coachFilterPills(
-    { filters, apply }: CoachFiltersState,
+    { filters, apply, statusScope }: CoachFiltersState,
     { sports, certificateTypes, genders }: CoachFilterLists,
     t: (key: string) => string,
 ): ReactNode[] {
@@ -67,15 +67,21 @@ export function coachFilterPills(
             placeholder={t('Certification name')}
             onApply={(value) => apply({ certification_name: value })}
         />,
-        <OptionFilterPill
-            key="has_active_assignment"
-            label={t('Assignment')}
-            options={[
-                { value: 'true', label: t('Has active assignment') },
-                { value: 'false', label: t('No active assignment') },
-            ]}
-            value={filters.has_active_assignment}
-            onChange={(value) => apply({ has_active_assignment: value })}
-        />,
+        ...(statusScope === 'player_coaches'
+            ? [
+                  <OptionFilterPill
+                      key="has_active_assignment"
+                      label={t('Assignment')}
+                      options={[
+                          { value: 'true', label: t('Has active assignment') },
+                          { value: 'false', label: t('No active assignment') },
+                      ]}
+                      value={filters.has_active_assignment}
+                      onChange={(value) =>
+                          apply({ has_active_assignment: value })
+                      }
+                  />,
+              ]
+            : []),
     ];
 }

@@ -27,6 +27,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -316,6 +317,7 @@ class CoachController extends Controller
                 ...$filters,
             ],
             'perPage' => $coaches->perPage(),
+            'firstTeamNumber' => $this->firstTeamNumber($coaches, $statusScope),
             'sort' => is_string($request->query('sort')) ? $request->query('sort') : null,
             'activeCoachCount' => $this->coachStatusScopeQuery('active')->count(),
             'inactiveCoachCount' => $this->coachStatusScopeQuery('inactive')->count(),
@@ -374,6 +376,35 @@ class CoachController extends Controller
             ->values();
 
         return response($this->buildPrintHtml($coaches, $sportsById, $columns, $filters, $statusScope, $orientation));
+    }
+
+    /**
+     * The active tab numbers the teams, but its pages hold a number of coaches.
+     * So the teams shown on the earlier pages are counted, page by page.
+     *
+     * @param  LengthAwarePaginator<int, Coach>  $coaches
+     */
+    private function firstTeamNumber(LengthAwarePaginator $coaches, string $statusScope): int
+    {
+        if ($statusScope !== 'active' || $coaches->onFirstPage()) {
+            return 1;
+        }
+
+        $earlierCoachIds = $this->listingQuery($statusScope)
+            ->limit(($coaches->currentPage() - 1) * $coaches->perPage())
+            ->pluck('id');
+        $assignments = CoachAssignment::query()
+            ->current()
+            ->whereIn('coach_id', $earlierCoachIds)
+            ->with('team:id')
+            ->get(['id', 'coach_id', 'team_id']);
+
+        return 1 + $earlierCoachIds
+            ->chunk($coaches->perPage())
+            ->sum(fn (Collection $coachIds): int => $assignments
+                ->whereIn('coach_id', $coachIds)
+                ->unique(fn (CoachAssignment $assignment): int => $assignment->team->id ?? 0)
+                ->count());
     }
 
     private function listingQuery(string $statusScope): QueryBuilder

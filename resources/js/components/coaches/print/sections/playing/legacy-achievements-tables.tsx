@@ -1,5 +1,5 @@
 import { achievementsByPeriod, teamOrIndividualLabel } from '@/lib/coach';
-import { formatDate, humanize, tierLabel } from '../../helpers';
+import { formatDate, resultLabel, tierLabel } from '../../helpers';
 import {
     HeadCell,
     PrintTable,
@@ -100,7 +100,7 @@ function LegacyRow({
                 {record.event_type &&
                     teamOrIndividualLabel(record.event_type, t)}
             </TextCell>
-            <ResultCell>{humanize(record.medal_type)}</ResultCell>
+            <ResultCell>{resultLabel(record, t)}</ResultCell>
         </tr>
     );
 }

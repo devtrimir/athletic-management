@@ -1,9 +1,5 @@
 import type { Session } from './types';
 
-export function todayIso(): string {
-    return new Date().toISOString().slice(0, 10);
-}
-
 /** True when any of the values contains the search text, ignoring case. */
 export function matchesSearch(
     search: string,

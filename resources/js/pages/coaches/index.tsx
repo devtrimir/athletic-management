@@ -23,6 +23,7 @@ export default function CoachesIndex({
     inactiveCoachCount,
     playerCoachCount,
     perPage,
+    firstTeamNumber,
     ...lists
 }: CoachesIndexProps) {
     const { t } = useTranslation();
@@ -93,6 +94,7 @@ export default function CoachesIndex({
                     <ActiveCoachesTable
                         coaches={coaches}
                         sports={lists.sports}
+                        firstTeamNumber={firstTeamNumber}
                         hasActiveFilters={hasFilters}
                         rowSelection={rowSelection}
                         onRowSelectionChange={setRowSelection}

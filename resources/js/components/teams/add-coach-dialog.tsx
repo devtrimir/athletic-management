@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/select';
 import { useTranslation } from '@/hooks/use-translation';
 import { coachRoleLabel } from '@/lib/coach';
+import { todayIsoDate } from '@/lib/dates';
 
 type Team = {
     id: number;
@@ -38,8 +39,6 @@ interface Props {
 export function AddCoachDialog({ open, onOpenChange, team }: Props) {
     const { t } = useTranslation();
     const [pickedCoach, setPickedCoach] = useState<CoachOption | null>(null);
-    const today = new Date();
-    const maxAssignmentDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
     const { data, setData, post, errors, processing, reset } = useForm({
         coach_id: '',
@@ -127,7 +126,7 @@ export function AddCoachDialog({ open, onOpenChange, team }: Props) {
                                 onChange={(value) =>
                                     setData('assigned_at', value)
                                 }
-                                maxDate={maxAssignmentDate}
+                                maxDate={todayIsoDate()}
                             />
                             <InputError message={errors.assigned_at} />
                         </div>

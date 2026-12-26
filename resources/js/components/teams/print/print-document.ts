@@ -1,3 +1,4 @@
+import { todayIsoDate } from '@/lib/dates';
 import { escapeHtml } from '@/lib/escape-html';
 import type { RankOption } from '@/lib/ranks';
 import type { Session } from '../show/types';
@@ -31,7 +32,7 @@ function documentTitle({ team, options, t }: PrintDocument): string {
 
 /** The browser suggests the document title as the PDF file name. */
 function fileName({ team, session, options }: PrintDocument): string {
-    const date = new Date().toISOString().slice(0, 10).replaceAll('-', '');
+    const date = todayIsoDate().replaceAll('-', '');
     const sessionName = session?.name ?? 'session';
     let name = `uppscb-teams-${sessionName}-${date}`;
 

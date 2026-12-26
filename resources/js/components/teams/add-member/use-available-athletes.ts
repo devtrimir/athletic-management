@@ -5,7 +5,11 @@ const NO_ATHLETES: MemberOption[] = [];
 
 /** Loads the athletes at this address, and again whenever it changes. */
 export function useAvailableAthletes(url: string, delay: number) {
-    const [loaded, setLoaded] = useState({ url: '', athletes: NO_ATHLETES });
+    const [loaded, setLoaded] = useState({
+        url: '',
+        athletes: NO_ATHLETES,
+        failed: false,
+    });
 
     useEffect(() => {
         const controller = new AbortController();
@@ -28,7 +32,11 @@ export function useAvailableAthletes(url: string, delay: number) {
                     data?: MemberOption[];
                 };
 
-                setLoaded({ url, athletes: data ?? NO_ATHLETES });
+                setLoaded({
+                    url,
+                    athletes: data ?? NO_ATHLETES,
+                    failed: false,
+                });
             } catch {
                 // A newer request replaced this one, so its answer decides.
                 if (controller.signal.aborted) {
@@ -36,7 +44,7 @@ export function useAvailableAthletes(url: string, delay: number) {
                 }
 
                 // Keeps the athletes that were already on screen.
-                setLoaded(({ athletes }) => ({ url, athletes }));
+                setLoaded(({ athletes }) => ({ url, athletes, failed: true }));
             }
         }
 
@@ -48,5 +56,9 @@ export function useAvailableAthletes(url: string, delay: number) {
         };
     }, [url, delay]);
 
-    return { athletes: loaded.athletes, loading: loaded.url !== url };
+    return {
+        athletes: loaded.athletes,
+        loading: loaded.url !== url,
+        failed: loaded.failed,
+    };
 }

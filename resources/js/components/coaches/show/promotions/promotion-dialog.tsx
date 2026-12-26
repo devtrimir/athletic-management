@@ -52,6 +52,7 @@ function PromotionFormBody({
         toggleEvidence,
         clearEvidence,
         document,
+        otherErrors,
         isSubmitting,
         submit,
     } = useCoachPromotionForm({ coach, promotion, mode, onSaved: onClose });
@@ -120,6 +121,7 @@ function PromotionFormBody({
                 isReward={isReward}
                 isEditing={promotion !== null}
                 selectedCount={selectedKeys.length}
+                errors={otherErrors}
                 isSubmitting={isSubmitting}
                 formId={FORM_ID}
                 onCancel={onClose}

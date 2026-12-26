@@ -1,7 +1,7 @@
 import { LabelledValue } from '@/components/shared/labelled-value';
-import { Badge } from '@/components/ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
 import type { TrainingVenue } from '../types';
+import { VenueStatusBadge } from '../venue-status-badge';
 
 export function VenueDetails({ venue }: { venue: TrainingVenue }) {
     const { t } = useTranslation();
@@ -13,9 +13,13 @@ export function VenueDetails({ venue }: { venue: TrainingVenue }) {
             <div className="grid gap-5 p-6 sm:grid-cols-2 lg:grid-cols-3">
                 <LabelledValue
                     label={t('Status')}
-                    value={<Badge>{t(venue.status)}</Badge>}
+                    value={<VenueStatusBadge status={venue.status} />}
                 />
                 <LabelledValue label={t('City')} value={venue.city || notSet} />
+                <LabelledValue
+                    label={t('State')}
+                    value={venue.state || notSet}
+                />
                 <LabelledValue
                     label={t('Allowed radius (meters)')}
                     value={`${venue.allowed_radius_meters} m`}

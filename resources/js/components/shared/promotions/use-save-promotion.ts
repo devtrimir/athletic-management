@@ -1,24 +1,34 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
+import { errorsWithoutField } from './promotion-form';
+import type { PromotionFormData, PromotionFormFields } from './promotion-form';
+import type { PromotionMode } from './types';
 
 type Payload = Parameters<typeof router.post>[1];
 
-/** Sends the promotion form, and holds the document with the server's error for it. */
+/** Sends the promotion form, shows the server's errors, and holds the document. */
 export function useSavePromotion({
+    form,
+    mode,
     url,
     isEditing,
     onSaved,
 }: {
+    form: PromotionFormFields;
+    mode: PromotionMode;
     url: string;
     isEditing: boolean;
     onSaved: () => void;
 }) {
     const [isSubmitting, setIsSubmitting] = useState(false);
+    /** Server errors that belong to no field on screen. */
+    const [otherErrors, setOtherErrors] = useState<string[]>([]);
     const [documentFile, setDocumentFile] = useState<File | null>(null);
     const [documentError, setDocumentError] = useState<string | null>(null);
 
     function save(payload: Payload): void {
         setIsSubmitting(true);
+        setOtherErrors([]);
 
         const visitOptions = {
             onSuccess: () => {
@@ -27,6 +37,10 @@ export function useSavePromotion({
             },
             onError: (errors: Record<string, string>) => {
                 setIsSubmitting(false);
+                form.setError(
+                    errors as Partial<Record<keyof PromotionFormData, string>>,
+                );
+                setOtherErrors(errorsWithoutField(errors, mode));
 
                 if (errors.document) {
                     setDocumentError(errors.document);
@@ -43,6 +57,7 @@ export function useSavePromotion({
 
     function resetSave(): void {
         setIsSubmitting(false);
+        setOtherErrors([]);
         setDocumentFile(null);
         setDocumentError(null);
     }
@@ -51,6 +66,7 @@ export function useSavePromotion({
         isSubmitting,
         save,
         resetSave,
+        otherErrors,
         document: {
             file: documentFile,
             setFile: setDocumentFile,

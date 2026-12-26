@@ -47,7 +47,12 @@ export function EditParticipantDialog({
                 event: event.id,
                 participation: participation.id,
             }),
-            { onSuccess: onClose },
+            {
+                // Loads the list at once. Without it the list is unmounted while
+                // it loads again, which closes this dialog and hides the errors.
+                only: ['event', 'participations', 'participantCandidates'],
+                onSuccess: onClose,
+            },
         );
     }
 

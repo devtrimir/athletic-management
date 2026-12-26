@@ -92,7 +92,8 @@ export function CoachTableGrid<Row extends RowData>({
 
                     return (
                         <TableRow
-                            key={row.id}
+                            // A coach in two teams has two rows with one id, so ticking one ticks both.
+                            key={`${row.id}-${row.index}`}
                             data-state={
                                 row.getIsSelected() ? 'selected' : undefined
                             }

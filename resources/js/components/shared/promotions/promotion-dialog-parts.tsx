@@ -1,4 +1,5 @@
 import { Award, CheckCircle2, Coins, Loader2 } from 'lucide-react';
+import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
     DialogDescription,
@@ -68,6 +69,7 @@ export function PromotionDialogFooter({
     isReward,
     isEditing,
     selectedCount,
+    errors,
     isSubmitting,
     formId,
     onCancel,
@@ -75,6 +77,8 @@ export function PromotionDialogFooter({
     isReward: boolean;
     isEditing: boolean;
     selectedCount: number;
+    /** Problems that no field of the form shows. */
+    errors: string[];
     isSubmitting: boolean;
     formId: string;
     onCancel: () => void;
@@ -88,6 +92,9 @@ export function PromotionDialogFooter({
     return (
         <DialogFooter className="flex shrink-0 items-center justify-between gap-3 border-t bg-muted/20 px-6 py-3.5 sm:justify-between">
             <div className="text-xs text-muted-foreground">
+                {errors.map((error) => (
+                    <InputError key={error} message={error} />
+                ))}
                 {selectedCount > 0 ? (
                     <span className="flex items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-400">
                         <CheckCircle2 className="size-3.5" />

@@ -26,8 +26,10 @@ type FieldsProps = {
 export function ParticipantResultFields(props: FieldsProps) {
     const { t } = useTranslation();
     const { data, errors, onChange, isTeamEvent } = props;
-    // A team result has remarks only for a merit medal.
-    const hasRemarks = !isTeamEvent || data.medal_type === 'MERIT';
+    // Remarks are saved with the medal; a team result has them only for a merit medal.
+    const hasRemarks = isTeamEvent
+        ? data.medal_type === 'MERIT'
+        : data.medal_type !== '';
 
     function changeMedal(medal: string): void {
         // In a team event the position on screen follows the medal at once.

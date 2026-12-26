@@ -5,6 +5,7 @@ import { ListingCell } from '@/components/data-table/table-primitives';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { TableRow } from '@/components/ui/table';
+import { useAuthorization } from '@/hooks/use-authorization';
 import { useTranslation } from '@/hooks/use-translation';
 import type { SportsCalendar } from '../types';
 
@@ -16,6 +17,7 @@ export function CalendarRow({
     serial: number;
 }) {
     const { t } = useTranslation();
+    const { can } = useAuthorization();
 
     return (
         <TableRow>
@@ -38,14 +40,16 @@ export function CalendarRow({
             </ListingCell>
             <ListingCell>
                 <div className="flex justify-center">
-                    <Button asChild size="icon" variant="ghost">
-                        <Link
-                            href={editCalendar.url(calendar.id)}
-                            aria-label={t('Edit')}
-                        >
-                            <Edit3 className="size-4" />
-                        </Link>
-                    </Button>
+                    {can('sports-calendars.update') && (
+                        <Button asChild size="icon" variant="ghost">
+                            <Link
+                                href={editCalendar.url(calendar.id)}
+                                aria-label={t('Edit')}
+                            >
+                                <Edit3 className="size-4" />
+                            </Link>
+                        </Button>
+                    )}
                 </div>
             </ListingCell>
         </TableRow>

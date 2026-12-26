@@ -16,7 +16,7 @@ export type PromotionFormData = {
 /** The parts of the Inertia form that the field components use. */
 export type PromotionFormFields = Pick<
     InertiaFormProps<PromotionFormData>,
-    'data' | 'errors' | 'setData'
+    'data' | 'errors' | 'setData' | 'setError'
 >;
 
 /** Form values of a saved record, or an empty form. The caller works out the ranks. */
@@ -119,4 +119,18 @@ export function withoutOtherMode<T extends object>(
     return Object.fromEntries(
         Object.entries(payload).filter(([key]) => !otherFields.includes(key)),
     ) as Partial<T>;
+}
+
+/** Server errors that no field of the dialog shows, such as those of the evidence. */
+export function errorsWithoutField(
+    errors: Record<string, string>,
+    mode: PromotionMode,
+): string[] {
+    const fields = mode === 'reward' ? REWARD_FIELDS : PROMOTION_FIELDS;
+    const shown = [...fields, 'document'].filter((key) => key !== 'from_rank');
+    const messages = Object.entries(errors)
+        .filter(([key]) => !shown.includes(key))
+        .map(([, message]) => message);
+
+    return [...new Set(messages)];
 }
