@@ -39,3 +39,16 @@ export function attendanceModeHint(
         ? t(ATTENDANCE_MODE_HINTS[mode])
         : '';
 }
+
+/** Status of the athlete, not of the training; the ones not listed stay grey. */
+export function athleteStatusBadgeClass(status: string): string {
+    switch (status) {
+        case 'ACTIVE':
+            return 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-700/70 dark:bg-emerald-900/20 dark:text-emerald-200';
+        case 'INACTIVE':
+        case 'DISMISSED':
+            return 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-700/70 dark:bg-rose-900/20 dark:text-rose-200';
+        default:
+            return 'border-muted bg-muted text-muted-foreground';
+    }
+}

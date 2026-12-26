@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/select';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
+import { athleteStatusBadgeClass } from '@/lib/external-coaching';
 import { playerCategoryLabel } from '@/lib/player-category';
 
 type Athlete = {
@@ -802,23 +803,6 @@ function attendanceStatusLabel(
     };
 
     return labels[status] ?? t(status);
-}
-
-function athleteStatusBadgeClass(status: string): string {
-    switch (status) {
-        case 'active':
-        case 'approved':
-            return 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-700/70 dark:bg-emerald-900/20 dark:text-emerald-200';
-        case 'inactive':
-        case 'suspended':
-        case 'blocked':
-            return 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-700/70 dark:bg-rose-900/20 dark:text-rose-200';
-        case 'pending_invite':
-        case 'pending':
-            return 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700/70 dark:bg-amber-900/20 dark:text-amber-200';
-        default:
-            return 'border-muted bg-muted text-muted-foreground';
-    }
 }
 
 function attendanceStatusBadgeClass(status: string): string {
