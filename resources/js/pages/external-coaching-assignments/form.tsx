@@ -44,12 +44,14 @@ import {
 } from '@/lib/external-coaching';
 import { cn } from '@/lib/utils';
 
-type Option = { id: number; name: string };
+type VenueOption = { id: number; name: string; status: string };
+type SportOption = { id: number; name: string; is_active: boolean };
 type CoachOption = {
     id: number;
     name: string;
     email: string | null;
     phone: string | null;
+    status: string;
 };
 
 export type Assignment = {
@@ -87,8 +89,8 @@ type Props = {
     description: string;
     action: ReturnType<typeof store> | ReturnType<typeof update>;
     externalCoaches: CoachOption[];
-    trainingVenues: Option[];
-    sports: Option[];
+    trainingVenues: VenueOption[];
+    sports: SportOption[];
     statuses: string[];
     attendanceModes: string[];
     assignment?: Assignment;
@@ -289,21 +291,24 @@ export function AssignmentForm({
     const [selectedMember, setSelectedMember] = useState<MemberOption | null>(
         assignment?.member ?? null,
     );
+    // An inactive one is offered only when the assignment already has it.
+    const activeLabel = (isActive: boolean): string =>
+        t(isActive ? 'Active' : 'Inactive');
     const coachItems: ComboboxItem[] = externalCoaches.map((coach) => ({
         value: String(coach.id),
         label: coach.name,
-        badge: t('Active'),
+        badge: activeLabel(coach.status === 'active'),
         description: [coach.email, coach.phone].filter(Boolean).join(' · '),
     }));
     const venueItems: ComboboxItem[] = trainingVenues.map((venue) => ({
         value: String(venue.id),
         label: venue.name,
-        badge: t('Active'),
+        badge: activeLabel(venue.status === 'active'),
     }));
     const sportItems: ComboboxItem[] = sports.map((sport) => ({
         value: String(sport.id),
         label: sport.name,
-        badge: t('Active'),
+        badge: activeLabel(sport.is_active),
     }));
     const form = useForm<AssignmentFormData>({
         member_id: assignment?.member_id ? String(assignment.member_id) : '',
