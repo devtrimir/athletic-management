@@ -25,6 +25,7 @@ use App\Models\TeamMember;
 use App\Models\Tournament;
 use App\Models\TournamentTier;
 use App\Models\User;
+use App\Services\PromotionSyncService;
 use App\Support\Coaches\CoachProfileData;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -748,4 +749,44 @@ test('player cash reward does not appear as coaching prize in coached player ach
     foreach ($groups as $group) {
         expect($group['rewards'])->toBeEmpty();
     }
+});
+
+test('a linked athlete keeps the rank entered by hand when the coach gets a reward or is linked again', function () {
+    $user = syncTestUser();
+    [, $hc] = syncTestRanks();
+
+    $member = Member::factory()->create([
+        'organization_id' => $user->organization_id,
+        'initial_rank' => 'CONSTABLE',
+        'rank' => 'HEAD_CONSTABLE',
+        'promotion_date' => '2024-01-15',
+    ]);
+    $coach = Coach::factory()->create([
+        'organization_id' => $user->organization_id,
+        'member_id' => $member->id,
+        'rank_master_id' => $hc->id,
+    ]);
+    $reward = CoachPromotion::create([
+        'organization_id' => $user->organization_id,
+        'coach_id' => $coach->id,
+        'promotion_date' => null,
+        'from_rank' => 'HEAD_CONSTABLE',
+        'to_rank' => 'HEAD_CONSTABLE',
+        'cash_reward_amount' => '5000.00',
+        'source' => 'native',
+    ]);
+
+    $promotionSync = app(PromotionSyncService::class);
+    $promotionSync->syncFromCoach($reward);
+    $promotionSync->syncLinkedProfiles($member, $coach);
+
+    expect($member->fresh()->rank)->toBe('HEAD_CONSTABLE')
+        ->and($member->fresh()->promotion_date?->toDateString())->toBe('2024-01-15')
+        ->and($coach->fresh()->rank_master_id)->toBe($hc->id);
+
+    $this->actingAs($user)
+        ->delete(route('coaches.promotions.destroy', [$coach, $reward]))
+        ->assertRedirect(route('coaches.promotions', $coach));
+
+    expect($member->fresh()->rank)->toBe('HEAD_CONSTABLE');
 });
