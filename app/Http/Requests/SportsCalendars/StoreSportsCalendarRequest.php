@@ -27,6 +27,7 @@ class StoreSportsCalendarRequest extends FormRequest
             'proposed_venue' => ['required', 'string', 'max:255'],
             'report_arrived' => ['required', 'boolean'],
             'report_pdf' => [
+                'nullable',
                 'required_if:report_arrived,1',
                 'prohibited_if:report_arrived,0',
                 'prohibited_if:report_arrived,false',

@@ -20,7 +20,7 @@ use Illuminate\Support\Carbon;
  * @property int $organization_id
  * @property int $year
  * @property string $competition_name
- * @property string $proposed_month
+ * @property string|null $proposed_month
  * @property string|null $proposed_month_annual
  * @property string $proposed_venue
  * @property bool $report_arrived

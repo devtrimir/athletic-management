@@ -67,7 +67,7 @@ type SportsCalendar = {
     id: number;
     year: number;
     competition_name: string;
-    proposed_month: string;
+    proposed_month: string | null;
     proposed_month_annual: string | null;
     proposed_venue: string;
     report_arrived: boolean;
@@ -328,7 +328,7 @@ export default function SportsCalendarsIndex({
                                     {calendar.competition_name}
                                 </TableCell>
                                 <TableCell className={cell}>
-                                    {calendar.proposed_month}
+                                    {calendar.proposed_month ?? '-'}
                                 </TableCell>
                                 <TableCell className={cell}>
                                     {calendar.proposed_month_annual ?? '-'}

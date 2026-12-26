@@ -42,7 +42,7 @@ export type SportsCalendar = {
     id: number;
     year: number;
     competition_name: string;
-    proposed_month: string;
+    proposed_month: string | null;
     proposed_month_annual: string | null;
     proposed_venue: string;
     report_arrived: boolean;
@@ -228,7 +228,6 @@ export function SportsCalendarForm({
                                     {t(
                                         'Inter-unit / District competition month',
                                     )}
-                                    <span className="text-destructive"> *</span>
                                 </Label>
                                 <Input
                                     id="proposed_month"
@@ -252,7 +251,6 @@ export function SportsCalendarForm({
                             <div className="grid gap-2">
                                 <Label htmlFor="proposed_month_annual">
                                     {t('UP Police annual competition month')}
-                                    <span className="text-destructive"> *</span>
                                 </Label>
                                 <Input
                                     id="proposed_month_annual"
