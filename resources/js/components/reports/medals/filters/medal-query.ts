@@ -82,11 +82,13 @@ export function readReportQuery(pageUrl: string): {
     };
 }
 
-/** Lists are written as `key[]`, but `key` is accepted too. */
+/** Lists are written as `key[]`, `key[0]` by the server, or plain `key` in old addresses. */
 function readList(params: URLSearchParams, key: string): string[] {
-    return [...params.getAll(`${key}[]`), ...params.getAll(key)].filter(
-        Boolean,
-    );
+    return [...params]
+        .filter(
+            ([name, value]) => name.replace(/\[\d*\]$/, '') === key && value,
+        )
+        .map(([, value]) => value);
 }
 
 /** The filters that are set, followed by `extra`, as sent to the server. */

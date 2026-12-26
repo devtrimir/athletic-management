@@ -100,10 +100,16 @@ export function RemoteSearchFilter<Option extends SearchOption>({
                         disabled={disabled}
                         className={cn(
                             'h-8 w-full justify-between px-3 text-xs font-normal',
-                            hasSelection ? 'pr-14' : 'text-muted-foreground',
+                            !hasSelection && 'text-muted-foreground',
                         )}
                     >
-                        <span className="truncate">
+                        {/* Room for the arrow and the clear button. */}
+                        <span
+                            className={cn(
+                                'truncate',
+                                hasSelection ? 'mr-10' : 'mr-5',
+                            )}
+                        >
                             {selected?.name ?? placeholder}
                         </span>
                         <ChevronsUpDown className="absolute right-3 size-3.5 opacity-50" />
