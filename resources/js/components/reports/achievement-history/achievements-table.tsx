@@ -5,6 +5,7 @@ import {
     listingHeadCellClass,
 } from '@/components/data-table/table-primitives';
 import { MemberPhotoPreview } from '@/components/members/member-photo-preview';
+import { MedalBadge } from '@/components/shared/medal-badge';
 import {
     TableBody,
     TableCell,
@@ -16,7 +17,6 @@ import { useTranslation } from '@/hooks/use-translation';
 import type { RankOption } from '@/lib/ranks';
 import { resolveRankLabel } from '@/lib/ranks';
 import { cn } from '@/lib/utils';
-import { MedalBadge } from './medal-badge';
 import type { AchievementRow } from './types';
 
 const COLUMNS = [

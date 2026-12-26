@@ -1,8 +1,9 @@
+import { MedalBadge } from '@/components/shared/medal-badge';
 import { TableCell, TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDateRange } from '@/lib/dates';
 import { eventClassLabel } from '../helpers';
-import { eventBadgeClass, MedalBadge } from './achievement-badges';
+import { eventBadgeClass } from './achievement-badges';
 import { benefitTypes, prizeMoney } from './achievement-groups';
 import type {
     AchievementPreviewTarget,
@@ -118,7 +119,7 @@ export function AchievementTableRow({
             <TableCell>{eventClassLabel(event.gender_class, t)}</TableCell>
             <TableCell>
                 {achievement?.medal_type ? (
-                    <MedalBadge medalType={achievement.medal_type} />
+                    <MedalBadge medal={achievement.medal_type} />
                 ) : (achievement?.position ?? participation.position) ? (
                     <span className={eventBadgeClass('medal')}>
                         #{achievement?.position ?? participation.position}

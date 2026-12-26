@@ -1,4 +1,5 @@
 import { ListingCell } from '@/components/data-table/table-primitives';
+import { MedalBadge } from '@/components/shared/medal-badge';
 import { Badge } from '@/components/ui/badge';
 import { TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
@@ -6,7 +7,6 @@ import { formatDate } from '@/lib/dates';
 import type { RankOption } from '@/lib/ranks';
 import { resolveRankLabel } from '@/lib/ranks';
 import { cn } from '@/lib/utils';
-import { MedalBadge } from '../medal-badge';
 import type { MedalRow } from '../types';
 import type { MedalGroup } from './medal-groups';
 
@@ -28,7 +28,7 @@ function MedalCells({
             </ListingCell>
             <ListingCell rowSpan={rowSpan}>
                 <div className="flex flex-wrap items-center gap-1.5">
-                    <MedalBadge type={row.medal_type} />
+                    <MedalBadge medal={row.medal_type} />
                 </div>
             </ListingCell>
         </>

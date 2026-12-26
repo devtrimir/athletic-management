@@ -5,6 +5,7 @@ import {
     SerialHead,
     listingHeadCellClass,
 } from '@/components/data-table/table-primitives';
+import { MedalBadge } from '@/components/shared/medal-badge';
 import {
     TableBody,
     TableHead,
@@ -14,7 +15,6 @@ import {
 import { useTranslation } from '@/hooks/use-translation';
 import { MEDAL_TYPES } from '@/lib/medals';
 import { cn } from '@/lib/utils';
-import { MedalBadge } from '../medal-badge';
 import { CountBadge, DisplayOnlyBadge } from './count-badges';
 import { countedMedals, tallyTotals } from './tally-totals';
 import type { TallyCounts, TallyRow } from './types';
@@ -71,7 +71,7 @@ export function TallyTable({
                     </TableHead>
                     {MEDAL_TYPES.map((medal) => (
                         <TableHead key={medal} className={centeredHeadClass}>
-                            <MedalBadge type={medal} />
+                            <MedalBadge medal={medal} />
                         </TableHead>
                     ))}
                     <TableHead className={centeredHeadClass}>
