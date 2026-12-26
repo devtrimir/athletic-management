@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import {
+    columnVisibilityFeature,
     createColumnHelper,
     rowSelectionFeature,
     tableFeatures,
@@ -19,12 +20,16 @@ import {
     SportCell,
     postingLocation,
 } from '@/components/members/member-table-cells';
+import { statusLabel } from '@/components/members/show/helpers';
 import { useTranslation } from '@/hooks/use-translation';
+import { formatDate } from '@/lib/dates';
 import { genderLabel } from '@/lib/gender';
 import { normalizePlayerCategory } from '@/lib/player-category';
 import { resolveRankLabel } from '@/lib/ranks';
 import { levelLabel, memberProfileUrl } from './helpers';
 import { MemberRowActions } from './member-row-actions';
+import { MEMBER_COLUMNS } from './table-columns';
+import type { MemberColumnId } from './table-columns';
 import type {
     LevelOption,
     MasterOption,
@@ -32,7 +37,10 @@ import type {
     MemberStatusScope,
 } from './types';
 
-export const membersTableFeatures = tableFeatures({ rowSelectionFeature });
+export const membersTableFeatures = tableFeatures({
+    columnVisibilityFeature,
+    rowSelectionFeature,
+});
 
 const columnHelper = createColumnHelper<typeof membersTableFeatures, Member>();
 
@@ -70,6 +78,7 @@ export function useMemberColumns({
 }) {
     const { t } = useTranslation();
     const { locale } = usePage().props;
+    const heading = (id: MemberColumnId) => t(MEMBER_COLUMNS[id].label);
 
     return columnHelper.columns([
         columnHelper.display({
@@ -97,12 +106,12 @@ export function useMemberColumns({
         }),
         columnHelper.display({
             id: 'sno',
-            header: t('S.No.'),
+            header: heading('sno'),
             cell: ({ row }) => firstRowNumber + row.index,
         }),
         columnHelper.display({
             id: 'photo',
-            header: t('Photo'),
+            header: heading('photo'),
             cell: ({ row }) => (
                 <MemberAvatar
                     photoPath={row.original.photo_path}
@@ -112,7 +121,7 @@ export function useMemberColumns({
         }),
         columnHelper.display({
             id: 'name',
-            header: t('Name'),
+            header: heading('name'),
             cell: ({ row }) => (
                 <MemberIdentity
                     name={row.original.full_name}
@@ -126,7 +135,7 @@ export function useMemberColumns({
         }),
         columnHelper.display({
             id: 'pno',
-            header: t('PNO'),
+            header: heading('pno'),
             cell: ({ row }) =>
                 iconValue(
                     IdCard,
@@ -135,8 +144,23 @@ export function useMemberColumns({
                 ),
         }),
         columnHelper.display({
+            id: 'father_name',
+            header: heading('father_name'),
+            cell: ({ row }) => row.original.father_name || '-',
+        }),
+        columnHelper.display({
+            id: 'mobile',
+            header: heading('mobile'),
+            cell: ({ row }) => row.original.mobile || '-',
+        }),
+        columnHelper.display({
+            id: 'dob',
+            header: heading('dob'),
+            cell: ({ row }) => formatDate(row.original.dob, '-'),
+        }),
+        columnHelper.display({
             id: 'blood_group',
-            header: t('Blood group'),
+            header: heading('blood_group'),
             cell: ({ row }) =>
                 iconValue(
                     ShieldCheck,
@@ -146,7 +170,7 @@ export function useMemberColumns({
         }),
         columnHelper.display({
             id: 'gender',
-            header: t('Gender'),
+            header: heading('gender'),
             cell: ({ row }) =>
                 iconValue(
                     UserCheck,
@@ -156,12 +180,12 @@ export function useMemberColumns({
         }),
         columnHelper.display({
             id: 'playable_sports',
-            header: t('Playable sports'),
+            header: heading('playable_sports'),
             cell: ({ row }) => <SportCell member={row.original} />,
         }),
         columnHelper.display({
             id: 'category',
-            header: t('Category'),
+            header: heading('category'),
             cell: ({ row }) => (
                 <CategoryBadge
                     category={row.original.player_category}
@@ -173,7 +197,7 @@ export function useMemberColumns({
         }),
         columnHelper.display({
             id: 'level',
-            header: t('Level'),
+            header: heading('level'),
             cell: ({ row }) => (
                 <LevelBadge
                     level={row.original.player_level}
@@ -186,8 +210,28 @@ export function useMemberColumns({
             ),
         }),
         columnHelper.display({
+            id: 'joining_date',
+            header: heading('joining_date'),
+            cell: ({ row }) => formatDate(row.original.joining_date, '-'),
+        }),
+        columnHelper.display({
+            id: 'home_district',
+            header: heading('home_district'),
+            cell: ({ row }) => row.original.home_district?.name ?? '-',
+        }),
+        columnHelper.display({
+            id: 'home_address',
+            header: heading('home_address'),
+            cell: ({ row }) => row.original.home_address || '-',
+        }),
+        columnHelper.display({
+            id: 'status',
+            header: heading('status'),
+            cell: ({ row }) => statusLabel(row.original.current_status, t),
+        }),
+        columnHelper.display({
             id: 'posting',
-            header: t('Posting'),
+            header: heading('posting'),
             cell: ({ row }) =>
                 iconValue(
                     MapPinned,
@@ -197,7 +241,7 @@ export function useMemberColumns({
         }),
         columnHelper.display({
             id: 'actions',
-            header: t('Actions'),
+            header: heading('actions'),
             cell: ({ row }) => (
                 <MemberRowActions
                     member={row.original}

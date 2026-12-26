@@ -1,7 +1,6 @@
 import {
     ActionsHead,
     ListingColumnHeads,
-    ListingColumnWidths,
 } from '@/components/data-table/listing-columns';
 import { ListingTable } from '@/components/data-table/listing-table';
 import {
@@ -22,13 +21,7 @@ import {
 } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
-import {
-    ACTIONS_WIDTH,
-    CHECKBOX_WIDTH,
-    COLUMNS,
-    COLUMN_COUNT,
-    STICKY_LEFT,
-} from './table-columns';
+import { COLUMNS, COLUMN_COUNT, STICKY_LEFT } from './table-columns';
 import type { RowActions } from './team-cells';
 import {
     ActionsCell,
@@ -61,12 +54,7 @@ export function TeamsTable({
         selectedCount > 0 && selectedCount === teams.data.length;
 
     return (
-        <ListingTable minWidth={1400}>
-            <colgroup>
-                <col style={{ width: CHECKBOX_WIDTH }} />
-                <ListingColumnWidths columns={COLUMNS} />
-                <col style={{ width: ACTIONS_WIDTH }} />
-            </colgroup>
+        <ListingTable>
             <TableHeader className="sticky top-0 z-20">
                 <TableRow className="hover:bg-transparent">
                     <TableHead
@@ -109,7 +97,7 @@ export function TeamsTable({
                         className="cursor-pointer"
                         onClick={() => actions.onQuickView(team.id)}
                     >
-                        <StickyLeftCell left={STICKY_LEFT.checkbox}>
+                        <StickyLeftCell left={STICKY_LEFT.checkbox} width={36}>
                             <SelectionRowCheckbox
                                 checked={selectedIds.has(team.id)}
                                 onCheckedChange={() => onToggleRow(team.id)}
@@ -118,6 +106,7 @@ export function TeamsTable({
                         </StickyLeftCell>
                         <StickyLeftCell
                             left={STICKY_LEFT.serial}
+                            width={44}
                             className="text-center font-mono text-muted-foreground tabular-nums"
                         >
                             {(teams.from ?? 1) + index}

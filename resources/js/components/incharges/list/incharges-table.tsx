@@ -1,7 +1,6 @@
 import {
     ActionsHead,
     ListingColumnHeads,
-    ListingColumnWidths,
 } from '@/components/data-table/listing-columns';
 import { ListingTable } from '@/components/data-table/listing-table';
 import {
@@ -14,12 +13,7 @@ import { useTranslation } from '@/hooks/use-translation';
 import type { RankOption } from '@/lib/ranks';
 import { rankLabel } from '@/lib/ranks';
 import { InchargeRows } from './incharge-rows';
-import {
-    ACTIONS_WIDTH,
-    COLUMN_COUNT,
-    PERSON_COLUMNS,
-    TEAM_COLUMNS,
-} from './table-columns';
+import { COLUMN_COUNT, PERSON_COLUMNS, TEAM_COLUMNS } from './table-columns';
 import type { PaginatedIncharges } from './types';
 
 export function InchargesTable({
@@ -32,12 +26,7 @@ export function InchargesTable({
     const { t } = useTranslation();
 
     return (
-        <ListingTable minWidth={1200}>
-            <colgroup>
-                <ListingColumnWidths columns={PERSON_COLUMNS} />
-                <ListingColumnWidths columns={TEAM_COLUMNS} />
-                <col style={{ width: ACTIONS_WIDTH }} />
-            </colgroup>
+        <ListingTable>
             <TableHeader className="sticky top-0 z-20">
                 <TableRow className="hover:bg-transparent">
                     <ListingColumnHeads columns={PERSON_COLUMNS} />

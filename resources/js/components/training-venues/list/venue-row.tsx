@@ -32,13 +32,11 @@ export function VenueRow({
                 {serial}
             </ListingCell>
             <ListingCell>
-                <span className="block truncate font-medium">{venue.name}</span>
+                <span className="font-medium">{venue.name}</span>
             </ListingCell>
             <ListingCell>{venue.code || '-'}</ListingCell>
             <ListingCell>{venue.city || '-'}</ListingCell>
-            <ListingCell title={venue.address ?? undefined}>
-                <span className="block truncate">{venue.address || '-'}</span>
-            </ListingCell>
+            <ListingCell>{venue.address || '-'}</ListingCell>
             <ListingCell className="font-mono tabular-nums">
                 {shortCoordinates(venue)}
             </ListingCell>

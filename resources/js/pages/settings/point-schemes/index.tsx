@@ -52,11 +52,11 @@ export default function Index({ schemes }: { schemes: Scheme[] }) {
                     </Form>
                 }
                 columns={[
-                    { label: t('Version'), width: '12%' },
+                    { label: t('Version') },
                     { label: t('Name') },
-                    { label: t('Status'), width: '16%' },
-                    { label: t('Applies from'), width: '20%' },
-                    { label: t('Results scored'), width: '16%' },
+                    { label: t('Status') },
+                    { label: t('Applies from') },
+                    { label: t('Results scored') },
                 ]}
                 emptyText={t('No points versions yet.')}
                 rows={schemes}

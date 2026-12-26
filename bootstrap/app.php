@@ -33,7 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
             ->name('external-coaching:mark-missing-attendance');
     })
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
+        $middleware->encryptCookies(except: ['appearance', 'sidebar_state', 'table_columns']);
 
         $middleware->redirectGuestsTo(fn (Request $request): string => $request->is('external-coach/*')
             ? route('external-coach.login')

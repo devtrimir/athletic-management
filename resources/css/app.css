@@ -80,6 +80,59 @@
     --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
     --animate-apple-rise: apple-rise 900ms var(--ease-apple) both;
 
+    /* Showing and hiding table columns, see use-column-transition.ts. */
+    --animate-column-in:
+        column-open 220ms ease-out, column-cell-in 750ms ease-out backwards;
+    --animate-column-out:
+        column-close 220ms ease-out forwards,
+        column-cell-out 150ms ease-out forwards;
+
+    /* The text must not wrap in a narrow column, or the rows would grow and shrink. */
+    @keyframes column-open {
+        from {
+            min-width: 0;
+            max-width: 0;
+            padding-inline: 0;
+            white-space: nowrap;
+        }
+
+        99% {
+            white-space: nowrap;
+        }
+    }
+
+    @keyframes column-close {
+        from {
+            white-space: nowrap;
+        }
+
+        to {
+            min-width: 0;
+            max-width: 0;
+            padding-inline: 0;
+            white-space: nowrap;
+        }
+    }
+
+    /* The tint shows where the new column is, then fades. */
+    @keyframes column-cell-in {
+        from {
+            opacity: 0;
+            background-color: var(--table-hover);
+        }
+
+        35% {
+            opacity: 1;
+            background-color: var(--table-hover);
+        }
+    }
+
+    @keyframes column-cell-out {
+        to {
+            opacity: 0;
+        }
+    }
+
     @keyframes apple-rise {
         from {
             opacity: 0;

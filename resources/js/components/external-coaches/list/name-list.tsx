@@ -16,7 +16,7 @@ export function NameList({ items }: { items: { name: string }[] }) {
             className="flex min-w-0 items-center gap-1"
             title={joinNames(items)}
         >
-            <span className="truncate">
+            <span className="min-w-0 break-words">
                 {joinNames(items.slice(0, SHOWN_NAMES))}
             </span>
             {hiddenCount > 0 && (

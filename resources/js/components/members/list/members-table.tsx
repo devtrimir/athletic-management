@@ -2,9 +2,15 @@ import { router } from '@inertiajs/react';
 import { flexRender, useTable } from '@tanstack/react-table';
 import type { OnChangeFn, RowSelectionState } from '@tanstack/react-table';
 import { ListingTable } from '@/components/data-table/listing-table';
+import { pinnedStyle } from '@/components/data-table/table-primitives';
 import {
-    LeadingColgroup,
-    STICKY_LEFT,
+    columnAnimation,
+    rowAnimationDelay,
+    scrollToNewColumn,
+    useColumnTransition,
+} from '@/components/data-table/use-column-transition';
+import type { ColumnVisibility } from '@/components/data-table/use-column-visibility';
+import {
     memberCellClass,
     memberHeadCellClass,
     memberStickyLeftBodyClass,
@@ -22,6 +28,7 @@ import {
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { memberProfileUrl } from './helpers';
+import { pinnedColumns } from './table-columns';
 import type {
     LevelOption,
     MasterOption,
@@ -30,27 +37,20 @@ import type {
 } from './types';
 import { membersTableFeatures, useMemberColumns } from './use-member-columns';
 
-/** Left offset of the columns that stay in view when scrolling sideways. */
-function stickyLeft(columnId: string): number | undefined {
-    return (STICKY_LEFT as Record<string, number>)[columnId];
-}
-
-function headClass(columnId: string): string {
+function headClass(columnId: string, isPinned: boolean): string {
     return cn(
         memberHeadCellClass,
-        columnId === 'sno' && 'text-center',
-        columnId === 'actions' && 'text-right',
-        stickyLeft(columnId) !== undefined && memberStickyLeftHeadClass,
+        isPinned && memberStickyLeftHeadClass,
         columnId === 'actions' && memberStickyRightHeadClass,
     );
 }
 
-function cellClass(columnId: string): string {
+function cellClass(columnId: string, isPinned: boolean): string {
     return cn(
         memberCellClass,
         columnId === 'sno' &&
             'text-center font-mono text-muted-foreground tabular-nums',
-        stickyLeft(columnId) !== undefined && memberStickyLeftBodyClass,
+        isPinned && memberStickyLeftBodyClass,
         columnId === 'actions' && memberStickyRightBodyClass,
     );
 }
@@ -61,6 +61,7 @@ export function MembersTable({
     levels,
     statusScope,
     hasFilters,
+    columnVisibility,
     rowSelection,
     onRowSelectionChange,
     onQuickView,
@@ -70,6 +71,7 @@ export function MembersTable({
     levels: LevelOption[];
     statusScope: MemberStatusScope;
     hasFilters: boolean;
+    columnVisibility: ColumnVisibility;
     rowSelection: RowSelectionState;
     onRowSelectionChange: OnChangeFn<RowSelectionState>;
     onQuickView: (id: number) => void;
@@ -82,29 +84,23 @@ export function MembersTable({
         statusScope,
         onQuickView,
     });
+    const { rendered, phaseOf } = useColumnTransition(columnVisibility);
+    const pinned = pinnedColumns(rendered, phaseOf);
     const table = useTable({
         features: membersTableFeatures,
         data: members.data,
         columns,
         getRowId: (row) => String(row.id),
-        state: { rowSelection },
+        state: { rowSelection, columnVisibility: rendered },
         onRowSelectionChange,
     });
     const rows = table.getRowModel().rows;
+    const pinStyle = (columnId: string) =>
+        pinned[columnId] &&
+        pinnedStyle(pinned[columnId].left, pinned[columnId].width);
 
     return (
-        <ListingTable minWidth={1300}>
-            <colgroup>
-                <LeadingColgroup />
-                <col className="w-[100px]" />
-                <col className="w-[90px]" />
-                <col className="w-[90px]" />
-                <col className="w-[180px]" />
-                <col className="w-[110px]" />
-                <col className="w-[110px]" />
-                <col />
-                <col className="w-[110px]" />
-            </colgroup>
+        <ListingTable>
             <TableHeader className="sticky top-0 z-20">
                 {table.getHeaderGroups().map((headerGroup) => (
                     <TableRow
@@ -114,8 +110,19 @@ export function MembersTable({
                         {headerGroup.headers.map((header) => (
                             <TableHead
                                 key={header.id}
-                                style={{ left: stickyLeft(header.column.id) }}
-                                className={headClass(header.column.id)}
+                                ref={
+                                    phaseOf(header.column.id) === 'entering'
+                                        ? scrollToNewColumn
+                                        : undefined
+                                }
+                                style={pinStyle(header.column.id)}
+                                className={cn(
+                                    headClass(
+                                        header.column.id,
+                                        header.column.id in pinned,
+                                    ),
+                                    columnAnimation(phaseOf(header.column.id)),
+                                )}
                             >
                                 {flexRender(
                                     header.column.columnDef.header,
@@ -130,7 +137,7 @@ export function MembersTable({
                 {rows.length === 0 && (
                     <TableRow>
                         <TableCell
-                            colSpan={columns.length}
+                            colSpan={table.getVisibleLeafColumns().length}
                             className="py-12 text-center text-muted-foreground"
                         >
                             {hasFilters
@@ -152,11 +159,23 @@ export function MembersTable({
                             )
                         }
                     >
-                        {row.getAllCells().map((cell) => (
+                        {row.getVisibleCells().map((cell) => (
                             <TableCell
                                 key={cell.id}
-                                style={{ left: stickyLeft(cell.column.id) }}
-                                className={cellClass(cell.column.id)}
+                                style={{
+                                    ...pinStyle(cell.column.id),
+                                    animationDelay: rowAnimationDelay(
+                                        phaseOf(cell.column.id),
+                                        row.index,
+                                    ),
+                                }}
+                                className={cn(
+                                    cellClass(
+                                        cell.column.id,
+                                        cell.column.id in pinned,
+                                    ),
+                                    columnAnimation(phaseOf(cell.column.id)),
+                                )}
                             >
                                 {flexRender(
                                     cell.column.columnDef.cell,
