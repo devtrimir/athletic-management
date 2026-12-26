@@ -85,12 +85,11 @@ class ReportController extends Controller
 
         $orgId = (int) $request->user()->organization_id;
         $filters = $this->buildFilters($request, $key);
-        $data = $this->runService($key, $orgId, $filters);
 
         if ($key === 'achievement-history') {
             return Inertia::render('reports/achievement-history', [
                 'report' => $this->reportMeta($key),
-                'data' => $data,
+                'data' => $this->achievementHistory->paginate($orgId, $filters, $this->perPage($request)),
                 'filters' => $filters,
                 ...$this->filterOptions($orgId),
                 'tournaments' => Tournament::select(['id', 'name', 'date_from'])
@@ -113,7 +112,7 @@ class ReportController extends Controller
 
         return Inertia::render('reports/show', [
             'report' => $this->reportMeta($key),
-            'data' => $data,
+            'data' => $this->runService($key, $orgId, $filters),
             'filters' => $filters,
             ...$this->filterOptions($orgId),
         ]);

@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/shared/load-error';
 import {
     Dialog,
     DialogContent,
@@ -23,10 +24,9 @@ export function DrilldownDialog({
     onOpenChange: (open: boolean) => void;
 }) {
     const { t } = useTranslation();
-    const { data, loading } = useQuickViewData<{ rows: DrilldownRow[] }>(
-        url,
-        open,
-    );
+    const { data, error, loading } = useQuickViewData<{
+        rows: DrilldownRow[];
+    }>(url, open);
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -38,15 +38,17 @@ export function DrilldownDialog({
                     </DialogDescription>
                 </DialogHeader>
 
-                {loading ? (
+                {error && <LoadError />}
+
+                {loading && (
                     <div className="space-y-2">
                         <Skeleton className="h-10 w-full" />
                         <Skeleton className="h-10 w-full" />
                         <Skeleton className="h-10 w-full" />
                     </div>
-                ) : (
-                    <DrilldownTable rows={data?.rows ?? []} />
                 )}
+
+                {!loading && data && <DrilldownTable rows={data.rows} />}
             </DialogContent>
         </Dialog>
     );

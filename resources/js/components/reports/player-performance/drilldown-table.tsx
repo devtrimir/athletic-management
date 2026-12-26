@@ -16,6 +16,8 @@ import { useTranslation } from '@/hooks/use-translation';
 import type { DrilldownRow } from './types';
 
 function ResultRow({ row, number }: { row: DrilldownRow; number: number }) {
+    const { t } = useTranslation();
+    const medal = row.achievement?.medal_type;
     const awards = row.awards.map((award) => award.title).join(', ');
 
     return (
@@ -26,7 +28,7 @@ function ResultRow({ row, number }: { row: DrilldownRow; number: number }) {
             <TableCell>{row.sport.name ?? '—'}</TableCell>
             <TableCell>{row.tournament?.name ?? '—'}</TableCell>
             <TableCell>{row.event?.name ?? '—'}</TableCell>
-            <TableCell>{row.achievement?.medal_type ?? '—'}</TableCell>
+            <TableCell>{medal ? t(medal) : '—'}</TableCell>
             <TableCell className="text-sm">{awards || '—'}</TableCell>
             <TableCell className="text-right tabular-nums">
                 {row.scoring.version ? `v${row.scoring.version}` : '—'}

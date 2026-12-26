@@ -198,7 +198,7 @@ export function RankingTable({
                         <MemberRow
                             key={row.member.id}
                             row={row}
-                            number={index + 1}
+                            number={section.first_number + index}
                             section={section}
                             scope={scope}
                             {...actions}
