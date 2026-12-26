@@ -355,10 +355,9 @@ test('team participation media appears on member media API', function () {
 
     $participation = Participation::create([
         'event_id' => $event->id,
-        'member_id' => null,
+        'member_id' => $member->id,
         'team_id' => $team->id,
         'session_id' => $session->id,
-        'lineup_member_ids' => [$member->id],
     ]);
 
     MediaFile::factory()->forParticipation($participation)->create([
@@ -372,7 +371,7 @@ test('team participation media appears on member media API', function () {
     expect($response->json('total'))->toBe(1);
 });
 
-test('media upload for team participation does not require a direct member link', function () {
+test('media can be uploaded for a team participation', function () {
     Storage::fake('local');
 
     $user = mfUser('media.upload', 'members.view', 'tournaments.update');
@@ -400,10 +399,9 @@ test('media upload for team participation does not require a direct member link'
 
     $participation = Participation::create([
         'event_id' => $event->id,
-        'member_id' => null,
+        'member_id' => $member->id,
         'team_id' => $team->id,
         'session_id' => $session->id,
-        'lineup_member_ids' => [$member->id],
     ]);
 
     $file = UploadedFile::fake()->image('team-photo.jpg', 100, 100)->size(500);

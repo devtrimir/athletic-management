@@ -717,9 +717,8 @@ test('show deferred participant candidates exclude existing team lineup members'
     [$availableMember] = makeEventRosterMember($tournament, $event);
 
     Participation::factory()->forEvent($event)->create([
-        'member_id' => null,
+        'member_id' => $existingMember->id,
         'team_id' => $existingTeam->id,
-        'lineup_member_ids' => [$existingMember->id],
     ]);
 
     $version = file_exists(public_path('build/manifest.json'))

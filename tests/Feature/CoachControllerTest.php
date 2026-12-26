@@ -314,7 +314,7 @@ test('index no longer narrows results by the nis_certified filter', function () 
         ->assertBadRequest();
 });
 
-test('index defaults to active coaches assigned to active team in current session', function () {
+test('index defaults to coaches with a current assignment', function () {
     $user = coachUser('coaches.view');
     $currentSession = SportSession::factory()->create(['organization_id' => $user->organization_id, 'is_current' => true]);
     $oldSession = SportSession::factory()->create(['organization_id' => $user->organization_id, 'is_current' => false]);
@@ -357,10 +357,10 @@ test('index defaults to active coaches assigned to active team in current sessio
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->where('filters.status_scope', 'active')
-            ->where('coaches.total', 1)
-            ->where('coaches.data.0.full_name', 'Active Coach')
-            ->where('activeCoachCount', 1)
-            ->where('inactiveCoachCount', 3)
+            ->where('coaches.total', 3)
+            ->where('coaches.data', fn ($coaches) => collect($coaches)->pluck('id')->doesntContain($inactiveCoach->id))
+            ->where('activeCoachCount', 3)
+            ->where('inactiveCoachCount', 1)
         );
 });
 
@@ -731,9 +731,9 @@ test('store creates a standalone coach', function () {
     ]);
 });
 
-test('store ignores submitted member_id because coach members come from team assignments', function () {
+test('store does not link a member whose PNO is different', function () {
     $user = coachUser('coaches.create');
-    $member = Member::factory()->create(['organization_id' => $user->organization_id]);
+    $member = Member::factory()->create(['organization_id' => $user->organization_id, 'pno' => '210712823']);
 
     $this->actingAs($user)
         ->post(route('coaches.store'), [

@@ -70,7 +70,7 @@ test('coaches.export returns xlsx download for authorised user', function () {
     Excel::assertDownloaded('coaches-'.now()->format('Y-m-d').'.xlsx');
 });
 
-test('coaches.export defaults to listing columns', function () {
+test('coaches.export groups the coaches by sport and team', function () {
     Excel::fake();
 
     $user = coachExportUser('coaches.view');
@@ -90,6 +90,7 @@ test('coaches.export defaults to listing columns', function () {
     $team = Team::factory()->create([
         'organization_id' => $user->organization_id,
         'session_id' => $session->id,
+        'sport_id' => $sport->id,
         'name' => 'Lucknow Team',
         'is_active' => true,
     ]);
@@ -102,77 +103,32 @@ test('coaches.export defaults to listing columns', function () {
         'gender' => 'F',
         'mobile' => '9999999999',
     ]);
-    $coach->sports()->attach($sport->id, ['sport_event' => '100m']);
-    $assignment = CoachAssignment::factory()->create([
+    CoachAssignment::factory()->create([
         'coach_id' => $coach->id,
         'team_id' => $team->id,
         'session_id' => $session->id,
         'role' => 'HEAD',
         'is_current' => true,
     ]);
-    $assignment->update(['assigned_at' => '2026-01-05 00:00:00']);
 
     $this->actingAs($user)->get(route('coaches.export'))->assertOk();
 
     Excel::assertDownloaded('coaches-'.now()->format('Y-m-d').'.xlsx', function (ReportExport $export): bool {
         expect($export->headings())->toBe([
-            [
-                'S.No.',
-                'Coach',
-                'PNO',
-                'Blood Group',
-                'Gender',
-                'Playable Sport',
-                '',
-                __('Teams'),
-                '',
-                '',
-                '',
-                'Posting',
-                'Mobile Number',
-            ],
-            [
-                '',
-                '',
-                '',
-                '',
-                '',
-                __('Sport'),
-                'Event / Weight',
-                __('Team'),
-                __('Session'),
-                __('Role'),
-                'Assigned at',
-                '',
-                '',
-            ],
+            [__('S.No.'), __('Sport'), __('Team'), __('Coaches in team'), '', '', '', '', ''],
+            ['', '', '', __('Rank'), __('Name'), __('PNO'), __('Mobile'), __('Role'), __('Posting')],
         ]);
-        expect($export->mergeRanges())->toBe([
-            'A1:A2',
-            'B1:B2',
-            'C1:C2',
-            'D1:D2',
-            'E1:E2',
-            'F1:G1',
-            'H1:K1',
-            'L1:L2',
-            'M1:M2',
-        ]);
-
+        expect($export->mergeRanges())->toBe(['A1:A2', 'B1:B2', 'C1:C2', 'D1:I1']);
         expect($export->collection()->first())->toBe([
             1,
+            'Athletics',
+            'Lucknow Team',
+            '',
             'Asha Coach',
             '12345',
-            'O+',
-            'Female',
-            'Athletics',
-            '100m',
-            'Lucknow Team',
-            '2026-27',
-            'HEAD',
-            '05-01-2026',
-            'PAC Lucknow',
             '9999999999',
+            __('Head Coach'),
+            'PAC Lucknow',
         ]);
 
         return true;
@@ -203,41 +159,49 @@ test('coaches.export with q filter exports matching coaches', function () {
     Excel::assertDownloaded('coaches-'.now()->format('Y-m-d').'.xlsx');
 });
 
-test('coaches.export de-dupes duplicate columns and ids', function () {
+test('coaches.export lists a coach once when the id is repeated', function () {
     Excel::fake();
 
     $user = coachExportUser('coaches.view');
     $coachOne = Coach::factory()->create([
         'organization_id' => $user->organization_id,
         'full_name' => 'Repeat Coach 1',
-        'blood_group' => 'A+',
         'pno' => 'PNO-1',
     ]);
     $coachTwo = Coach::factory()->create([
         'organization_id' => $user->organization_id,
         'full_name' => 'Repeat Coach 2',
-        'blood_group' => 'B+',
         'pno' => 'PNO-2',
     ]);
 
     $this->actingAs($user)->get(route('coaches.export', [
         'ids' => [$coachOne->id, $coachOne->id, $coachTwo->id],
-        'columns' => ['coach', 'coach', 'blood_group', 'blood_group'],
     ]))->assertOk();
 
     Excel::assertDownloaded('coaches-'.now()->format('Y-m-d').'.xlsx', function (ReportExport $export): bool {
-        expect($export->headings())->toBe([
-            'Coach',
-            'Blood Group',
-        ]);
-
         expect($export->collection()->count())->toBe(2);
-        expect($export->collection()->map(fn (array $row): string => (string) $row[0])->values()->toArray())->toEqualCanonicalizing([
+        expect($export->collection()->map(fn (array $row): string => (string) $row[4])->values()->toArray())->toEqualCanonicalizing([
             'Repeat Coach 1',
             'Repeat Coach 2',
         ]);
 
         return true;
+    });
+});
+
+test('coaches.export.show ignores repeated columns', function () {
+    Excel::fake();
+
+    $user = coachExportUser('coaches.view');
+    $coach = Coach::factory()->create(['organization_id' => $user->organization_id, 'pno' => 'PNO-1']);
+
+    $this->actingAs($user)->get(route('coaches.export.show', [
+        'coach' => $coach,
+        'columns' => ['coach', 'coach', 'blood_group', 'blood_group'],
+    ]))->assertOk();
+
+    Excel::assertDownloaded('coach-PNO-1-'.now()->format('Y-m-d').'.xlsx', function (ReportExport $export): bool {
+        return $export->headings() === ['Coach', 'Blood Group'];
     });
 });
 
