@@ -42,7 +42,6 @@ const filesStillToSplit = [
     'resources/js/pages/audit-logs/index.tsx',
     'resources/js/pages/external-coach/athletes/show.tsx',
     'resources/js/pages/external-coach/dashboard.tsx',
-    'resources/js/pages/external-coach/performance/index.tsx',
     'resources/js/pages/external-coaches/assignments.tsx',
     'resources/js/pages/external-coaches/create.tsx',
     'resources/js/pages/external-coaches/index.tsx',

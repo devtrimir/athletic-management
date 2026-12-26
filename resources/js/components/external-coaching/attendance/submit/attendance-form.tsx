@@ -2,13 +2,12 @@ import { Form } from '@inertiajs/react';
 import { Save } from 'lucide-react';
 import { useState } from 'react';
 import { store } from '@/actions/App/Http/Controllers/ExternalCoach/ExternalTrainingAttendanceController';
-import { DatePicker } from '@/components/date-picker';
 import InputError from '@/components/input-error';
 import { FormField } from '@/components/members/form/form-field';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from '@/hooks/use-translation';
-import { todayIsoDate } from '@/lib/dates';
+import { TodayField } from '../../portal/today-field';
 import { AthleteField } from './athlete-field';
 import { LocationField } from './location-field';
 import { PhotoField } from './photo-field';
@@ -66,7 +65,6 @@ function AttendanceFields({
     const [assignmentId, setAssignmentId] = useState(
         selectedAssignmentId ?? '',
     );
-    const [date, setDate] = useState(todayIsoDate);
     const [status, setStatus] = useState('present');
     const [photo, setPhoto] = useState<File | null>(null);
     const currentLocation = useCurrentLocation();
@@ -87,23 +85,12 @@ function AttendanceFields({
                 error={errors.external_coaching_assignment_id}
             />
 
-            <input type="hidden" name="attendance_date" value={date} />
             <input type="hidden" name="attendance_status" value={status} />
             <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-                <FormField
-                    label={t('Date')}
-                    htmlFor="attendance_date"
+                <TodayField
+                    name="attendance_date"
                     error={errors.attendance_date}
-                >
-                    <DatePicker
-                        id="attendance_date"
-                        value={date}
-                        onChange={setDate}
-                        disabled
-                        placeholder={t('Select date')}
-                        className="min-w-0"
-                    />
-                </FormField>
+                />
                 <FormField
                     label={t('Status')}
                     htmlFor="attendance_status"
