@@ -31,25 +31,25 @@ The refactor only splits files and shares code, so the older problems it uncover
 
 ## Missing or wrong feedback
 
-- [ ] The coach status dialog does not show server errors.
-- [ ] The promotion dialogs of members and coaches show only the document's server error.
-- [ ] The coach form does not show errors for rank, NIS info and tier / level.
-- [ ] Adding a team member: no message when the athlete list fails to load.
-- [ ] Default dates are a day early before 5:30 am India time, because they use `toISOString()`: coach status dialog, removing team players, closing a session (`todayIso` in `components/teams/show/helpers.ts`). Use `todayIsoDate` from `lib/dates.ts`.
-- [ ] Coach list, "Assignment" filter: choosing an option changes nothing, because the status tab always overwrites it (`withAssignmentScope` in `components/coaches/list/use-coach-filters.ts`).
-- [ ] Coach list in Hindi: head coaches are not listed first in their team, because `roleOrder` looks for "head" and "assistant" in the translated role (`components/coaches/list/team-coach-rows.ts`).
-- [ ] Coach list, active tab: a coach in two teams has two rows with the same id, so both rows share one checkbox state (`getRowId` in `components/coaches/list/active-coaches-table.tsx`).
-- [ ] Coach list, active tab: S.No. counts teams, but each next page starts from the number of coaches, so numbers are skipped between pages.
-- [ ] Tournament page, "Players by sport": the "Events" column always shows 0, because `eventSummary` in `TournamentProfileData` never counts the events of a sport.
-- [ ] Event page: when the server rejects a changed participant result, such as a merit medal without a position, the dialog closes without a message. The page loads the participants again after the error, and `Deferred` removes the list together with its open dialog.
-- [ ] Event page, participant result: remarks without a medal are not saved, because the server keeps them only with a medal. The dialog offers the field anyway.
-- [ ] Event page, team event: participants without a team all show the result of the first one, and "Edit medal" changes that one (`teamRows` in `components/events/show/participants/participant-rows.ts`).
-- [ ] Coach print: an achievement typed in on the coach profile that has a position but no medal shows "—" as its result.
-- [ ] Sports calendar form: choosing a report file and then unticking "Report arrived" makes the save fail without a message, because the file is still sent and the server rejects it.
-- [ ] Sports calendar edit page: the description always says "for the 2026 calendar", whatever the year of the entry.
-- [ ] Sports calendar list: "Add competition" and "Edit" also show for users without the permission, who then get an error page.
-- [ ] Training venue page: "Edit" also shows for users without the permission, who then get an error page. The list does hide it.
-- [ ] Training venue page: the state is not shown, and an inactive venue has the same badge colour as an active one.
+- [x] The coach status dialog does not show server errors. Fixed: each field shows its error.
+- [x] The promotion dialogs of members and coaches show only the document's server error. Fixed: each field shows its error, and errors without a field, such as those of the evidence, are shown next to the save button.
+- [x] The coach form does not show errors for rank, NIS info and tier / level. Fixed.
+- [x] Adding a team member: no message when the athlete list fails to load. Fixed: a message is shown, and athletes that were already listed stay.
+- [x] Default dates are a day early before 5:30 am India time, because they use `toISOString()`: coach status dialog, removing team players, closing a session (`todayIso` in `components/teams/show/helpers.ts`). Use `todayIsoDate` from `lib/dates.ts`. Fixed, also in the file names of the team and coach prints.
+- [x] Coach list, "Assignment" filter: choosing an option changes nothing, because the status tab always overwrites it (`withAssignmentScope` in `components/coaches/list/use-coach-filters.ts`). Fixed: the filter only shows for player-coaches, the one tab where both answers are possible, and works there.
+- [x] Coach list in Hindi: head coaches are not listed first in their team, because `roleOrder` looks for "head" and "assistant" in the translated role (`components/coaches/list/team-coach-rows.ts`). Fixed: the order uses the untranslated role.
+- [x] Coach list, active tab: a coach in two teams has two rows with the same id, so both rows share one checkbox state (`getRowId` in `components/coaches/list/active-coaches-table.tsx`). The shared checkbox is right, because the export works with coaches. The two rows also had the same React key, which can leave wrong rows on screen. Fixed.
+- [x] Coach list, active tab: S.No. counts teams, but each next page starts from the number of coaches, so numbers are skipped between pages. Fixed: the server counts the teams shown on the earlier pages. A team whose coaches are on two pages has a number on each.
+- [x] Tournament page, "Players by sport": the "Events" column always shows 0, because `eventSummary` in `TournamentProfileData` never counts the events of a sport. Fixed.
+- [x] Event page: when the server rejects a changed participant result, such as a merit medal without a position, the dialog closes without a message. The page loads the participants again after the error, and `Deferred` removes the list together with its open dialog. Fixed: the list is loaded with the answer, so the dialog stays open with the message.
+- [x] Event page, participant result: remarks without a medal are not saved, because the server keeps them only with a medal. The dialog offers the field anyway. Fixed: the field shows once a medal is chosen.
+- [x] Event page, team event: participants without a team all show the result of the first one, and "Edit medal" changes that one (`teamRows` in `components/events/show/participants/participant-rows.ts`). Fixed: each has their own result.
+- [x] Coach print: an achievement typed in on the coach profile that has a position but no medal shows "—" as its result. Fixed: it shows the position.
+- [x] Sports calendar form: choosing a report file and then unticking "Report arrived" makes the save fail without a message, because the file is still sent and the server rejects it. Fixed: the file is only sent with "Report arrived".
+- [x] Sports calendar edit page: the description always says "for the 2026 calendar", whatever the year of the entry. Fixed.
+- [x] Sports calendar list: "Add competition" and "Edit" also show for users without the permission, who then get an error page. Fixed: both are hidden.
+- [x] Training venue page: "Edit" also shows for users without the permission, who then get an error page. The list does hide it. Fixed: it is hidden there too.
+- [x] Training venue page: the state is not shown, and an inactive venue has the same badge colour as an active one. Fixed: the state is shown, and the list and the page share one badge.
 
 ## Awkward to use
 
@@ -167,7 +167,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Coach print: "Show player data in promotions / rewards" has no Hindi text.
 - [ ] The coach form shows the heading "Coach details" twice.
 - [ ] Training venue form: latitude and longitude allow 6 decimals (`step`), but the database keeps 7. Pressing Enter in such a field with 7 decimals is still refused by the browser.
-- [ ] Training venues: the form, the venue page and the print show the status as stored ("active", "under_review"), while the list says "Active" and "Under review" (`translateValue`).
+- [ ] Training venues: the form and the print show the status as stored ("active", "under_review"), while the list says "Active" and "Under review" (`translateValue`).
 - [ ] Training venues: "under_review" has no Hindi text, although "Under review" has. Many other texts have none either, such as "Add venue", "Venue details", "Latitude", "Longitude", "Allowed radius (meters)", "Coordinates", "Radius" and the descriptions.
 - [ ] Training venue list: on a narrow screen the address column shrinks to about 20 px, because the table may be 1000 px wide and the other columns take 978 (`components/training-venues/list/`).
 - [ ] Change log of athletes, coaches and teams: the "From" and "To" dates do nothing. Only the in-charge page sends them to the server; `filterEntries` in `components/shared/change-log/filters.ts` ignores them.
@@ -190,6 +190,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Two-factor setup: none of the texts can be translated, and the copy button has no name for screen readers (`components/two-factor-setup-step.tsx`).
 - [ ] Date fields: a typed date outside the allowed range changes to the first or last allowed day without a message (`components/date-picker.tsx`).
 - [ ] Date fields: the month names in the calendar are always in English (`components/date-picker-popover.tsx`).
+- [ ] Coach promotion dialog: the evidence section says "justifying this cash reward" for a promotion too (`components/coaches/show/promotions/evidence-picker.tsx`).
 
 ## Clean-up
 
@@ -226,7 +227,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] The text fields of the sports calendar form can use `TextField` from `components/shared/text-fields.tsx`.
 - [ ] The change log pages of athletes, coaches and teams send all entries at once; only the in-charge page loads them in parts. No page uses the audit log addresses of athletes and coaches (`MemberAuditLogController`, `CoachAuditLogController`), and these do not filter.
 - [ ] The settings list pages and the role page are short enough, but still hold their types and constants in the page file, such as `pages/settings/sports/index.tsx`. Done for the form pages.
-- [ ] `components/teams/add-coach-dialog.tsx` builds the date of today by hand; use `todayIsoDate` from `lib/dates.ts`.
+- [x] `components/teams/add-coach-dialog.tsx` built the date of today by hand. It now uses `todayIsoDate` from `lib/dates.ts`.
 - [ ] `FilterOption` is used by all lists; move it from `components/shared/filter-select.tsx` to a file of its own. The achievement and ranking filters still have their own copy.
 
 ## Tests
