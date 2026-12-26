@@ -6,9 +6,10 @@ namespace App\Http\Requests\SportsCalendars;
 
 use App\Models\SportsCalendar;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
-class UpdateSportsCalendarRequest extends FormRequest
+class SaveSportsCalendarRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -22,7 +23,15 @@ class UpdateSportsCalendarRequest extends FormRequest
     {
         return [
             'year' => ['required', 'integer', 'min:2000', 'max:2400'],
-            'competition_name' => ['required', 'string', 'max:255'],
+            'competition_name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('sports_calendars', 'competition_name')
+                    ->where('organization_id', $this->user()->organization_id)
+                    ->where('year', $this->input('year'))
+                    ->ignore($this->route('sports_calendar')),
+            ],
             'proposed_month' => ['nullable', 'string', 'max:255'],
             'proposed_month_annual' => ['nullable', 'string', 'max:255'],
             'proposed_venue' => ['required', 'string', 'max:255'],
@@ -35,6 +44,16 @@ class UpdateSportsCalendarRequest extends FormRequest
                 'mimes:pdf',
                 'max:10240',
             ],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'competition_name.unique' => __('This competition is already in the calendar of this year.'),
         ];
     }
 
