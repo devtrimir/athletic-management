@@ -415,7 +415,7 @@ This is the largest single phase — broken into 6 logical sub-sprints.
 
 ## Phase 9 — Bilingual UI Polish + Localization Coverage
 
-- [ ] **P9-T01** Audit all JSX → extract literals to `resources/lang/{hi,en}.json`
+- [ ] **P9-T01** Audit all JSX → extract literals to `resources/lang/areas/<area>/{hi,en}.json`
 - [ ] **P9-T02** `resources/lang/hi/validation.php` + `lang/en/validation.php`
 - [ ] **P9-T03** Add ESLint rule: fail on JSX text literals
 - [ ] **P9-T04** Sidebar / menu / page titles bilingual

@@ -243,6 +243,8 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] The settings list pages and the role page are short enough, but still hold their types and constants in the page file, such as `pages/settings/sports/index.tsx`. Done for the form pages.
 - [x] `components/teams/add-coach-dialog.tsx` built the date of today by hand. It now uses `todayIsoDate` from `lib/dates.ts`.
 - [ ] `FilterOption` is used by all lists; move it from `components/shared/filter-select.tsx` to a file of its own. The achievement and ranking filters still have their own copy.
+- [ ] All texts of the current language (about 300 KB) are sent with every page visit (`HandleInertiaRequests::loadTranslations`). Send them only once per language, with Inertia once props.
+- [ ] About 440 texts in `resources/lang/areas` are not found as a whole in the code. Some are built from codes, the others are no longer used; check and remove those.
 
 ## Tests
 
