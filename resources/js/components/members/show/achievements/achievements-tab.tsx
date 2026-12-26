@@ -7,6 +7,7 @@ import { QuickAddAchievementDialog } from '../quick-add/quick-add-achievement-di
 import type { QuickAddOptions } from '../quick-add/types';
 import type { Member } from '../types';
 import { MedalBadge } from './achievement-badges';
+import { AchievementFilterBar } from './achievement-filter-bar';
 import { AchievementFiltersDialog } from './achievement-filters-dialog';
 import {
     buildPromotionLookup,
@@ -88,76 +89,37 @@ function AchievementsList({
     );
     const promotionsOnce = assignPromotionsOnce(tierGroups, promotionLookup);
 
+    if (participations.length === 0) {
+        return (
+            <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
+                {t('No events.')}
+            </p>
+        );
+    }
+
     return (
         <>
-            {tierGroups.length === 0 ? (
-                <div className="rounded-xl border bg-card p-6">
-                    <p className="text-sm text-muted-foreground">
-                        {t('No events.')}
-                    </p>
-                </div>
-            ) : (
-                <div className="space-y-3 p-4">
-                    <div className="sticky top-3 z-10 rounded-xl border bg-card/95 p-3 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-card/85">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                            <div className="flex min-w-0 flex-1 flex-wrap gap-1.5 text-xs text-muted-foreground">
-                                <span className="rounded-md border bg-white px-2 py-1">
-                                    {t('Session')}:{' '}
-                                    {filters.session === 'current'
-                                        ? t('Current')
-                                        : filters.session === 'all'
-                                          ? t('All sessions')
-                                          : filters.session}
-                                </span>
-                                {chips.map((chip) => (
-                                    <span
-                                        key={chip}
-                                        className="rounded-md border bg-white px-2 py-1"
-                                    >
-                                        {chip}
-                                    </span>
-                                ))}
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="h-8 border-slate-200 bg-white shadow-sm"
-                                    onClick={() => {
-                                        filterState.openDialog();
-                                    }}
-                                >
-                                    {t('Filters')}
-                                    {chips.length > 0
-                                        ? ` (${chips.length})`
-                                        : ''}
-                                </Button>
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    className="h-8"
-                                    onClick={filterState.clearFilters}
-                                >
-                                    {t('Clear filters')}
-                                </Button>
-                            </div>
-                        </div>
-                    </div>
+            <div className="space-y-3 p-4">
+                <AchievementFilterBar state={filterState} chips={chips} />
 
-                    <div className="space-y-4">
-                        {tierGroups.map((group) => (
-                            <AchievementTierTable
-                                key={group.tier}
-                                group={group}
-                                promotionLookup={promotionLookup}
-                                promotionsOnce={promotionsOnce}
-                                highlight={highlightFromUrl(url)}
-                                onPreview={setPreview}
-                            />
-                        ))}
-                    </div>
+                {tierGroups.length === 0 && (
+                    <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
+                        {t('No achievements match your filters.')}
+                    </p>
+                )}
+                <div className="space-y-4">
+                    {tierGroups.map((group) => (
+                        <AchievementTierTable
+                            key={group.tier}
+                            group={group}
+                            promotionLookup={promotionLookup}
+                            promotionsOnce={promotionsOnce}
+                            highlight={highlightFromUrl(url)}
+                            onPreview={setPreview}
+                        />
+                    ))}
                 </div>
-            )}
+            </div>
 
             <AchievementPreviewDialog
                 target={preview}

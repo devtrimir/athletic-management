@@ -16,7 +16,6 @@ export function InchargeSpecialAchievementsTab({
     return (
         <SpecialAchievementsTab
             data={data}
-            confirmDelete
             routes={{
                 store: () => store.url(incharge),
                 update: (row) =>

@@ -25,9 +25,6 @@ export function InchargeIdentityCard({
             uploadUrl={storeInchargePhoto.url(incharge)}
             removeUrl={destroyInchargePhoto.url(incharge)}
             removeQuestion={t('Do you want to remove the incharge photo?')}
-            replaceQuestion={t(
-                'Do you want to replace the current incharge photo?',
-            )}
             caption={rankLabel(incharge.rank, ranks)}
             badges={
                 <Badge variant={incharge.is_active ? 'default' : 'outline'}>

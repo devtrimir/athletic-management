@@ -13,12 +13,9 @@ import type {
 export function SpecialAchievementsTab({
     routes,
     data,
-    confirmDelete = false,
 }: {
     routes: SpecialAchievementRoutes;
     data: SpecialAchievementsData | undefined;
-    /** Ask before a record is deleted. */
-    confirmDelete?: boolean;
 }) {
     const { t } = useTranslation();
     const records = data?.records ?? [];
@@ -73,7 +70,6 @@ export function SpecialAchievementsTab({
                                 key={row.id}
                                 routes={routes}
                                 row={row}
-                                confirmDelete={confirmDelete}
                             />
                         ))}
                     </div>

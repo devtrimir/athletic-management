@@ -24,6 +24,8 @@ const MEDAL_OF_POSITION: Record<string, string> = {
     '3': 'BRONZE',
 };
 
+const ANY_PLACE_MEDALS = ['MERIT', 'CERTIFICATE'];
+
 /** Older achievements have only the name of their sport, not its id. */
 function findSportId(
     achievement: InchargeAchievement | undefined,
@@ -65,15 +67,25 @@ export function useInchargeAchievementForm(
         isEditing: achievement !== undefined,
     });
 
-    /** Medal and position follow each other: gold is always first place. */
+    /**
+     * Gold, silver and bronze follow the first three places, and the other way
+     * round. A merit medal or certificate goes with any position.
+     */
     function setField(field: keyof FormValues, value: string): void {
+        const { medal_type: medal, position } = dialog.data;
+
         dialog.setField(field, value);
 
         if (field === 'medal_type') {
-            dialog.setField('position', POSITION_OF_MEDAL[value] ?? '');
+            const keptPosition = MEDAL_OF_POSITION[position] ? '' : position;
+
+            dialog.setField(
+                'position',
+                POSITION_OF_MEDAL[value] ?? keptPosition,
+            );
         }
 
-        if (field === 'position') {
+        if (field === 'position' && !ANY_PLACE_MEDALS.includes(medal)) {
             dialog.setField('medal_type', MEDAL_OF_POSITION[value] ?? '');
         }
     }
