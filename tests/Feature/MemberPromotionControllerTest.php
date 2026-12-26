@@ -247,7 +247,7 @@ test('cash reward only record does not change member rank or promotion date', fu
     $user = promotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     [$fromRank] = promotionRanks($member->organization);
-    $member->update(['rank' => $fromRank->code, 'promotion_date' => null]);
+    $member->update(['rank' => $fromRank->code, 'initial_rank' => 'HEAD_CONSTABLE', 'promotion_date' => null]);
     [$participation, $achievement] = promotionFixtures($member);
 
     $response = $this->actingAs($user)->post(route('members.promotions.store', $member), [
@@ -276,6 +276,31 @@ test('cash reward only record does not change member rank or promotion date', fu
     expect($member->refresh()->rank)->toBe($fromRank->code);
     expect($member->promotion_date)->toBeNull();
     expect($promotion?->evidences()->count())->toBe(2);
+});
+
+test('removing a cash reward does not change the rank or promotion date', function () {
+    $user = promotionUser();
+    $member = Member::factory()->create([
+        'organization_id' => $user->organization_id,
+        'initial_rank' => 'CONSTABLE',
+        'rank' => 'HEAD_CONSTABLE',
+        'promotion_date' => '2024-01-15',
+    ]);
+    $reward = MemberPromotion::factory()->create([
+        'organization_id' => $user->organization_id,
+        'member_id' => $member->id,
+        'promotion_date' => null,
+        'from_rank' => 'HEAD_CONSTABLE',
+        'to_rank' => 'HEAD_CONSTABLE',
+        'cash_reward_amount' => '5000.00',
+    ]);
+
+    $this->actingAs($user)
+        ->delete(route('members.promotions.destroy', [$member, $reward]))
+        ->assertRedirect(route('members.promotions', $member));
+
+    expect($member->refresh()->rank)->toBe('HEAD_CONSTABLE')
+        ->and($member->promotion_date?->toDateString())->toBe('2024-01-15');
 });
 
 test('member promotion created from coach page redirects back to coach', function () {
