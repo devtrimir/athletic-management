@@ -1,3 +1,4 @@
+import { isoDate } from '@/lib/dates';
 import type { AuditEntry } from './types';
 
 export const PERIODS = [
@@ -20,20 +21,16 @@ export type ChangeLogFilters = {
 
 export const NO_FILTERS: ChangeLogFilters = { search: '', from: '', to: '' };
 
-function isoDay(date: Date): string {
-    return date.toISOString().slice(0, 10);
-}
-
-function periodStart(value: string | undefined): string | null {
+function periodStart(value: string | undefined): string {
     const period = PERIODS.find((option) => option.value === value);
 
     if (!period) {
-        return null;
+        return '';
     }
 
     const now = new Date();
 
-    return isoDay(
+    return isoDate(
         new Date(
             now.getFullYear(),
             now.getMonth() - period.months,
@@ -42,11 +39,9 @@ function periodStart(value: string | undefined): string | null {
     );
 }
 
-/** A period also fills in both dates; without a period they are emptied. */
+/** A period fills in its first day and lasts until now; without a period both dates are emptied. */
 export function periodFilters(period: string | undefined) {
-    const from = periodStart(period);
-
-    return { period, from: from ?? '', to: from ? isoDay(new Date()) : '' };
+    return { period, from: periodStart(period), to: '' };
 }
 
 function matchesSearch(entry: AuditEntry, search: string): boolean {
@@ -66,14 +61,13 @@ function matchesSearch(entry: AuditEntry, search: string): boolean {
 
 export function filterEntries(
     entries: AuditEntry[],
-    { search, year, period, action, subject }: ChangeLogFilters,
+    { search, year, from, to, action, subject }: ChangeLogFilters,
 ): AuditEntry[] {
-    const start = periodStart(period);
-
     return entries.filter(
         (entry) =>
             (!year || entry.year === year) &&
-            (!start || entry.date >= start) &&
+            (!from || entry.date >= from) &&
+            (!to || entry.date <= to) &&
             (!action || entry.action === action) &&
             (!subject || entry.subject === subject) &&
             (!search || matchesSearch(entry, search)),
