@@ -19,6 +19,8 @@ export function OptionSelect({
     options,
     optional = false,
     emptyLabel = 'None',
+    placeholder,
+    required,
     onChange,
 }: {
     id?: string;
@@ -26,6 +28,9 @@ export function OptionSelect({
     options: Option[];
     optional?: boolean;
     emptyLabel?: string;
+    /** Shown while the value is empty. */
+    placeholder?: string;
+    required?: boolean;
     onChange: (value: string) => void;
 }) {
     const { t } = useTranslation();
@@ -37,9 +42,10 @@ export function OptionSelect({
         <Select
             value={optional ? value || NONE : value}
             onValueChange={(next) => onChange(next === NONE ? '' : next)}
+            required={required}
         >
             <SelectTrigger id={id}>
-                <SelectValue />
+                <SelectValue placeholder={placeholder} />
             </SelectTrigger>
             <SelectContent>
                 {allOptions.map((option) => (

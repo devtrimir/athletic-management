@@ -1,5 +1,6 @@
 import { rowSpans } from '@/components/data-table/row-spans';
 import type { RowSpan } from '@/components/data-table/row-spans';
+import { isAutoMarked } from '@/lib/external-coaching';
 import type { ListedAttendance } from './types';
 
 export type AttendanceSpans = {
@@ -12,13 +13,6 @@ export type AttendanceSpans = {
     geoStatus: RowSpan;
     review: RowSpan;
 };
-
-/** Reason the server gives to records it created itself, because the coach sent none. */
-const AUTO_MARKED_REASON = 'coach_not_submitted_attendance';
-
-export function isAutoMarked(attendance: ListedAttendance): boolean {
-    return attendance.flag_reason === AUTO_MARKED_REASON;
-}
 
 /** For each row, how many rows its cells cover. Each column is merged on its own. */
 export function attendanceSpans(rows: ListedAttendance[]): AttendanceSpans[] {

@@ -143,6 +143,30 @@ export function formatTimeRange(
     return from && to ? `${from}${separator}${to}` : fallback;
 }
 
+/** Timestamp as date and time in the time zone of the user, e.g. "05 Dec 2026, 05:30 pm". */
+export function formatDateTime(
+    value: string | null | undefined,
+    fallback: string = '',
+): string {
+    if (!value) {
+        return fallback;
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return value;
+    }
+
+    return new Intl.DateTimeFormat('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    }).format(date);
+}
+
 /** True only for a real calendar day in YYYY-MM-DD, so 2026-02-31 is rejected. */
 export function isValidIsoDate(value: string): boolean {
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
