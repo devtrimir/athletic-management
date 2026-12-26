@@ -1,24 +1,8 @@
-import type { ComponentProps } from 'react';
 import { FormField } from '@/components/members/form/form-field';
 import { OptionSelect } from '@/components/shared/achievements/option-select';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
+import { LongTextField, TextField } from '@/components/shared/text-fields';
 import { useTranslation } from '@/hooks/use-translation';
-import type { ExternalCoachFormData } from './types';
 import type { ExternalCoachFormState } from './use-external-coach-form';
-
-type TextFieldName = {
-    [Name in keyof ExternalCoachFormData]: ExternalCoachFormData[Name] extends string
-        ? Name
-        : never;
-}[keyof ExternalCoachFormData];
-
-type TextFieldProps = {
-    form: ExternalCoachFormState;
-    name: TextFieldName;
-    label: string;
-    wide?: boolean;
-};
 
 const MOBILE_PATTERN = '(?:\\+91[-\\s]?|0)?[6-9][0-9]{9}';
 
@@ -115,53 +99,5 @@ export function ProfileFields({
                 wide
             />
         </>
-    );
-}
-
-function TextField({
-    form,
-    name,
-    label,
-    wide,
-    help,
-    ...input
-}: TextFieldProps & { help?: string } & Omit<
-        ComponentProps<typeof Input>,
-        'form' | 'name'
-    >) {
-    return (
-        <FormField
-            label={label}
-            htmlFor={name}
-            required={input.required}
-            wide={wide}
-            error={form.errors[name]}
-        >
-            <Input
-                {...input}
-                id={name}
-                value={form.data[name]}
-                onChange={(event) => form.setData(name, event.target.value)}
-            />
-            {help && <p className="text-xs text-muted-foreground">{help}</p>}
-        </FormField>
-    );
-}
-
-function LongTextField({ form, name, label, wide }: TextFieldProps) {
-    return (
-        <FormField
-            label={label}
-            htmlFor={name}
-            wide={wide}
-            error={form.errors[name]}
-        >
-            <Textarea
-                id={name}
-                rows={3}
-                value={form.data[name]}
-                onChange={(event) => form.setData(name, event.target.value)}
-            />
-        </FormField>
     );
 }

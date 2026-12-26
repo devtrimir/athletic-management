@@ -48,6 +48,8 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Sports calendar form: choosing a report file and then unticking "Report arrived" makes the save fail without a message, because the file is still sent and the server rejects it.
 - [ ] Sports calendar edit page: the description always says "for the 2026 calendar", whatever the year of the entry.
 - [ ] Sports calendar list: "Add competition" and "Edit" also show for users without the permission, who then get an error page.
+- [ ] Training venue page: "Edit" also shows for users without the permission, who then get an error page. The list does hide it.
+- [ ] Training venue page: the state is not shown, and an inactive venue has the same badge colour as an active one.
 
 ## Awkward to use
 
@@ -154,14 +156,18 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Attendance print: the line with the filters says "Under review" where the table says "Pending review". The page has its own labels (`REVIEW_LABELS` in `pages/external-training-attendances/print.tsx`); use `attendanceReviewLabel` for both.
 - [ ] All print pages with `PrintSheet`: in dark mode the letterhead and title are dark on dark on the screen. Paper is not affected.
 - [ ] The text and buttons below every list ("Showing 1-25 of 60 …", "Rows", "Previous", "Next") are always in English (`components/listing-pagination.tsx`).
-- [ ] Form fields stretch over the whole page. Done with `FormGrid` for members, coaches, in-charges, tournaments, external coaches and external coaching assignments. Still to do: sports calendars and training venues.
-- [ ] The same two forms, and the team and settings forms, still need `FormPage` and `FormActionBar`, so they are not centered and have no floating save bar.
+- [x] Form fields stretched over the whole page. Done with `FormGrid` for all page forms of this list: members, coaches, in-charges, tournaments, external coaches, external coaching assignments, sports calendars and training venues.
+- [ ] The team and settings forms still need `FormPage` and `FormActionBar`, so they are not centered and have no floating save bar.
 - [ ] The athlete aliases tab exists, but nothing links to it.
 - [ ] Member print: "Story timeline" and "Compact timeline" print the same table, because the choice is never used.
 - [ ] Member print: "Weight", "Promotion", "No team memberships.", "No achievements yet.", "No promotions yet." and "No status records." have no Hindi text.
 - [ ] Member and in-charge prints use different Hindi words for the same label, such as "Rank" (रैंक and पद) and "Special achievements". The member words are in `components/members/print/labels.ts`, the others in `hi.json`. With one wording, `labels.ts` and the member versions of `PrintTable` and `DetailsTable` are not needed.
 - [ ] Coach print: "Show player data in promotions / rewards" has no Hindi text.
 - [ ] The coach form shows the heading "Coach details" twice.
+- [ ] Training venue form: latitude and longitude allow 6 decimals (`step`), but the database keeps 7. Pressing Enter in such a field with 7 decimals is still refused by the browser.
+- [ ] Training venues: the form, the venue page and the print show the status as stored ("active", "under_review"), while the list says "Active" and "Under review" (`translateValue`).
+- [ ] Training venues: "under_review" has no Hindi text, although "Under review" has. Many other texts have none either, such as "Add venue", "Venue details", "Latitude", "Longitude", "Allowed radius (meters)", "Coordinates", "Radius" and the descriptions.
+- [ ] Training venue list: on a narrow screen the address column shrinks to about 20 px, because the table may be 1000 px wide and the other columns take 978 (`components/training-venues/list/`).
 
 ## Clean-up
 
@@ -184,7 +190,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] The ranking report has its own page buttons (`components/reports/player-performance/ranking-pagination.tsx`), because `ListingPagination` has no Hindi text. Once it has, use it here too.
 - [ ] `PrintDocument` (`components/print/print-document.tsx`) is nearly the same as `PrintSheet`; use one.
 - [ ] The coach print has its own `Section` and `DetailsTable` (`components/coaches/print/shared.tsx`), nearly the same as those in `components/print/profile/`.
-- [ ] The training venue form still starts with a "Back" button of its own. With `FormPage` and `FormActionBar` it does not need it; it can also use `FormCard` from `components/shared/`.
+- [x] The sports calendar and training venue forms started with a "Back" button of their own. Replaced by the breadcrumbs and Cancel.
 - [ ] `StoreExternalCoachingAssignmentRequest` and `UpdateExternalCoachingAssignmentRequest` have the same rules and the same code for dates and times.
 - [ ] The assignments list of an external coach has a small table inside every cell (`components/external-coaches/assignments/detail-table.tsx`), unlike the other lists.
 - [ ] `pages/external-coaches/show.tsx` and `player-assignments.tsx` are short enough, but still hold their types and all of their content.
@@ -192,6 +198,10 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Pinned cells: the team and attendance lists still build theirs by hand; use `StickyLeftCell` from `components/data-table/table-primitives.tsx`.
 - [ ] The coach, member, tournament and external coach assignment prints open their window by hand; use `openHtmlWindow` from `lib/print-window.ts`.
 - [ ] `StoreSportsCalendarRequest` and `UpdateSportsCalendarRequest` have nearly the same rules and the same check of the two months.
+- [ ] `translateValue` is used by the training venues too; move it from `lib/external-coaching.ts` to a file of its own.
+- [ ] The prints of external coaches and external coaching assignments still hold their columns and types in the page file; the training venue print has them in `components/training-venues/print/`.
+- [ ] `StoreTrainingVenueRequest` and `UpdateTrainingVenueRequest` have the same rules except for the unique code.
+- [ ] The text fields of the sports calendar form can use `TextField` from `components/shared/text-fields.tsx`.
 
 ## Tests
 
