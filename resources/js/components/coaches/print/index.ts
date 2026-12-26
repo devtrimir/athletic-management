@@ -1,6 +1,5 @@
 export * from './types';
 export * from './helpers';
-export * from './shared';
 export * from './coach-print-options';
 export * from './promotion-evidence-table';
 export * from './sections/coach-profile-section';

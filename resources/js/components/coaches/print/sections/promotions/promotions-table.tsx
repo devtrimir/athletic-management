@@ -1,7 +1,8 @@
 import { Fragment } from 'react';
+import { hasPrintableValue } from '@/lib/print-values';
 import { resolveRankLabel } from '@/lib/ranks';
 import type { RankOption } from '@/lib/ranks';
-import { formatDate, hasAnyValue, hasValue } from '../../helpers';
+import { formatDate, hasAnyValue } from '../../helpers';
 import { HeadCell, PrintTable, SerialCell, TextCell } from '../../print-table';
 import type { CoachPromotion } from '../../types';
 import { RecordDetailsRow } from './record-details-row';
@@ -46,7 +47,7 @@ export function PromotionsTable({
                         />
                         <td className="border p-1.5 align-middle print:p-1">
                             <div className="leading-5 font-medium break-words text-foreground print:leading-4">
-                                {hasValue(row.from_rank) && (
+                                {hasPrintableValue(row.from_rank) && (
                                     <>
                                         {rankName(row.from_rank)}
                                         <span className="mx-1.5 text-muted-foreground">

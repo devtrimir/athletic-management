@@ -1,5 +1,5 @@
+import { PrintSection } from '@/components/print/profile/print-section';
 import { formatDate, hasAnyValue } from '../helpers';
-import { Section } from '../shared';
 import type { CoachSport } from '../types';
 
 export function CoachSportsSection({
@@ -22,7 +22,7 @@ export function CoachSportsSection({
     const showSportNotes = hasAnyValue(sports, (s) => s.notes);
 
     return (
-        <Section title={t('Playable sports')}>
+        <PrintSection title={t('Playable sports')}>
             <div className="overflow-hidden rounded-md border print:rounded-sm">
                 <table className="w-full border-collapse text-xs">
                     <thead className="bg-muted/40 text-left text-xs tracking-wide text-muted-foreground uppercase print:text-[9px]">
@@ -90,6 +90,6 @@ export function CoachSportsSection({
                     </tbody>
                 </table>
             </div>
-        </Section>
+        </PrintSection>
     );
 }

@@ -1,7 +1,8 @@
+import { DetailsTable } from '@/components/print/profile/details-table';
 import { PrintIdentity } from '@/components/print/profile/print-identity';
+import { PrintSection } from '@/components/print/profile/print-section';
 import { genderLabel } from '@/lib/gender';
 import { formatDate, humanize, rankLabel } from '../helpers';
-import { DetailsTable, Section } from '../shared';
 import type { Coach } from '../types';
 
 export function CoachProfileSection({
@@ -12,39 +13,40 @@ export function CoachProfileSection({
     t: (key: string) => string;
 }) {
     return (
-        <Section title={t('Profile details')}>
+        <PrintSection title={t('Profile details')}>
             <PrintIdentity name={coach.full_name} photoPath={coach.photo_path}>
                 <DetailsTable
+                    bordered
                     rows={[
                         {
-                            label: t('PNO'),
+                            label: 'PNO',
                             value: coach.pno ? (
                                 <span className="font-mono">{coach.pno}</span>
                             ) : null,
                         },
                         {
-                            label: t('Rank'),
+                            label: 'Rank',
                             value: rankLabel(coach),
                         },
                         {
-                            label: t('Gender'),
+                            label: 'Gender',
                             value: genderLabel(coach.gender, t),
                         },
                         {
-                            label: t('Date of birth'),
+                            label: 'Date of birth',
                             value: formatDate(coach.date_of_birth),
                         },
                         {
-                            label: t('Blood group'),
+                            label: 'Blood group',
                             value: coach.blood_group,
                         },
                         {
-                            label: t('Status'),
+                            label: 'Status',
                             value: humanize(coach.coach_status),
                         },
                     ]}
                 />
             </PrintIdentity>
-        </Section>
+        </PrintSection>
     );
 }
