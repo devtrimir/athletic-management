@@ -5,12 +5,14 @@ import { useTranslation } from '@/hooks/use-translation';
 import { AssignmentForm } from './form';
 import type { Assignment } from './form';
 
-type Option = { id: number; name: string };
+type VenueOption = { id: number; name: string; status: string };
+type SportOption = { id: number; name: string; is_active: boolean };
 type CoachOption = {
     id: number;
     name: string;
     email: string | null;
     phone: string | null;
+    status: string;
 };
 
 export default function ExternalCoachingAssignmentsEdit({
@@ -23,8 +25,8 @@ export default function ExternalCoachingAssignmentsEdit({
 }: {
     assignment: Assignment;
     externalCoaches: CoachOption[];
-    trainingVenues: Option[];
-    sports: Option[];
+    trainingVenues: VenueOption[];
+    sports: SportOption[];
     statuses: string[];
     attendanceModes: string[];
 }) {

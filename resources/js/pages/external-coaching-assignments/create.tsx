@@ -4,12 +4,14 @@ import { store } from '@/actions/App/Http/Controllers/ExternalCoachingAssignment
 import { useTranslation } from '@/hooks/use-translation';
 import { AssignmentForm } from './form';
 
-type Option = { id: number; name: string };
+type VenueOption = { id: number; name: string; status: string };
+type SportOption = { id: number; name: string; is_active: boolean };
 type CoachOption = {
     id: number;
     name: string;
     email: string | null;
     phone: string | null;
+    status: string;
 };
 
 export default function ExternalCoachingAssignmentsCreate({
@@ -20,8 +22,8 @@ export default function ExternalCoachingAssignmentsCreate({
     attendanceModes,
 }: {
     externalCoaches: CoachOption[];
-    trainingVenues: Option[];
-    sports: Option[];
+    trainingVenues: VenueOption[];
+    sports: SportOption[];
     statuses: string[];
     attendanceModes: string[];
 }) {
