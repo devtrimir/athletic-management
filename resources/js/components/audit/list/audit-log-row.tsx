@@ -8,8 +8,8 @@ import { Badge } from '@/components/ui/badge';
 import { TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
+import { translateValue } from '@/lib/external-coaching';
 import { AuditLogDetails } from './audit-log-details';
-import { auditLabel } from './labels';
 import { COLUMNS } from './table-columns';
 import type { AuditLogEntry } from './types';
 
@@ -26,13 +26,26 @@ export function AuditLogRow({
     onToggle: () => void;
     onShowRequest: (requestId: string) => void;
 }) {
+    const { t } = useTranslation();
     const ToggleIcon = expanded ? ChevronDown : ChevronRight;
 
     return (
         <>
             <TableRow className="cursor-pointer" onClick={onToggle}>
                 <ListingCell>
-                    <ToggleIcon className="size-3.5" />
+                    <button
+                        type="button"
+                        className="flex size-6 items-center justify-center rounded-sm"
+                        aria-expanded={expanded}
+                        aria-label={t('Details')}
+                        onClick={(event) => {
+                            // The row itself would toggle it back.
+                            event.stopPropagation();
+                            onToggle();
+                        }}
+                    >
+                        <ToggleIcon className="size-3.5" />
+                    </button>
                 </ListingCell>
                 <SerialCell number={serial} />
                 <ListingCell>
@@ -49,14 +62,14 @@ export function AuditLogRow({
                         variant="outline"
                         className="px-1.5 py-0 text-[10px]"
                     >
-                        {auditLabel(log.action)}
+                        {translateValue(log.action, t)}
                     </Badge>
                 </ListingCell>
                 <ListingCell>
                     {log.entity}
                     {log.entity_id ? ` #${log.entity_id}` : ''}
                 </ListingCell>
-                <ListingCell>{log.source ?? '-'}</ListingCell>
+                <ListingCell>{translateValue(log.source, t)}</ListingCell>
                 <ListingCell>{log.ip_address ?? '-'}</ListingCell>
                 <ListingCell>
                     <RequestButton
@@ -81,18 +94,17 @@ export function AuditLogRow({
 
 /** Name with the type behind it, or only the type when there is no name. */
 function Actor({ name, type }: { name: string | null; type: string | null }) {
+    const { t } = useTranslation();
+    const typeLabel = translateValue(type, t);
+
     if (!name) {
-        return (
-            <span className="font-medium">{type ? auditLabel(type) : '-'}</span>
-        );
+        return <span className="font-medium">{typeLabel}</span>;
     }
 
     return (
         <>
             <span className="font-medium">{name}</span>{' '}
-            <span className="text-muted-foreground">
-                {auditLabel(type ?? '')}
-            </span>
+            {type && <span className="text-muted-foreground">{typeLabel}</span>}
         </>
     );
 }
