@@ -3,7 +3,7 @@ import {
     ListingColumnHeads,
     ListingColumnWidths,
 } from '@/components/data-table/listing-columns';
-import { ListingTable } from '@/components/data-table/listing-layout';
+import { ListingTable } from '@/components/data-table/listing-table';
 import {
     SelectionHeaderCheckbox,
     listingHeadCellClass,

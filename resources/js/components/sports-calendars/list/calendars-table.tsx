@@ -1,4 +1,4 @@
-import { ListingTable } from '@/components/data-table/listing-layout';
+import { ListingTable } from '@/components/data-table/listing-table';
 import { listingHeadCellClass } from '@/components/data-table/table-primitives';
 import {
     TableBody,

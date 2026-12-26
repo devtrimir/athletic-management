@@ -1,5 +1,5 @@
 import * as MemberController from '@/actions/App/Http/Controllers/MemberController';
-import { ListingTable } from '@/components/data-table/listing-layout';
+import { ListingTable } from '@/components/data-table/listing-table';
 import {
     ListingCell,
     SerialCell,

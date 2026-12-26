@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react';
-import { ListingTable } from '@/components/data-table/listing-layout';
+import { ListingTable } from '@/components/data-table/listing-table';
 import {
     ListingCell,
     listingHeadCellClass,
