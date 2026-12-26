@@ -30,7 +30,7 @@ test('authenticated user with reports.view sees reports gallery', function (): v
     $response->assertOk()->assertInertia(
         fn ($page) => $page
             ->component('reports/index')
-            ->has('reports', 9)
+            ->has('reports', 8)
             ->where('reports.0.key', 'medal-tally'),
     );
 });
@@ -75,7 +75,8 @@ test('medal-tally report returns 200 with correct structure', function (): void 
             ->component('reports/show')
             ->has('report')
             ->where('report.key', 'medal-tally')
-            ->has('data')
+            ->has('table.columns')
+            ->has('table.rows')
             ->has('filters')
             ->has('sessions')
             ->has('sports')
@@ -102,12 +103,17 @@ test('each valid report key returns 200', function (string $key): void {
 })->with([
     'team-roster',
     'resignation-dismissal-log',
-    'unit-headcount',
-    'player-level-summary',
+    'strength',
     'player-performance-ranking',
     'new-joiners',
     'achievement-history',
 ]);
+
+test('the reports replaced by the strength report lead to it', function (string $oldKey): void {
+    $this->actingAs(rcUser('reports.view'))
+        ->get("/reports/{$oldKey}")
+        ->assertRedirect('/reports/strength');
+})->with(['unit-headcount', 'player-level-summary']);
 
 test('medals-by-member page has no limit unless one is asked for', function (): void {
     $user = rcUser('reports.view');
@@ -137,8 +143,9 @@ test('columns and codes of a report are named in the language of the user', func
     $this->actingAs($user)
         ->get(route('reports.show', 'resignation-dismissal-log'))
         ->assertInertia(fn ($page) => $page
-            ->where('headings.full_name', $expected['name'])
-            ->where('data.0.current_status', $expected['resigned']));
+            ->where('table.columns.1.key', 'full_name')
+            ->where('table.columns.1.label', $expected['name'])
+            ->where('table.rows.0.cells.current_status', $expected['resigned']));
 })->with([
     ['en', ['name' => 'Name', 'resigned' => 'Resigned']],
     ['hi', ['name' => 'नाम', 'resigned' => 'त्याग-पत्र']],

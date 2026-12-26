@@ -6,10 +6,11 @@ namespace App\Services\Reports;
 
 use App\Support\Reports\MedalMemberScope;
 use App\Support\Reports\MedalsFilters;
+use App\Support\Reports\ReportColumn;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-class MedalTallyReport
+class MedalTallyReport implements Report
 {
     private const BLANK = ['GOLD' => 0, 'SILVER' => 0, 'BRONZE' => 0, 'MERIT' => 0];
 
@@ -173,5 +174,15 @@ class MedalTallyReport
         return $medalUnits
             ->sortByDesc('tier.weight')
             ->values();
+    }
+
+    /** @return list<ReportColumn> */
+    public function columns(array $filters): array
+    {
+        return [
+            new ReportColumn('tier', __('Tier'), 'tier.label', required: true),
+            ...ReportColumn::medals(),
+            new ReportColumn('display_only', __('Display only')),
+        ];
     }
 }

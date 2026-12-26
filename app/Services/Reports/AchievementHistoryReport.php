@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace App\Services\Reports;
 
+use App\Support\RankLabels;
 use App\Support\Reports\MedalsFilters;
+use App\Support\Reports\ReportColumn;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-class AchievementHistoryReport
+class AchievementHistoryReport implements Report
 {
+    public function __construct(private readonly RankLabels $ranks) {}
+
     /**
      * Return all achievements for the organisation, optionally filtered.
      *
@@ -133,6 +137,24 @@ class AchievementHistoryReport
             'session' => ['name' => $row->session_name ?? ''],
             'medal_type' => $row->medal_type,
             'position' => $row->position,
+        ];
+    }
+
+    /** @return list<ReportColumn> */
+    public function columns(array $filters): array
+    {
+        return [
+            new ReportColumn('pno', __('PNO'), 'member.pno'),
+            new ReportColumn('member', __('Name'), 'member.full_name', required: true, type: ReportColumn::PROFILE),
+            new ReportColumn('rank', __('Rank'), 'member.rank', format: $this->ranks->label(...)),
+            new ReportColumn('tournament', __('Tournament'), 'tournament.name'),
+            new ReportColumn('date', __('Date'), 'tournament.date_from', format: ReportColumn::dateText(...)),
+            new ReportColumn('tier', __('Tier'), 'tournament.tier_label'),
+            new ReportColumn('sport', __('Sport'), 'tournament.sport_name'),
+            new ReportColumn('event', __('Event'), 'event.name'),
+            new ReportColumn('session', __('Session'), 'session.name'),
+            new ReportColumn('medal_type', __('Medal'), format: ReportColumn::codeName(...)),
+            new ReportColumn('position', __('Position')),
         ];
     }
 }

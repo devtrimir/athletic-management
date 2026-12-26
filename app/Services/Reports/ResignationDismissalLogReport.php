@@ -4,26 +4,33 @@ declare(strict_types=1);
 
 namespace App\Services\Reports;
 
+use App\Support\RankLabels;
+use App\Support\Reports\ReportColumn;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-class ResignationDismissalLogReport
+class ResignationDismissalLogReport implements Report
 {
     private const STATUSES = ['RESIGNED', 'DISMISSED'];
+
+    public function __construct(private readonly RankLabels $ranks) {}
 
     /**
      * Return resignation/dismissal log entries ordered by effective_on desc.
      *
-     * @param  array{session_id?: int|null, sport_id?: int|null, unit_id?: int|null, tier_id?: int|null, member_name?: string|null, pno?: string|null}  $filters
+     * @param  array{session_id?: int|null, sport_id?: int|null, unit_id?: int|null, tier_id?: int|null, member_name?: string|null, pno?: string|null, from_date?: string|null, to_date?: string|null, status?: string|null}  $filters
      * @return Collection<int, array{id: int, member_code: string, pno: string|null, full_name: string, rank: string|null, current_status: string, effective_on: string, reason: string|null, unit: array{id: int, name: string}|null}>
      */
     public function run(
         int $orgId,
         array $filters,
-        ?string $fromDate,
-        ?string $toDate,
-        ?string $status,
+        ?string $fromDate = null,
+        ?string $toDate = null,
+        ?string $status = null,
     ): Collection {
+        $fromDate ??= $filters['from_date'] ?? null;
+        $toDate ??= $filters['to_date'] ?? null;
+        $status ??= $filters['status'] ?? null;
         $unitId = $filters['unit_id'] ?? null;
         $memberName = trim((string) ($filters['member_name'] ?? ''));
         $pno = trim((string) ($filters['pno'] ?? ''));
@@ -70,5 +77,19 @@ class ResignationDismissalLogReport
                 ? ['id' => $row->unit_id, 'name' => $row->unit_name]
                 : null,
         ]);
+    }
+
+    /** @return list<ReportColumn> */
+    public function columns(array $filters): array
+    {
+        return [
+            new ReportColumn('pno', __('PNO')),
+            new ReportColumn('full_name', __('Name'), required: true, type: ReportColumn::PROFILE, memberIdPath: 'id'),
+            new ReportColumn('rank', __('Rank'), format: $this->ranks->label(...)),
+            new ReportColumn('current_status', __('Status'), format: ReportColumn::codeName(...)),
+            new ReportColumn('effective_on', __('Effective on'), format: ReportColumn::dateText(...)),
+            new ReportColumn('reason', __('Reason')),
+            new ReportColumn('unit', __('Unit'), 'unit.name'),
+        ];
     }
 }

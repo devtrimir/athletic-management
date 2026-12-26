@@ -75,9 +75,9 @@ test('valid xlsx export streams file inline for small dataset', function (): voi
 });
 
 test('a large report is downloaded like a small one', function (): void {
-    $this->mock(MedalTallyReport::class)
+    $this->partialMock(MedalTallyReport::class)
         ->shouldReceive('run')
-        ->andReturn(collect(range(1, 501))->map(fn (int $rank): array => ['rank' => $rank, 'sport' => 'test']));
+        ->andReturn(collect(range(1, 501))->map(fn (int $rank): array => ['tier' => ['label' => "Tier {$rank}"], 'GOLD' => 1]));
 
     $this->actingAs(rcUser('reports.view'))
         ->get(route('reports.export', ['key' => 'medal-tally', 'format' => 'xlsx']))
@@ -146,15 +146,37 @@ test('resignation dismissal export honours applied filters', function (): void {
 
         return $export->title() === 'Resignation / Dismissal Log'
             && count($rows) === 1
-            && $headings[0][0] === 'Report: Resignation / Dismissal Log'
-            && $headings[1][0] === 'S. No.'
-            && ! in_array('id', $headings[1], true)
-            && ! in_array('member_code', $headings[1], true)
+            && $headings[1] === ['Resignation / Dismissal Log']
+            && str_contains($headings[2][0], 'Member name: Amit  |  PNO: 1001')
+            && $headings[3] === ['S. No.', 'PNO', 'Name', 'Rank', 'Status', 'Effective on', 'Reason', 'Unit']
             && $rows[0][0] === 1
             && $rows[0][1] === 'PNO-1001'
             && $rows[0][2] === 'Amit Kumar'
-            && $headings[1][4] === 'Status'
             && $rows[0][4] === 'Resigned'
-            && $export->mergeRanges() === ['A1:H1'];
+            && $rows[0][5] === '10/01/2024'
+            && $export->mergeRanges() === ['A1:H1', 'A2:H2', 'A3:H3'];
     });
+});
+
+test('the excel file has only the chosen columns, and always the name', function (): void {
+    Excel::fake();
+
+    $user = rcUser('reports.view');
+    $user->update(['locale' => 'en']);
+    $member = Member::factory()->create(['organization_id' => $user->organization_id, 'current_status' => 'RESIGNED']);
+    MemberStatusHistory::factory()->create(['member_id' => $member->id, 'status' => 'RESIGNED', 'effective_on' => '2024-01-10']);
+
+    $this->actingAs($user)
+        ->get(route('reports.export', [
+            'key' => 'resignation-dismissal-log',
+            'format' => 'xlsx',
+            'columns' => ['current_status', 'no-such-column'],
+        ]))
+        ->assertOk();
+
+    Excel::assertDownloaded(
+        'resignation-dismissal-log-'.now()->format('Y-m-d').'.xlsx',
+        fn (ReportExport $export): bool => $export->headings()[3] === ['S. No.', 'Name', 'Status']
+            && $export->collection()->all() === [[1, $member->full_name, 'Resigned']],
+    );
 });

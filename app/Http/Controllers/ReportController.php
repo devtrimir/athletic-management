@@ -19,12 +19,17 @@ use App\Services\Reports\AchievementHistoryReport;
 use App\Services\Reports\MedalsByMemberReport;
 use App\Services\Reports\MedalTallyReport;
 use App\Services\Reports\NewJoinersReport;
-use App\Services\Reports\PlayerLevelSummaryReport;
 use App\Services\Reports\PlayerPerformanceReport;
 use App\Services\Reports\PlayerPerformanceReportPage;
+use App\Services\Reports\Report;
 use App\Services\Reports\ResignationDismissalLogReport;
+use App\Services\Reports\StrengthReport;
 use App\Services\Reports\TeamRosterReport;
-use App\Services\Reports\UnitHeadcountReport;
+use App\Support\Organisation;
+use App\Support\Reports\FilterSummary;
+use App\Support\Reports\Posting;
+use App\Support\Reports\ReportColumn;
+use App\Support\Reports\ReportTable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -33,66 +38,26 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ReportController extends Controller
 {
-    /** @var array<string, array{name_hi: string, name_en: string}> */
+    /** @var array<string, array{name_hi: string, name_en: string, class: class-string<Report>}> */
     private const REPORTS = [
-        'medal-tally' => ['name_hi' => 'पदक तालिका',           'name_en' => 'Medal Tally'],
-        'medals-by-member' => ['name_hi' => 'सदस्य द्वारा पदक',     'name_en' => 'Medals by Member'],
-        'team-roster' => ['name_hi' => 'दल सूची',              'name_en' => 'Team Roster'],
-        'resignation-dismissal-log' => ['name_hi' => 'त्याग/बर्खास्तगी लॉग', 'name_en' => 'Resignation / Dismissal Log'],
-        'unit-headcount' => ['name_hi' => 'इकाई जनगणना',          'name_en' => 'Unit Headcount'],
-        'player-level-summary' => ['name_hi' => 'खिलाड़ी स्तर सारांश',  'name_en' => 'Player Level Summary'],
-        'player-performance-ranking' => ['name_hi' => 'खिलाड़ी प्रदर्शन रैंकिंग', 'name_en' => 'Player Performance Ranking'],
-        'new-joiners' => ['name_hi' => 'नए शामिल सदस्य',       'name_en' => 'New Joiners'],
-        'achievement-history' => ['name_hi' => 'उपलब्धि इतिहास',       'name_en' => 'Achievement History'],
+        'medal-tally' => ['name_hi' => 'पदक तालिका',           'name_en' => 'Medal Tally', 'class' => MedalTallyReport::class],
+        'medals-by-member' => ['name_hi' => 'सदस्य द्वारा पदक',     'name_en' => 'Medals by Member', 'class' => MedalsByMemberReport::class],
+        'strength' => ['name_hi' => 'संख्यात्मक रिपोर्ट',       'name_en' => 'Strength Report', 'class' => StrengthReport::class],
+        'team-roster' => ['name_hi' => 'दल सूची',              'name_en' => 'Team Roster', 'class' => TeamRosterReport::class],
+        'resignation-dismissal-log' => ['name_hi' => 'त्याग/बर्खास्तगी लॉग', 'name_en' => 'Resignation / Dismissal Log', 'class' => ResignationDismissalLogReport::class],
+        'player-performance-ranking' => ['name_hi' => 'खिलाड़ी प्रदर्शन रैंकिंग', 'name_en' => 'Player Performance Ranking', 'class' => PlayerPerformanceReport::class],
+        'new-joiners' => ['name_hi' => 'नए शामिल सदस्य',       'name_en' => 'New Joiners', 'class' => NewJoinersReport::class],
+        'achievement-history' => ['name_hi' => 'उपलब्धि इतिहास',       'name_en' => 'Achievement History', 'class' => AchievementHistoryReport::class],
     ];
-
-    /** Headings of the report columns. Medals are missing, because their code is translated itself. */
-    private const COLUMN_HEADINGS = [
-        'serial_number' => 'S. No.',
-        'member' => 'Member',
-        'members' => 'Members',
-        'pno' => 'PNO',
-        'full_name' => 'Name',
-        'rank' => 'Rank',
-        'current_status' => 'Status',
-        'player_level' => 'Player Level',
-        'effective_on' => 'Effective on',
-        'joining_date' => 'Joining Date',
-        'reason' => 'Reason',
-        'team' => 'Team',
-        'unit' => 'Unit',
-        'tier' => 'Tier',
-        'tournament' => 'Tournament',
-        'event' => 'Event',
-        'session' => 'Session',
-        'medal_type' => 'Medal',
-        'position' => 'Position',
-        'participation_count' => 'Participations',
-        'achievement_count' => 'Achievements',
-        'award_count' => 'Awards',
-        'total_points' => 'Points',
-        'total' => 'Total',
-        'display_only' => 'Display only',
-    ];
-
-    /** Columns that hold a code, such as RESIGNED or NATIONAL. */
-    private const CODE_COLUMNS = ['current_status', 'player_level', 'medal_type'];
 
     public function __construct(
-        private readonly MedalTallyReport $medalTally,
-        private readonly MedalsByMemberReport $medalsByMember,
-        private readonly TeamRosterReport $teamRoster,
-        private readonly ResignationDismissalLogReport $resignationDismissal,
-        private readonly UnitHeadcountReport $unitHeadcount,
-        private readonly PlayerLevelSummaryReport $playerLevelSummary,
-        private readonly PlayerPerformanceReport $playerPerformance,
         private readonly PlayerPerformanceReportPage $playerPerformancePage,
         private readonly MemberPerformanceService $memberPerformance,
-        private readonly NewJoinersReport $newJoiners,
         private readonly AchievementHistoryReport $achievementHistory,
     ) {}
 
@@ -142,14 +107,31 @@ class ReportController extends Controller
             ]);
         }
 
-        $data = $this->withReadableCodes($this->runService($key, $orgId, $filters));
-
         return Inertia::render('reports/show', [
             'report' => $this->reportMeta($key),
-            'data' => $data,
-            'headings' => $this->columnHeadings($data),
+            'table' => $this->reportTable($key, $orgId, $filters)->forPage(),
             'filters' => $filters,
+            'postings' => $key === 'strength' ? Posting::options($orgId) : [],
             ...$this->filterOptions($orgId),
+        ]);
+    }
+
+    /** The print shows the columns that are chosen on the page, and offers the others. */
+    public function print(Request $request, string $key): Response
+    {
+        abort_unless($request->user()->can('reports.view'), 403);
+        abort_unless(array_key_exists($key, self::REPORTS), 404);
+
+        $orgId = (int) $request->user()->organization_id;
+        $filters = $this->buildFilters($request, $key);
+        $table = $this->reportTable($key, $orgId, $filters);
+
+        return Inertia::render('reports/print', [
+            'title' => $this->reportMeta($key)['name'],
+            'table' => $table->forPage(),
+            'chosenColumns' => array_column($table->chosenColumns($this->chosenColumnKeys($request)), 'key'),
+            'filterLines' => FilterSummary::lines($orgId, $filters),
+            'printedAt' => $this->printedAt(),
         ]);
     }
 
@@ -162,28 +144,38 @@ class ReportController extends Controller
 
         $orgId = (int) $request->user()->organization_id;
         $filters = $this->buildFilters($request, $key);
-        $data = $this->withReadableCodes($this->runService($key, $orgId, $filters));
-        $locale = $request->user()?->locale ?? app()->getLocale();
-        $title = $this->reportTitle($key, $locale);
+        $table = $this->reportTable($key, $orgId, $filters);
         $filename = Str::slug(self::REPORTS[$key]['name_en']).'-'.now()->format('Y-m-d').'.xlsx';
-        $headerRows = [];
-        $mergeRanges = [];
-
-        if ($key === 'resignation-dismissal-log') {
-            $data = $data->values()->map(
-                fn (array $row, int $index): array => [
-                    'serial_number' => $index + 1,
-                    ...collect($row)->except(['id', 'member_code'])->all(),
-                ]
-            );
-            $headerRows = [[$this->reportHeadingLine($locale)]];
-            $mergeRanges = ['A1:H1'];
-        }
-
-        $headings = array_values($this->columnHeadings($data));
 
         // ponytail: built in the request, about 170 MB for 20,000 rows; queue it like the medals report if reports outgrow that.
-        return Excel::download(new ReportExport($data, $headings, $title, $headerRows, $mergeRanges), $filename);
+        return Excel::download($this->excelFile(
+            $table,
+            $table->chosenColumns($this->chosenColumnKeys($request)),
+            $this->reportMeta($key)['name'],
+            [...FilterSummary::lines($orgId, $filters), __('Printed').': '.$this->printedAt()],
+        ), $filename);
+    }
+
+    /** The names behind one number of the Strength Report. */
+    public function strengthAthletes(Request $request, StrengthReport $report): JsonResponse
+    {
+        abort_unless($request->user()->can('reports.view'), 403);
+
+        $filters = $this->buildFilters($request, 'strength');
+        $validated = $request->validate([
+            // Left out for a number of the total row.
+            'group' => ['nullable', 'string', 'max:255'],
+            'count' => ['required', 'string', Rule::in($report->countColumnKeys())],
+        ]);
+
+        return response()->json([
+            'athletes' => $report->athletes(
+                (int) $request->user()->organization_id,
+                $filters,
+                $validated['group'] ?? null,
+                $validated['count'],
+            ),
+        ]);
     }
 
     public function memberPerformanceDetail(Request $request, string $key, Member $member): JsonResponse
@@ -318,6 +310,15 @@ class ReportController extends Controller
             $filters['ranking_scope'] = $extra['ranking_scope'] ?? 'within_group';
         }
 
+        if ($key === 'strength') {
+            $extra = $request->validate([
+                'group_by' => ['nullable', 'string', Rule::in(array_keys(StrengthReport::GROUPS))],
+                'posting' => ['nullable', 'string', Posting::RULE],
+            ]);
+            $filters['group_by'] = $extra['group_by'] ?? 'posting';
+            $filters['posting'] = $extra['posting'] ?? null;
+        }
+
         if (in_array($key, ['resignation-dismissal-log', 'new-joiners'], true)) {
             $extra = $request->validate([
                 'from_date' => ['nullable', 'date'],
@@ -354,25 +355,55 @@ class ReportController extends Controller
         return $filters;
     }
 
-    private function runService(string $key, int $orgId, array $filters): Collection
+    /** @param  array<string, mixed>  $filters */
+    private function reportTable(string $key, int $orgId, array $filters): ReportTable
     {
-        return match ($key) {
-            'medal-tally' => $this->medalTally->run($orgId, $filters),
-            'medals-by-member' => $this->medalsByMember->run($orgId, $filters, $filters['limit']),
-            'team-roster' => $this->teamRoster->run($orgId, $filters),
-            'resignation-dismissal-log' => $this->resignationDismissal->run(
-                $orgId,
-                $filters,
-                $filters['from_date'] ?? null,
-                $filters['to_date'] ?? null,
-                $filters['status'] ?? null,
-            ),
-            'unit-headcount' => $this->unitHeadcount->run($orgId, $filters),
-            'player-level-summary' => $this->playerLevelSummary->run($orgId, $filters),
-            'player-performance-ranking' => $this->playerPerformance->run($orgId, $filters, (int) ($filters['limit'] ?? 50)),
-            'new-joiners' => $this->newJoiners->run($orgId, $filters),
-            'achievement-history' => $this->achievementHistory->run($orgId, $filters),
-        };
+        return ReportTable::build(app(self::REPORTS[$key]['class']), $orgId, $filters);
+    }
+
+    /** @return list<string> */
+    private function chosenColumnKeys(Request $request): array
+    {
+        return $request->validate([
+            'columns' => ['nullable', 'array'],
+            'columns.*' => ['string'],
+        ])['columns'] ?? [];
+    }
+
+    private function printedAt(): string
+    {
+        return now()->timezone('Asia/Kolkata')->format('d M Y, h:i A').' IST';
+    }
+
+    /**
+     * An Excel sheet with the organisation, the name of the report and its
+     * filters above the table.
+     *
+     * @param  list<ReportColumn>  $columns
+     * @param  list<string>  $infoLines
+     */
+    private function excelFile(ReportTable $table, array $columns, string $title, array $infoLines): ReportExport
+    {
+        $keys = array_column($columns, 'key');
+        $values = fn (array $cells): array => array_map(fn (string $key): string|int|float|null => $cells[$key], $keys);
+        $rows = array_map(fn (array $row): array => [$row['id'], ...$values($row['cells'])], $table->rows);
+        $headerRows = [[Organisation::name()], [$title], [implode('  |  ', $infoLines)]];
+        $lastColumn = Coordinate::stringFromColumnIndex(count($columns) + 1);
+        $rowStyles = [2 => ['font' => ['bold' => true]]];
+
+        if ($table->totals !== null) {
+            $rows[] = ['', ...$values($table->totals)];
+            $rowStyles[count($headerRows) + 1 + count($rows)] = ['font' => ['bold' => true]];
+        }
+
+        return new ReportExport(
+            collect($rows),
+            [__('S. No.'), ...array_column($columns, 'label')],
+            $title,
+            $headerRows,
+            array_map(fn (int $row): string => "A{$row}:{$lastColumn}{$row}", range(1, count($headerRows))),
+            rowStyles: $rowStyles,
+        );
     }
 
     /** @return array{key: string, name: string, name_hi: string, name_en: string} */
@@ -380,57 +411,10 @@ class ReportController extends Controller
     {
         return [
             'key' => $key,
-            'name' => $this->reportTitle($key, app()->getLocale()),
-            ...self::REPORTS[$key],
+            'name' => self::REPORTS[$key][app()->getLocale() === 'hi' ? 'name_hi' : 'name_en'],
+            'name_hi' => self::REPORTS[$key]['name_hi'],
+            'name_en' => self::REPORTS[$key]['name_en'],
         ];
-    }
-
-    private function reportTitle(string $key, string $locale): string
-    {
-        return $locale === 'hi'
-            ? self::REPORTS[$key]['name_hi']
-            : self::REPORTS[$key]['name_en'];
-    }
-
-    private function reportHeadingLine(string $locale): string
-    {
-        return $locale === 'hi'
-            ? 'रिपोर्ट: त्याग/बर्खास्तगी लॉग'
-            : 'Report: Resignation / Dismissal Log';
-    }
-
-    /**
-     * Heading of every column, in the language of the user.
-     *
-     * @param  Collection<int, array<string, mixed>>  $data
-     * @return array<string, string>
-     */
-    private function columnHeadings(Collection $data): array
-    {
-        $headings = [];
-
-        foreach (array_keys($data->first() ?? []) as $column) {
-            $headings[$column] = __(self::COLUMN_HEADINGS[$column] ?? $column);
-        }
-
-        return $headings;
-    }
-
-    /**
-     * @param  Collection<int, array<string, mixed>>  $data
-     * @return Collection<int, array<string, mixed>>
-     */
-    private function withReadableCodes(Collection $data): Collection
-    {
-        return $data->map(function (array $row): array {
-            foreach (self::CODE_COLUMNS as $column) {
-                if (isset($row[$column])) {
-                    $row[$column] = __($row[$column]);
-                }
-            }
-
-            return $row;
-        });
     }
 
     /**

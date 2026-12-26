@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support\Reports;
+
+use App\Models\Sport;
+use App\Models\SportSession;
+use App\Models\TournamentTier;
+use App\Models\Unit;
+
+/** Names the filters of a report, so a printed page says what it contains. */
+class FilterSummary
+{
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return list<string> Such as "Sport: Judo".
+     */
+    public static function lines(int $orgId, array $filters): array
+    {
+        $values = [
+            'Session' => self::nameInOrganisation(SportSession::class, $orgId, $filters['session_id'] ?? null),
+            'Sport' => self::nameInOrganisation(Sport::class, $orgId, $filters['sport_id'] ?? null),
+            'Tier' => TournamentTier::query()->find($filters['tier_id'] ?? null)?->label,
+            'Unit' => self::nameInOrganisation(Unit::class, $orgId, $filters['unit_id'] ?? null),
+            'Posting' => isset($filters['posting']) ? Posting::name($orgId, $filters['posting']) : null,
+            'Status' => isset($filters['status']) ? __($filters['status']) : null,
+            'Member name' => $filters['member_name'] ?? null,
+            'PNO' => $filters['pno'] ?? null,
+            'Date' => self::dateRange($filters['from_date'] ?? null, $filters['to_date'] ?? null),
+        ];
+        $lines = [];
+
+        foreach (array_filter($values) as $label => $value) {
+            $lines[] = __($label).': '.$value;
+        }
+
+        return $lines;
+    }
+
+    /** @param  class-string<SportSession|Sport|Unit>  $model */
+    private static function nameInOrganisation(string $model, int $orgId, ?int $id): ?string
+    {
+        return $id === null ? null : $model::query()->where('organization_id', $orgId)->find($id)?->name;
+    }
+
+    private static function dateRange(?string $from, ?string $to): ?string
+    {
+        if ($from === null && $to === null) {
+            return null;
+        }
+
+        $day = fn (?string $date): string => $date === null ? '…' : ReportColumn::dateText($date);
+
+        return $day($from).' – '.$day($to);
+    }
+}
