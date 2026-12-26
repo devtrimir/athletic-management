@@ -208,22 +208,22 @@ The refactor only splits files and shares code, so the older problems it uncover
 
 ## Clean-up
 
-- [ ] Temporary websocket and import logs still go to the browser console (`app.tsx`, `components/members/import/`).
+- [x] Temporary websocket and import logs still go to the browser console (`app.tsx`, `components/members/import/`). Removed. The page now opens the websocket only where it is used.
 - [ ] Members and coaches have different dialogs for creating a rank. One look would remove about 150 lines.
 - [ ] The coach export dialog is nearly the same as `components/members/export-columns-dialog.tsx`.
-- [ ] `FormField` is used far beyond members; move it from `components/members/form/` to `components/shared/`.
-- [ ] `OptionSelect` is used beyond achievements; move it from `components/shared/achievements/` to `components/shared/`.
-- [ ] `genderLabel` is used far beyond coaches; move it from `lib/coach.ts` to its own file.
-- [ ] `useIdSelection` is used by the team, tournament, attendance and external coach lists and the event page; move it from `components/teams/show/` to `hooks/`.
-- [ ] `ProfileLink` is also used by the reports; move it from `components/teams/show/` to `components/shared/`.
-- [ ] `ExternalTrainingAttendanceController::index` still sends `members`, a list of all athletes that the page does not use.
-- [ ] `computeRowSpans` in `components/coaches/print/helpers.ts` does the same as `rowSpans` in `components/data-table/row-spans.ts`; use one.
+- [x] `FormField` is used far beyond members; move it from `components/members/form/` to `components/shared/`. Moved.
+- [x] `OptionSelect` is used beyond achievements; move it from `components/shared/achievements/` to `components/shared/`. Moved.
+- [x] `genderLabel` is used far beyond coaches; move it from `lib/coach.ts` to its own file. Moved to `lib/gender.ts`; the copy in `components/members/member-table-cells.tsx` is gone.
+- [x] `useIdSelection` is used by the team, tournament, attendance and external coach lists and the event page; move it from `components/teams/show/` to `hooks/`. Moved.
+- [x] `ProfileLink` is also used by the reports; move it from `components/teams/show/` to `components/shared/`. Moved.
+- [x] `ExternalTrainingAttendanceController::index` still sends `members`, a list of all athletes that the page does not use. Removed.
+- [x] `computeRowSpans` in `components/coaches/print/helpers.ts` does the same as `rowSpans` in `components/data-table/row-spans.ts`; use one. The coach print uses `rowSpans`.
 - [ ] The attendance list has its own date presets, because its "This month" ends today and it has "This week". With one set, `dateRangePresets` is enough.
-- [ ] `useQuickViewData` also loads the medals report and its related lists; give it a general name.
+- [x] `useQuickViewData` also loads the medals report and its related lists; give it a general name. It is now `useFetchedData`.
 - [ ] Medal badges have six different sets of colours: events (`components/events/show/participants/medal-badge.tsx`), the medals report (`components/reports/medals/medal-badge.tsx`), the achievement history (`components/reports/achievement-history/medal-badge.tsx`), members, coaches, and the shared achievement tables. With one set, one badge is enough.
-- [ ] `EventController::show` still sends `lineup_members`, which is always empty and no longer used by the page.
+- [x] `EventController::show` still sends `lineup_members`, which is always empty and no longer used by the page. Removed.
 - [x] `filesStillToSplit` in `eslint.config.js` had six outdated entries: five team files that no longer exist, and `pages/teams/print.tsx`, which is now short. Removed.
-- [ ] `ReportsMedalsController::print` still sends `detailCounts` and `detailTotal`, which the page does not use.
+- [x] `ReportsMedalsController::print` still sends `detailCounts` and `detailTotal`, which the page does not use. Removed.
 - [x] The ranking report has its own page buttons (`components/reports/player-performance/ranking-pagination.tsx`), because `ListingPagination` has no Hindi text. Once it has, use it here too. Done.
 - [ ] `PrintDocument` (`components/print/print-document.tsx`) is nearly the same as `PrintSheet`; use one.
 - [ ] The coach print has its own `Section` and `DetailsTable` (`components/coaches/print/shared.tsx`), nearly the same as those in `components/print/profile/`.
@@ -235,19 +235,21 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Pinned cells: the team and attendance lists still build theirs by hand; use `StickyLeftCell` from `components/data-table/table-primitives.tsx`.
 - [ ] The coach, member, tournament and external coach assignment prints open their window by hand; use `openHtmlWindow` from `lib/print-window.ts`.
 - [x] `StoreSportsCalendarRequest` and `UpdateSportsCalendarRequest` have nearly the same rules and the same check of the two months. Merged into `SaveSportsCalendarRequest`.
-- [ ] `translateValue` is used by the training venues too; move it from `lib/external-coaching.ts` to a file of its own.
+- [x] `translateValue` is used by the training venues too; move it from `lib/external-coaching.ts` to a file of its own. Moved to `lib/translate-value.ts`.
 - [ ] The prints of external coaches and external coaching assignments still hold their columns and types in the page file; the training venue print has them in `components/training-venues/print/`.
 - [ ] `StoreTrainingVenueRequest` and `UpdateTrainingVenueRequest` have the same rules except for the unique code.
 - [ ] The text fields of the sports calendar form can use `TextField` from `components/shared/text-fields.tsx`.
 - [ ] The change log pages of athletes, coaches and teams send all entries at once; only the in-charge page loads them in parts. No page uses the audit log addresses of athletes and coaches (`MemberAuditLogController`, `CoachAuditLogController`), and these do not filter.
 - [ ] The settings list pages and the role page are short enough, but still hold their types and constants in the page file, such as `pages/settings/sports/index.tsx`. Done for the form pages.
 - [x] `components/teams/add-coach-dialog.tsx` built the date of today by hand. It now uses `todayIsoDate` from `lib/dates.ts`.
-- [ ] `FilterOption` is used by all lists; move it from `components/shared/filter-select.tsx` to a file of its own. The achievement and ranking filters still have their own copy.
+- [x] `FilterOption` is used by all lists; move it from `components/shared/filter-select.tsx` to a file of its own. The achievement and ranking filters still have their own copy. Moved to `lib/filter-option.ts`, and the copies are gone. The performance ledger of an athlete keeps its own type, because its options have an id and a name.
 - [ ] All texts of the current language (about 300 KB) are sent with every page visit (`HandleInertiaRequests::loadTranslations`). Send them only once per language, with Inertia once props.
 - [ ] About 440 texts in `resources/lang/areas` are not found as a whole in the code. Some are built from codes, the others are no longer used; check and remove those.
 - [ ] The coach list calls a coach active when there is any current assignment; the coach profile also asks for an active team in the current session (`Coach::hasActiveCurrentSessionTeamAssignment`). Decide on one meaning.
 - [ ] `lineup_member_ids` is no longer filled, because a team result is stored as one row per player. The medal reports and `TournamentProfileData` still read it.
-- [ ] `MemberController::memberViewProps` and the methods only it uses are no longer called.
+- [x] `MemberController::memberViewProps` and the methods only it uses are no longer called. Removed.
+- [ ] Coach print: the status is shown in English on the Hindi print (`humanize` in `components/coaches/print/sections/coach-profile-section.tsx`).
+- [ ] `npm run lint:check` reports four errors in `ecosystem.config.cjs`, because the rules do not know Node files, and `npm run format:check` lists 12 files that are not formatted.
 
 ## Tests
 
