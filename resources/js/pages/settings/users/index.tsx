@@ -8,6 +8,8 @@ import {
 } from '@/components/data-table/filter-pill/filter-options';
 import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
 import { ListingCell } from '@/components/data-table/table-primitives';
+import { roleLabel } from '@/components/settings/roles/role-label';
+import type { RoleOption } from '@/components/settings/roles/role-label';
 import {
     ActiveBadge,
     SettingsListing,
@@ -18,13 +20,6 @@ import { Button } from '@/components/ui/button';
 import { matchesOption, useLocalFilters } from '@/hooks/use-listing-filters';
 import { useTranslation } from '@/hooks/use-translation';
 
-type Role = {
-    id: number;
-    code: string;
-    name_hi: string | null;
-    name_en: string | null;
-};
-
 type User = {
     id: number;
     name: string;
@@ -34,17 +29,8 @@ type User = {
     must_change_password: boolean;
     created_at: string;
     can_delete: boolean;
-    roles: Role[];
+    roles: RoleOption[];
 };
-
-function roleLabel(role: Role, locale: string): string {
-    return (
-        (locale === 'hi' ? role.name_hi : role.name_en) ||
-        role.name_hi ||
-        role.name_en ||
-        role.code
-    );
-}
 
 export default function Index({ users }: { users: User[] }) {
     const { t } = useTranslation();
