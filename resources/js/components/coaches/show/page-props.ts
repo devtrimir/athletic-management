@@ -1,5 +1,5 @@
 import type { ConnectedTeamInfo } from '@/components/members/remove-member-sport-dialog';
-import type { AuditEntry } from '@/components/shared/change-log';
+import type { AuditEntry } from '@/components/shared/change-log/types';
 import type { OrderedRankOption } from '@/components/shared/promotions/types';
 import type { SpecialAchievementsData } from '@/components/shared/special-achievements/types';
 import type { StatusEntry } from '@/components/shared/status-history-card';
