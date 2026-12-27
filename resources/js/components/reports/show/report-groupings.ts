@@ -2,6 +2,7 @@ import {
     ACHIEVEMENT_HISTORY,
     JOINING_EXIT_LOG,
     MISSING_DETAILS,
+    PARTICIPATION,
     STRENGTH,
 } from './types';
 
@@ -26,6 +27,12 @@ export const REPORT_GROUPINGS: Record<
     [ACHIEVEMENT_HISTORY]: {
         date: 'By date',
         athlete: 'By athlete',
+    },
+    [PARTICIPATION]: {
+        date: 'All participations',
+        athlete: 'By athlete',
+        sport: 'By sport',
+        tournament: 'By tournament',
     },
     [JOINING_EXIT_LOG]: {
         joined: 'Joined',

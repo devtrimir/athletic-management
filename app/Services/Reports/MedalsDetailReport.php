@@ -9,6 +9,7 @@ use App\Support\GenderLabel;
 use App\Support\RankLabels;
 use App\Support\Reports\MedalMemberScope;
 use App\Support\Reports\MedalsFilters;
+use App\Support\Reports\Participations;
 use App\Support\Reports\ReportColumn;
 use App\Support\Reports\ReportTable;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -65,9 +66,7 @@ class MedalsDetailReport implements Report
 
         foreach ($liveRows
             ->filter(fn (object $row): bool => MedalMemberScope::rowMatches($row, $lineupMembers, $filters))
-            ->unique(fn (object $row): string => $row->event_type === 'team'
-                ? 'team:'.$row->event_id.':'.$row->medal_type
-                : 'achievement:'.$row->achievement_id) as $row) {
+            ->unique(Participations::medalKey(...)) as $row) {
             if (isset($counts[$row->medal_type])) {
                 $counts[$row->medal_type]++;
             }

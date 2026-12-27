@@ -6,6 +6,7 @@ namespace App\Services\Reports;
 
 use App\Support\Reports\MedalMemberScope;
 use App\Support\Reports\MedalsFilters;
+use App\Support\Reports\Participations;
 use App\Support\Reports\ReportColumn;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Arr;
@@ -92,9 +93,7 @@ class MedalTallyReport implements Report
 
         return $rows
             ->filter(fn (object $row): bool => MedalMemberScope::rowMatches($row, $lineupMembers, $filters))
-            ->unique(fn (object $row): string => $row->event_type === 'team'
-                ? 'team:'.$row->event_id.':'.$row->medal_type
-                : 'achievement:'.$row->achievement_id)
+            ->unique(Participations::medalKey(...))
             ->groupBy(fn (object $row): string => (string) ($row->code ?? 'OTHER'))
             ->map(function (Collection $tierRows): array {
                 $first = $tierRows->first();

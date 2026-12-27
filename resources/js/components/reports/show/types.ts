@@ -75,3 +75,4 @@ export const STRENGTH = 'strength';
 export const ACHIEVEMENT_HISTORY = 'achievement-history';
 export const JOINING_EXIT_LOG = 'joining-exit-log';
 export const MISSING_DETAILS = 'missing-details';
+export const PARTICIPATION = 'participation';

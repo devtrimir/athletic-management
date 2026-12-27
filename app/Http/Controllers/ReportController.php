@@ -19,6 +19,7 @@ use App\Services\Reports\JoiningExitReport;
 use App\Services\Reports\MedalsByMemberReport;
 use App\Services\Reports\MedalTallyReport;
 use App\Services\Reports\MissingDetailsReport;
+use App\Services\Reports\ParticipationReport;
 use App\Services\Reports\PlayerPerformanceReport;
 use App\Services\Reports\Report;
 use App\Services\Reports\StrengthReport;
@@ -55,6 +56,7 @@ class ReportController extends Controller
         'age-service' => ['name_hi' => 'आयु एवं सेवा', 'name_en' => 'Age and Service', 'class' => AgeServiceReport::class],
         'player-performance-ranking' => ['name_hi' => 'खिलाड़ी प्रदर्शन रैंकिंग', 'name_en' => 'Player Performance Ranking', 'class' => PlayerPerformanceReport::class],
         'achievement-history' => ['name_hi' => 'उपलब्धि इतिहास',       'name_en' => 'Achievement History', 'class' => AchievementHistoryReport::class],
+        'participation' => ['name_hi' => 'प्रतिभागिता रिपोर्ट', 'name_en' => 'Participation Report', 'class' => ParticipationReport::class],
     ];
 
     public function __construct(
@@ -95,15 +97,16 @@ class ReportController extends Controller
 
         return Inertia::render('reports/show', [
             'report' => $this->reportMeta($key),
-            // The list of all achievements only gets longer, so it comes in pages.
-            'table' => $this->reportTable($key, $orgId, $filters)->forPage($key === 'achievement-history' ? $this->perPage($request) : null),
+            // The lists of all achievements and participations only get longer, so they come in pages.
+            'table' => $this->reportTable($key, $orgId, $filters)->forPage(in_array($key, ['achievement-history', 'participation'], true) ? $this->perPage($request) : null),
             'filters' => $filters,
-            'postings' => in_array($key, ['strength', 'team-roster', 'team-staffing', 'team-movements', 'joining-exit-log', 'age-service', 'medals-by-member', 'achievement-history'], true) ? Posting::options($orgId) : [],
-            'teams' => in_array($key, ['team-roster', 'team-movements', 'medals-by-member', 'achievement-history'], true) ? TeamPlayersReport::teamOptions($orgId) : [],
-            'tournaments' => $key === 'achievement-history' ? AchievementHistoryReport::tournamentOptions($orgId) : [],
+            'postings' => in_array($key, ['strength', 'team-roster', 'team-staffing', 'team-movements', 'joining-exit-log', 'age-service', 'medals-by-member', 'achievement-history', 'participation'], true) ? Posting::options($orgId) : [],
+            'teams' => in_array($key, ['team-roster', 'team-movements', 'medals-by-member', 'achievement-history', 'participation'], true) ? TeamPlayersReport::teamOptions($orgId) : [],
+            'tournaments' => in_array($key, ['achievement-history', 'participation'], true) ? AchievementHistoryReport::tournamentOptions($orgId) : [],
             'statuses' => match (true) {
                 $key === 'team-staffing' => TeamStaffingReport::STATUSES,
                 $key === 'team-movements' => TeamMovementsReport::STATUSES,
+                $key === 'participation' => ParticipationReport::STATUSES,
                 $key === 'joining-exit-log' && $filters['group_by'] === JoiningExitReport::LEFT => JoiningExitReport::EXIT_STATUSES,
                 default => [],
             },
@@ -309,6 +312,7 @@ class ReportController extends Controller
             'age-service' => AgeServiceReport::filterRules(),
             'medals-by-member' => MedalsByMemberReport::filterRules(),
             'achievement-history' => AchievementHistoryReport::filterRules(),
+            'participation' => ParticipationReport::filterRules(),
             'player-performance-ranking' => PlayerPerformanceReport::filterRules(),
             default => [],
         })];
@@ -345,6 +349,10 @@ class ReportController extends Controller
 
         if ($key === 'achievement-history') {
             $filters['group_by'] ??= AchievementHistoryReport::BY_DATE;
+        }
+
+        if ($key === 'participation') {
+            $filters['group_by'] ??= ParticipationReport::BY_DATE;
         }
 
         if ($key === 'player-performance-ranking') {
