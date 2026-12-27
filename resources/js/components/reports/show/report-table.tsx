@@ -17,20 +17,21 @@ import { TableBody, TableHeader, TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import type { ReportColumn, ReportRow, ReportTableData } from './types';
 
-/** Opens the athletes behind a number; the total row has no group. */
-export type OpenAthletes = (
-    column: ReportColumn,
-    row: ReportRow | null,
-) => void;
+type OpenActions = {
+    /** Opens what a number counts; the total row has no group. */
+    onOpenCount: (column: ReportColumn, row: ReportRow | null) => void;
+    /** Opens the athlete on this page. The name leads to the profile when left out. */
+    onOpenMember?: (memberId: number) => void;
+    /** Opens the group of a heading, given one of its rows. */
+    onOpenSection?: (row: ReportRow) => void;
+};
 
 /** Table of any report. The server names the columns and their values. */
 export function ReportTable({
     table: { columns, rows, totals },
-    onOpenAthletes,
-}: {
-    table: ReportTableData;
-    onOpenAthletes: OpenAthletes;
-}) {
+    onOpenSection,
+    ...actions
+}: OpenActions & { table: ReportTableData }) {
     const { t } = useTranslation();
 
     return (
@@ -46,7 +47,19 @@ export function ReportTable({
                     <Fragment key={row.id}>
                         {row.section !== null &&
                             row.section !== rows[index - 1]?.section && (
-                                <SectionRow>{row.section}</SectionRow>
+                                <SectionRow>
+                                    {onOpenSection ? (
+                                        <button
+                                            type="button"
+                                            className="cursor-pointer text-left hover:underline"
+                                            onClick={() => onOpenSection(row)}
+                                        >
+                                            {row.section}
+                                        </button>
+                                    ) : (
+                                        row.section
+                                    )}
+                                </SectionRow>
                             )}
                         <TableRow className="group/row">
                             <SerialCell number={row.number} />
@@ -58,7 +71,7 @@ export function ReportTable({
                                     <CellContent
                                         column={column}
                                         row={row}
-                                        onOpenAthletes={onOpenAthletes}
+                                        {...actions}
                                     />
                                 </ListingCell>
                             ))}
@@ -71,10 +84,10 @@ export function ReportTable({
                         {columns.map((column) => (
                             <ListingCell key={column.key} column={column.key}>
                                 {column.type === 'athletes' ? (
-                                    <AthleteCount
+                                    <CountButton
                                         count={Number(totals[column.key])}
                                         onOpen={() =>
-                                            onOpenAthletes(column, null)
+                                            actions.onOpenCount(column, null)
                                         }
                                     />
                                 ) : (
@@ -92,11 +105,11 @@ export function ReportTable({
 function CellContent({
     column,
     row,
-    onOpenAthletes,
-}: {
+    onOpenCount,
+    onOpenMember,
+}: Omit<OpenActions, 'onOpenSection'> & {
     column: ReportColumn;
     row: ReportRow;
-    onOpenAthletes: OpenAthletes;
 }) {
     const { t } = useTranslation();
     const value = row.cells[column.key];
@@ -110,11 +123,11 @@ function CellContent({
         );
     }
 
-    if (column.type === 'athletes') {
+    if (column.type === 'athletes' || column.type === 'results') {
         return (
-            <AthleteCount
+            <CountButton
                 count={Number(value)}
-                onOpen={() => onOpenAthletes(column, row)}
+                onOpen={() => onOpenCount(column, row)}
             />
         );
     }
@@ -132,8 +145,22 @@ function CellContent({
     }
 
     if (column.type === 'profile' && row.member_id !== null) {
+        const memberId = row.member_id;
+
+        if (onOpenMember) {
+            return (
+                <button
+                    type="button"
+                    className="cursor-pointer text-left font-medium text-primary hover:underline"
+                    onClick={() => onOpenMember(memberId)}
+                >
+                    {value}
+                </button>
+            );
+        }
+
         return (
-            <ProfileLink href={MemberController.show.url(row.member_id)}>
+            <ProfileLink href={MemberController.show.url(memberId)}>
                 {value}
             </ProfileLink>
         );
@@ -142,13 +169,7 @@ function CellContent({
     return value ?? '-';
 }
 
-function AthleteCount({
-    count,
-    onOpen,
-}: {
-    count: number;
-    onOpen: () => void;
-}) {
+function CountButton({ count, onOpen }: { count: number; onOpen: () => void }) {
     if (count === 0) {
         return <span className="text-muted-foreground">0</span>;
     }

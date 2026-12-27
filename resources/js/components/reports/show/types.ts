@@ -18,11 +18,12 @@ export type ReportColumn = {
     group: string | null;
     required: boolean;
     hiddenByDefault: boolean;
-    /** A value that is more than text: a link, a photo, a mistake, or a number whose athletes can be opened. */
+    /** A value that is more than text: a link, a photo, a mistake, or a number whose athletes or results can be opened. */
     type:
         | 'profile'
         | 'photo'
         | 'athletes'
+        | 'results'
         | 'edit'
         | 'warning'
         | 'medal'
@@ -39,7 +40,7 @@ export type ReportRow = {
     section: string | null;
     /** The athlete the `profile` column opens. */
     member_id: number | null;
-    /** Id of the group an `athletes` column counts. */
+    /** Id of the group an `athletes` or `results` column counts. */
     group: string | null;
     /** Code of the medal, for its colour. */
     medal: MedalType | null;

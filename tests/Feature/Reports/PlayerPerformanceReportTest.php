@@ -10,12 +10,19 @@ use App\Models\TournamentTier;
 use App\Models\Unit;
 use App\Services\Reports\PlayerPerformanceReport;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 
 uses(RefreshDatabase::class);
 
 function pprOrg(): Organization
 {
     return Organization::factory()->create();
+}
+
+/** The athletes of the ranking, without the total. */
+function pprRows(Organization $org, array $filters = []): Collection
+{
+    return app(PlayerPerformanceReport::class)->run($org->id, $filters)->reject(fn (array $row): bool => $row['is_total'] ?? false);
 }
 
 function pprNoFilters(): array
@@ -39,7 +46,7 @@ test('returns ranked rows with totals and medal counts', function (): void {
         'award_type' => 'BEST_PLAYER',
     ]);
 
-    $rows = app(PlayerPerformanceReport::class)->run($org->id, pprNoFilters());
+    $rows = pprRows($org, pprNoFilters());
 
     expect($rows)->toHaveCount(1)
         ->and($rows[0])->toMatchArray([
@@ -63,7 +70,7 @@ test('limit truncates the ranking', function (): void {
         pprSeedParticipation($org, ['medal_type' => $index === 1 ? 'GOLD' : 'BRONZE']);
     }
 
-    $rows = app(PlayerPerformanceReport::class)->run($org->id, pprNoFilters(), limit: 2);
+    $rows = pprRows($org, ['limit' => 2]);
 
     expect($rows)->toHaveCount(2)
         ->and($rows[0]['rank'])->toBe(1)
@@ -90,7 +97,7 @@ test('filters by session sport tier and unit', function (): void {
 
     pprSeedParticipation($org, ['medal_type' => 'GOLD']);
 
-    $rows = app(PlayerPerformanceReport::class)->run($org->id, [
+    $rows = pprRows($org, [
         'session_id' => $session->id,
         'sport_id' => $sport->id,
         'unit_id' => $unit->id,
@@ -135,7 +142,7 @@ test('filters by member name pno and tournament date range', function (): void {
         'date_from' => '2025-01-15',
     ]);
 
-    $rows = app(PlayerPerformanceReport::class)->run($org->id, [
+    $rows = pprRows($org, [
         ...pprNoFilters(),
         'member_name' => 'Amit',
         'pno' => '101',
@@ -154,7 +161,7 @@ test('excludes participations from other organisations', function (): void {
 
     pprSeedParticipation($other, ['medal_type' => 'GOLD']);
 
-    expect(app(PlayerPerformanceReport::class)->run($org->id, pprNoFilters()))
+    expect(pprRows($org, pprNoFilters()))
         ->toBeEmpty();
 });
 
@@ -170,8 +177,77 @@ test('report controller serves the player performance report', function (): void
         fn ($page) => $page
             ->component('reports/player-performance-ranking')
             ->where('report.key', 'player-performance-ranking')
-            ->has('data.summary')
-            ->has('data.groups', 1)
-            ->where('filters.limit', 50)
+            ->has('table.rows', 1)
+            ->where('table.rows.0.cells.points', 60)
+            ->where('table.totals.points', 60)
+            ->where('table.pagination.per_page', 50)
+            ->where('filters.group_by', 'overall')
     );
+});
+
+test('groups have the most points first, and each has its own positions, heading and ids', function (): void {
+    app()->setLocale('en');
+    $org = pprOrg();
+    $judo = Sport::factory()->create(['organization_id' => $org->id, 'name' => 'Judo']);
+    $boxing = Sport::factory()->create(['organization_id' => $org->id, 'name' => 'Boxing']);
+    pprSeedParticipation($org, ['sport' => $judo, 'medal_type' => 'GOLD']);
+    pprSeedParticipation($org, ['sport' => $judo, 'medal_type' => 'BRONZE']);
+    // Seeded last, so without an order by points this group would come first.
+    pprSeedParticipation($org, ['sport' => $boxing, 'medal_type' => 'BRONZE']);
+
+    $rows = pprRows($org, ['group_by' => 'sport']);
+    $judoPoints = $rows[0]['total_points'] + $rows[1]['total_points'];
+
+    expect($rows->pluck('rank')->all())->toBe([1, 2, 1])
+        ->and($rows->pluck('group')->all())->toBe(["sport={$judo->id}", "sport={$judo->id}", "sport={$boxing->id}"])
+        ->and($rows[0]['section'])->toBe("Judo  ·  Points: {$judoPoints}  ·  Achievements: 2")
+        ->and($rows[2]['section'])->toStartWith('Boxing  ·  Points: ');
+});
+
+test('a subgroup names both groups, and a missing one is named too', function (): void {
+    app()->setLocale('en');
+    $org = pprOrg();
+    $setup = pprSeedParticipation($org);
+
+    $rows = pprRows($org, ['group_by' => 'sport', 'subgroup_by' => 'unit']);
+
+    expect($rows)->toHaveCount(1)
+        ->and($rows[0]['section'])->toStartWith("{$setup['sport']->name}  ·  Unit: Not set  ·  ")
+        ->and($rows[0]['group'])->toBe("sport={$setup['sport']->id}&unit=");
+});
+
+test('sessions keep the newest first', function (): void {
+    $org = pprOrg();
+    $old = pprSeedParticipation($org, ['medal_type' => 'GOLD']);
+    $new = pprSeedParticipation($org, ['medal_type' => 'BRONZE']);
+
+    expect(pprRows($org, ['group_by' => 'session'])->pluck('group')->all())
+        ->toBe(["session={$new['session']->id}", "session={$old['session']->id}"]);
+});
+
+test('the overall ranking keeps the position among all athletes, also for the limit', function (): void {
+    $org = pprOrg();
+    $judo = Sport::factory()->create(['organization_id' => $org->id]);
+    $boxing = Sport::factory()->create(['organization_id' => $org->id]);
+    pprSeedParticipation($org, ['sport' => $judo, 'medal_type' => 'GOLD']);
+    pprSeedParticipation($org, ['sport' => $judo, 'medal_type' => 'SILVER']);
+    pprSeedParticipation($org, ['sport' => $boxing, 'medal_type' => 'BRONZE']);
+    $filters = ['group_by' => 'sport', 'ranking_scope' => 'overall'];
+
+    expect(pprRows($org, $filters)->pluck('rank')->all())->toBe([1, 2, 3])
+        ->and(pprRows($org, [...$filters, 'limit' => 2])->pluck('rank')->all())->toBe([1, 2])
+        // Within the groups, the limit is that of each group.
+        ->and(pprRows($org, ['group_by' => 'sport', 'limit' => 1])->pluck('rank')->all())->toBe([1, 1]);
+});
+
+test('the total counts the listed athletes and leaves out the medals', function (): void {
+    $org = pprOrg();
+    pprSeedParticipation($org, ['medal_type' => 'GOLD', 'award_type' => 'BEST_PLAYER']);
+    pprSeedParticipation($org, ['medal_type' => 'BRONZE']);
+
+    $total = app(PlayerPerformanceReport::class)->run($org->id, ['limit' => 1])->last();
+
+    expect($total)->toMatchArray(['is_total' => true, 'participation_count' => 1, 'award_count' => 1, 'total_points' => 60])
+        ->and($total)->not->toHaveKey('GOLD')
+        ->and(app(PlayerPerformanceReport::class)->run(pprOrg()->id, []))->toBeEmpty();
 });

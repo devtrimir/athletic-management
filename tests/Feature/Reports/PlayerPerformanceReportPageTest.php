@@ -2,9 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Exports\ReportExport;
 use App\Models\Member;
 use App\Models\Organization;
+use App\Models\Sport;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Maatwebsite\Excel\Facades\Excel;
 
 uses(RefreshDatabase::class);
 
@@ -107,28 +110,57 @@ test('player performance drilldown of a subgroup leaves out the other groups', f
     $drilldown(['unknown' => 1])->assertJsonValidationErrors(['scope']);
 });
 
-test('the numbers of a ranking go on from the page before', function (): void {
+test('the page shows part of the rows, and the print and Excel show all of them', function (): void {
+    Excel::fake();
     $user = rcUser('reports.view');
+    $user->update(['locale' => 'en']);
     $org = Organization::findOrFail($user->organization_id);
-    $first = pprSeedParticipation($org);
-    pprSeedParticipation($org, ['sport' => $first['sport'], 'medal_type' => 'SILVER']);
-    $other = pprSeedParticipation($org, ['medal_type' => 'BRONZE']);
+    $sport = Sport::factory()->create(['organization_id' => $org->id, 'name' => 'Judo']);
+    $other = Sport::factory()->create(['organization_id' => $org->id, 'name' => 'Boxing']);
 
-    $numbersBySport = [];
-    foreach ([1, 2, 3] as $page) {
-        $group = $this->actingAs($user)->get(route('reports.show', [
-            'key' => 'player-performance-ranking',
-            'group_by' => 'sport',
-            'limit' => 1,
-            'page' => $page,
-        ]))->inertiaProps('data.groups.0');
-
-        $numbersBySport[$group['dimension_id']][] = $group['first_number'];
+    foreach (range(1, 11) as $index) {
+        pprSeedParticipation($org, ['sport' => $sport]);
     }
 
-    expect($numbersBySport)->toHaveCount(2)
-        ->and($numbersBySport[$first['sport']->id])->toBe([1, 2])
-        ->and($numbersBySport[$other['sport']->id])->toBe([1]);
+    pprSeedParticipation($org, ['sport' => $other]);
+    $query = [
+        'key' => 'player-performance-ranking',
+        'group_by' => 'sport',
+        'sport_ids' => [$sport->id, $other->id],
+        'columns' => ['position', 'points'],
+    ];
+
+    // The second page goes on with the numbers and the heading of the first one.
+    $this->actingAs($user)
+        ->get(route('reports.show', [...$query, 'per_page' => 10, 'page' => 2]))
+        ->assertInertia(fn ($page) => $page
+            ->has('table.rows', 2)
+            ->where('table.rows.0.number', 11)
+            ->where('table.rows.0.group', "sport={$sport->id}")
+            ->where('table.rows.1.number', 1)
+            ->where('table.rows.1.group', "sport={$other->id}")
+            ->where('table.pagination.total', 12));
+
+    $this->actingAs($user)
+        ->get(route('reports.print', [...$query, 'ranking_scope' => 'overall', 'limit' => 100]))
+        ->assertInertia(fn ($page) => $page
+            ->has('table.rows', 12)
+            ->where('chosenColumns', ['position', 'member', 'points'])
+            ->where('filterLines', ['Sport: Judo, Boxing', 'Ranking: Overall', 'Top: 100']));
+
+    $this->actingAs($user)->get(route('reports.export', [...$query, 'format' => 'xlsx']))->assertOk();
+    Excel::assertDownloaded(
+        'player-performance-ranking-'.now()->format('Y-m-d').'.xlsx',
+        function (ReportExport $export): bool {
+            $rows = $export->collection();
+
+            // Two headings, twelve athletes and the total.
+            return $export->headings() !== []
+                && $rows->count() === 15
+                && str_starts_with($rows[0][0], 'Judo')
+                && str_starts_with($rows[12][0], 'Boxing');
+        },
+    );
 });
 
 test('ranking tiers are named in the language of the user', function (string $locale, string $label): void {
@@ -139,5 +171,5 @@ test('ranking tiers are named in the language of the user', function (string $lo
 
     $this->actingAs($user)
         ->get(route('reports.show', ['key' => 'player-performance-ranking', 'group_by' => 'tier']))
-        ->assertInertia(fn ($page) => $page->where('data.groups.0.label', $label));
+        ->assertInertia(fn ($page) => $page->where('table.rows.0.section', fn (string $section): bool => str_starts_with($section, $label)));
 })->with([['hi', 'राष्ट्रीय'], ['en', 'National']]);

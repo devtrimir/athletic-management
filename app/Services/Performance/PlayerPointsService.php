@@ -344,10 +344,12 @@ class PlayerPointsService
     }
 
     /**
+     * The athletes of the given results, in the order of the ranking.
+     *
      * @param  Collection<int, array<string, mixed>>  $rows
      * @return Collection<int, array<string, mixed>>
      */
-    private function summariesByMember(Collection $rows): Collection
+    public function summariesByMember(Collection $rows): Collection
     {
         return $rows
             ->groupBy(fn (array $row): string => (string) ($row['member']['id'] ?? '0'))

@@ -26,6 +26,9 @@ final readonly class ReportColumn
     /** The value is a number of athletes, whose names can be opened. */
     public const ATHLETES = 'athletes';
 
+    /** The value is a number of results of an athlete, which can be opened. */
+    public const RESULTS = 'results';
+
     /** The value is the name of a medal, which is shown in its colour. */
     public const MEDAL = 'medal';
 
@@ -94,10 +97,10 @@ final readonly class ReportColumn
     }
 
     /** @return list<self> */
-    public static function medals(): array
+    public static function medals(?string $type = null): array
     {
         return array_map(
-            fn (string $medal): self => new self($medal, __($medal)),
+            fn (string $medal): self => new self($medal, __($medal), type: $type),
             ['GOLD', 'SILVER', 'BRONZE', 'MERIT'],
         );
     }

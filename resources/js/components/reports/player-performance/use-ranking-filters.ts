@@ -4,7 +4,8 @@ import type { MemberOption } from '@/components/member-picker';
 
 /** These always have a value, so they count as a filter only when changed. */
 export const DEFAULT_CHOICES = {
-    limit: '50',
+    // Every athlete.
+    limit: '',
     group_by: 'overall',
     subgroup_by: 'none',
     ranking_scope: 'within_group',
@@ -31,8 +32,10 @@ type RankingFilters = Record<ChoiceKey, string> &
 
 /** The filters as the server sends them. */
 export type RankingFilterProps = Record<ListKey, number[]> &
-    Record<TextKey, string | null> &
-    Record<Exclude<ChoiceKey, 'limit'>, string> & { limit: number };
+    Partial<Record<TextKey, string | null>> &
+    Record<Exclude<ChoiceKey, 'limit'>, string> & {
+        limit?: number | string | null;
+    };
 
 export type RankingQuery = Record<string, string | string[]>;
 
@@ -41,7 +44,7 @@ function currentFilters(
     selectedMembers: MemberOption[],
 ): RankingFilters {
     return {
-        limit: String(props.limit),
+        limit: String(props.limit ?? ''),
         group_by: props.group_by,
         subgroup_by: props.subgroup_by,
         ranking_scope: props.ranking_scope,
@@ -58,14 +61,12 @@ function currentFilters(
     };
 }
 
-/** Leaves out empty filters. A changed filter starts at the first page again. */
+/** Leaves out empty filters, and the page: a changed filter starts at the first one again. */
 function rankingQuery(filters: RankingFilters): RankingQuery {
     const query: RankingQuery = {
-        limit: filters.limit,
         group_by: filters.group_by,
         subgroup_by: filters.subgroup_by,
         ranking_scope: filters.ranking_scope,
-        page: '1',
     };
 
     for (const key of LIST_KEYS) {
@@ -74,7 +75,7 @@ function rankingQuery(filters: RankingFilters): RankingQuery {
         }
     }
 
-    for (const key of TEXT_KEYS) {
+    for (const key of [...TEXT_KEYS, 'limit'] as const) {
         const text = filters[key].trim();
 
         if (text !== '') {
@@ -102,9 +103,10 @@ export function useRankingFilters(
     selectedMembers: MemberOption[],
 ) {
     const filters = currentFilters(props, selectedMembers);
+    const query = rankingQuery(filters);
 
-    function visit(query: RankingQuery): void {
-        router.get(ReportController.show(reportKey).url, query, {
+    function visit(newQuery: RankingQuery): void {
+        router.get(ReportController.show(reportKey).url, newQuery, {
             replace: true,
             preserveScroll: true,
             preserveState: true,
@@ -114,11 +116,19 @@ export function useRankingFilters(
     return {
         filters,
         selectedMembers,
-        query: rankingQuery(filters),
+        query,
         hasFilters: hasActiveFilters(filters),
         apply: (changes: Partial<RankingFilters>) =>
             visit(rankingQuery({ ...filters, ...changes })),
-        clearAll: () => visit(DEFAULT_CHOICES),
+        clearAll: () => visit({}),
+        printUrl: (columns: string[]) =>
+            ReportController.print.url(reportKey, {
+                query: { ...query, columns },
+            }),
+        exportUrl: (columns: string[]) =>
+            ReportController.exportMethod.url(reportKey, {
+                query: { format: 'xlsx', ...query, columns },
+            }),
     };
 }
 

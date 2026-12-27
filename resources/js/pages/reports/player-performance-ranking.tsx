@@ -1,5 +1,4 @@
 import { Head, router, setLayoutProps, usePage } from '@inertiajs/react';
-import { useState } from 'react';
 import * as ReportController from '@/actions/App/Http/Controllers/ReportController';
 import { ListingLayout } from '@/components/data-table/listing-layout';
 import { ListingPagination } from '@/components/listing-pagination';
@@ -9,27 +8,29 @@ import { DrilldownDialog } from '@/components/reports/player-performance/drilldo
 import { MemberDetailDialog } from '@/components/reports/player-performance/member-detail-dialog';
 import { RankingFilterPills } from '@/components/reports/player-performance/ranking-filter-pills';
 import type { RankingFilterLists } from '@/components/reports/player-performance/ranking-filter-pills';
-import { RankingGroup } from '@/components/reports/player-performance/ranking-group';
-import { SummaryCards } from '@/components/reports/player-performance/summary-cards';
-import type {
-    DrilldownRequest,
-    RankingData,
-} from '@/components/reports/player-performance/types';
+import { useRankingDialogs } from '@/components/reports/player-performance/use-ranking-dialogs';
 import { useRankingFilters } from '@/components/reports/player-performance/use-ranking-filters';
 import type { RankingFilterProps } from '@/components/reports/player-performance/use-ranking-filters';
+import { reportColumnChoice } from '@/components/reports/show/column-choice';
+import { OutputButtons } from '@/components/reports/show/output-buttons';
+import { ReportTable } from '@/components/reports/show/report-table';
+import type {
+    ReportMeta,
+    ReportTableData,
+} from '@/components/reports/show/types';
 import { useTranslation } from '@/hooks/use-translation';
 import type { RankOption } from '@/lib/ranks';
 
 export default function PlayerPerformanceRanking({
     report,
-    data,
+    table,
     filters: filterProps,
     selected_members: selectedMembers,
     ranks,
     ...lists
 }: RankingFilterLists & {
-    report: { key: string; name: string };
-    data: RankingData;
+    report: ReportMeta;
+    table: ReportTableData;
     filters: RankingFilterProps;
     selected_members: MemberOption[];
     ranks: RankOption[];
@@ -37,15 +38,8 @@ export default function PlayerPerformanceRanking({
     const { t } = useTranslation();
     const organizationId = usePage().props.auth.user?.organization_id;
     const filters = useRankingFilters(report.key, filterProps, selectedMembers);
-
-    // The addresses stay while a dialog closes, so its content does not vanish.
-    const [memberUrl, setMemberUrl] = useState<string | null>(null);
-    const [memberOpen, setMemberOpen] = useState(false);
-    const [results, setResults] = useState<{
-        title: string;
-        url: string | null;
-    }>({ title: '', url: null });
-    const [resultsOpen, setResultsOpen] = useState(false);
+    const dialogs = useRankingDialogs(report.key, filters.query);
+    const columnChoice = reportColumnChoice(report.key, table.columns);
 
     setLayoutProps({
         breadcrumbs: [
@@ -53,33 +47,6 @@ export default function PlayerPerformanceRanking({
             { title: report.name },
         ],
     });
-
-    function openMember(memberId: number): void {
-        const { url } = ReportController.memberPerformanceDetail(
-            { key: report.key, member: memberId },
-            { query: filters.query },
-        );
-
-        setMemberUrl(url);
-        setMemberOpen(true);
-    }
-
-    function openResults(request: DrilldownRequest): void {
-        const { url } = ReportController.playerPerformanceDrilldown(
-            report.key,
-            {
-                query: {
-                    ...filters.query,
-                    scope: request.scope,
-                    metric: request.metric,
-                    member_id: request.memberId,
-                },
-            },
-        );
-
-        setResults({ title: request.title, url });
-        setResultsOpen(true);
-    }
 
     return (
         <>
@@ -97,51 +64,36 @@ export default function PlayerPerformanceRanking({
                 description={t(
                     'Review ranked player performance across points, medals, participation, and awards.',
                 )}
+                columnChoice={columnChoice}
+                actions={
+                    <OutputButtons
+                        columnChoice={columnChoice}
+                        filterState={filters}
+                    />
+                }
                 filters={<RankingFilterPills state={filters} lists={lists} />}
                 hasFilters={filters.hasFilters}
                 onClearFilters={filters.clearAll}
                 footer={
-                    <ListingPagination
-                        paginator={data.pagination}
-                        itemLabel={t('players')}
-                    />
+                    table.pagination && (
+                        <ListingPagination
+                            paginator={table.pagination}
+                            rowsPerPage={table.pagination.per_page}
+                            itemLabel={t('players')}
+                        />
+                    )
                 }
             >
-                <div className="h-full space-y-4 overflow-y-auto pr-1">
-                    <SummaryCards summary={data.summary} />
-
-                    <div className="space-y-5">
-                        {data.groups.length === 0 && (
-                            <div className="rounded-lg border py-10 text-center text-muted-foreground">
-                                {t('No records found')}
-                            </div>
-                        )}
-
-                        {data.groups.map((group) => (
-                            <RankingGroup
-                                key={group.key}
-                                group={group}
-                                ranks={ranks}
-                                onOpenMember={openMember}
-                                onOpenResults={openResults}
-                            />
-                        ))}
-                    </div>
-                </div>
+                <ReportTable
+                    table={table}
+                    onOpenCount={dialogs.openCount}
+                    onOpenMember={dialogs.openMember}
+                    onOpenSection={dialogs.openSection}
+                />
             </ListingLayout>
 
-            <MemberDetailDialog
-                url={memberUrl}
-                open={memberOpen}
-                onOpenChange={setMemberOpen}
-                ranks={ranks}
-            />
-            <DrilldownDialog
-                title={results.title}
-                url={results.url}
-                open={resultsOpen}
-                onOpenChange={setResultsOpen}
-            />
+            <MemberDetailDialog {...dialogs.memberDialog} ranks={ranks} />
+            <DrilldownDialog {...dialogs.resultsDialog} />
         </>
     );
 }
