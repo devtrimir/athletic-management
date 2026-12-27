@@ -1,6 +1,9 @@
 import { useForm } from '@inertiajs/react';
 import { useState } from 'react';
-import { promotionFormErrors } from '@/components/shared/promotions/promotion-form';
+import {
+    promotionFormErrors,
+    withoutOtherMode,
+} from '@/components/shared/promotions/promotion-form';
 import type {
     OrderedRankOption,
     PromotionMode,
@@ -138,14 +141,22 @@ export function usePromotionForm(
                 [],
         );
 
+        const payload = promotionPayload(
+            form.data,
+            mode,
+            memberRank,
+            evidences,
+            document.file,
+        );
+
         save(
-            promotionPayload(
-                form.data,
-                mode,
-                memberRank,
-                evidences,
-                document.file,
-            ),
+            promotion?.record_type === 'promotion_reward'
+                ? // With "cash_reward_only" the server would clear the promotion.
+                  {
+                      ...withoutOtherMode(payload, mode),
+                      cash_reward_only: false,
+                  }
+                : payload,
         );
     }
 
