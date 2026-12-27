@@ -84,9 +84,9 @@ class TeamMemberController extends Controller
 
         if ($q !== '') {
             $query->where(function ($sub) use ($q): void {
-                $sub->where('full_name', 'like', "%{$q}%")
-                    ->orWhere('pno', 'like', "%{$q}%")
-                    ->orWhere('member_code', 'like', "%{$q}%");
+                $sub->whereLike('full_name', "%{$q}%")
+                    ->orWhereLike('pno', "%{$q}%")
+                    ->orWhereLike('member_code', "%{$q}%");
             });
         }
 

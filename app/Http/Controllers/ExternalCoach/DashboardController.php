@@ -23,7 +23,7 @@ class DashboardController extends Controller
         $likePno = addcslashes($pno, '%_\\');
 
         $matchesPno = function ($query) use ($likePno): void {
-            $query->whereHas('member', fn ($memberQuery) => $memberQuery->where('pno', 'like', "%{$likePno}%"));
+            $query->whereHas('member', fn ($memberQuery) => $memberQuery->whereLike('pno', "%{$likePno}%"));
         };
 
         $activeAssignments = ExternalCoachingAssignment::withoutGlobalScope(BelongsToOrganization::class)

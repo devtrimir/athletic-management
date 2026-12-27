@@ -51,8 +51,8 @@ class ResignationDismissalLogReport
             ->when($fromDate, fn ($q) => $q->where('msh.effective_on', '>=', $fromDate))
             ->when($toDate, fn ($q) => $q->where('msh.effective_on', '<=', $toDate))
             ->when($unitId, fn ($q) => $q->where('m.current_unit_id', $unitId))
-            ->when($memberName !== '', fn ($q) => $q->where('m.full_name', 'like', '%'.$memberName.'%'))
-            ->when($pno !== '', fn ($q) => $q->where('m.pno', 'like', '%'.$pno.'%'))
+            ->when($memberName !== '', fn ($q) => $q->whereLike('m.full_name', '%'.$memberName.'%'))
+            ->when($pno !== '', fn ($q) => $q->whereLike('m.pno', '%'.$pno.'%'))
             ->orderByDesc('msh.effective_on')
             ->orderBy('m.full_name')
             ->get();

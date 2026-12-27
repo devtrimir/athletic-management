@@ -44,7 +44,7 @@ class EventSearchController extends Controller
             ->when($sportIds !== [], fn ($query) => $query->whereIn('events.sport_id', $sportIds))
             ->when($yearFrom !== null, fn ($query) => $query->whereYear('t.date_from', '>=', $yearFrom))
             ->when($yearTo !== null, fn ($query) => $query->whereYear('t.date_from', '<=', $yearTo))
-            ->when($search !== '', fn ($query) => $query->where('events.name', 'like', "%{$search}%"))
+            ->when($search !== '', fn ($query) => $query->whereLike('events.name', "%{$search}%"))
             ->orderBy('events.name')
             ->limit(25)
             ->get([

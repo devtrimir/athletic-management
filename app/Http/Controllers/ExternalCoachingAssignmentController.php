@@ -234,15 +234,15 @@ class ExternalCoachingAssignmentController extends Controller
             ->when($memberQuery !== null, function ($query) use ($memberQuery): void {
                 $query->whereHas('member', function ($memberQueryBuilder) use ($memberQuery): void {
                     $memberQueryBuilder
-                        ->where('full_name', 'like', "%{$memberQuery}%")
-                        ->orWhere('pno', 'like', "%{$memberQuery}%");
+                        ->whereLike('full_name', "%{$memberQuery}%")
+                        ->orWhereLike('pno', "%{$memberQuery}%");
                 });
             })
             ->when($coachQuery !== null, function ($query) use ($coachQuery): void {
                 $query->whereHas('externalCoach', function ($coachQueryBuilder) use ($coachQuery): void {
                     $coachQueryBuilder
-                        ->where('name', 'like', "%{$coachQuery}%")
-                        ->orWhere('phone', 'like', "%{$coachQuery}%");
+                        ->whereLike('name', "%{$coachQuery}%")
+                        ->orWhereLike('phone', "%{$coachQuery}%");
                 });
             })
             ->when(

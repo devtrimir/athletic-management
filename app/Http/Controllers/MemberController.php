@@ -74,9 +74,9 @@ class MemberController extends Controller
                 AllowedFilter::callback('sport_ids', fn ($query, mixed $value): mixed => $this->filterByPlayableSports($query, $value)),
                 AllowedFilter::callback('q', function ($query, string $value): void {
                     $query->where(function ($q) use ($value): void {
-                        $q->where('full_name', 'LIKE', "%{$value}%")
-                            ->orWhere('full_name_normalized', 'LIKE', "%{$value}%")
-                            ->orWhere('pno', 'LIKE', "%{$value}%");
+                        $q->whereLike('full_name', "%{$value}%")
+                            ->orWhereLike('full_name_normalized', "%{$value}%")
+                            ->orWhereLike('pno', "%{$value}%");
                     });
                 }),
                 AllowedFilter::callback('joining_year_from', function ($query, string $value): void {
