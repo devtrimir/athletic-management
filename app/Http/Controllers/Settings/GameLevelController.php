@@ -36,7 +36,7 @@ class GameLevelController extends Controller
     public function store(SaveGameLevelRequest $request): RedirectResponse
     {
         $orgId = (int) $request->user()->organization_id;
-        $base = Str::upper(Str::slug($request->string('name_en')->toString(), '_')) ?: 'LEVEL';
+        $base = Str::limit(Str::upper(Str::slug($request->string('name_en')->toString(), '_')), 45, '') ?: 'LEVEL';
         $code = $base;
 
         for ($suffix = 2; GameLevel::where('code', $code)->exists(); $suffix++) {

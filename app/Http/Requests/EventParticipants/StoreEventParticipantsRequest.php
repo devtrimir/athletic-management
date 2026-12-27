@@ -45,9 +45,9 @@ class StoreEventParticipantsRequest extends FormRequest
             ],
             'participants.*.player_ids' => ['nullable', 'array'],
             'participants.*.player_ids.*' => ['integer', Rule::exists('members', 'id')->where('organization_id', $orgId)],
-            'participants.*.position' => ['nullable', 'integer', 'min:1'],
+            'participants.*.position' => ['nullable', 'integer', 'min:1', 'max:9999'],
             'participants.*.medal_type' => ['nullable', Rule::in(['GOLD', 'SILVER', 'BRONZE', 'MERIT'])],
-            'participants.*.medal_position' => ['nullable', 'integer', 'min:1'],
+            'participants.*.medal_position' => ['nullable', 'integer', 'min:1', 'max:9999'],
             'participants.*.remarks' => ['nullable', 'string', 'max:500'],
         ];
     }

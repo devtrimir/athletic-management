@@ -32,7 +32,7 @@ class StoreTournamentRequest extends FormRequest
             'venue' => ['nullable', 'string', 'max:255'],
             'date_from' => ['nullable', 'date'],
             'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
-            'raw_date_text' => ['nullable', 'string', 'max:500'],
+            'raw_date_text' => ['nullable', 'string', 'max:255'],
         ];
     }
 }
