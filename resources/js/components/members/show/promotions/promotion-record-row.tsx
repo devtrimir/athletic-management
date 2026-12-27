@@ -65,11 +65,7 @@ export function PromotionRecordRow({
                     <PromotionDialog
                         context={context}
                         promotion={record}
-                        mode={
-                            record.record_type === 'reward'
-                                ? 'reward'
-                                : 'promotion'
-                        }
+                        mode={view}
                     />
                     <Button variant="ghost" size="icon" onClick={deleteRecord}>
                         <Trash2 className="size-4" />

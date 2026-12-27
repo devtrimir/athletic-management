@@ -49,3 +49,9 @@ test('store is forbidden without reference_data.manage', function (): void {
         ])
         ->assertForbidden();
 });
+
+test('addresses without a page are not found', function (): void {
+    $this->actingAs($this->admin)
+        ->get('/settings/nis-masters/create')
+        ->assertNotFound();
+});

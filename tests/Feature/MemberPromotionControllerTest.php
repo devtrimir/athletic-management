@@ -613,3 +613,46 @@ test('a failed save leaves no document behind', function () {
     expect(MemberPromotion::count())->toBe(0)
         ->and(Storage::disk('local')->allFiles())->toBe([]);
 });
+
+test('editing one half of a promotion with a reward keeps the other half', function (array $sent, array $changed) {
+    $user = memberPromotionUser();
+    $member = Member::factory()->create(['organization_id' => $user->organization_id]);
+    promotionRanks($member->organization);
+    $saved = [
+        'promotion_date' => '2026-01-10',
+        'from_rank' => 'CONSTABLE',
+        'to_rank' => 'HEAD_CONSTABLE',
+        'reason' => 'Gold medal',
+        'cash_reward_amount' => '1000.00',
+        'cash_reward_date' => '2026-01-20',
+        'cash_reward_reference' => 'OLD-REF',
+    ];
+    $promotion = MemberPromotion::factory()->create([
+        'organization_id' => $user->organization_id,
+        'member_id' => $member->id,
+        ...$saved,
+    ]);
+
+    // The dialog leaves out the fields of the half that is not shown.
+    $this->actingAs($user)
+        ->patch(route('members.promotions.update', [$member, $promotion]), [...$sent, 'cash_reward_only' => false])
+        ->assertSessionHasNoErrors();
+
+    $promotion->refresh();
+
+    expect([
+        ...$promotion->only(['from_rank', 'to_rank', 'reason', 'cash_reward_amount', 'cash_reward_reference']),
+        'promotion_date' => $promotion->promotion_date?->toDateString(),
+        'cash_reward_date' => $promotion->cash_reward_date?->toDateString(),
+    ])->toEqual([...$saved, ...$changed])
+        ->and($promotion->record_type)->toBe('promotion_reward');
+})->with([
+    'reward' => [
+        ['cash_reward_amount' => '7500', 'cash_reward_date' => '2026-02-20', 'cash_reward_reference' => 'NEW-REF', 'cash_reward_remarks' => null],
+        ['cash_reward_amount' => '7500.00', 'cash_reward_date' => '2026-02-20', 'cash_reward_reference' => 'NEW-REF'],
+    ],
+    'promotion' => [
+        ['promotion_date' => '2026-02-10', 'from_rank' => 'CONSTABLE', 'to_rank' => 'HEAD_CONSTABLE', 'reason' => 'Changed', 'remarks' => null],
+        ['promotion_date' => '2026-02-10', 'reason' => 'Changed'],
+    ],
+]);

@@ -71,7 +71,8 @@ class StoreExternalCoachRequest extends FormRequest
             'documents' => ['nullable', 'array', 'max:10'],
             'documents.*.type' => ['required', Rule::in(ExternalCoachDocument::TYPES)],
             'documents.*.file' => [
-                'required', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:20480',
+                // 17 MB, because the photo and all documents share the 20 MB the server takes for one form.
+                'required', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:17408',
                 // A "combined" document is every proof merged into one PDF.
                 function (string $attribute, mixed $value, Closure $fail): void {
                     $type = request()->input(str_replace('.file', '.type', $attribute));

@@ -8,7 +8,9 @@ use App\Models\Sport;
 use App\Models\SportSession;
 use App\Models\Team;
 use App\Models\TeamMember;
+use App\Models\TeamMemberMovement;
 use App\Models\TeamSessionStatus;
+use App\Services\Teams\TeamRosterService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -952,4 +954,62 @@ test('available members filters by category, level, and query string', function 
     $queryIds = collect($resQuery->json('data'))->pluck('id')->all();
     expect($queryIds)->toContain($quotaMember->id)
         ->and($queryIds)->not->toContain($gdMember->id);
+});
+
+/** @return list<array{string, string|null}> Action and date of the movements, the oldest first. */
+function movementDates(TeamMember $row): array
+{
+    return TeamMemberMovement::where('member_id', $row->member_id)
+        ->orderBy('id')
+        ->get()
+        ->map(fn (TeamMemberMovement $movement): array => [$movement->action, $movement->effective_on?->toDateString()])
+        ->all();
+}
+
+test('changing the dates of a membership corrects its movements', function (): void {
+    $user = rcUser('teams.update');
+    $org = Organization::find($user->organization_id);
+    $team = teamWithOrg($org);
+    $member = playableMember($org, $team);
+    $roster = app(TeamRosterService::class);
+    $this->actingAs($user);
+
+    // The player left once and came back, so the first two movements are history.
+    $roster->addMembers($team, [$member->id], $team->session_id, 'PLAYER', '2026-01-01', $user->id);
+    $roster->removeMembers($team, [$member->id], $team->session_id, '2026-02-01', 'Training', $user->id);
+    $roster->addMembers($team, [$member->id], $team->session_id, 'PLAYER', '2026-03-01', $user->id);
+    $row = TeamMember::where('member_id', $member->id)->firstOrFail();
+    $history = [['ADDED', '2026-01-01'], ['REMOVED', '2026-02-01']];
+    $save = fn (string $joinedOn, ?string $leftOn) => $this
+        ->patch(route('teams.members.update', [$team, $row]), ['role' => 'PLAYER', 'joined_on' => $joinedOn, 'left_on' => $leftOn])
+        ->assertSessionHasNoErrors();
+
+    $save('2026-03-05', null);
+    expect(movementDates($row))->toBe([...$history, ['ADDED', '2026-03-05']]);
+
+    $save('2026-03-05', '2026-04-01');
+    expect(movementDates($row))->toBe([...$history, ['ADDED', '2026-03-05'], ['REMOVED', '2026-04-01']]);
+
+    $save('2026-03-05', '2026-04-10');
+    expect(movementDates($row))->toBe([...$history, ['ADDED', '2026-03-05'], ['REMOVED', '2026-04-10']]);
+});
+
+test('changing only the role records no movement, and a missing joining is added with its date', function (): void {
+    $user = rcUser('teams.update');
+    $org = Organization::find($user->organization_id);
+    $team = teamWithOrg($org);
+    $row = TeamMember::factory()->create([
+        'team_id' => $team->id,
+        'member_id' => playableMember($org, $team)->id,
+        'session_id' => $team->session_id,
+        'joined_on' => '2026-01-01',
+        'left_on' => null,
+    ]);
+    $this->actingAs($user);
+
+    $this->patch(route('teams.members.update', [$team, $row]), ['role' => 'CAPTAIN', 'joined_on' => '2026-01-01', 'left_on' => '']);
+    expect(movementDates($row))->toBe([]);
+
+    $this->patch(route('teams.members.update', [$team, $row]), ['role' => 'CAPTAIN', 'joined_on' => '2026-01-08', 'left_on' => '']);
+    expect(movementDates($row))->toBe([['ADDED', '2026-01-08']]);
 });

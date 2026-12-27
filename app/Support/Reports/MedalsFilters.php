@@ -156,10 +156,10 @@ class MedalsFilters
             ->when($filters['statuses'] ?? [], fn (Builder $query, array $values): Builder => $query->whereIn('m.current_status', $values))
             ->when($filters['member_name'] ?? null, fn (Builder $query, string $value): Builder => $query->where(
                 fn (Builder $query): Builder => $query
-                    ->where('m.full_name', 'like', "%{$value}%")
-                    ->orWhere('m.pno', 'like', "%{$value}%")
+                    ->whereLike('m.full_name', "%{$value}%")
+                    ->orWhereLike('m.pno', "%{$value}%")
             ))
-            ->when($filters['pno'] ?? null, fn (Builder $query, string $value): Builder => $query->where('m.pno', 'like', "%{$value}%"))
+            ->when($filters['pno'] ?? null, fn (Builder $query, string $value): Builder => $query->whereLike('m.pno', "%{$value}%"))
             ->when($filters['team_ids'] ?? [], fn (Builder $query, array $ids): Builder => $query->where(function (Builder $query) use ($ids): void {
                 $query
                     ->whereIn('p.team_id', $ids)
@@ -173,9 +173,9 @@ class MedalsFilters
                     }));
             }))
             ->when($filters['tournament_ids'] ?? [], fn (Builder $query, array $ids): Builder => $query->whereIn('t.id', $ids))
-            ->when($filters['tournament_name'] ?? null, fn (Builder $query, string $value): Builder => $query->where('t.name', 'like', "%{$value}%"))
-            ->when($filters['venue'] ?? null, fn (Builder $query, string $value): Builder => $query->where('t.venue', 'like', "%{$value}%"))
-            ->when($filters['event_name'] ?? null, fn (Builder $query, string $value): Builder => $query->where('e.name', 'like', "%{$value}%"))
+            ->when($filters['tournament_name'] ?? null, fn (Builder $query, string $value): Builder => $query->whereLike('t.name', "%{$value}%"))
+            ->when($filters['venue'] ?? null, fn (Builder $query, string $value): Builder => $query->whereLike('t.venue', "%{$value}%"))
+            ->when($filters['event_name'] ?? null, fn (Builder $query, string $value): Builder => $query->whereLike('e.name', "%{$value}%"))
             ->when($filters['event_types'] ?? [], fn (Builder $query, array $values): Builder => $query->whereIn('e.event_type', $values))
             ->when($filters['event_ids'] ?? [], fn (Builder $query, array $ids): Builder => $query->whereIn('e.id', $ids))
             ->when($filters['disciplines'] ?? [], fn (Builder $query, array $values): Builder => $query->whereIn('e.discipline', $values))
@@ -213,7 +213,7 @@ class MedalsFilters
             ->when($benefitFilters['benefit_types'] ?? [], fn (Builder $query, array $values): Builder => $query->whereIn('ab.benefit_type', $values))
             ->when($benefitFilters['benefit_date_from'] ?? null, fn (Builder $query, string $date): Builder => $query->whereDate('ab.benefit_date', '>=', $date))
             ->when($benefitFilters['benefit_date_to'] ?? null, fn (Builder $query, string $date): Builder => $query->whereDate('ab.benefit_date', '<=', $date))
-            ->when($benefitFilters['order_reference'] ?? null, fn (Builder $query, string $value): Builder => $query->where('ab.order_reference', 'like', "%{$value}%")));
+            ->when($benefitFilters['order_reference'] ?? null, fn (Builder $query, string $value): Builder => $query->whereLike('ab.order_reference', "%{$value}%")));
     }
 
     /**

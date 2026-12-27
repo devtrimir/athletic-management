@@ -1039,3 +1039,17 @@ test('the month picker only offers months the athlete trains in, in one payload'
             ->assertInertia(fn (Assert $page) => $page->where('attendanceFilters.month', $case['expect'])->etc());
     }
 });
+
+test('a document over 17 MB is refused, because all files share the upload limit of the form', function () {
+    $user = rcUser('external-coaches.view', 'external-coaches.create');
+
+    $this->actingAs($user)
+        ->post(route('external-coaches.store'), [
+            'name' => 'C',
+            'email' => 'large.document@example.test',
+            'password' => 'password',
+            'status' => 'active',
+            'documents' => [['type' => 'combined', 'file' => UploadedFile::fake()->create('all.pdf', 17409, 'application/pdf')]],
+        ])
+        ->assertSessionHasErrors('documents.0.file');
+});
