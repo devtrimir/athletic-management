@@ -3,6 +3,7 @@ import {
     ArrowLeftRight,
     Award,
     BarChart2,
+    CalendarCheck,
     CalendarClock,
     ClipboardList,
     FileWarning,
@@ -45,6 +46,7 @@ const REPORT_PATHS = {
     ageService: ReportController.show('age-service').url,
     strength: ReportController.show('strength').url,
     missingDetails: ReportController.show('missing-details').url,
+    externalAttendance: ReportController.show('external-attendance').url,
 } as const;
 
 export function NavReports() {
@@ -134,6 +136,12 @@ export function NavReports() {
             title: t('Missing Details'),
             href: REPORT_PATHS.missingDetails,
             icon: FileWarning,
+        },
+        {
+            key: 'external-attendance',
+            title: t('External Attendance Summary'),
+            href: REPORT_PATHS.externalAttendance,
+            icon: CalendarCheck,
         },
     ];
 

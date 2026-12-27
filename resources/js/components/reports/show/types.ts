@@ -68,6 +68,8 @@ export type ReportFilterLists = {
     tournaments: FilterOption[];
     /** The details that are missing somewhere, with the number of records. */
     details: FilterOption[];
+    externalCoaches: FilterOption[];
+    trainingVenues: FilterOption[];
     ageGroups: FilterOption[];
     ranks: { code: string; name: string }[];
     /** Codes such as RETIRED, or WITHOUT_COACH for a team. */
@@ -80,3 +82,4 @@ export const JOINING_EXIT_LOG = 'joining-exit-log';
 export const MISSING_DETAILS = 'missing-details';
 export const PARTICIPATION = 'participation';
 export const PROMOTIONS_REWARDS = 'promotions-rewards';
+export const EXTERNAL_ATTENDANCE = 'external-attendance';

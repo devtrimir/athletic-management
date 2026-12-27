@@ -49,6 +49,18 @@ export function ReportFilterPills({
             options: lists.teams,
         },
         {
+            key: 'external_coach_id',
+            label: t('External coach'),
+            searchPlaceholder: t('Search coaches…'),
+            options: lists.externalCoaches,
+        },
+        {
+            key: 'training_venue_id',
+            label: t('Training venue'),
+            searchPlaceholder: t('Search venues…'),
+            options: lists.trainingVenues,
+        },
+        {
             key: 'posting',
             label: t('Posting'),
             searchPlaceholder: t('Search postings…'),

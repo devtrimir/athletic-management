@@ -2,6 +2,7 @@ import { router } from '@inertiajs/react';
 import * as ReportController from '@/actions/App/Http/Controllers/ReportController';
 import {
     ACHIEVEMENT_HISTORY,
+    EXTERNAL_ATTENDANCE,
     JOINING_EXIT_LOG,
     MISSING_DETAILS,
     PARTICIPATION,
@@ -57,6 +58,17 @@ const REPORT_FILTERS: Record<string, string[]> = {
         'member_name',
         'pno',
         'order_reference',
+        'from_date',
+        'to_date',
+    ],
+    [EXTERNAL_ATTENDANCE]: [
+        'group_by',
+        'sport_id',
+        'external_coach_id',
+        'training_venue_id',
+        'posting',
+        'member_name',
+        'pno',
         'from_date',
         'to_date',
     ],
