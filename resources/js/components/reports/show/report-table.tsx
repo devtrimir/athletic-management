@@ -86,6 +86,7 @@ function CellContent({
     row: ReportRow;
     onOpenAthletes: OpenAthletes;
 }) {
+    const { t } = useTranslation();
     const value = row.cells[column.key];
 
     if (column.type === 'photo') {
@@ -104,6 +105,14 @@ function CellContent({
                 onOpen={() => onOpenAthletes(column, row)}
             />
         );
+    }
+
+    if (column.type === 'edit') {
+        return <ProfileLink href={String(value)}>{t('Edit')}</ProfileLink>;
+    }
+
+    if (column.type === 'warning' && value !== null) {
+        return <span className="text-destructive">{value}</span>;
     }
 
     if (column.type === 'profile' && row.member_id !== null) {

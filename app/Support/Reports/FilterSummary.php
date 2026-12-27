@@ -8,6 +8,7 @@ use App\Models\Sport;
 use App\Models\SportSession;
 use App\Models\TournamentTier;
 use App\Models\Unit;
+use App\Services\Reports\MissingDetailsReport;
 
 /** Names the filters of a report, so a printed page says what it contains. */
 class FilterSummary
@@ -24,6 +25,7 @@ class FilterSummary
             'Tier' => TournamentTier::query()->find($filters['tier_id'] ?? null)?->label,
             'Unit' => self::nameInOrganisation(Unit::class, $orgId, $filters['unit_id'] ?? null),
             'Posting' => isset($filters['posting']) ? Posting::name($orgId, $filters['posting']) : null,
+            'Problem' => isset($filters['detail']) ? MissingDetailsReport::details($filters['group_by'])[$filters['detail']] : null,
             'Status' => isset($filters['status']) ? __($filters['status']) : null,
             'Member name' => $filters['member_name'] ?? null,
             'PNO' => $filters['pno'] ?? null,

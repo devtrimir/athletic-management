@@ -3,6 +3,7 @@ import {
     Award,
     BarChart2,
     ClipboardList,
+    FileWarning,
     Medal,
     Star,
     TrendingUp,
@@ -35,6 +36,7 @@ const REPORT_PATHS = {
     resignationDismissal: ReportController.show('resignation-dismissal-log')
         .url,
     strength: ReportController.show('strength').url,
+    missingDetails: ReportController.show('missing-details').url,
     newJoiners: ReportController.show('new-joiners').url,
 } as const;
 
@@ -89,6 +91,12 @@ export function NavReports() {
             title: t('Strength Report'),
             href: REPORT_PATHS.strength,
             icon: Users,
+        },
+        {
+            key: 'missing-details',
+            title: t('Missing Details'),
+            href: REPORT_PATHS.missingDetails,
+            icon: FileWarning,
         },
         {
             key: 'new-joiners',

@@ -68,6 +68,8 @@
     "Grouping": "समूहन",
     "Inactive / not current": "निष्क्रिय / वर्तमान में नहीं",
     "Invalid medal tab.": "पदक टैब मान्य नहीं है।",
+    "Joining date :date is before the age of :age": "भर्ती तिथि :date, :age वर्ष की आयु से पहले की है",
+    "Joining date :date is not possible": "भर्ती तिथि :date संभव नहीं है",
     "Medal Detail": "पदक विवरण",
     "Medal Details": "पदक विवरण",
     "Medal log": "पदक सूची",
@@ -77,6 +79,8 @@
     "Medals recorded in the selected session": "चयनित सत्र में दर्ज पदक",
     "Medals won by members across tournaments.": "प्रतियोगिताओं में खिलाड़ियों द्वारा जीते गए पदक।",
     "Member name": "सदस्य का नाम",
+    "Missing Details": "अपूर्ण विवरण",
+    "Missing details": "अनुपलब्ध विवरण",
     "New Joiners": "नए शामिल सदस्य",
     "No active member gender data yet": "अभी सक्रिय खिलाड़ियों के लिंग का कोई डेटा नहीं",
     "No active member level data yet": "अभी सक्रिय खिलाड़ियों के स्तर का कोई डेटा नहीं",
@@ -118,6 +122,7 @@
     "Print / PDF": "प्रिंट / PDF",
     "Print orientation": "प्रिंट अभिविन्यास",
     "Printing all :count filtered coaches.": "फ़िल्टर किए गए सभी :count प्रशिक्षक प्रिंट होंगे।",
+    "Problem": "समस्या",
     "Processing": "तैयार हो रही है",
     "Promoted from": "पदोन्नति से",
     "Promoted to": "पदोन्नति को",
@@ -168,5 +173,7 @@
     "Waiting": "प्रतीक्षा में",
     "With remarks": "टिप्पणी सहित",
     "Within group": "समूह के भीतर",
-    "Without remarks": "टिप्पणी रहित"
+    "Without remarks": "टिप्पणी रहित",
+    "Wrong date": "गलत तिथि",
+    "Wrong joining date": "गलत भर्ती तिथि"
 }

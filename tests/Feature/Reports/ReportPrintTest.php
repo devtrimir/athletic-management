@@ -38,7 +38,7 @@ test('the print does not name a unit of another organisation', function (): void
 test('every report can be printed', function (string $key): void {
     $this->actingAs(rcUser('reports.view'))->get(route('reports.print', $key))->assertOk();
 })->with([
-    'medal-tally', 'medals-by-member', 'strength', 'team-roster', 'resignation-dismissal-log',
+    'medal-tally', 'medals-by-member', 'strength', 'missing-details', 'team-roster', 'resignation-dismissal-log',
     'player-performance-ranking', 'new-joiners', 'achievement-history',
 ]);
 

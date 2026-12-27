@@ -16,8 +16,8 @@ export type ReportColumn = {
     group: string | null;
     required: boolean;
     hiddenByDefault: boolean;
-    /** A value that is more than text: a link, a photo, or a number whose athletes can be opened. */
-    type: 'profile' | 'photo' | 'athletes' | null;
+    /** A value that is more than text: a link, a photo, a mistake, or a number whose athletes can be opened. */
+    type: 'profile' | 'photo' | 'athletes' | 'edit' | 'warning' | null;
 };
 
 export type ReportRow = {
@@ -41,6 +41,9 @@ export type ReportFilterLists = {
     tiers: TierOption[];
     units: NamedOption[];
     postings: FilterOption[];
+    /** The details that are missing somewhere, with the number of records. */
+    details: FilterOption[];
 };
 
 export const STRENGTH = 'strength';
+export const MISSING_DETAILS = 'missing-details';

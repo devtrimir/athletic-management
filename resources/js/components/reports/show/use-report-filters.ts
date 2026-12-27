@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
 import * as ReportController from '@/actions/App/Http/Controllers/ReportController';
-import { STRENGTH } from './types';
+import { MISSING_DETAILS, STRENGTH } from './types';
 
 /** The filters each report applies. Any other filter would do nothing. */
 const REPORT_FILTERS: Record<string, string[]> = {
@@ -8,6 +8,7 @@ const REPORT_FILTERS: Record<string, string[]> = {
     'medals-by-member': ['session_id', 'sport_id', 'tier_id', 'unit_id'],
     'team-roster': ['session_id', 'sport_id', 'unit_id'],
     [STRENGTH]: ['group_by', 'sport_id', 'posting'],
+    [MISSING_DETAILS]: ['group_by', 'detail'],
     'new-joiners': ['session_id', 'unit_id', 'from_date', 'to_date'],
     'resignation-dismissal-log': [
         'unit_id',

@@ -5,9 +5,9 @@ import { AthletesDialog } from '@/components/reports/show/athletes-dialog';
 import { reportColumnChoice } from '@/components/reports/show/column-choice';
 import { OutputButtons } from '@/components/reports/show/output-buttons';
 import { ReportFilterPills } from '@/components/reports/show/report-filter-pills';
+import { REPORT_GROUPINGS } from '@/components/reports/show/report-groupings';
 import { ReportTable } from '@/components/reports/show/report-table';
-import { StrengthTabs } from '@/components/reports/show/strength-tabs';
-import { STRENGTH } from '@/components/reports/show/types';
+import { ReportTabs } from '@/components/reports/show/report-tabs';
 import type {
     ReportFilterLists,
     ReportMeta,
@@ -31,6 +31,7 @@ export default function ReportShow({
     const { t } = useTranslation();
     const filterState = useReportFilters(report.key, filters);
     const { openAthletes, dialog } = useAthletesDialog(filterState.values);
+    const groupings = REPORT_GROUPINGS[report.key];
     const columnChoice = reportColumnChoice(report.key, table.columns);
 
     setLayoutProps({
@@ -57,8 +58,8 @@ export default function ReportShow({
                     />
                 }
                 tabs={
-                    report.key === STRENGTH && (
-                        <StrengthTabs state={filterState} />
+                    groupings && (
+                        <ReportTabs groupings={groupings} state={filterState} />
                     )
                 }
                 filters={

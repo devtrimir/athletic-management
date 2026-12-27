@@ -8,6 +8,7 @@ use App\Support\Members\PlayerCategory;
 use App\Support\RankLabels;
 use App\Support\Reports\Posting;
 use App\Support\Reports\ReportColumn;
+use App\Support\Reports\TeamPlayers;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -255,23 +256,13 @@ class StrengthReport implements Report
                 ->when($sportId, fn (Builder $query): Builder => $query->where('ms.sport_id', $sportId))
                 ->addSelect(['s.id as joined_id', 's.name as joined_name']),
             'team' => $query
-                ->leftJoinSub($this->currentTeams(), 'team', 'team.member_id', '=', 'm.id')
+                ->leftJoinSub(TeamPlayers::ofActiveTeams()->select(['tm.member_id', 't.id', 't.name']), 'team', 'team.member_id', '=', 'm.id')
                 ->addSelect(['team.id as joined_id', 'team.name as joined_name']),
             'home_district' => $query
                 ->leftJoin('districts as hd', 'hd.id', '=', 'm.home_district_id')
                 ->addSelect(['hd.id as joined_id', 'hd.name as joined_name', 'm.other_home_district']),
             default => null,
         };
-    }
-
-    private function currentTeams(): Builder
-    {
-        return DB::table('team_members as tm')
-            ->join('teams as t', 't.id', '=', 'tm.team_id')
-            ->whereNull('tm.left_on')
-            ->whereNull('t.deleted_at')
-            ->where('t.is_active', true)
-            ->select(['tm.member_id', 't.id', 't.name']);
     }
 
     /** @return array{0: int|string|null, 1: string|null, 2: int} The id, name and position of the group. */

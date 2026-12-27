@@ -70,7 +70,7 @@ final readonly class ReportTable
 
     /**
      * The chosen columns in the order of the table, or the default ones when
-     * none was chosen. A photo cannot be printed or exported.
+     * none was chosen, for the print and the Excel file.
      *
      * @param  list<string>  $keys
      * @return list<ReportColumn>
@@ -83,7 +83,7 @@ final readonly class ReportTable
 
         return array_values(array_filter(
             $this->columns,
-            fn (ReportColumn $column): bool => $column->type !== ReportColumn::PHOTO && $isChosen($column),
+            fn (ReportColumn $column): bool => ! $column->isOnlyForPage() && $isChosen($column),
         ));
     }
 
