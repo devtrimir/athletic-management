@@ -16,11 +16,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 
-/**
- * Player Performance Ranking: the athletes by their points, in the chosen groups.
- *
- * @phpstan-import-type RankingRow from PlayerPointsService
- */
+/** Player Performance Ranking: the athletes by their points, in the chosen groups. */
 class PlayerPerformanceReport implements Report
 {
     /** The models with the names of the groups. An athlete is named by the ranking itself. */
@@ -92,7 +88,7 @@ class PlayerPerformanceReport implements Report
     /**
      * The names of the groups, by dimension and id.
      *
-     * @param  Collection<int, covariant RankingRow>  $ranking
+     * @param  Collection<int, covariant array<string, mixed>>  $ranking
      * @param  list<string>  $dimensions
      * @return array<string, Collection<int, string>>
      */
@@ -124,9 +120,9 @@ class PlayerPerformanceReport implements Report
     /**
      * The athletes of each group, or of each subgroup when there are two dimensions.
      *
-     * @param  Collection<int, covariant RankingRow>  $ranking
+     * @param  Collection<int, covariant array<string, mixed>>  $ranking
      * @param  list<string>  $dimensions
-     * @return Collection<int, Collection<int, covariant RankingRow>>
+     * @return Collection<int, covariant Collection<int, covariant array<string, mixed>>>
      */
     private function groups(Collection $ranking, array $dimensions): Collection
     {
@@ -144,7 +140,7 @@ class PlayerPerformanceReport implements Report
     }
 
     /**
-     * @param  Collection<int, covariant RankingRow>  $ranking  That of one group.
+     * @param  Collection<int, covariant array<string, mixed>>  $ranking  That of one group.
      * @param  array<string, Collection<int, string>>  $names  Those of the groups, by dimension and id.
      * @param  Collection<int, int>|null  $overallPositions  Index by athlete, when the position is that among all athletes.
      * @return list<array<string, mixed>>
@@ -175,7 +171,7 @@ class PlayerPerformanceReport implements Report
      *
      * @param  array<string, int|null>  $ids  The id of the group by dimension.
      * @param  array<string, Collection<int, string>>  $names
-     * @param  Collection<int, array<string, mixed>>  $rows
+     * @param  Collection<int, covariant array<string, mixed>>  $rows
      */
     private function heading(array $ids, array $names, Collection $rows): string
     {

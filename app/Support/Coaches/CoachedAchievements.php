@@ -87,7 +87,7 @@ class CoachedAchievements
     /**
      * @param  Collection<string, EloquentCollection<int, CoachAssignment>>  $assignmentsByPair  Those of the coach.
      * @param  Collection<string, EloquentCollection<int, Achievement>>  $achievementsByPair  Those of all coaches.
-     * @param  Collection<string, int>  $membershipKeys
+     * @param  Collection<non-falsy-string, int>  $membershipKeys
      * @param  list<int>  $ownAthleteIds
      * @return EloquentCollection<int, Achievement>
      */
@@ -98,8 +98,7 @@ class CoachedAchievements
         foreach ($assignmentsByPair as $pair => $assignments) {
             foreach ($achievementsByPair->get($pair, []) as $achievement) {
                 $memberId = $achievement->participation->member_id;
-                $isPlayer = $memberId === null
-                    || in_array($memberId, $ownAthleteIds, true)
+                $isPlayer = in_array($memberId, $ownAthleteIds, true)
                     || $membershipKeys->has("{$memberId}:{$pair}");
 
                 if ($isPlayer && $assignments->contains(fn (CoachAssignment $assignment): bool => $this->fallsWithin($achievement, $assignment))) {
@@ -129,7 +128,7 @@ class CoachedAchievements
 
     /**
      * @param  EloquentCollection<int, CoachAssignment>  $assignments
-     * @return Collection<string, int> With the key "member:team:session".
+     * @return Collection<non-falsy-string, int> With the key "member:team:session".
      */
     private function membershipKeys(EloquentCollection $assignments): Collection
     {
