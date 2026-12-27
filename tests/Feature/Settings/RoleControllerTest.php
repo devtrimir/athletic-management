@@ -64,3 +64,12 @@ test('roles index reports full permission count for admin', function (): void {
             ->where('roles', fn ($roles) => $roles
                 ->first(fn (array $r) => $r['code'] === 'admin')['permissions_count'] === Permission::count()));
 });
+
+test('every permission group has a place on the role page', function (): void {
+    $source = file_get_contents(resource_path('js/components/settings/roles/permission-groups.ts'));
+    $groups = array_unique(array_column(config('rbac.permissions'), 'group'));
+
+    foreach ($groups as $group) {
+        expect($source)->toContain("group: '{$group}'");
+    }
+});
