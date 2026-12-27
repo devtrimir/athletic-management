@@ -46,6 +46,7 @@ class DashboardController extends Controller
             ->where('external_coach_id', $coach->id)
             ->whereIn('status', ExternalCoachingAssignment::FINISHED_STATUSES)
             ->where('coach_history_access', true)
+            ->whereHas('member') // An external coach never sees an archived athlete.
             ->whereNotIn('member_id', ExternalCoachingAssignment::withoutGlobalScope(BelongsToOrganization::class)
                 ->where('organization_id', $coach->organization_id)
                 ->where('external_coach_id', $coach->id)
