@@ -1,16 +1,19 @@
 import { usePage } from '@inertiajs/react';
 import {
     BriefcaseIcon,
-    Building,
     Building2,
     CalendarDays,
+    ChevronsUp,
+    GraduationCap,
+    Landmark,
     Layers,
     LocateIcon,
-    Tags,
+    Lock,
     Medal,
     Monitor,
     Shield,
-    ShieldIcon,
+    Star,
+    Tags,
     Trophy,
     User,
     Users,
@@ -53,12 +56,12 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
 
     const accountNavItems: NavItem[] = [
         { title: t('Profile'), href: edit(), icon: User },
-        { title: t('Security'), href: editSecurity(), icon: Shield },
+        { title: t('Security'), href: editSecurity(), icon: Lock },
         { title: t('Appearance'), href: editAppearance(), icon: Monitor },
     ];
 
     const referenceDataNavItems: NavItem[] = [
-        { title: t('Organisation'), href: editOrganisation(), icon: Building },
+        { title: t('Organisation'), href: editOrganisation(), icon: Landmark },
         { title: t('Sessions'), href: sessionsIndex(), icon: CalendarDays },
         { title: t('Sports'), href: sportsIndex(), icon: Trophy },
         { title: t('Units'), href: unitsIndex(), icon: Building2 },
@@ -68,7 +71,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
             icon: Tags,
         },
         { title: t('Districts'), href: districtsIndex(), icon: LocateIcon },
-        { title: t('Ranks'), href: ranksIndex(), icon: ShieldIcon },
+        { title: t('Ranks'), href: ranksIndex(), icon: ChevronsUp },
         {
             title: t('Designations'),
             href: designationsIndex(),
@@ -84,8 +87,12 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
             href: gameLevelsIndex(),
             icon: Layers,
         },
-        { title: t('Points versions'), href: pointSchemesIndex(), icon: Medal },
-        { title: t('NIS Masters'), href: nisMastersIndex(), icon: Medal },
+        { title: t('Points versions'), href: pointSchemesIndex(), icon: Star },
+        {
+            title: t('NIS Masters'),
+            href: nisMastersIndex(),
+            icon: GraduationCap,
+        },
     ];
 
     const adminNavItems: NavItem[] = [
