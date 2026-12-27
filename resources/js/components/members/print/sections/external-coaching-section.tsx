@@ -1,4 +1,4 @@
-import type { ExternalCoachingData } from '@/components/members/show/types';
+import type { ExternalTraining } from '@/components/members/show/external-coaching/types';
 import { PrintTable } from '@/components/print/profile/print-table';
 import type { PrintColumn } from '@/components/print/profile/print-table';
 import { useTranslation } from '@/hooks/use-translation';
@@ -6,9 +6,7 @@ import { formatDate } from '@/lib/dates';
 import { printValue } from '@/lib/print-values';
 import { DeferredPrintSection } from '../print-section';
 
-type Assignment = ExternalCoachingData['assignments'][number];
-
-function assignmentPeriod({ start_date, end_date }: Assignment): string {
+function assignmentPeriod({ start_date, end_date }: ExternalTraining): string {
     const dates = [formatDate(start_date), formatDate(end_date)];
 
     return dates.filter(Boolean).join(' - ') || '-';
@@ -17,10 +15,10 @@ function assignmentPeriod({ start_date, end_date }: Assignment): string {
 export function ExternalCoachingSection({
     assignments,
 }: {
-    assignments: Assignment[];
+    assignments: ExternalTraining[];
 }) {
     const { t } = useTranslation();
-    const columns: PrintColumn<Assignment>[] = [
+    const columns: PrintColumn<ExternalTraining>[] = [
         { label: 'Period', value: assignmentPeriod },
         { label: 'Coach', value: (row) => row.external_coach?.name ?? '-' },
         {

@@ -15,7 +15,7 @@ import {
     memberStatusScope,
     membersBackLink,
 } from '@/components/members/show/back-link';
-import { ExternalCoachingTab } from '@/components/members/show/external-coaching-tab';
+import { ExternalCoachingTab } from '@/components/members/show/external-coaching/external-coaching-tab';
 import { MemberIdentityCard } from '@/components/members/show/member-identity-card';
 import { MemberProfileHeader } from '@/components/members/show/member-profile-header';
 import { MemberTabList } from '@/components/members/show/member-tab-list';

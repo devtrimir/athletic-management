@@ -46,43 +46,6 @@ export type Member = {
 
 export type Alias = { id: number; alias: string; source: string };
 
-/** Attendance and performance are missing for users who may not see them. */
-export type ExternalCoachingData = {
-    assignments: Array<{
-        id: number;
-        start_date: string | null;
-        end_date: string | null;
-        status: string;
-        attendance_mode: string;
-        external_coach: { id: number; name: string } | null;
-        training_venue: { id: number; name: string } | null;
-        sport: { id: number; name: string } | null;
-    }>;
-    attendances?: Array<{
-        id: number;
-        attendance_date: string | null;
-        attendance_status: string;
-        final_attendance_status: string;
-        geo_status: string;
-        review_status: string;
-        distance_from_venue_meters: string | null;
-        flag_reason: string | null;
-        external_coach: { name: string } | null;
-        training_venue: { name: string } | null;
-        sport: { name: string } | null;
-    }>;
-    performanceUpdates?: Array<{
-        id: number;
-        update_date: string | null;
-        performance_level: string | null;
-        performance_score: number | null;
-        training_summary: string;
-        review_status: string;
-        external_coach: { name: string } | null;
-        sport: { name: string } | null;
-    }>;
-};
-
 export type LinkedCoach = {
     id: number;
     full_name: string;
