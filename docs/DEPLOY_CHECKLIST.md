@@ -5,7 +5,7 @@
 ## 1. Before
 
 - [ ] The release is merged into `main`.
-- [ ] You are logged in as the user who owns the `storage` folder, in the project folder.
+- [ ] You are logged in as the user who owns the code (on the live server `uppscb`), in the project folder. The script runs some commands as the website user (`www-data`) and asks for your password **twice**: at the start, and again after the PHP packages. Stay at the terminal, because the site is closed at the second one.
 - [ ] Users know that the site is closed for a few minutes.
 - [ ] No report export or athlete import is still running.
 - [ ] There is room on the disk for the backup: `df -h .`
@@ -38,7 +38,7 @@ The script checks the server, closes the site, backs up the database and the fil
 - [ ] Log in, then open the dashboard, an athlete with photos, a team, a tournament and a report.
 - [ ] Upload a photo and delete it again.
 - [ ] Export the medals report. This proves that the worker runs.
-- [ ] `php artisan schedule:list` shows the attendance job, and Supervisor or cron runs the scheduler.
+- [ ] `sudo -u www-data php artisan schedule:list` shows the attendance job, and Supervisor or cron runs the scheduler.
 - [ ] `storage/logs` has no new errors.
 - [ ] Copy the new backup to another machine. The script never deletes old backups, so remove those you no longer need.
 
@@ -48,7 +48,7 @@ The script checks the server, closes the site, backs up the database and the fil
 - [ ] The times in the audit log are right. This release moves older entries from UTC to India time, which cannot be undone without the backup.
 - [ ] An old photo link under `/storage/` of an athlete's tournament photo no longer opens. The script names every photo it could not move.
 - [ ] Decide which roles, besides the admin, may correct the performance updates of external coaches. The new permission is in the role settings.
-- [ ] Every tournament has a game level. Then run `php artisan points:score` once; without a level, results get 0 points.
+- [ ] Every tournament has a game level. Then run `sudo -u www-data php artisan points:score` once; without a level, results get 0 points.
 - [ ] Try the attendance page of the external coach on a real phone.
 
 ## 5. Going back
@@ -67,15 +67,17 @@ pg_restore --no-owner -h HOST -p PORT -U DB_USER -d athletic_restored $BACKUP.du
 Continue only if this showed no error. Then set `DB_DATABASE=athletic_restored` in `.env` and run:
 
 ```bash
-php artisan down
-php artisan config:clear && php artisan route:clear
+sudo -u www-data php artisan down
+sudo -u www-data php artisan config:clear
+sudo -u www-data php artisan route:clear
 git checkout "$(cat $BACKUP.commit)"
-tar -xzf $BACKUP-photos.tar.gz
+sudo tar -xzf $BACKUP-photos.tar.gz           # sudo keeps the owner of the files
 composer install --no-dev --optimize-autoloader
 npm ci --include=dev && npm run build
-php artisan optimize
-php artisan queue:restart && php artisan reverb:restart
-php artisan up
+sudo -u www-data php artisan optimize
+sudo -u www-data php artisan queue:restart
+sudo -u www-data php artisan reverb:restart
+sudo -u www-data php artisan up
 ```
 
 Run `git checkout main` before the next release.
