@@ -35,7 +35,7 @@ export default function Dashboard({
         <>
             <Head title={t('Dashboard')} />
 
-            <div className="flex flex-col gap-6 py-4 md:py-6">
+            <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 py-4 md:py-6">
                 <DashboardHeader
                     kind={kind}
                     session={selectedSession}
