@@ -1,8 +1,6 @@
 import { Link } from '@inertiajs/react';
-import { ClipboardCheck, Lock } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { show as showCoach } from '@/actions/App/Http/Controllers/ExternalCoachController';
-import { show as showAttendance } from '@/actions/App/Http/Controllers/ExternalTrainingAttendanceController';
 import { show as showMember } from '@/actions/App/Http/Controllers/MemberController';
 import type { RowSpan } from '@/components/data-table/row-spans';
 import {
@@ -10,11 +8,11 @@ import {
     SelectionRowCheckbox,
 } from '@/components/data-table/table-primitives';
 import { MemberPhotoPreview } from '@/components/members/member-photo-preview';
-import { Button } from '@/components/ui/button';
 import { TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import { flagReasonLabel, metersLabel } from '@/lib/external-coaching';
+import { ReviewButton } from '../review-button';
 import {
     AttendanceStatusBadge,
     EntrySourceBadge,
@@ -180,39 +178,4 @@ function CorrectedStatus({ attendance }: { attendance: ListedAttendance }) {
     }
 
     return <AttendanceStatusBadge status={correctedStatus} small />;
-}
-
-function ReviewButton({
-    attendanceId,
-    canReview,
-}: {
-    attendanceId: number;
-    canReview: boolean;
-}) {
-    const { t } = useTranslation();
-    const className = 'h-6 gap-1 px-2 text-[11px]';
-
-    if (!canReview) {
-        return (
-            <Button
-                size="sm"
-                variant="outline"
-                disabled
-                title={t('No access')}
-                className={className}
-            >
-                <Lock className="size-3.5" />
-                {t('Review')}
-            </Button>
-        );
-    }
-
-    return (
-        <Button asChild size="sm" className={className}>
-            <Link href={showAttendance.url(attendanceId)}>
-                <ClipboardCheck className="size-3.5" />
-                {t('Review')}
-            </Link>
-        </Button>
-    );
 }

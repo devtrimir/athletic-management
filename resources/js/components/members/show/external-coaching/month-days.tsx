@@ -1,4 +1,5 @@
 import { SerialCell } from '@/components/data-table/table-primitives';
+import { ReviewButton } from '@/components/external-coaching/attendance/review-button';
 import {
     AttendanceStatusBadge,
     GeoStatusBadge,
@@ -16,10 +17,12 @@ import type { AttendanceDay } from './types';
 export function MonthDays({
     label,
     days,
+    canReview,
 }: {
     /** Name of the month. */
     label: string;
     days: AttendanceDay[];
+    canReview: boolean;
 }) {
     const { t } = useTranslation();
 
@@ -36,18 +39,32 @@ export function MonthDays({
                     t('Geo status'),
                     t('Distance'),
                     t('Review status'),
+                    ...(canReview ? [t('Review')] : []),
                 ]}
                 emptyText={t('No attendance records found.')}
             >
                 {days.map((day, index) => (
-                    <DayRow key={day.id} day={day} serial={index + 1} />
+                    <DayRow
+                        key={day.id}
+                        day={day}
+                        serial={index + 1}
+                        canReview={canReview}
+                    />
                 ))}
             </RecordsTable>
         </section>
     );
 }
 
-function DayRow({ day, serial }: { day: AttendanceDay; serial: number }) {
+function DayRow({
+    day,
+    serial,
+    canReview,
+}: {
+    day: AttendanceDay;
+    serial: number;
+    canReview: boolean;
+}) {
     const { t } = useTranslation();
     const isRejected = day.review_status === 'rejected';
     const isCorrected = day.final_attendance_status !== day.attendance_status;
@@ -77,6 +94,11 @@ function DayRow({ day, serial }: { day: AttendanceDay; serial: number }) {
             <TableCell>
                 <ReviewStatusBadge status={day.review_status} />
             </TableCell>
+            {canReview && (
+                <TableCell>
+                    <ReviewButton attendanceId={day.id} canReview />
+                </TableCell>
+            )}
         </TableRow>
     );
 }

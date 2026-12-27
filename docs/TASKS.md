@@ -437,7 +437,7 @@ The tab "External coaching" on the page of an athlete, for athletes with years o
 
 - [x] **Data:** index on athlete and date, day counting shared with the report (`AttendanceDays`), `MemberExternalCoaching` with the days per month and in total. Attendance and performance need their own permissions. The print loads only the assignments.
 - [x] **Layout:** the totals, filters by training and year, and three views with counts (attendance, performance, assignments) that load only their own rows. Attendance has a table of months and below it the days of the chosen month; performance updates come in pages of 25. No limit of 50 records any more.
-- [ ] **Links:** "Open in attendance list" with the athlete shown as a filter, and a link from each day to its review.
+- [x] **Links:** "Open in attendance list" with the athlete shown as a filter, and a link from each day to its review, whose "Back" returns to the athlete.
 
 ---
 

@@ -11,7 +11,10 @@ import type { AttendanceFiltersState } from './use-attendance-filters';
 
 type NamedItem = { id: number; name: string };
 
+type FilteredMember = { id: number; full_name: string } | null;
+
 export type AttendanceFilterLists = {
+    filteredMember: FilteredMember;
     externalCoaches: NamedItem[];
     trainingVenues: NamedItem[];
     sports: NamedItem[];
@@ -96,11 +99,9 @@ export function AttendanceFilterPills({
                     searchPlaceholder={searchPlaceholder}
                 />
             ))}
-            <TextFilterPill
-                label={t('Member')}
-                value={filters.member_query ?? ''}
-                placeholder={t('Name, code, or PNO')}
-                onApply={(member_query) => apply({ member_query })}
+            <MemberFilterPill
+                state={{ filters, apply }}
+                filteredMember={lists.filteredMember}
             />
             {statusFilters.map(({ key, label, statuses }) => (
                 <StatusFilterPill
@@ -112,6 +113,49 @@ export function AttendanceFilterPills({
                 />
             ))}
         </>
+    );
+}
+
+/** Shows the athlete whose page opened the list; without one, a member can be searched. */
+function MemberFilterPill({
+    state: { filters, apply },
+    filteredMember,
+}: {
+    state: Pick<AttendanceFiltersState, 'filters' | 'apply'>;
+    filteredMember: FilteredMember;
+}) {
+    const { t } = useTranslation();
+
+    if (filters.member_id) {
+        return (
+            <OptionFilterPill
+                label={t('Member')}
+                options={
+                    filteredMember
+                        ? [
+                              {
+                                  value: String(filteredMember.id),
+                                  label: filteredMember.full_name,
+                              },
+                          ]
+                        : []
+                }
+                value={filters.member_id}
+                onChange={(member_id) =>
+                    apply({ member_id: member_id ?? null })
+                }
+                activeLabelClass="max-w-48"
+            />
+        );
+    }
+
+    return (
+        <TextFilterPill
+            label={t('Member')}
+            value={filters.member_query ?? ''}
+            placeholder={t('Name, code, or PNO')}
+            onApply={(member_query) => apply({ member_query })}
+        />
     );
 }
 

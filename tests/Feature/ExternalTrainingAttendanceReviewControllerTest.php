@@ -109,6 +109,57 @@ test('admin can filter external training attendances with one search box', funct
             ->where('attendances.data.0.member.full_name', 'Searchable Athlete'));
 });
 
+test('the list opened from the page of an athlete has only their records and shows their name', function (): void {
+    $fixture = reviewAttendanceFixture();
+    $other = Member::factory()->create(['organization_id' => $fixture['user']->organization_id]);
+    ExternalTrainingAttendance::factory()->create([
+        'organization_id' => $fixture['user']->organization_id,
+        'external_coaching_assignment_id' => $fixture['assignment']->id,
+        'member_id' => $other->id,
+        'external_coach_id' => $fixture['coach']->id,
+        'training_venue_id' => $fixture['venue']->id,
+    ]);
+
+    $this->actingAs($fixture['user'])
+        ->get(route('external-training-attendances.index', ['filter' => ['member_id' => $fixture['member']->id]]))
+        ->assertInertia(fn ($page) => $page
+            ->where('attendances.total', 1)
+            ->where('filters.member_id', (string) $fixture['member']->id)
+            ->where('filteredMember', ['id' => $fixture['member']->id, 'full_name' => $fixture['member']->full_name]));
+
+    $this->get(route('external-training-attendances.index'))
+        ->assertInertia(fn ($page) => $page->where('attendances.total', 2)->where('filteredMember', null));
+});
+
+test('the name of an athlete of another organization is not shown', function (): void {
+    $fixture = reviewAttendanceFixture();
+    $foreign = Member::factory()->create(['organization_id' => Organization::factory()->create()->id]);
+
+    $this->actingAs($fixture['user'])
+        ->get(route('external-training-attendances.index', ['filter' => ['member_id' => $foreign->id]]))
+        ->assertInertia(fn ($page) => $page->where('attendances.total', 0)->where('filteredMember', null));
+});
+
+test('records keep the names of an archived athlete, coach and venue', function (): void {
+    $fixture = reviewAttendanceFixture();
+    $fixture['member']->delete();
+    $fixture['coach']->delete();
+    $fixture['venue']->delete();
+
+    $this->actingAs($fixture['user'])
+        ->get(route('external-training-attendances.index', ['filter' => ['member_id' => $fixture['member']->id]]))
+        ->assertInertia(fn ($page) => $page
+            ->where('filteredMember.full_name', $fixture['member']->full_name)
+            ->where('attendances.data.0.member.id', $fixture['member']->id)
+            ->where('attendances.data.0.external_coach.id', $fixture['coach']->id)
+            ->where('attendances.data.0.training_venue.name', $fixture['venue']->name));
+
+    $this->get(route('external-training-attendances.show', $fixture['attendance']))
+        ->assertInertia(fn ($page) => $page
+            ->where('attendance.member.full_name', $fixture['member']->full_name)
+            ->where('attendance.external_coach.name', $fixture['coach']->name));
+});
+
 test('admin can change external training attendance rows per page', function (): void {
     $fixture = reviewAttendanceFixture();
 

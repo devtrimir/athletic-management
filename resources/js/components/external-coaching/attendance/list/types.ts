@@ -28,6 +28,8 @@ export type PaginatedAttendances = PaginatedListing & {
 /** The filters this page uses; the "only" filters are '1' when they are on. */
 export type AttendanceFilters = {
     q: string | null;
+    /** Set by the link on the page of an athlete. */
+    member_id: string | null;
     member_query: string | null;
     external_coach_id: string | null;
     training_venue_id: string | null;
