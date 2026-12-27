@@ -427,7 +427,7 @@ See [phases/P07R-reports-suite.md](phases/P07R-reports-suite.md) for the details
 - [x] **P7R-T15** Sports Calendar Status
 
 **R5 — Reports page and charts**
-- [ ] **P7R-T16** Reports page with groups and descriptions
+- [x] **P7R-T16** Reports page with groups and descriptions
 - [ ] **P7R-T17** Charts
 - [ ] **P7R-T18** Final check of all reports
 
