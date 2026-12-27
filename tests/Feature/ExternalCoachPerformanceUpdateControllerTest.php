@@ -274,7 +274,7 @@ test('admin cannot review another organization performance update', function ():
 });
 
 test('member profile external coaching tab shows assignments attendance and performance updates', function (): void {
-    $admin = rcUser('members.view');
+    $admin = rcUser('members.view', 'external-training-attendances.view', 'external-coach-performance-updates.view');
     $member = Member::factory()->create(['organization_id' => $admin->organization_id]);
     $coach = ExternalCoach::factory()->create(['organization_id' => $admin->organization_id]);
     $venue = TrainingVenue::factory()->create(['organization_id' => $admin->organization_id]);

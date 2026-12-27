@@ -72,7 +72,7 @@ function Assignments({
 function Attendances({
     attendances,
 }: {
-    attendances: ExternalCoachingData['attendances'];
+    attendances: NonNullable<ExternalCoachingData['attendances']>;
 }) {
     const { t } = useTranslation();
 
@@ -136,7 +136,7 @@ function Attendances({
 function PerformanceUpdates({
     updates,
 }: {
-    updates: ExternalCoachingData['performanceUpdates'];
+    updates: NonNullable<ExternalCoachingData['performanceUpdates']>;
 }) {
     const { t } = useTranslation();
 
@@ -195,8 +195,12 @@ export function ExternalCoachingTab({
     return (
         <div className="space-y-6 rounded-xl border bg-card p-6">
             <Assignments assignments={data?.assignments ?? []} />
-            <Attendances attendances={data?.attendances ?? []} />
-            <PerformanceUpdates updates={data?.performanceUpdates ?? []} />
+            {data?.attendances && (
+                <Attendances attendances={data.attendances} />
+            )}
+            {data?.performanceUpdates && (
+                <PerformanceUpdates updates={data.performanceUpdates} />
+            )}
         </div>
     );
 }
