@@ -7,6 +7,7 @@ use App\Models\Member;
 use App\Models\MemberStatusHistory;
 use App\Models\Unit;
 use App\Services\Reports\MedalsByMemberReport;
+use App\Support\RankLabels;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -75,8 +76,9 @@ test('valid xlsx export streams file inline for small dataset', function (): voi
 });
 
 test('a large report is downloaded like a small one', function (): void {
-    $this->partialMock(MedalsByMemberReport::class)
-        ->shouldReceive('run')
+    $report = Mockery::mock(MedalsByMemberReport::class, [app(RankLabels::class)])->makePartial();
+    $this->instance(MedalsByMemberReport::class, $report);
+    $report->shouldReceive('run')
         ->andReturn(collect(range(1, 501))->map(fn (int $number): array => ['member' => ['full_name' => "Athlete {$number}"], 'GOLD' => 1]));
 
     $this->actingAs(rcUser('reports.view'))

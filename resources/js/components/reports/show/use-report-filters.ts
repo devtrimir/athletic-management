@@ -1,10 +1,35 @@
 import { router } from '@inertiajs/react';
 import * as ReportController from '@/actions/App/Http/Controllers/ReportController';
-import { JOINING_EXIT_LOG, MISSING_DETAILS, STRENGTH } from './types';
+import {
+    ACHIEVEMENT_HISTORY,
+    JOINING_EXIT_LOG,
+    MISSING_DETAILS,
+    STRENGTH,
+} from './types';
 
 /** The filters each report applies. Any other filter would do nothing. */
 const REPORT_FILTERS: Record<string, string[]> = {
-    'medals-by-member': ['session_id', 'sport_id', 'tier_id', 'unit_id'],
+    'medals-by-member': [
+        'session_id',
+        'sport_id',
+        'team_id',
+        'tier_id',
+        'posting',
+        'member_name',
+        'pno',
+    ],
+    [ACHIEVEMENT_HISTORY]: [
+        'group_by',
+        'session_id',
+        'tournament_id',
+        'sport_id',
+        'team_id',
+        'tier_id',
+        'posting',
+        'member_name',
+        'pno',
+        'event_name',
+    ],
     'team-roster': ['session_id', 'sport_id', 'team_id', 'posting'],
     'team-staffing': ['session_id', 'sport_id', 'posting', 'status'],
     'team-movements': [

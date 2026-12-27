@@ -11,6 +11,7 @@ import {
     SerialCell,
 } from '@/components/data-table/table-primitives';
 import { MemberPhotoPreview } from '@/components/members/member-photo-preview';
+import { MedalBadge } from '@/components/shared/medal-badge';
 import { ProfileLink } from '@/components/shared/profile-link';
 import { TableBody, TableHeader, TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
@@ -124,6 +125,10 @@ function CellContent({
 
     if (column.type === 'warning' && value !== null) {
         return <span className="text-destructive">{value}</span>;
+    }
+
+    if (column.type === 'medal' && row.medal !== null) {
+        return <MedalBadge medal={row.medal} />;
     }
 
     if (column.type === 'profile' && row.member_id !== null) {

@@ -47,7 +47,7 @@ One task is one branch and one PR into `staging`.
 ### Phase R3 — Medals and performance
 
 - **P7R-T08 — Medals reports:** Columns button for tally and details, Hindi PDF and Excel; removes the second, older Medal Tally.
-- **P7R-T09 — Medals by Member and Achievement History:** rank, sport, team and posting; print and Excel; the full record of one athlete on one print.
+- **P7R-T09 — Medals by Member and Achievement History:** rank, sport, team and posting; print and Excel. The Achievement History has a tab by athlete, with one athlete per printed page, so the full medal record of one athlete is one print.
 - **P7R-T10 — Player Performance Ranking:** Columns button, print and Excel with the chosen grouping.
 - **P7R-T11 — Participation Report:** who played in which tournament and event, also without a medal; participations and medals per athlete, sport or tournament.
 - **P7R-T12 — Promotions and Rewards:** promotions, cash rewards and medal benefits by date, rank and order number, with totals.

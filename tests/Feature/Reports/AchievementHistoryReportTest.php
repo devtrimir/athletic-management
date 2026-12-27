@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Achievement;
+use App\Models\District;
 use App\Models\Event;
 use App\Models\Member;
 use App\Models\Organization;
@@ -13,6 +14,7 @@ use App\Models\Tournament;
 use App\Models\TournamentTier;
 use App\Models\Unit;
 use App\Services\Reports\AchievementHistoryReport;
+use App\Support\Reports\ReportTable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -230,4 +232,75 @@ test('list filters scope to units and tiers', function (): void {
 
     expect($report->run($org->id, ['unit_ids' => [$unit->id]]))->toHaveCount(1)
         ->and($report->run($org->id, ['tier_ids' => [$setup['tier']->id]]))->toHaveCount(1);
+});
+
+test('by athlete, every medal of an athlete is under one heading', function (): void {
+    $org = ahOrg();
+    $unit = Unit::factory()->create(['organization_id' => $org->id, 'name' => '15th Battalion']);
+    $first = Member::factory()->create(['organization_id' => $org->id, 'full_name' => 'Amit Kumar', 'pno' => '111', 'rank' => null, 'current_unit_id' => $unit->id]);
+    $sameName = Member::factory()->create(['organization_id' => $org->id, 'full_name' => 'Amit Kumar', 'pno' => null, 'rank' => null, 'current_unit_id' => $unit->id]);
+
+    ahSetup($org, member: $first, dateFrom: '2024-01-01');
+    ahSetup($org, member: $sameName, dateFrom: '2025-01-01');
+    ahSetup($org, member: $first, dateFrom: '2026-01-01');
+
+    $filters = ['group_by' => AchievementHistoryReport::BY_ATHLETE];
+    $table = ReportTable::build(app(AchievementHistoryReport::class), $org->id, $filters);
+
+    expect(array_column($table->rows, 'section'))->toBe([
+        'Amit Kumar  ·  111  ·  15th Battalion',
+        'Amit Kumar  ·  111  ·  15th Battalion',
+        "Amit Kumar  ·  {$sameName->member_code}  ·  15th Battalion",
+    ])
+        ->and(array_column($table->rows, 'number'))->toBe([1, 2, 1])
+        ->and($table->rows[0]['cells']['date'])->toBe('01/01/2026');
+});
+
+test('a tournament without a date comes last', function (): void {
+    $org = ahOrg();
+    ahSetup($org, dateFrom: null);
+    ahSetup($org, dateFrom: '2025-01-01');
+
+    expect(app(AchievementHistoryReport::class)->run($org->id, [])->pluck('tournament.date_from')->all())->toBe(['2025-01-01', null]);
+});
+
+test('the position of the medal counts before the one of the participation', function (): void {
+    $org = ahOrg();
+    $withBoth = ahSetup($org, dateFrom: '2026-01-01');
+    $withBoth['participation']->update(['position' => 5]);
+    $withBoth['achievement']->update(['position' => 1]);
+    $withOne = ahSetup($org, dateFrom: '2025-01-01');
+    $withOne['participation']->update(['position' => 3]);
+    $withOne['achievement']->update(['position' => null]);
+
+    expect(app(AchievementHistoryReport::class)->run($org->id, [])->pluck('position')->all())->toEqual([1, 3]);
+});
+
+test('the posting can be a unit or a district', function (): void {
+    $org = ahOrg();
+    $unit = Unit::factory()->create(['organization_id' => $org->id]);
+    $district = District::factory()->create();
+    $inUnit = ahMember($org, $unit->id);
+    $inDistrict = Member::factory()->create(['organization_id' => $org->id, 'current_unit_id' => null, 'posting_district_id' => $district->id]);
+    ahSetup($org, member: $inUnit);
+    ahSetup($org, member: $inDistrict);
+    $report = app(AchievementHistoryReport::class);
+
+    expect($report->run($org->id, ['posting' => "unit:{$unit->id}"])->pluck('member.id')->all())->toBe([$inUnit->id])
+        ->and($report->run($org->id, ['posting' => "district:{$district->id}"])->pluck('member.posting')->all())->toBe([$district->name]);
+});
+
+test('the print of one athlete names the filters', function (): void {
+    $user = rcUser('reports.view');
+    $user->update(['locale' => 'en']);
+    $setup = ahSetup(Organization::findOrFail($user->organization_id));
+    ahSetup(Organization::findOrFail($user->organization_id));
+    $setup['member']->update(['pno' => 'PNO-77']);
+    $setup['tournament']->update(['name' => 'National Games']);
+
+    $this->actingAs($user)
+        ->get(route('reports.print', ['key' => 'achievement-history', 'group_by' => 'athlete', 'pno' => 'PNO-77', 'tournament_id' => $setup['tournament']->id]))
+        ->assertInertia(fn ($page) => $page
+            ->has('table.rows', 1)
+            ->where('filterLines', ['Tournament: National Games', 'PNO: PNO-77']));
 });

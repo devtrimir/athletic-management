@@ -1,4 +1,9 @@
-import { JOINING_EXIT_LOG, MISSING_DETAILS, STRENGTH } from './types';
+import {
+    ACHIEVEMENT_HISTORY,
+    JOINING_EXIT_LOG,
+    MISSING_DETAILS,
+    STRENGTH,
+} from './types';
 
 /** What the rows of a report can be, with the text of the tab. Other reports have no tabs. */
 export const REPORT_GROUPINGS: Record<
@@ -17,6 +22,10 @@ export const REPORT_GROUPINGS: Record<
         athletes: 'Athletes',
         coaches: 'Coaches',
         teams: 'Teams',
+    },
+    [ACHIEVEMENT_HISTORY]: {
+        date: 'By date',
+        athlete: 'By athlete',
     },
     [JOINING_EXIT_LOG]: {
         joined: 'Joined',
