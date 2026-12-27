@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\ExternalCoachPerformanceUpdates;
 
+use App\Concerns\PerformanceUpdateValidationRules;
 use App\Models\ExternalCoachPerformanceUpdate;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -11,15 +12,18 @@ use Illuminate\Validation\Rule;
 
 class ReviewExternalCoachPerformanceUpdateRequest extends FormRequest
 {
+    use PerformanceUpdateValidationRules;
+
     /**
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool
     {
         $update = $this->route('performance_update');
+        $ability = $this->input('action') === 'correct' ? 'correct' : 'update';
 
         return $update instanceof ExternalCoachPerformanceUpdate
-            && $this->user()?->can('update', $update) === true;
+            && $this->user()?->can($ability, $update) === true;
     }
 
     /**
@@ -29,10 +33,17 @@ class ReviewExternalCoachPerformanceUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
+        // The report itself changes only when it is corrected.
+        $correctionRules = array_map(
+            fn (array $rules): array => ['exclude_unless:action,correct', ...$rules],
+            $this->performanceUpdateRules(),
+        );
+
         return [
-            'action' => ['required', 'string', Rule::in(['accept', 'reject', 'needs_correction', 'lock'])],
+            ...$correctionRules,
+            'action' => ['required', 'string', Rule::in(['accept', 'reject', 'correct', 'lock'])],
             'review_remarks' => [
-                Rule::requiredIf(fn (): bool => in_array($this->input('action'), ['reject', 'needs_correction'], true)),
+                Rule::requiredIf(fn (): bool => $this->input('action') === 'reject'),
                 'nullable',
                 'string',
                 'max:2000',

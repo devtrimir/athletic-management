@@ -51,7 +51,7 @@ class ExternalCoachPerformanceUpdateController extends Controller
             'selectedAssignmentId' => $assignments->contains('id', (int) $selectedAssignmentId) ? $selectedAssignmentId : null,
             'updatesTotal' => $updates->count(),
             'updates' => $updates->limit(50)->get(),
-            'performanceLevels' => ['improving', 'stable', 'needs_attention', 'excellent'],
+            'performanceLevels' => ExternalCoachPerformanceUpdate::LEVELS,
         ]);
     }
 

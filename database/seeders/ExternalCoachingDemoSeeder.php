@@ -60,7 +60,7 @@ class ExternalCoachingDemoSeeder extends Seeder
 
     private const ATTENDANCE_REVIEW = ['pending' => 45, 'accepted' => 30, 'corrected' => 12, 'rejected' => 8, 'locked' => 5];
 
-    private const PERFORMANCE_REVIEW = ['pending' => 48, 'accepted' => 30, 'needs_correction' => 10, 'rejected' => 7, 'locked' => 5];
+    private const PERFORMANCE_REVIEW = ['pending' => 48, 'accepted' => 30, 'corrected' => 10, 'rejected' => 7, 'locked' => 5];
 
     private const LEVELS = ['improving' => [6, 8], 'stable' => [5, 7], 'excellent' => [9, 10], 'needs_attention' => [2, 4]];
 

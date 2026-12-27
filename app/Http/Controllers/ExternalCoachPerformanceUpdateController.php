@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ExternalCoachPerformanceUpdates\ReviewExternalCoachPerformanceUpdateRequest;
 use App\Models\ExternalCoachPerformanceUpdate;
 use App\Models\Sport;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ use Inertia\Response;
 class ExternalCoachPerformanceUpdateController extends Controller
 {
     /** @var array<int, string> */
-    private const array REVIEW_STATUSES = ['pending', 'accepted', 'rejected', 'needs_correction', 'locked'];
+    private const array REVIEW_STATUSES = ['pending', 'accepted', 'rejected', 'corrected', 'locked'];
 
     public function index(Request $request): Response
     {
@@ -57,7 +58,7 @@ class ExternalCoachPerformanceUpdateController extends Controller
         ]);
     }
 
-    public function show(ExternalCoachPerformanceUpdate $performanceUpdate): Response
+    public function show(Request $request, ExternalCoachPerformanceUpdate $performanceUpdate): Response
     {
         Gate::authorize('view', $performanceUpdate);
 
@@ -71,7 +72,8 @@ class ExternalCoachPerformanceUpdateController extends Controller
 
         return Inertia::render('external-coach-performance-updates/show', [
             'update' => $performanceUpdate,
-            'reviewActions' => ['accept', 'reject', 'needs_correction', 'lock'],
+            'reviewActions' => $this->allowedReviewActions($request->user(), $performanceUpdate),
+            'performanceLevels' => ExternalCoachPerformanceUpdate::LEVELS,
         ]);
     }
 
@@ -82,21 +84,35 @@ class ExternalCoachPerformanceUpdateController extends Controller
         $payload = $request->validated();
 
         $performanceUpdate->update([
+            // The remarks and the corrected fields. A field that was not sent keeps its value.
+            ...Arr::except($payload, 'action'),
             'review_status' => match ($payload['action']) {
                 'accept' => 'accepted',
                 'reject' => 'rejected',
-                'needs_correction' => 'needs_correction',
+                'correct' => 'corrected',
                 'lock' => 'locked',
             },
             'reviewed_by' => $request->user()->id,
             'reviewed_at' => now(),
-            // Without the field, the earlier remarks stay; an emptied field removes them.
-            ...Arr::only($payload, ['review_remarks']),
         ]);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Performance review saved.')]);
 
         return to_route('external-coach-performance-updates.show', $performanceUpdate);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function allowedReviewActions(User $user, ExternalCoachPerformanceUpdate $performanceUpdate): array
+    {
+        if ($user->cannot('update', $performanceUpdate)) {
+            return [];
+        }
+
+        return $user->can('correct', $performanceUpdate)
+            ? ['accept', 'reject', 'correct', 'lock']
+            : ['accept', 'reject', 'lock'];
     }
 
     /**

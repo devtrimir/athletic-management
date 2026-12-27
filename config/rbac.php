@@ -86,6 +86,7 @@ return [
         // ── External coach performance updates ─────────────────────────────
         ['code' => 'external-coach-performance-updates.view', 'group' => 'external_coach_performance_updates', 'name_hi' => 'बाहरी कोच प्रदर्शन अपडेट देखें', 'name_en' => 'View external coach performance updates'],
         ['code' => 'external-coach-performance-updates.review', 'group' => 'external_coach_performance_updates', 'name_hi' => 'बाहरी कोच प्रदर्शन अपडेट समीक्षा करें', 'name_en' => 'Review external coach performance updates'],
+        ['code' => 'external-coach-performance-updates.correct', 'group' => 'external_coach_performance_updates', 'name_hi' => 'बाहरी कोच प्रदर्शन अपडेट सुधारें', 'name_en' => 'Correct external coach performance updates'],
 
         // ── Incharges ────────────────────────────────────────────────────────
         ['code' => 'incharges.view',   'group' => 'incharges', 'name_hi' => 'प्रभारी देखें',    'name_en' => 'View incharges'],

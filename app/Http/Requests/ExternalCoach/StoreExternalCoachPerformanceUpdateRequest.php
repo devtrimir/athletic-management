@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\ExternalCoach;
 
+use App\Concerns\PerformanceUpdateValidationRules;
 use App\Models\ExternalCoach;
 use App\Models\ExternalCoachingAssignment;
 use App\Models\Scopes\BelongsToOrganization;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class StoreExternalCoachPerformanceUpdateRequest extends FormRequest
 {
+    use PerformanceUpdateValidationRules;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -47,12 +49,7 @@ class StoreExternalCoachPerformanceUpdateRequest extends FormRequest
         return [
             'external_coaching_assignment_id' => ['required', 'integer'],
             'update_date' => ['required', 'date', 'date_equals:'.now()->toDateString()],
-            'performance_level' => ['nullable', 'string', Rule::in(['improving', 'stable', 'needs_attention', 'excellent'])],
-            'performance_score' => ['nullable', 'integer', 'min:1', 'max:10'],
-            'training_summary' => ['required', 'string', 'max:3000'],
-            'improvement_notes' => ['nullable', 'string', 'max:3000'],
-            'injury_or_fitness_notes' => ['nullable', 'string', 'max:3000'],
-            'next_focus' => ['nullable', 'string', 'max:3000'],
+            ...$this->performanceUpdateRules(),
         ];
     }
 }

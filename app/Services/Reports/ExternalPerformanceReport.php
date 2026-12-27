@@ -20,7 +20,7 @@ use stdClass;
 class ExternalPerformanceReport implements Report
 {
     /** The review statuses after which a score is final. */
-    private const ACCEPTED = ['accepted', 'locked'];
+    private const ACCEPTED = ['accepted', 'corrected', 'locked'];
 
     public function __construct(private readonly RankLabels $ranks) {}
 
