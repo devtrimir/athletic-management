@@ -1,6 +1,5 @@
-import { router, usePage } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
 import {
-    ArrowLeft,
     BriefcaseIcon,
     Building,
     Building2,
@@ -18,12 +17,11 @@ import {
 } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import Heading from '@/components/heading';
+import { SectionBackButton } from '@/components/section-back-button';
 import { SideMenuGroup } from '@/components/side-menu-group';
-import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { SETTINGS_BACK_URL_KEY } from '@/hooks/use-page-section';
 import { useTranslation } from '@/hooks/use-translation';
-import { dashboard } from '@/routes';
 import { edit as editAppearance } from '@/routes/appearance';
 import { index as designationsIndex } from '@/routes/designations';
 import { index as districtsIndex } from '@/routes/districts';
@@ -42,13 +40,6 @@ import { index as unitTypesIndex } from '@/routes/unit-types';
 import { index as unitsIndex } from '@/routes/units';
 import { index as usersIndex } from '@/routes/users';
 import type { Auth, NavItem } from '@/types';
-
-/** Leaves Settings for the page the user came from, however many Settings tabs they opened since. */
-function leaveSettings() {
-    router.visit(
-        sessionStorage.getItem(SETTINGS_BACK_URL_KEY) ?? dashboard.url(),
-    );
-}
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { t } = useTranslation();
@@ -108,17 +99,9 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
 
             <div className="flex flex-1 flex-col lg:flex-row lg:gap-4">
                 <aside className="w-full shrink-0 lg:sticky lg:top-6 lg:flex lg:max-h-[calc(100svh-12rem)] lg:w-44 lg:flex-col lg:self-start">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="mb-3 shrink-0 self-start"
-                        onClick={leaveSettings}
-                        data-test="settings-back"
-                    >
-                        <ArrowLeft />
-                        {t('Back')}
-                    </Button>
+                    <div className="mb-3 flex">
+                        <SectionBackButton storageKey={SETTINGS_BACK_URL_KEY} />
+                    </div>
                     <nav
                         className="flex flex-col gap-0.5 lg:min-h-0 lg:overflow-y-auto"
                         aria-label={t('Settings')}
