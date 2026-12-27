@@ -264,6 +264,26 @@ test('a promotion for several medals shares its cells, and a cash award for seve
         ->and(awardRows($org))->toHaveCount(2);
 });
 
+test('a shared cell that goes on over the next page is shown on both pages', function (): void {
+    $org = Organization::factory()->create();
+    $amit = rewardedAthlete($org);
+    $medals = [wonMedal($amit, 'Judo'), wonMedal($amit, 'Karate'), wonMedal($amit, 'Wushu')];
+    givenFor(promotionRecord($amit, ['cash_reward_amount' => 5000, 'cash_reward_date' => '2026-01-01', 'cash_reward_reference' => 'CASH-1']), ...$medals);
+    $table = ReportTable::build(app(PromotionsRewardsReport::class), $org->id, []);
+
+    $rowsOfPage = function (int $page) use ($table): array {
+        request()->merge(['page' => $page]);
+
+        return $table->forPage(2)['rows'];
+    };
+
+    expect(array_column(array_column($rowsOfPage(1), 'spans'), 'amount'))->toBe([2, 0])
+        ->and($rowsOfPage(2))->toHaveCount(1)
+        ->and($rowsOfPage(2)[0]['spans'])->toMatchArray(['name' => 1, 'medal' => 1, 'amount' => 1])
+        ->and($rowsOfPage(2)[0]['cells'])->toMatchArray(['name' => 'Amit', 'amount' => 5000.0])
+        ->and($rowsOfPage(3))->toBe([]);
+});
+
 test('a second cash award for the same medal gets its own row', function (): void {
     $org = Organization::factory()->create();
     $bina = rewardedAthlete($org);
@@ -376,8 +396,7 @@ test('the page shows the total, the print names the filters and the Excel file d
         ->get(route('reports.show', ['key' => 'promotions-rewards']))
         ->assertInertia(fn ($page) => $page
             ->where('filters.group_by', 'medal')
-            // The rows share cells, so they do not come in pages.
-            ->where('table.pagination', null)
+            ->where('table.pagination.total', 4)
             ->has('table.rows', 4)
             ->where('table.totals.amount', 53500.5));
 

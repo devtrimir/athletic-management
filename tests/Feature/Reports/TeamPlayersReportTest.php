@@ -156,8 +156,10 @@ test('the numbers start again for each team, on the page and in the excel file',
             && str_starts_with($rows[0][0], 'Judo A')
             && str_starts_with($rows[3][0], 'Karate A')
             && $rows[4] === [1, 'C']
-            // The headings of the teams are in the rows 5 and 8.
-            && $export->mergeRanges() === ['A1:B1', 'A2:B2', 'A3:B3', 'A5:B5', 'A8:B8'];
+            // The headings of the teams are not merged: thousands of merged rows took minutes to save.
+            && $export->mergeRanges() === ['A1:B1', 'A2:B2', 'A3:B3']
+            // So they do not make the column of the numbers as wide as they are.
+            && $export->columnWidths() === ['A' => 8];
     });
 });
 

@@ -172,3 +172,12 @@ test('columns and codes of a report are named in the language of the user', func
     ['en', ['name' => 'Name', 'resigned' => 'Resigned']],
     ['hi', ['name' => 'नाम', 'resigned' => 'त्याग-पत्र']],
 ]);
+
+test('a report with a row per athlete or event comes in pages', function (string $key): void {
+    $this->actingAs(rcUser('reports.view'))
+        ->get(route('reports.show', $key))
+        ->assertInertia(fn ($page) => $page->where('table.pagination.per_page', 25));
+})->with([
+    'medals-by-member', 'missing-details', 'team-roster', 'team-movements', 'joining-exit-log', 'age-service',
+    'achievement-history', 'participation', 'promotions-rewards',
+]);

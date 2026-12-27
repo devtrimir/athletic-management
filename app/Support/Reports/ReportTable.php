@@ -86,7 +86,6 @@ final readonly class ReportTable
 
     /**
      * With `$perPage` only the rows of the open page, for a report that gets long.
-     * It is not for a report whose rows share cells, as these can cross a page.
      *
      * @return array{columns: list<array<string, mixed>>, rows: list<Row>, totals: Cells|null, pagination: array<string, mixed>|null}
      */
@@ -112,12 +111,47 @@ final readonly class ReportTable
         $page = LengthAwarePaginator::resolveCurrentPage();
 
         return (new LengthAwarePaginator(
-            array_slice($this->rows, ($page - 1) * $perPage, $perPage),
+            $this->rowsOfPage(($page - 1) * $perPage, $perPage),
             count($this->rows),
             $perPage,
             $page,
             ['path' => LengthAwarePaginator::resolveCurrentPath()],
         ))->withQueryString();
+    }
+
+    /**
+     * A shared cell that starts on an earlier page is shown again on this one,
+     * with its value, and a cell that goes on after this page ends with it.
+     *
+     * @return list<Row>
+     */
+    private function rowsOfPage(int $offset, int $perPage): array
+    {
+        $rows = array_slice($this->rows, $offset, $perPage);
+
+        foreach (array_keys($rows[0]['spans'] ?? []) as $columnKey) {
+            $end = count($rows);
+
+            for ($index = $end - 1; $index >= 0; $index--) {
+                if ($rows[$index]['spans'][$columnKey] > 0 || $index === 0) {
+                    $rows[$index]['spans'][$columnKey] = $end - $index;
+                    $end = $index;
+                }
+            }
+
+            $start = $offset;
+
+            while ($this->rows[$start]['spans'][$columnKey] === 0) {
+                $start--;
+            }
+
+            // The serial number has a span, but is not a cell.
+            if (array_key_exists($columnKey, $rows[0]['cells'])) {
+                $rows[0]['cells'][$columnKey] = $this->rows[$start]['cells'][$columnKey];
+            }
+        }
+
+        return $rows;
     }
 
     /**

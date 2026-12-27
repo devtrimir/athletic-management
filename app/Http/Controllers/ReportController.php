@@ -67,6 +67,15 @@ class ReportController extends Controller
         'sports-calendar' => ['name_hi' => 'खेल कैलेंडर स्थिति', 'name_en' => 'Sports Calendar Status', 'class' => SportsCalendarReport::class],
     ];
 
+    /**
+     * The lists with a row per athlete or event, which are thousands of rows and
+     * too much for one page. The others have a row per group, and their charts need all of them.
+     */
+    private const PAGED_REPORTS = [
+        'medals-by-member', 'missing-details', 'team-roster', 'team-movements', 'joining-exit-log', 'age-service',
+        'achievement-history', 'participation', 'promotions-rewards',
+    ];
+
     public function __construct(
         private readonly MemberPerformanceService $memberPerformance,
     ) {}
@@ -96,14 +105,9 @@ class ReportController extends Controller
             ]);
         }
 
-        // The lists of achievements, participations and rewards only get longer, so they come in pages.
-        $isPaged = in_array($key, ['achievement-history', 'participation', 'promotions-rewards'], true)
-            // Its rows share cells, which can not cross a page.
-            && $filters['group_by'] !== PromotionsRewardsReport::BY_MEDAL;
-
         return Inertia::render('reports/show', [
             'report' => $this->reportMeta($key),
-            'table' => $this->reportTable($key, $orgId, $filters)->forPage($isPaged ? $this->perPage($request) : null),
+            'table' => $this->reportTable($key, $orgId, $filters)->forPage(in_array($key, self::PAGED_REPORTS, true) ? $this->perPage($request) : null),
             'filters' => $filters,
             'postings' => in_array($key, ['strength', 'team-roster', 'team-staffing', 'team-movements', 'joining-exit-log', 'age-service', 'medals-by-member', 'achievement-history', 'participation', 'promotions-rewards', 'external-attendance', 'external-performance'], true) ? Posting::options($orgId) : [],
             'teams' => in_array($key, ['team-roster', 'team-movements', 'medals-by-member', 'achievement-history', 'participation'], true) ? TeamPlayersReport::teamOptions($orgId) : [],
