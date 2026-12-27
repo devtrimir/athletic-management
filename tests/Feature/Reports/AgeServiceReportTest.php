@@ -6,6 +6,8 @@ use App\Models\District;
 use App\Models\Member;
 use App\Models\Organization;
 use App\Models\Sport;
+use App\Models\Team;
+use App\Models\TeamMember;
 use App\Services\Reports\AgeServiceReport;
 use App\Services\Reports\StrengthReport;
 use App\Support\Members\Age;
@@ -67,16 +69,48 @@ test('the age groups have names without gaps', function (): void {
         ->toBe(['Under 20', '20–24', '25–29', '30–34', '35–39', '40–44', '45–49', '50–54', '55 and over']);
 });
 
-test('the active athletes are listed, the oldest first', function (): void {
+test('the athletes who have not left are listed, the oldest first', function (): void {
     $org = Organization::factory()->create();
     agedAthlete($org, 'Young', '2004-01-01');
     agedAthlete($org, 'B same age', '1990-01-01');
     agedAthlete($org, 'A same age', '1990-01-01');
+    agedAthlete($org, 'Inactive', '1970-01-01', ['current_status' => 'INACTIVE']);
     agedAthlete($org, 'Retired', '1960-01-01', ['current_status' => 'RETIRED']);
     agedAthlete($org, 'Deleted', '1960-01-01')->delete();
     agedAthlete(Organization::factory()->create(), 'Stranger', '1960-01-01');
 
-    expect(agedNames($org))->toBe(['A same age', 'B same age', 'Young']);
+    expect(agedNames($org))->toBe(['Inactive', 'A same age', 'B same age', 'Young']);
+});
+
+test('an athlete is active only with the status and an active team', function (): void {
+    $org = Organization::factory()->create();
+    $team = Team::factory()->forOrganization($org)->create();
+    $closedTeam = Team::factory()->forOrganization($org)->create(['is_active' => false]);
+    $inTeam = fn (Team $team, Member $member) => TeamMember::factory()->create(['team_id' => $team->id, 'member_id' => $member->id]);
+    $inTeam($team, agedAthlete($org, 'Active', '1990-01-01'));
+    $inTeam($closedTeam, agedAthlete($org, 'Closed team', '1991-01-01'));
+    $inTeam($team, agedAthlete($org, 'Inactive status', '1992-01-01', ['current_status' => 'INACTIVE']));
+    agedAthlete($org, 'No team', '1993-01-01');
+
+    expect(agedNames($org))->toHaveCount(4)
+        ->and(agedNames($org, ['player_status' => 'ACTIVE']))->toBe(['Active'])
+        ->and(agedNames($org, ['player_status' => 'INACTIVE']))->toBe(['Closed team', 'Inactive status', 'No team'])
+        ->and(agedNames($org, ['member_name' => 'closed']))->toBe(['Closed team']);
+});
+
+test('the active and inactive athletes are the same as in the tabs of the list of athletes', function (): void {
+    $user = rcUser('reports.view');
+    $org = $user->organization;
+    TeamMember::factory()->create([
+        'team_id' => Team::factory()->forOrganization($org)->create()->id,
+        'member_id' => agedAthlete($org, 'Active', '1990-01-01')->id,
+    ]);
+    agedAthlete($org, 'No team', '1993-01-01');
+    agedAthlete($org, 'Inactive', '1994-01-01', ['current_status' => 'INACTIVE']);
+    $this->actingAs($user);
+
+    expect(agedNames($org, ['player_status' => 'ACTIVE']))->toBe(Member::query()->rosterActive()->orderBy('dob')->pluck('full_name')->all())
+        ->and(agedNames($org, ['player_status' => 'INACTIVE']))->toBe(Member::query()->rosterInactive()->orderBy('dob')->pluck('full_name')->all());
 });
 
 test('a row has the age, the completed years of service and the retirement', function (): void {
@@ -120,6 +154,25 @@ test('the page offers the age groups, and the print names the chosen one', funct
         ->assertInertia(fn ($page) => $page->where('filterLines', ['Age group: Under 20']));
 
     $this->get(route('reports.show', ['key' => 'age-service', 'age_group' => 27]))->assertSessionHasErrors('age_group');
+});
+
+test('the page offers active and inactive, and the print names the filters', function (): void {
+    $user = rcUser('reports.view');
+    $user->update(['locale' => 'en']);
+    agedAthlete($user->organization, 'Athlete', '2000-01-01');
+    $filters = ['key' => 'age-service', 'player_status' => 'INACTIVE', 'member_name' => 'ath'];
+
+    $this->actingAs($user)
+        ->get(route('reports.show', $filters))
+        ->assertInertia(fn ($page) => $page
+            ->where('playerStatuses', ['ACTIVE', 'INACTIVE'])
+            ->where('filters.member_name', 'ath')
+            ->where('table.rows.0.cells.player_status', 'Inactive'));
+
+    $this->get(route('reports.print', $filters))
+        ->assertInertia(fn ($page) => $page->where('filterLines', ['Athletes: Inactive', 'Name or PNO: ath']));
+
+    $this->get(route('reports.show', ['key' => 'age-service', 'player_status' => 'RETIRED']))->assertSessionHasErrors('player_status');
 });
 
 test('the strength report counts the athletes per age group, the youngest first', function (): void {

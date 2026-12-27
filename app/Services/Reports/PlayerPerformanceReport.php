@@ -40,7 +40,6 @@ class PlayerPerformanceReport implements Report
 
         return [
             'limit' => ['nullable', 'integer', 'min:1', 'max:500'],
-            'member_name' => ['nullable', 'string', 'max:100'],
             'pno' => ['nullable', 'string', 'max:20'],
             'from_date' => ['nullable', 'date'],
             'to_date' => ['nullable', 'date', 'after_or_equal:from_date'],

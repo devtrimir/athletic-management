@@ -150,7 +150,7 @@ test('exit log export honours applied filters', function (): void {
         return $export->title() === 'Joining and Exit Log'
             && count($rows) === 1
             && $headings[1] === ['Joining and Exit Log']
-            && str_contains($headings[2][0], 'Member name: Amit  |  PNO: 1001')
+            && str_contains($headings[2][0], 'Name or PNO: Amit  |  PNO: 1001')
             && $headings[3] === ['S. No.', 'Name', 'PNO', 'Rank', 'Posting', 'Joining Date', 'Status', 'Date of leaving', 'Years of service', 'Reason']
             && $rows[0][0] === 1
             && $rows[0][1] === 'Amit Kumar'

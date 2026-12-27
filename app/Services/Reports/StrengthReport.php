@@ -8,6 +8,7 @@ use App\Support\Members\Age;
 use App\Support\Members\PlayerCategory;
 use App\Support\RankLabels;
 use App\Support\Reports\Athletes;
+use App\Support\Reports\PlayerStatus;
 use App\Support\Reports\Posting;
 use App\Support\Reports\ReportColumn;
 use App\Support\Reports\TeamPlayers;
@@ -16,7 +17,8 @@ use Illuminate\Support\Collection;
 use stdClass;
 
 /**
- * Number of active athletes per posting, sport, team, rank, home district or age group.
+ * Number of athletes per posting, sport, team, rank, home district or age group.
+ * Those who left the service are not counted.
  * It replaces the hand-made sheets "SANKHYATMAK" and "PLAYERS LEVEL".
  *
  * @phpstan-type Conditions array<string, string>
@@ -46,7 +48,7 @@ class StrengthReport implements Report
      * One row per group and a total. An athlete with two sports is in both
      * groups, but only once in the total.
      *
-     * @param  array{group_by: string, sport_id?: int|null, posting?: string|null}  $filters
+     * @param  array{group_by: string, sport_id?: int|null, posting?: string|null, member_name?: string|null, player_status?: string|null}  $filters
      * @return Collection<int, array<string, mixed>>
      */
     public function run(int $orgId, array $filters): Collection
@@ -91,7 +93,7 @@ class StrengthReport implements Report
     /**
      * The athletes behind one number of the report.
      *
-     * @param  array{group_by: string, sport_id?: int|null, posting?: string|null}  $filters
+     * @param  array{group_by: string, sport_id?: int|null, posting?: string|null, member_name?: string|null, player_status?: string|null}  $filters
      * @param  string|null  $group  Null for the total.
      * @return list<array{id: int, pno: string|null, full_name: string, rank: string|null, posting: string|null}>
      */
@@ -208,7 +210,7 @@ class StrengthReport implements Report
     /**
      * One entry per athlete and group.
      *
-     * @param  array{group_by: string, sport_id?: int|null, posting?: string|null}  $filters
+     * @param  array{group_by: string, sport_id?: int|null, posting?: string|null, member_name?: string|null, player_status?: string|null}  $filters
      * @return Collection<int, stdClass>
      */
     private function entries(int $orgId, array $filters): Collection
@@ -217,9 +219,9 @@ class StrengthReport implements Report
         $sportId = $filters['sport_id'] ?? null;
 
         $query = Athletes::query($orgId, $filters)
-            ->addSelect(['m.gender', 'm.player_category', 'm.player_level', 'm.current_unit_id', 'm.posting_district_id', 'm.dob'])
-            ->where('m.current_status', 'ACTIVE');
+            ->addSelect(['m.gender', 'm.player_category', 'm.player_level', 'm.current_unit_id', 'm.posting_district_id', 'm.dob']);
 
+        PlayerStatus::withoutLeavers(PlayerStatus::apply($query, $filters['player_status'] ?? null));
         $this->joinGroup($query, $groupBy, $sportId);
 
         return $query->get()->each(function (stdClass $athlete) use ($groupBy): void {

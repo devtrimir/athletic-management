@@ -116,7 +116,24 @@ test('an athlete who left the team, or whose team is closed, has no team', funct
     expect(array_column(missingDetails($org, 'athletes'), 'missing'))->toBe([['Team'], ['Team']]);
 });
 
-test('only active athletes of the own organisation are checked', function (): void {
+test('inactive athletes are checked too, but need no team', function (): void {
+    $org = Organization::factory()->create();
+    $inactive = completeAthlete($org, ['full_name' => 'Inactive', 'photo_path' => null, 'pno' => '9001', 'current_status' => 'INACTIVE']);
+    TeamMember::query()->where('member_id', $inactive->id)->update(['left_on' => '2024-01-01']);
+    completeAthlete($org, ['full_name' => 'Active', 'photo_path' => null, 'pno' => '7002']);
+    $names = fn (array $filters): array => array_column(
+        app(MissingDetailsReport::class)->run($org->id, ['group_by' => 'athletes', ...$filters])->all(),
+        'missing',
+        'name',
+    );
+
+    expect($names([]))->toBe(['Active' => ['Photo'], 'Inactive' => ['Photo']])
+        ->and($names(['player_status' => 'INACTIVE']))->toHaveKeys(['Inactive'])->toHaveCount(1)
+        ->and($names(['member_name' => 'inact']))->toHaveCount(1)
+        ->and($names(['member_name' => '700']))->toHaveKeys(['Active'])->toHaveCount(1);
+});
+
+test('only athletes of the own organisation who have not left are checked', function (): void {
     $org = Organization::factory()->create();
     completeAthlete($org, ['photo_path' => null, 'current_status' => 'RESIGNED']);
     completeAthlete($org, ['photo_path' => null])->delete();
@@ -181,7 +198,7 @@ test('the page counts each problem and links to the edit page', function (): voi
         ->get(route('reports.print', ['key' => 'missing-details', 'detail' => 'photo']))
         ->assertInertia(fn ($page) => $page
             ->where('filterLines', ['List: Athletes', 'Problem: Photo'])
-            ->where('chosenColumns', ['name', 'pno', 'posting', 'wrong', 'missing']));
+            ->where('chosenColumns', ['name', 'pno', 'posting', 'player_status', 'wrong', 'missing']));
 });
 
 test('the edit link needs the permission to edit', function (): void {

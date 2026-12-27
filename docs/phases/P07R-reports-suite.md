@@ -17,6 +17,9 @@
 - A report is a class in `app/Services/Reports/` that implements `Report`. It names its columns once in `columns()`; the page, the print and the Excel file all use that list.
 - Values are formatted on the server (codes, ranks, dates), so the three outputs cannot differ.
 - An athlete is posted to a unit **or** to a district, never both. Use `App\Support\Reports\Posting` for the filter and the name.
+- A report about people has the search box for a name or a PNO: list `member_name` in `use-report-filters.ts`. The search is `PersonFilters::search()`, which also finds the name in Latin letters, as the list of athletes does.
+- Inactive athletes are in every report. Strength, Age and Service, Missing Details and Team Roster can be limited to active or inactive ones with `App\Support\Reports\PlayerStatus`, which uses the rule of the tabs in the list of athletes. Athletes who left the service (`JoiningExitReport::EXIT_STATUSES`) are not in Strength, Age and Service and Missing Details, but in the Joining and Exit Log.
+- Closing a session ends the memberships of a team. The Team Roster still shows these players (`TeamPlayers::ofAllSessions()`), with one roster per team and session.
 - Columns with personal details (mobile, date of birth, father's name, address, caste) need `members.view`, not only `reports.view`.
 - Rows that belong together, such as the players of a team with a medal, can share cells in the print and the PDF: give the column `sharedBy`. An Excel file has no shared cells, so it can be sorted and filtered.
 - A report with a row per athlete or event comes in pages of 25 rows: add its key to `ReportController::PAGED_REPORTS`. The print and the Excel file always have all rows.

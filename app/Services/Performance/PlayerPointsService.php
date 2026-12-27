@@ -371,6 +371,7 @@ class PlayerPointsService
                 ->where(function ($nameQuery) use ($memberName): void {
                     $nameQuery
                         ->whereLike('full_name', "%{$memberName}%")
+                        ->orWhereLike('full_name_normalized', "%{$memberName}%")
                         ->orWhereLike('pno', "%{$memberName}%");
                 })))
             ->when(is_string($pno) && $pno !== '', fn (Builder $query) => $query->whereHas('member', fn ($memberQuery) => $memberQuery

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Reports;
 
 use App\Support\Members\JoiningDate;
+use App\Support\Reports\PlayerStatus;
 use App\Support\Reports\ReportColumn;
 use App\Support\Reports\TeamPlayers;
 use App\Support\Reports\TeamStaff;
@@ -15,8 +16,8 @@ use Illuminate\Support\Facades\DB;
 use stdClass;
 
 /**
- * Active athletes, coaches and teams whose record is incomplete, or has a
- * joining date that cannot be right.
+ * Athletes, active coaches and active teams whose record is incomplete, or has
+ * a joining date that cannot be right.
  */
 class MissingDetailsReport implements Report
 {
@@ -71,15 +72,19 @@ class MissingDetailsReport implements Report
      * Records with a wrong date come first, the oldest date on top, as those
      * years are impossible. Then come the records with the most gaps.
      *
-     * @param  array{group_by: string, detail?: string|null}  $filters
+     * @param  array{group_by: string, detail?: string|null, member_name?: string|null, player_status?: string|null}  $filters
      * @return Collection<int, array<string, mixed>>
      */
     public function run(int $orgId, array $filters): Collection
     {
         $detail = $filters['detail'] ?? null;
+        $status = $filters['player_status'] ?? null;
+        $search = $filters['member_name'] ?? null;
 
         return collect($this->incompleteRecords($orgId, $filters['group_by']))
             ->filter(fn (array $record): bool => $detail === null || in_array($detail, $record['problems'], true))
+            ->filter(fn (array $record): bool => $status === null || $record['player_status'] === $status)
+            ->filter(fn (array $record): bool => $search === null || $this->isFoundBy($record, $search))
             ->sortBy([
                 fn (array $a, array $b): int => ($b['wrong'] !== null) <=> ($a['wrong'] !== null),
                 fn (array $a, array $b): int => $a['wrong'] === null ? 0 : $a['joining_date'] <=> $b['joining_date'],
@@ -112,6 +117,7 @@ class MissingDetailsReport implements Report
         ];
 
         if ($groupBy === 'athletes') {
+            $columns[] = PlayerStatus::column();
             $columns[] = new ReportColumn('wrong', __('Wrong date'), type: ReportColumn::WARNING);
         }
 
@@ -183,7 +189,7 @@ class MissingDetailsReport implements Report
         $names = self::details($groupBy);
         $missing = array_values(array_filter(
             array_keys(self::DETAILS[$groupBy]),
-            fn (string $detail): bool => blank($record->{$detail}),
+            fn (string $detail): bool => blank($record->{$detail}) && ! $this->needsNoTeam($record, $detail),
         ));
         $wrong = $groupBy === 'athletes' ? $this->wrongJoiningDate($record) : null;
 
@@ -194,6 +200,20 @@ class MissingDetailsReport implements Report
             'problems' => $wrong === null ? $missing : [self::WRONG_JOINING_DATE, ...$missing],
             'edit' => route(self::EDIT_ROUTES[$groupBy], $record->id, absolute: false),
         ];
+    }
+
+    /** An athlete becomes INACTIVE by leaving the team, so the missing team is not a gap in the record. */
+    private function needsNoTeam(stdClass $record, string $detail): bool
+    {
+        return $detail === 'team' && ($record->current_status ?? null) === 'INACTIVE';
+    }
+
+    /** @param  array<string, mixed>  $record */
+    private function isFoundBy(array $record, string $search): bool
+    {
+        $texts = [$record['name'], $record['full_name_normalized'] ?? null, $record['pno'] ?? null];
+
+        return mb_stripos(implode("\n", array_filter($texts)), $search) !== false;
     }
 
     /** Every query has one column per detail, which is empty when the detail is missing. */
@@ -208,19 +228,21 @@ class MissingDetailsReport implements Report
 
     private function athletes(): Builder
     {
-        return DB::table('members as r')
+        $query = DB::table('members as r')
             ->leftJoin('units as u', 'u.id', '=', 'r.current_unit_id')
             ->leftJoin('districts as d', 'd.id', '=', 'r.posting_district_id')
             ->leftJoin('districts as hd', 'hd.id', '=', 'r.home_district_id')
             ->select([
                 'r.id', 'r.full_name as name', 'r.pno', 'r.photo_path as photo', 'r.father_name',
                 'r.dob', 'r.joining_date', 'r.mobile', 'r.rank', 'r.blood_group',
+                'r.current_status', 'r.full_name_normalized',
             ])
             ->selectRaw('COALESCE(u.name, d.name) as posting')
             ->selectRaw('COALESCE(hd.name, r.other_home_district) as home_district')
             ->selectSub(DB::table('member_sport')->selectRaw('COUNT(*)')->whereColumn('member_id', 'r.id')->havingRaw('COUNT(*) > 0'), 'sport')
-            ->selectSub(TeamPlayers::ofActiveTeams()->selectRaw('COUNT(*)')->whereColumn('tm.member_id', 'r.id')->havingRaw('COUNT(*) > 0'), 'team')
-            ->where('r.current_status', 'ACTIVE');
+            ->selectSub(TeamPlayers::ofActiveTeams()->selectRaw('COUNT(*)')->whereColumn('tm.member_id', 'r.id')->havingRaw('COUNT(*) > 0'), 'team');
+
+        return PlayerStatus::withoutLeavers(PlayerStatus::apply($query, null, 'r'), 'r');
     }
 
     private function coaches(): Builder

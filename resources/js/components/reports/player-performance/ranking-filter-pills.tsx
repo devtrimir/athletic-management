@@ -6,7 +6,6 @@ import {
     MultiOptionList,
     OptionList,
 } from '@/components/data-table/filter-pill/option-lists';
-import { TextFilterPill } from '@/components/data-table/filter-pill/text-filter-pill';
 import { MembersMultiSelect } from '@/components/members-multi-select';
 import { useTranslation } from '@/hooks/use-translation';
 import type { FilterOption } from '@/lib/filter-option';
@@ -214,18 +213,6 @@ export function RankingFilterPills({
                 options={namedOptions(lists.units)}
             />
             <MembersPill state={state} />
-            <TextFilterPill
-                label={t('Name')}
-                value={filters.member_name}
-                placeholder={t('Search by name or PNO…')}
-                onApply={(value) => apply({ member_name: value })}
-            />
-            <TextFilterPill
-                label={t('PNO')}
-                value={filters.pno}
-                placeholder={t('Search by PNO…')}
-                onApply={(value) => apply({ pno: value })}
-            />
             <DateRangePill
                 label={t('Date')}
                 from={filters.from_date}

@@ -6,7 +6,7 @@ namespace App\Support\Reports;
 
 use Illuminate\Database\Query\Builder;
 
-/** The filters that athletes and coaches have in common. */
+/** The filters that athletes and coaches have in common, and the search for a person. */
 class PersonFilters
 {
     /**
@@ -25,7 +25,23 @@ class PersonFilters
                     ->whereColumn("{$sports}.{$personKey}", "{$people}.id")
                     ->where("{$sports}.sport_id", $sportId)
             ))
-            ->when($filters['member_name'] ?? null, fn (Builder $query, string $name): Builder => $query->whereLike("{$people}.full_name", "%{$name}%"))
+            ->when($filters['member_name'] ?? null, fn (Builder $query, string $text): Builder => self::search($query, $text, $people))
             ->when($filters['pno'] ?? null, fn (Builder $query, string $pno): Builder => $query->whereLike("{$people}.pno", "%{$pno}%"));
+    }
+
+    /**
+     * Keeps the people whose name or PNO contains the text, as in the list of
+     * athletes: the name of an athlete is found in Hindi and in Latin letters.
+     */
+    public static function search(Builder $query, string $text, string $people): Builder
+    {
+        // Only athletes (table alias `m`) have their name in Latin letters too.
+        $columns = $people === 'm' ? ['full_name', 'full_name_normalized', 'pno'] : ['full_name', 'pno'];
+
+        return $query->where(function (Builder $query) use ($columns, $people, $text): void {
+            foreach ($columns as $column) {
+                $query->orWhereLike("{$people}.{$column}", "%{$text}%");
+            }
+        });
     }
 }

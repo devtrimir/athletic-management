@@ -92,6 +92,7 @@ class MedalMemberScope
                 'm.pno',
                 'm.photo_path',
                 'm.full_name',
+                'm.full_name_normalized',
                 'm.rank',
                 'm.gender',
                 'm.player_category',
@@ -128,6 +129,7 @@ class MedalMemberScope
             return [[
                 'id' => (int) $memberId,
                 'full_name' => $row->full_name ?? null,
+                'full_name_normalized' => $row->full_name_normalized ?? null,
                 'pno' => $row->pno ?? null,
                 'rank' => $row->rank ?? null,
                 'gender' => $row->gender ?? null,
@@ -145,6 +147,7 @@ class MedalMemberScope
             ->map(fn (object $member): array => [
                 'id' => (int) $member->id,
                 'full_name' => $member->full_name,
+                'full_name_normalized' => $member->full_name_normalized,
                 'pno' => $member->pno,
                 'rank' => $member->rank,
                 'gender' => $member->gender,
@@ -172,7 +175,7 @@ class MedalMemberScope
             && self::matchesValues($member['player_level'] ?? null, $filters['player_levels'] ?? [])
             && self::matchesValues($member['current_status'] ?? null, $filters['statuses'] ?? [])
             && self::matchesValues($member['gender'] ?? null, $filters['genders'] ?? self::legacyValue($filters, 'gender'))
-            && self::containsAny([(string) ($member['full_name'] ?? ''), (string) ($member['pno'] ?? '')], $filters['member_name'] ?? null)
+            && self::containsAny([(string) ($member['full_name'] ?? ''), (string) ($member['full_name_normalized'] ?? ''), (string) ($member['pno'] ?? '')], $filters['member_name'] ?? null)
             && self::contains((string) ($member['pno'] ?? ''), $filters['pno'] ?? null);
     }
 

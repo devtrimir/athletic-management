@@ -18,6 +18,7 @@ import type {
     ReportMeta,
     ReportTableData,
 } from '@/components/reports/show/types';
+import { useReportSearch } from '@/components/reports/use-report-search';
 import { useTranslation } from '@/hooks/use-translation';
 import type { RankOption } from '@/lib/ranks';
 
@@ -40,6 +41,9 @@ export default function PlayerPerformanceRanking({
     const filters = useRankingFilters(report.key, filterProps, selectedMembers);
     const dialogs = useRankingDialogs(report.key, filters.query);
     const columnChoice = reportColumnChoice(report.key, table.columns);
+    const search = useReportSearch(filters.filters.member_name, (text) =>
+        filters.apply({ member_name: text }),
+    );
 
     setLayoutProps({
         breadcrumbs: [
@@ -64,6 +68,7 @@ export default function PlayerPerformanceRanking({
                 description={t(
                     'Review ranked player performance across points, medals, participation, and awards.',
                 )}
+                search={search}
                 columnChoice={columnChoice}
                 actions={
                     <OutputButtons

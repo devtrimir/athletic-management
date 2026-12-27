@@ -19,6 +19,7 @@ import type {
 } from '@/components/reports/show/types';
 import { useAthletesDialog } from '@/components/reports/show/use-athletes-dialog';
 import { useReportFilters } from '@/components/reports/show/use-report-filters';
+import { useReportSearch } from '@/components/reports/use-report-search';
 import { useTranslation } from '@/hooks/use-translation';
 
 /** Page of every report that has no page of its own. */
@@ -38,6 +39,10 @@ export default function ReportShow({
     const groupings = REPORT_GROUPINGS[report.key];
     const chart = REPORT_CHARTS[report.key];
     const columnChoice = reportColumnChoice(report.key, table.columns);
+
+    const search = useReportSearch(filterState.values.member_name, (text) =>
+        filterState.apply({ member_name: text }),
+    );
 
     const reportTable = (
         <ReportTable table={table} onOpenCount={openAthletes} />
@@ -59,6 +64,9 @@ export default function ReportShow({
                 description={t(
                     'Review report records and apply filters to narrow the list.',
                 )}
+                search={
+                    filterState.hasFilter('member_name') ? search : undefined
+                }
                 columnChoice={columnChoice}
                 actions={
                     <OutputButtons

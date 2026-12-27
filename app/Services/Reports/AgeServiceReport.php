@@ -9,13 +9,14 @@ use App\Support\Members\JoiningDate;
 use App\Support\Members\PlayerCategory;
 use App\Support\RankLabels;
 use App\Support\Reports\Athletes;
+use App\Support\Reports\PlayerStatus;
 use App\Support\Reports\Posting;
 use App\Support\Reports\ReportColumn;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use stdClass;
 
-/** Age and Service: age, years of service and expected retirement of the active athletes. */
+/** Age and Service: age, years of service and expected retirement of the athletes who have not left the service. */
 class AgeServiceReport implements Report
 {
     public function __construct(private readonly RankLabels $ranks) {}
@@ -44,16 +45,17 @@ class AgeServiceReport implements Report
     /**
      * The oldest first, as they retire first; those without a date of birth come last.
      *
-     * @param  array{sport_id?: int|null, posting?: string|null, age_group?: int|string|null}  $filters
+     * @param  array{sport_id?: int|null, posting?: string|null, player_status?: string|null, age_group?: int|string|null}  $filters
      * @return Collection<int, array<string, mixed>>
      */
     public function run(int $orgId, array $filters): Collection
     {
         $ageGroup = $filters['age_group'] ?? null;
 
-        return Athletes::query($orgId, $filters)
-            ->addSelect(['m.dob', 'm.joining_date'])
-            ->where('m.current_status', 'ACTIVE')
+        $athletes = Athletes::query($orgId, $filters)->addSelect(['m.dob', 'm.joining_date']);
+        PlayerStatus::withoutLeavers(PlayerStatus::apply($athletes, $filters['player_status'] ?? null));
+
+        return $athletes
             ->get()
             ->filter(fn (stdClass $athlete): bool => $ageGroup === null || Age::group($athlete->dob) === (int) $ageGroup)
             ->sort(fn (stdClass $a, stdClass $b): int => [$a->dob === null, $a->dob] <=> [$b->dob === null, $b->dob]
@@ -70,6 +72,7 @@ class AgeServiceReport implements Report
             new ReportColumn('pno', __('PNO')),
             new ReportColumn('rank', __('Rank'), format: $this->ranks->label(...)),
             new ReportColumn('posting', __('Posting')),
+            PlayerStatus::column(),
             new ReportColumn('category', __('Category'), hiddenByDefault: true, format: PlayerCategory::label(...)),
             new ReportColumn('dob', __('Date of birth'), permission: 'members.view', format: ReportColumn::dateText(...)),
             new ReportColumn('age', __('Age')),

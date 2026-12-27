@@ -15,6 +15,7 @@ use App\Models\TeamInchargeAssignment;
 use App\Models\TeamMember;
 use App\Models\User;
 use App\Services\Reports\TeamPlayersReport;
+use App\Services\Teams\TeamSessionClosureService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -44,7 +45,7 @@ function districtTeam(Organization $org, string $name): Team
 function teamPlayer(Team $team, string $name, array $membership = [], array $athlete = []): Member
 {
     $member = Member::factory()->create(['organization_id' => $team->organization_id, 'full_name' => $name, ...$athlete]);
-    TeamMember::factory()->create(['team_id' => $team->id, 'member_id' => $member->id, 'role' => 'PLAYER', 'left_on' => null, ...$membership]);
+    TeamMember::factory()->create(['team_id' => $team->id, 'member_id' => $member->id, 'role' => 'PLAYER', 'session_id' => $team->session_id, 'left_on' => null, ...$membership]);
 
     return $member;
 }
@@ -102,6 +103,7 @@ test('the heading names the coaches, the head coach first, and the in-charge', f
     teamPlayer($team, 'Player');
     $coach = fn (string $name, string $role, bool $isCurrent = true) => CoachAssignment::factory()->create([
         'team_id' => $team->id,
+        'session_id' => $team->session_id,
         'coach_id' => Coach::factory()->create(['organization_id' => $org->id, 'full_name' => $name])->id,
         'role' => $role,
         'is_current' => $isCurrent,
@@ -130,6 +132,42 @@ test('the filters keep one team, sport, session or posting', function (): void {
         expect(rosterNames($org, $filters))->toBe(['Judoka']);
     }
 });
+
+test('a closed session keeps its players, who are inactive now', function (): void {
+    $org = Organization::factory()->create();
+    $team = districtTeam($org, 'Judo A');
+    teamPlayer($team, 'Closed with the team');
+    teamPlayer($team, 'Left before', ['left_on' => '2026-01-01']);
+    teamPlayer(districtTeam($org, 'Karate A'), 'Still playing');
+
+    app(TeamSessionClosureService::class)->closeSession($team, $team->session_id, '2026-03-31', 'End of the session', User::factory()->create()->id);
+
+    $statuses = app(TeamPlayersReport::class)->run($org->id, [])->pluck('player_status', 'name')->all();
+
+    expect($statuses)->toBe(['Closed with the team' => 'INACTIVE', 'Still playing' => 'ACTIVE'])
+        ->and(rosterNames($org, ['player_status' => 'INACTIVE']))->toBe(['Closed with the team'])
+        ->and(rosterNames($org, ['player_status' => 'ACTIVE']))->toBe(['Still playing']);
+});
+
+test('a team that goes on in a new session has a roster for each session', function (): void {
+    $org = Organization::factory()->create();
+    $team = districtTeam($org, 'Judo A');
+    $player = teamPlayer($team, 'Player');
+    $next = SportSession::factory()->create(['organization_id' => $org->id, 'name' => 'Next session', 'start_year' => 2027]);
+    TeamMember::factory()->create(['team_id' => $team->id, 'member_id' => $player->id, 'session_id' => $next->id]);
+
+    expect(app(TeamPlayersReport::class)->run($org->id, [])->pluck('session')->all())->toBe(['Next session', 'Session of Judo A'])
+        ->and(rosterNames($org, ['session_id' => $next->id]))->toBe(['Player']);
+});
+
+test('the search finds a player by the Hindi name, the Latin name or the PNO', function (string $search): void {
+    $org = Organization::factory()->create();
+    $team = districtTeam($org, 'Judo A');
+    teamPlayer($team, 'बरखा सोनकर', [], ['full_name_normalized' => 'Barkha Sonkar', 'pno' => '9001']);
+    teamPlayer($team, 'मंगत राम', [], ['full_name_normalized' => 'Mangat Ram', 'pno' => '7002']);
+
+    expect(rosterNames($org, ['member_name' => $search]))->toBe(['बरखा सोनकर']);
+})->with(['बरखा', 'barkha', '900']);
 
 test('the numbers start again for each team, on the page and in the excel file', function (): void {
     Excel::fake();
@@ -172,5 +210,5 @@ test('the print names the chosen team', function (): void {
         ->get(route('reports.print', ['key' => 'team-roster', 'team_id' => $team->id]))
         ->assertInertia(fn ($page) => $page
             ->where('filterLines', ['Team: Judo A'])
-            ->where('chosenColumns', ['name', 'pno', 'rank', 'role', 'posting']));
+            ->where('chosenColumns', ['name', 'pno', 'rank', 'player_status', 'role', 'posting']));
 });

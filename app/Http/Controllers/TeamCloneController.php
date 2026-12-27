@@ -72,7 +72,7 @@ class TeamCloneController extends Controller
                 closedOn: now()->toDateString(),
                 reason: __('Closed after carry forward to the selected session.'),
                 userId: (int) $request->user()->id,
-                source: 'carry_forward_cleanup',
+                source: TeamSessionClosureService::SOURCE_CARRIED_FORWARD,
                 markSessionInactive: false,
                 exceptTeamMemberIds: $carriedSourceTeamMemberIds,
             );

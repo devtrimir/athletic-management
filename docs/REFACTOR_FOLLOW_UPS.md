@@ -285,6 +285,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Athlete list, print and Excel: the status is shown as a code ("ACTIVE") in both languages (`MemberExportController::memberRow`).
 - [ ] `npm run lint:check` reports four errors in `ecosystem.config.cjs`, because the rules do not know Node files, and `npm run format:check` lists 12 files that are not formatted.
 - [ ] `ReportController` does too much: the filters of every report, the lists for the filters and the player performance details. Move the filters into the report classes, as `TeamStaffingReport::filterRules()` does, and the rest into their own classes. Other large controllers: `TournamentExportController` (2,493 lines), `CoachController` (1,073), `TeamExportController` (872), `ExternalTrainingAttendanceController` (746) and `CoachExportController` (661). Waits until the report features are built.
+- [ ] Team Staffing: a team that was carried forward counts its players twice, because the memberships of the old session stay open (`TeamStaffingReport::teams` groups by team only, and names the old session). The Team Roster is fixed.
 
 ## Tests
 
