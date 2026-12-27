@@ -6,6 +6,7 @@ import {
     BarChart2,
     CalendarCheck,
     CalendarClock,
+    CalendarRange,
     ClipboardList,
     FileWarning,
     IndianRupee,
@@ -49,6 +50,7 @@ const REPORT_PATHS = {
     missingDetails: ReportController.show('missing-details').url,
     externalAttendance: ReportController.show('external-attendance').url,
     externalPerformance: ReportController.show('external-performance').url,
+    sportsCalendar: ReportController.show('sports-calendar').url,
 } as const;
 
 export function NavReports() {
@@ -150,6 +152,12 @@ export function NavReports() {
             title: t('External Performance Trend'),
             href: REPORT_PATHS.externalPerformance,
             icon: Activity,
+        },
+        {
+            key: 'sports-calendar',
+            title: t('Sports Calendar Status'),
+            href: REPORT_PATHS.sportsCalendar,
+            icon: CalendarRange,
         },
     ];
 

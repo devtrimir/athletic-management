@@ -5,6 +5,7 @@ import {
     MISSING_DETAILS,
     PARTICIPATION,
     PROMOTIONS_REWARDS,
+    SPORTS_CALENDAR,
     STRENGTH,
 } from './types';
 
@@ -45,6 +46,10 @@ export const REPORT_GROUPINGS: Record<
         athlete: 'By athlete',
         coach: 'By coach',
         venue: 'By venue',
+    },
+    [SPORTS_CALENDAR]: {
+        competition: 'All competitions',
+        year: 'By year',
     },
     [JOINING_EXIT_LOG]: {
         joined: 'Joined',

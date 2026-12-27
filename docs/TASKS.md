@@ -424,7 +424,7 @@ See [phases/P07R-reports-suite.md](phases/P07R-reports-suite.md) for the details
 **R4 — External coaching and calendar**
 - [x] **P7R-T13** External Attendance Summary
 - [x] **P7R-T14** External Performance Trend
-- [ ] **P7R-T15** Sports Calendar Status
+- [x] **P7R-T15** Sports Calendar Status
 
 **R5 — Reports page and charts**
 - [ ] **P7R-T16** Reports page with groups and descriptions
