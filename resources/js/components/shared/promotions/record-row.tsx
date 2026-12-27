@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import { RecordTypeBadge } from './promotion-badges';
+import { rewardDate } from './records-by-event';
 import type { PromotionMode, PromotionRecordBase } from './types';
 
 const CELL = 'border-r border-slate-100 px-2 py-1.5';
@@ -127,10 +128,7 @@ function PromotionCells({
 function RewardCells({ record, amount }: Pick<Props, 'record' | 'amount'>) {
     return (
         <>
-            <td className={CELL}>
-                {formatDate(record.cash_reward_date ?? record.promotion_date) ||
-                    '—'}
-            </td>
+            <td className={CELL}>{formatDate(rewardDate(record)) || '—'}</td>
             <td className={`${CELL} text-xs`}>{amount}</td>
             <td className={`${CELL} text-xs`}>
                 <ValueOrDash value={record.cash_reward_reference} />

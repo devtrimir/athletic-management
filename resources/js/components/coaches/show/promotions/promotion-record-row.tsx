@@ -1,5 +1,7 @@
 import { Pencil, Trash2 } from 'lucide-react';
 import { EvidenceSummary } from '@/components/shared/promotions/evidence-summary';
+import { formatRupees } from '@/components/shared/promotions/format-rupees';
+import { wonMedals } from '@/components/shared/promotions/medal-counts';
 import { RecordRow } from '@/components/shared/promotions/record-row';
 import type {
     OrderedRankOption,
@@ -8,21 +10,8 @@ import type {
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import { resolveRankLabel } from '@/lib/ranks';
-import { wonMedals } from './evidence-options';
 import { CoachEvidenceTable } from './evidence-table';
 import type { CoachPromotion } from './types';
-
-function formatRupees(amount: string | null | undefined): string {
-    if (!amount) {
-        return '—';
-    }
-
-    return new Intl.NumberFormat('en-IN', {
-        style: 'currency',
-        currency: 'INR',
-        maximumFractionDigits: 2,
-    }).format(Number(amount));
-}
 
 export function CoachPromotionRow({
     number,
