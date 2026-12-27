@@ -29,7 +29,10 @@ final readonly class ReportTable
     /** @param  array<string, mixed>  $filters */
     public static function build(Report $report, int $orgId, array $filters): self
     {
-        $columns = $report->columns($filters);
+        $columns = array_values(array_filter(
+            $report->columns($filters),
+            fn (ReportColumn $column): bool => $column->isAllowed(),
+        ));
         $rows = [];
         $totals = null;
         $section = null;

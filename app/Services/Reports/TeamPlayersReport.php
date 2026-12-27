@@ -46,7 +46,7 @@ class TeamPlayersReport implements Report
             new ReportColumn('rank', __('Rank'), format: $this->ranks->label(...)),
             new ReportColumn('role', __('Role'), format: ReportColumn::codeName(...)),
             new ReportColumn('posting', __('Posting')),
-            new ReportColumn('mobile', __('Mobile')),
+            new ReportColumn('mobile', __('Mobile'), permission: 'members.view'),
             new ReportColumn('joined_on', __('Joined on'), hiddenByDefault: true, format: ReportColumn::dateText(...)),
             // These are in the heading of the team already, but help to sort an Excel file.
             new ReportColumn('team', $team, group: $team, hiddenByDefault: true),

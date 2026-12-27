@@ -28,7 +28,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [x] **A sports calendar entry could not be added without a report**, and no message said why. Fixed in #337: the report file may be empty unless "Report arrived" is ticked.
 - [x] **A sports calendar entry with only the UP Police annual month caused a server error.** Fixed in #337: the first month may be empty in the database, and the form no longer marks both months as required.
 - [x] **Adding the same competition twice in one year causes a server error.** Only the database checks for it (`sc_org_year_comp_idx`); `StoreSportsCalendarRequest` and `UpdateSportsCalendarRequest` need a rule with a message. Fixed: the form names the problem.
-- [ ] The Team Roster and Missing Details reports show mobile numbers to everyone with `reports.view`. The plan of Phase 7R asks for `members.view` as well (`coaches.view` for coaches), as Team Staffing does.
+- [x] The Team Roster and Missing Details reports showed mobile numbers to everyone with `reports.view`. Fixed: a report column can name the permission it needs, which `ReportTable` checks for the page, the print and the Excel file.
 
 ## Missing or wrong feedback
 

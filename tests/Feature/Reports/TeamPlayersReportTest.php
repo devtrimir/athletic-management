@@ -170,5 +170,5 @@ test('the print names the chosen team', function (): void {
         ->get(route('reports.print', ['key' => 'team-roster', 'team_id' => $team->id]))
         ->assertInertia(fn ($page) => $page
             ->where('filterLines', ['Team: Judo A'])
-            ->where('chosenColumns', ['name', 'pno', 'rank', 'role', 'posting', 'mobile']));
+            ->where('chosenColumns', ['name', 'pno', 'rank', 'role', 'posting']));
 });

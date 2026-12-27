@@ -6,6 +6,7 @@ namespace App\Support\Reports;
 
 use Closure;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 
 /** One column of a report, with the way to read its value from a row. */
 final readonly class ReportColumn
@@ -30,6 +31,7 @@ final readonly class ReportColumn
      * @param  string|null  $path  Place of the value in the row, such as `member.pno`; the key when left out.
      * @param  string|null  $group  Heading in the column picker.
      * @param  string  $memberIdPath  Place of the athlete's id, for a PROFILE column.
+     * @param  string|null  $permission  Needed besides `reports.view`, such as for a phone number.
      * @param  (Closure(mixed): mixed)|null  $format  Turns the stored value into text, such as a code into its name.
      */
     public function __construct(
@@ -41,8 +43,14 @@ final readonly class ReportColumn
         public bool $hiddenByDefault = false,
         public ?string $type = null,
         public string $memberIdPath = 'member.id',
+        private ?string $permission = null,
         private ?Closure $format = null,
     ) {}
+
+    public function isAllowed(): bool
+    {
+        return $this->permission === null || Gate::allows($this->permission);
+    }
 
     /** A photo or a button has no use on paper or in Excel. */
     public function isOnlyForPage(): bool

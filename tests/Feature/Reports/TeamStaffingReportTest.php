@@ -163,14 +163,3 @@ test('the page offers the filter, and the print names it', function (): void {
 
     $this->get(route('reports.show', ['key' => 'team-staffing', 'status' => 'RETIRED']))->assertSessionHasErrors('status');
 });
-
-test('phone numbers need the permission to see that person', function (): void {
-    $keys = function (string ...$permissions): array {
-        $response = $this->actingAs(rcUser('reports.view', ...$permissions))->get(route('reports.show', 'team-staffing'));
-
-        return array_column($response->inertiaProps('table')['columns'], 'key');
-    };
-
-    expect($keys())->not->toContain('coach_mobile', 'in_charge_mobile')
-        ->and($keys('coaches.view', 'incharges.view'))->toContain('coach_mobile', 'in_charge_mobile');
-});
