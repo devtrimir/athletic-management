@@ -75,6 +75,7 @@ class MedalTallyReport implements Report
                 'm.member_code',
                 'm.pno',
                 'm.full_name',
+                'm.full_name_normalized',
                 'm.rank',
                 'm.gender',
                 'm.player_category',

@@ -31,6 +31,7 @@ use App\Services\Reports\TeamMovementsReport;
 use App\Services\Reports\TeamPlayersReport;
 use App\Services\Reports\TeamStaffingReport;
 use App\Support\Reports\FilterSummary;
+use App\Support\Reports\PlayerStatus;
 use App\Support\Reports\Posting;
 use App\Support\Reports\ReportSheet;
 use App\Support\Reports\ReportTable;
@@ -122,6 +123,7 @@ class ReportController extends Controller
                 $key === 'sports-calendar' && $filters['group_by'] === SportsCalendarReport::BY_COMPETITION => SportsCalendarReport::STATUSES,
                 default => [],
             },
+            'playerStatuses' => $this->hasPlayerStatus($key, $filters) ? PlayerStatus::STATUSES : [],
             'externalCoaches' => in_array($key, ['external-attendance', 'external-performance'], true) ? ExternalAttendanceReport::coachOptions($orgId) : [],
             'trainingVenues' => $key === 'external-attendance' ? ExternalAttendanceReport::venueOptions($orgId) : [],
             'years' => $key === 'sports-calendar' ? SportsCalendarReport::yearOptions($orgId) : [],
@@ -272,6 +274,9 @@ class ReportController extends Controller
             'district_ids.*' => ['integer', Rule::exists('districts', 'id')],
             'member_ids' => ['nullable', 'array'],
             'member_ids.*' => ['integer', Rule::exists('members', 'id')->where('organization_id', (int) $request->user()->organization_id)],
+            // Finds a name or a PNO.
+            'member_name' => ['nullable', 'string', 'max:100'],
+            'player_status' => PlayerStatus::rule(),
         ]);
 
         $filters = [
@@ -287,6 +292,8 @@ class ReportController extends Controller
             'unit_ids' => array_map('intval', $base['unit_ids'] ?? []),
             'district_ids' => array_map('intval', $base['district_ids'] ?? []),
             'member_ids' => array_map('intval', $base['member_ids'] ?? []),
+            'member_name' => $base['member_name'] ?? null,
+            'player_status' => $base['player_status'] ?? null,
         ];
 
         if ($key === 'medals-by-member') {
@@ -329,6 +336,8 @@ class ReportController extends Controller
                 'group_by' => ['nullable', 'string', Rule::in(MissingDetailsReport::groups())],
             ])['group_by'] ?? 'athletes';
             $filters['group_by'] = $groupBy;
+            // Of the coaches and teams, only the active ones are checked.
+            $filters['player_status'] = $groupBy === 'athletes' ? $filters['player_status'] : null;
             $filters['detail'] = $request->validate([
                 'detail' => ['nullable', 'string', Rule::in(array_keys(MissingDetailsReport::details($groupBy)))],
             ])['detail'] ?? null;
@@ -341,7 +350,6 @@ class ReportController extends Controller
                 'posting' => ['nullable', 'string', Posting::RULE],
                 'from_date' => ['nullable', 'date'],
                 'to_date' => ['nullable', 'date'],
-                'member_name' => ['nullable', 'string', 'max:100'],
                 'pno' => ['nullable', 'string', 'max:20'],
             ]);
             $filters['group_by'] = $extra['group_by'] ?? JoiningExitReport::JOINED;
@@ -350,7 +358,6 @@ class ReportController extends Controller
             $filters['posting'] = $extra['posting'] ?? null;
             $filters['from_date'] = $extra['from_date'] ?? null;
             $filters['to_date'] = $extra['to_date'] ?? null;
-            $filters['member_name'] = $extra['member_name'] ?? null;
             $filters['pno'] = $extra['pno'] ?? null;
         }
 
@@ -383,6 +390,17 @@ class ReportController extends Controller
         }
 
         return $filters;
+    }
+
+    /**
+     * Whether the report can be limited to the active or the inactive athletes.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    private function hasPlayerStatus(string $key, array $filters): bool
+    {
+        return in_array($key, ['strength', 'team-roster', 'age-service'], true)
+            || ($key === 'missing-details' && $filters['group_by'] === 'athletes');
     }
 
     /** @param  array<string, mixed>  $filters */

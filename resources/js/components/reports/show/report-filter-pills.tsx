@@ -16,8 +16,15 @@ export function ReportFilterPills({
     lists: ReportFilterLists;
 }) {
     const { t } = useTranslation();
+    const statusOptions = (statuses: string[]) =>
+        statuses.map((status) => ({ value: status, label: t(status) }));
 
     const choices = [
+        {
+            key: 'player_status',
+            label: t('Athletes'),
+            options: statusOptions(lists.playerStatuses),
+        },
         {
             key: 'year',
             label: t('Year'),
@@ -101,16 +108,11 @@ export function ReportFilterPills({
         {
             key: 'status',
             label: t('Status'),
-            options: lists.statuses.map((status) => ({
-                value: status,
-                label: t(status),
-            })),
+            options: statusOptions(lists.statuses),
         },
     ].filter(({ key, options }) => hasFilter(key) && options.length > 0);
 
     const texts = [
-        { key: 'member_name', label: t('Member name') },
-        { key: 'pno', label: t('PNO') },
         { key: 'event_name', label: t('Event name') },
         { key: 'order_reference', label: t('Order reference') },
     ].filter(({ key }) => hasFilter(key));

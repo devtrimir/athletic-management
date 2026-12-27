@@ -16,6 +16,13 @@ use Illuminate\Support\Facades\DB;
 
 class TeamSessionClosureService
 {
+    public const SOURCE_CLOSED = 'session_closure';
+
+    public const SOURCE_CARRIED_FORWARD = 'carry_forward_cleanup';
+
+    /** Marks the players who left the team only because its session was closed. */
+    public const SOURCES = [self::SOURCE_CLOSED, self::SOURCE_CARRIED_FORWARD];
+
     public function __construct(private TeamSessionStatusManager $teamSessionStatusManager) {}
 
     /**
@@ -29,7 +36,7 @@ class TeamSessionClosureService
         string $reason,
         int $userId,
         bool $removeCoaches = false,
-        string $source = 'session_closure',
+        string $source = self::SOURCE_CLOSED,
         bool $markSessionInactive = true,
         array $exceptTeamMemberIds = [],
         bool $removeMembers = true,

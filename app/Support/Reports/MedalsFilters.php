@@ -154,11 +154,7 @@ class MedalsFilters
             ->when($filters['player_categories'] ?? [], fn (Builder $query, array $values): Builder => $query->whereIn('m.player_category', $values))
             ->when($filters['player_levels'] ?? [], fn (Builder $query, array $values): Builder => $query->whereIn('m.player_level', $values))
             ->when($filters['statuses'] ?? [], fn (Builder $query, array $values): Builder => $query->whereIn('m.current_status', $values))
-            ->when($filters['member_name'] ?? null, fn (Builder $query, string $value): Builder => $query->where(
-                fn (Builder $query): Builder => $query
-                    ->whereLike('m.full_name', "%{$value}%")
-                    ->orWhereLike('m.pno', "%{$value}%")
-            ))
+            ->when($filters['member_name'] ?? null, fn (Builder $query, string $value): Builder => PersonFilters::search($query, $value, 'm'))
             ->when($filters['pno'] ?? null, fn (Builder $query, string $value): Builder => $query->whereLike('m.pno', "%{$value}%"))
             ->when($filters['team_ids'] ?? [], fn (Builder $query, array $ids): Builder => $query->where(function (Builder $query) use ($ids): void {
                 $query

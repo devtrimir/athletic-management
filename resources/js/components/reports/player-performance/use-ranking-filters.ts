@@ -20,7 +20,7 @@ const LIST_KEYS = [
     'member_ids',
 ] as const;
 
-const TEXT_KEYS = ['member_name', 'pno', 'from_date', 'to_date'] as const;
+const TEXT_KEYS = ['member_name', 'from_date', 'to_date'] as const;
 
 export type ChoiceKey = keyof typeof DEFAULT_CHOICES;
 export type ListKey = (typeof LIST_KEYS)[number];
@@ -55,7 +55,6 @@ function currentFilters(
         district_ids: props.district_ids.map(String),
         member_ids: selectedMembers.map((member) => String(member.id)),
         member_name: props.member_name ?? '',
-        pno: props.pno ?? '',
         from_date: props.from_date ?? '',
         to_date: props.to_date ?? '',
     };

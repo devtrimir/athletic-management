@@ -20,7 +20,7 @@ test('report searches ignore capital letters on PostgreSQL', function (): void {
         'member_id',
     );
 
-    expect(substr_count($query->toSql(), ' ilike '))->toBe(2);
+    expect($query->toSql())->toContain('"m"."full_name_normalized"::text ilike')->not->toMatch('/[^i]like /');
 });
 
 test('medal report searches ignore capital letters on PostgreSQL', function (): void {

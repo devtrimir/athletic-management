@@ -32,7 +32,6 @@ class AchievementHistoryReport implements Report
         return [
             'group_by' => ['nullable', 'string', Rule::in([self::BY_DATE, self::BY_ATHLETE])],
             'posting' => ['nullable', 'string', Posting::RULE],
-            'member_name' => ['nullable', 'string', 'max:100'],
             'pno' => ['nullable', 'string', 'max:20'],
             'event_name' => ['nullable', 'string', 'max:100'],
         ];

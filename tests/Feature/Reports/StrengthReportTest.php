@@ -66,14 +66,19 @@ test('athletes are counted at their unit or in their district', function (): voi
         ->and($rows['Total'])->toMatchArray(['total' => 4, 'women' => 1, 'men' => 3, 'level_national' => 3]);
 });
 
-test('only active athletes of the own organisation are counted', function (): void {
+test('only athletes of the own organisation who have not left are counted', function (): void {
     $org = Organization::factory()->create();
     strengthMember($org);
+    strengthMember($org, ['current_status' => 'INACTIVE', 'full_name' => 'Inactive']);
     strengthMember($org, ['current_status' => 'RESIGNED']);
     strengthMember($org)->delete();
     strengthMember(Organization::factory()->create());
 
-    expect(strengthRows($org, 'posting')['Total']['total'])->toBe(1);
+    expect(strengthRows($org, 'posting')['Total']['total'])->toBe(2)
+        ->and(strengthRows($org, 'posting', ['member_name' => 'inactive'])['Total']['total'])->toBe(1)
+        // Neither is in a team, so both are inactive.
+        ->and(strengthRows($org, 'posting', ['player_status' => 'INACTIVE'])['Total']['total'])->toBe(2)
+        ->and(strengthRows($org, 'posting', ['player_status' => 'ACTIVE']))->toBeEmpty();
 });
 
 test('an athlete with two sports is in both, but once in the total', function (): void {
