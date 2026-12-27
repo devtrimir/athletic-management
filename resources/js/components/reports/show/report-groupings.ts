@@ -11,6 +11,7 @@ export const REPORT_GROUPINGS: Record<
         team: 'Team',
         rank: 'Rank',
         home_district: 'Home district',
+        age_group: 'Age group',
     },
     [MISSING_DETAILS]: {
         athletes: 'Athletes',

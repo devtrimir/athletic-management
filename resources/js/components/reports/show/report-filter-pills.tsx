@@ -55,6 +55,11 @@ export function ReportFilterPills({
             options: lists.postings,
         },
         {
+            key: 'age_group',
+            label: t('Age group'),
+            options: lists.ageGroups,
+        },
+        {
             key: 'detail',
             label: t('Problem'),
             options: lists.details,

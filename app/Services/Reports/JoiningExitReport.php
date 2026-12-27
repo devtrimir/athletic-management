@@ -7,11 +7,10 @@ namespace App\Services\Reports;
 use App\Support\Members\JoiningDate;
 use App\Support\Members\PlayerCategory;
 use App\Support\RankLabels;
-use App\Support\Reports\Posting;
+use App\Support\Reports\Athletes;
 use App\Support\Reports\ReportColumn;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use stdClass;
 
 /** Joining and Exit Log: the athletes who joined, or those who left and why. */
@@ -86,20 +85,10 @@ class JoiningExitReport implements Report
     /** @param  array<string, mixed>  $filters */
     private function athletes(int $orgId, array $filters): Builder
     {
-        $query = DB::table('members as m')
-            ->leftJoin('units as u', 'u.id', '=', 'm.current_unit_id')
-            ->leftJoin('districts as d', 'd.id', '=', 'm.posting_district_id')
-            ->select([
-                'm.id', 'm.full_name as name', 'm.pno', 'm.rank', 'm.player_category as category',
-                'm.joining_date', 'm.current_status as status',
-            ])
-            ->selectRaw('COALESCE(u.name, d.name) as posting')
-            ->where('m.organization_id', $orgId)
-            ->whereNull('m.deleted_at')
+        return Athletes::query($orgId, $filters)
+            ->addSelect(['m.joining_date', 'm.current_status as status'])
             ->when($filters['member_name'] ?? null, fn (Builder $query, string $name): Builder => $query->where('m.full_name', 'like', "%{$name}%"))
             ->when($filters['pno'] ?? null, fn (Builder $query, string $pno): Builder => $query->where('m.pno', 'like', "%{$pno}%"));
-
-        return Posting::apply($query, $filters['posting'] ?? null);
     }
 
     /**

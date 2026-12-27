@@ -3,6 +3,7 @@ import {
     ArrowLeftRight,
     Award,
     BarChart2,
+    CalendarClock,
     ClipboardList,
     FileWarning,
     Medal,
@@ -35,6 +36,7 @@ const REPORT_PATHS = {
     teamRoster: ReportController.show('team-roster').url,
     teamStaffing: ReportController.show('team-staffing').url,
     joiningExitLog: ReportController.show('joining-exit-log').url,
+    ageService: ReportController.show('age-service').url,
     strength: ReportController.show('strength').url,
     missingDetails: ReportController.show('missing-details').url,
 } as const;
@@ -90,6 +92,12 @@ export function NavReports() {
             title: t('Joining and Exit Log'),
             href: REPORT_PATHS.joiningExitLog,
             icon: ArrowLeftRight,
+        },
+        {
+            key: 'age-service',
+            title: t('Age and Service'),
+            href: REPORT_PATHS.ageService,
+            icon: CalendarClock,
         },
         {
             key: 'strength',

@@ -4,18 +4,19 @@ declare(strict_types=1);
 
 namespace App\Services\Reports;
 
+use App\Support\Members\Age;
 use App\Support\Members\PlayerCategory;
 use App\Support\RankLabels;
+use App\Support\Reports\Athletes;
 use App\Support\Reports\Posting;
 use App\Support\Reports\ReportColumn;
 use App\Support\Reports\TeamPlayers;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use stdClass;
 
 /**
- * Number of active athletes per posting, sport, team, rank or home district.
+ * Number of active athletes per posting, sport, team, rank, home district or age group.
  * It replaces the hand-made sheets "SANKHYATMAK" and "PLAYERS LEVEL".
  *
  * @phpstan-type Conditions array<string, string>
@@ -29,6 +30,7 @@ class StrengthReport implements Report
         'team' => 'Team',
         'rank' => 'Rank',
         'home_district' => 'Home district',
+        'age_group' => 'Age group',
     ];
 
     /** Group of the athletes without a posting, sport, team and so on. */
@@ -101,13 +103,13 @@ class StrengthReport implements Report
             ->when($group !== null, fn (Collection $entries): Collection => $entries->where('group', $group))
             ->filter(fn (stdClass $athlete): bool => $this->matches($athlete, $conditions))
             ->unique('id')
-            ->sortBy('full_name')
+            ->sortBy('name')
             ->map(fn (stdClass $athlete): array => [
                 'id' => $athlete->id,
                 'pno' => $athlete->pno,
-                'full_name' => $athlete->full_name,
+                'full_name' => $athlete->name,
                 'rank' => $this->ranks->label($athlete->rank),
-                'posting' => $athlete->unit_name ?? $athlete->district_name,
+                'posting' => $athlete->posting,
             ])
             ->values()
             ->all();
@@ -214,26 +216,10 @@ class StrengthReport implements Report
         $groupBy = $filters['group_by'];
         $sportId = $filters['sport_id'] ?? null;
 
-        $query = DB::table('members as m')
-            ->leftJoin('units as u', 'u.id', '=', 'm.current_unit_id')
-            ->leftJoin('districts as d', 'd.id', '=', 'm.posting_district_id')
-            ->select([
-                'm.id', 'm.pno', 'm.full_name', 'm.rank', 'm.gender', 'm.player_category', 'm.player_level',
-                'm.current_unit_id', 'u.name as unit_name',
-                'm.posting_district_id', 'd.name as district_name',
-            ])
-            ->where('m.organization_id', $orgId)
-            ->whereNull('m.deleted_at')
-            ->where('m.current_status', 'ACTIVE')
-            ->when($sportId, fn (Builder $query): Builder => $query->whereExists(
-                fn (Builder $query): Builder => $query
-                    ->selectRaw('1')
-                    ->from('member_sport')
-                    ->whereColumn('member_sport.member_id', 'm.id')
-                    ->where('member_sport.sport_id', $sportId)
-            ));
+        $query = Athletes::query($orgId, $filters)
+            ->addSelect(['m.gender', 'm.player_category', 'm.player_level', 'm.current_unit_id', 'm.posting_district_id', 'm.dob'])
+            ->where('m.current_status', 'ACTIVE');
 
-        Posting::apply($query, $filters['posting'] ?? null);
         $this->joinGroup($query, $groupBy, $sportId);
 
         return $query->get()->each(function (stdClass $athlete) use ($groupBy): void {
@@ -272,7 +258,7 @@ class StrengthReport implements Report
             // Units come before districts.
             'posting' => [
                 Posting::id($athlete->current_unit_id, $athlete->posting_district_id),
-                $athlete->unit_name ?? $athlete->district_name,
+                $athlete->posting,
                 $athlete->current_unit_id === null ? 1 : 0,
             ],
             'rank' => [$athlete->rank ?: null, $this->ranks->label($athlete->rank ?: null), $this->ranks->order($athlete->rank)],
@@ -282,8 +268,17 @@ class StrengthReport implements Report
                 $athlete->joined_name ?? ($athlete->other_home_district ?: null),
                 0,
             ],
+            'age_group' => $this->ageGroupOf($athlete),
             default => [$athlete->joined_id, $athlete->joined_name, 0],
         };
+    }
+
+    /** @return array{0: int|null, 1: string|null, 2: int} */
+    private function ageGroupOf(stdClass $athlete): array
+    {
+        $start = Age::group($athlete->dob);
+
+        return [$start, $start === null ? null : Age::groups()[$start], (int) $start];
     }
 
     /**

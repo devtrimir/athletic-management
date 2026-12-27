@@ -69,7 +69,7 @@ One task is one branch and one PR into `staging`.
 
 | Task | Question | Until answered |
 |---|---|---|
-| T06 | Retirement age | 60 years, kept in one constant |
+| T06 | Retirement age and day | 60 years, on the last day of the month (`App\Support\Members\Age`) |
 | T13 | Does "late" count as present? | Yes, and it is also shown in its own column |
 
 ## Routes and pages
