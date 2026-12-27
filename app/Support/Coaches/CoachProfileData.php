@@ -31,6 +31,8 @@ class CoachProfileData
     /** @return array<string, mixed> */
     public function overview(Coach $coach): array
     {
+        $coach->loadMissing('sports');
+
         return [
             ...$this->shell($coach),
             'activeTab' => 'overview',

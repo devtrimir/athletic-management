@@ -59,6 +59,10 @@ class CoachResource extends JsonResource
                 'short_name' => $this->nisMaster->short_name,
             ]),
             'tier_master_id' => $this->tier_master_id,
+            'tier_master' => $this->whenLoaded('tierMaster', fn () => [
+                'id' => $this->tierMaster->id,
+                'label' => $this->tierMaster->label,
+            ]),
             'rank_master_id' => $this->rank_master_id,
             'rank_master' => $this->whenLoaded('rankMaster', fn () => [
                 'id' => $this->rankMaster->id,

@@ -144,7 +144,7 @@ class ExternalCoachController extends Controller
 
         $externalCoach->load([
             'district:id,name',
-            'statusHistory.recordedBy:id,name',
+            'statusHistory' => fn ($query) => $query->with('recordedBy:id,name')->latest('recorded_at')->latest('id'),
             'sports:id,name',
             'trainingVenues:id,name',
             'documents:id,external_coach_id,type,original_name,mime_type,size_bytes',
@@ -206,7 +206,7 @@ class ExternalCoachController extends Controller
         $assignments = (clone $assignmentsQuery)->paginate($perPage)->withQueryString()->through($markActive);
 
         return Inertia::render('external-coaches/assignments', [
-            'externalCoach' => $externalCoach->only(['id', 'name', 'email', 'phone']),
+            'externalCoach' => $externalCoach->only(['id', 'name', 'email', 'phone', 'photo_path', 'status']),
             'assignments' => $assignments,
             // Loaded only for the print and the CSV file, which contain all pages.
             'allAssignments' => Inertia::optional(fn () => $assignmentsQuery->get()->map($markActive)),

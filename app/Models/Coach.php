@@ -112,6 +112,7 @@ class Coach extends Model
         return $this->belongsTo(NisMaster::class, 'nis_master_id');
     }
 
+    /** @return BelongsTo<TournamentTier, $this> */
     public function tierMaster(): BelongsTo
     {
         return $this->belongsTo(TournamentTier::class, 'tier_master_id');

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\AuditLog;
+use App\Models\District;
 use App\Models\ExternalCoach;
 use App\Models\ExternalCoachDocument;
 use App\Models\ExternalCoachingAssignment;
@@ -798,6 +799,53 @@ test('external coach edit and show pages expose the document mime type for the v
         $this->actingAs($user)->get(route($route, $coach))
             ->assertInertia(fn (Assert $page) => $page->where('externalCoach.documents.0.mime_type', 'application/pdf'));
     }
+});
+
+test('external coach overview includes all details and the newest status first', function () {
+    $user = rcUser('external-coaches.view');
+    $district = District::factory()->create();
+    $details = [
+        'gender' => 'F',
+        'date_of_birth' => '1990-04-15',
+        'address' => 'Civil Lines, Lucknow',
+        'emergency_contact' => '9876543210',
+        'certification_details' => 'Level 2 Coaching Certificate',
+    ];
+    $coach = ExternalCoach::factory()->create([
+        ...$details,
+        'organization_id' => $user->organization_id,
+        'district_id' => $district->id,
+    ]);
+    foreach (['pending_invite' => '2026-01-01', 'active' => '2026-02-01'] as $status => $recordedAt) {
+        ExternalCoachStatusHistory::factory()->create([
+            'external_coach_id' => $coach->id,
+            'status' => $status,
+            'recorded_at' => $recordedAt,
+        ]);
+    }
+
+    $this->actingAs($user)->get(route('external-coaches.show', $coach))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('externalCoach', fn (Assert $coachData) => $coachData
+                ->whereAll($details)
+                ->where('district.name', $district->name)
+                ->where('status_history.0.status', 'active')
+                ->where('status_history.1.status', 'pending_invite')
+                ->etc()));
+});
+
+test('external coach assignments page includes the photo and status of the profile header', function () {
+    $user = rcUser('external-coaches.view');
+    $coach = ExternalCoach::factory()->create([
+        'organization_id' => $user->organization_id,
+        'photo_path' => 'external-coach-photos/1/x.jpg',
+        'status' => 'suspended',
+    ]);
+
+    $this->actingAs($user)->get(route('external-coaches.assignments', $coach))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('externalCoach.photo_path', 'external-coach-photos/1/x.jpg')
+            ->where('externalCoach.status', 'suspended'));
 });
 
 test('external coaching dates serialize as plain dates so IST does not shift the day', function () {
