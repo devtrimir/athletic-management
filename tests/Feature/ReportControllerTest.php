@@ -30,7 +30,7 @@ test('authenticated user with reports.view sees reports gallery', function (): v
     $response->assertOk()->assertInertia(
         fn ($page) => $page
             ->component('reports/index')
-            ->has('reports', 11)
+            ->has('reports', 12)
             ->where('reports.0.key', 'medals'),
     );
 });
@@ -99,6 +99,7 @@ test('each valid report key returns 200', function (string $key): void {
     'missing-details',
     'player-performance-ranking',
     'achievement-history',
+    'participation',
 ]);
 
 test('the address of a replaced report leads to the new one', function (string $oldKey, string $newAddress): void {

@@ -6,6 +6,7 @@ import {
     CalendarClock,
     ClipboardList,
     FileWarning,
+    ListChecks,
     Medal,
     Shuffle,
     Star,
@@ -34,6 +35,7 @@ const REPORT_PATHS = {
         'player-performance-ranking',
     ).url,
     achievementHistory: ReportController.show('achievement-history').url,
+    participation: ReportController.show('participation').url,
     teamRoster: ReportController.show('team-roster').url,
     teamStaffing: ReportController.show('team-staffing').url,
     teamMovements: ReportController.show('team-movements').url,
@@ -76,6 +78,12 @@ export function NavReports() {
             title: t('Achievement History'),
             href: REPORT_PATHS.achievementHistory,
             icon: Star,
+        },
+        {
+            key: 'participation',
+            title: t('Participation Report'),
+            href: REPORT_PATHS.participation,
+            icon: ListChecks,
         },
         {
             key: 'team-roster',

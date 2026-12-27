@@ -39,7 +39,7 @@ test('every report can be printed', function (string $key): void {
     $this->actingAs(rcUser('reports.view'))->get(route('reports.print', $key))->assertOk();
 })->with([
     'medals-by-member', 'strength', 'missing-details', 'team-roster', 'team-staffing', 'team-movements', 'joining-exit-log', 'age-service',
-    'player-performance-ranking', 'achievement-history',
+    'player-performance-ranking', 'achievement-history', 'participation',
 ]);
 
 test('the print needs a known report and the permission', function (): void {
