@@ -134,6 +134,25 @@ it('tells how many past athletes there are when only the latest are listed', fun
             ->etc());
 });
 
+it('leaves archived athletes out of the past athletes', function (): void {
+    $f = historyFixture('completed', true);
+    $archived = historyFixture('completed', true, $f['coach']);
+    $archived['member']->delete();
+
+    $this->actingAs($f['coach'], 'external_coach')
+        ->get(route('external-coach.dashboard'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('historyAssignments', 1)
+            ->where('historyAssignments.0.member.id', $f['member']->id)
+            ->where('historyTotal', 1)
+            ->etc());
+
+    $this->actingAs($f['coach'], 'external_coach')
+        ->get(route('external-coach.athletes.attendance', $archived['member']))
+        ->assertNotFound();
+});
+
 it('keeps another coach out of someone else\'s finished history', function (): void {
     $f = historyFixture('completed', true);
     $other = ExternalCoach::factory()->create(['organization_id' => $f['org']->id, 'status' => 'active']);
