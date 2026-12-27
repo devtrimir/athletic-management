@@ -72,6 +72,7 @@ One task is one branch and one PR into `staging`.
 |---|---|---|
 | T06 | Retirement age and day | 60 years, on the last day of the month (`App\Support\Members\Age`) |
 | T13 | Does "late" count as present? | Yes, and it is also shown in its own column. Excused days do not change the percentage |
+| T14 | Do scores count before they are accepted? | Yes, except rejected ones, and a column shows how many are not accepted yet |
 
 ## Routes and pages
 
