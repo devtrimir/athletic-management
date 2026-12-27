@@ -48,7 +48,7 @@ class ReportController extends Controller
 {
     /** @var array<string, array{name_hi: string, name_en: string, class: class-string<Report>}> */
     private const REPORTS = [
-        // Has its own page and address: `ReportsMedalsController`. It is here for the list of reports.
+        // Has its own page and address: `ReportsMedalsController`. It is here so the list is complete.
         'medals' => ['name_hi' => 'पदक तालिका',           'name_en' => 'Medal Tally', 'class' => MedalTallyReport::class],
         'medals-by-member' => ['name_hi' => 'सदस्य द्वारा पदक',     'name_en' => 'Medals by Member', 'class' => MedalsByMemberReport::class],
         'strength' => ['name_hi' => 'संख्यात्मक रिपोर्ट',       'name_en' => 'Strength Report', 'class' => StrengthReport::class],
@@ -75,14 +75,7 @@ class ReportController extends Controller
     {
         abort_unless($request->user()->can('reports.view'), 403);
 
-        $reports = array_map(
-            $this->reportMeta(...),
-            array_keys(self::REPORTS),
-        );
-
-        return Inertia::render('reports/index', [
-            'reports' => $reports,
-        ]);
+        return Inertia::render('reports/index');
     }
 
     public function show(Request $request, string $key): Response
