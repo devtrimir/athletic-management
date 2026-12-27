@@ -14,6 +14,7 @@ use App\Models\ExternalTrainingAttendance;
 use App\Models\Member;
 use App\Models\Sport;
 use App\Models\TrainingVenue;
+use App\Support\RankLabels;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -156,7 +157,7 @@ class ExternalCoachController extends Controller
         ]);
     }
 
-    public function assignments(Request $request, ExternalCoach $externalCoach): Response
+    public function assignments(Request $request, ExternalCoach $externalCoach, RankLabels $ranks): Response
     {
         Gate::authorize('view', $externalCoach);
         $validated = $request->validate([
@@ -198,15 +199,18 @@ class ExternalCoachController extends Controller
             ])
             ->orderByDesc('id');
 
-        $markActive = fn (ExternalCoachingAssignment $assignment): ExternalCoachingAssignment => $assignment
-            ->setAttribute('is_active_now', $assignment->isCurrentlyActive());
-        $assignments = (clone $assignmentsQuery)->paginate($perPage)->withQueryString()->through($markActive);
+        $forPage = function (ExternalCoachingAssignment $assignment) use ($ranks): ExternalCoachingAssignment {
+            $assignment->member?->setAttribute('rank', $ranks->label($assignment->member->rank));
+
+            return $assignment->setAttribute('is_active_now', $assignment->isCurrentlyActive());
+        };
+        $assignments = (clone $assignmentsQuery)->paginate($perPage)->withQueryString()->through($forPage);
 
         return Inertia::render('external-coaches/assignments', [
             'externalCoach' => $externalCoach->only(['id', 'name', 'email', 'phone', 'photo_path', 'status']),
             'assignments' => $assignments,
             // Loaded only for the print and the CSV file, which contain all pages.
-            'allAssignments' => Inertia::optional(fn () => $assignmentsQuery->get()->map($markActive)),
+            'allAssignments' => Inertia::optional(fn () => $assignmentsQuery->get()->map($forPage)),
             'activeAssignmentsCount' => $externalCoach->externalCoachingAssignments()
                 ->currentlyActive()
                 ->distinct()
@@ -226,7 +230,7 @@ class ExternalCoachController extends Controller
         ]);
     }
 
-    public function playerAssignments(Request $request, ExternalCoach $externalCoach, Member $member): Response
+    public function playerAssignments(Request $request, ExternalCoach $externalCoach, Member $member, RankLabels $ranks): Response
     {
         Gate::authorize('view', $externalCoach);
 
@@ -285,7 +289,10 @@ class ExternalCoachController extends Controller
 
         return Inertia::render('external-coaches/player-assignments', [
             'externalCoach' => $externalCoach->only(['id', 'name', 'email', 'phone']),
-            'member' => $member->only(['id', 'full_name', 'pno', 'mobile', 'current_status', 'rank']),
+            'member' => [
+                ...$member->only(['id', 'full_name', 'pno', 'mobile', 'current_status']),
+                'rank' => $ranks->label($member->rank),
+            ],
             'assignments' => $assignments,
             'attendances' => $attendances,
             'attendanceFilters' => [
