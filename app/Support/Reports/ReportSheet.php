@@ -16,6 +16,9 @@ class ReportSheet
 {
     private const BOLD = ['font' => ['bold' => true]];
 
+    /** Fixed, because the headings of the sections start in this column and would make it as wide as they are. */
+    private const SERIAL_COLUMN_WIDTH = 8;
+
     /**
      * @param  list<ReportColumn>  $columns
      * @param  list<string>  $infoLines
@@ -25,7 +28,6 @@ class ReportSheet
         $headerRows = [[Organisation::name()], [$title], [implode('  |  ', $infoLines)]];
         // The headings of the columns come below the header rows.
         $firstRow = count($headerRows) + 2;
-        $wideRows = range(1, count($headerRows));
         $rowStyles = [2 => self::BOLD];
         $rows = [];
         $section = null;
@@ -33,7 +35,7 @@ class ReportSheet
         foreach ($table->rows as $row) {
             if ($row['section'] !== $section) {
                 $section = $row['section'];
-                $wideRows[] = $firstRow + count($rows);
+                // Not merged: the text runs on over the empty cells, and thousands of merged rows take minutes to save.
                 $rowStyles[$firstRow + count($rows)] = self::BOLD;
                 $rows[] = [$section];
             }
@@ -53,7 +55,8 @@ class ReportSheet
             [__('S. No.'), ...array_column($columns, 'label')],
             $title,
             $headerRows,
-            array_map(fn (int $row): string => "A{$row}:{$lastColumn}{$row}", $wideRows),
+            array_map(fn (int $row): string => "A{$row}:{$lastColumn}{$row}", range(1, count($headerRows))),
+            columnWidths: ['A' => self::SERIAL_COLUMN_WIDTH],
             rowStyles: $rowStyles,
         );
     }
