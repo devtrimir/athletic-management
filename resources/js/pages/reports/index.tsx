@@ -1,15 +1,10 @@
-import { Head, Link, setLayoutProps } from '@inertiajs/react';
-import * as ReportController from '@/actions/App/Http/Controllers/ReportController';
+import { Head, setLayoutProps } from '@inertiajs/react';
 import Heading from '@/components/heading';
-import { Card, CardHeader, CardTitle } from '@/components/ui/card';
+import { ReportCard } from '@/components/reports/report-card';
+import { REPORT_GROUPS } from '@/components/reports/report-groups';
 import { useTranslation } from '@/hooks/use-translation';
 
-type ReportMeta = {
-    key: string;
-    name: string;
-};
-
-export default function ReportsIndex({ reports }: { reports: ReportMeta[] }) {
+export default function ReportsIndex() {
     const { t } = useTranslation();
 
     setLayoutProps({
@@ -26,20 +21,21 @@ export default function ReportsIndex({ reports }: { reports: ReportMeta[] }) {
                     description={t('Select a report to view')}
                 />
 
-                <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {reports.map((report) => (
-                        <Link
-                            key={report.key}
-                            href={ReportController.show(report.key).url}
-                        >
-                            <Card className="cursor-pointer transition-colors hover:bg-muted/50">
-                                <CardHeader>
-                                    <CardTitle className="text-base">
-                                        {report.name}
-                                    </CardTitle>
-                                </CardHeader>
-                            </Card>
-                        </Link>
+                <div className="space-y-8">
+                    {REPORT_GROUPS.map(({ title, reports }) => (
+                        <section key={title} className="space-y-3">
+                            <h3 className="text-sm font-semibold">
+                                {t(title)}
+                            </h3>
+                            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                                {reports.map((report) => (
+                                    <ReportCard
+                                        key={report.key}
+                                        report={report}
+                                    />
+                                ))}
+                            </div>
+                        </section>
                     ))}
                 </div>
             </div>

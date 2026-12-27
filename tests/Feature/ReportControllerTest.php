@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\ReportController;
 use App\Models\Member;
 use App\Models\MemberStatusHistory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -22,28 +23,28 @@ test('user without reports.view gets 403 on index', function (): void {
     $this->actingAs($user)->get(route('reports.index'))->assertForbidden();
 });
 
-test('authenticated user with reports.view sees reports gallery', function (): void {
-    $user = rcUser('reports.view');
-
-    $response = $this->actingAs($user)->get(route('reports.index'));
-
-    $response->assertOk()->assertInertia(
-        fn ($page) => $page
-            ->component('reports/index')
-            ->has('reports', 16)
-            ->where('reports.0.key', 'medals'),
-    );
+test('authenticated user with reports.view sees the reports page', function (): void {
+    $this->actingAs(rcUser('reports.view'))
+        ->get(route('reports.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('reports/index'));
 });
 
-test('reports are named in the language of the user', function (string $locale, string $name, string $strengthName): void {
+test('the reports page and the sidebar list every report once', function (): void {
+    $reports = (new ReflectionClassConstant(ReportController::class, 'REPORTS'))->getValue();
+    preg_match_all("/ key: '([^']+)',\s+name: '([^']+)'/", file_get_contents(resource_path('js/components/reports/report-groups.ts')), $listed);
+
+    expect(array_combine($listed[1], $listed[2]))->toEqual(array_map(fn (array $report): string => $report['name_en'], $reports))
+        ->and($listed[1])->toHaveCount(count($reports));
+});
+
+test('reports are named in the language of the user', function (string $locale, string $name): void {
     $user = rcUser('reports.view');
     $user->update(['locale' => $locale]);
 
-    $this->actingAs($user)->get(route('reports.index'))
-        ->assertInertia(fn ($page) => $page->where('reports.0.name', $name));
     $this->actingAs($user)->get(route('reports.show', 'strength'))
-        ->assertInertia(fn ($page) => $page->where('report.name', $strengthName));
-})->with([['hi', 'पदक तालिका', 'संख्यात्मक रिपोर्ट'], ['en', 'Medal Tally', 'Strength Report']]);
+        ->assertInertia(fn ($page) => $page->where('report.name', $name));
+})->with([['hi', 'संख्यात्मक रिपोर्ट'], ['en', 'Strength Report']]);
 
 // ---------------------------------------------------------------------------
 // Show tests

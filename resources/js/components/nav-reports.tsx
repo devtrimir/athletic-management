@@ -1,25 +1,9 @@
 import { Link, usePage } from '@inertiajs/react';
-import {
-    Activity,
-    ArrowLeftRight,
-    Award,
-    BarChart2,
-    CalendarCheck,
-    CalendarClock,
-    CalendarRange,
-    ClipboardList,
-    FileWarning,
-    IndianRupee,
-    ListChecks,
-    Medal,
-    Shuffle,
-    Star,
-    TrendingUp,
-    UserCog,
-    Users,
-} from 'lucide-react';
+import { BarChart2, LayoutList } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { Fragment } from 'react';
 import * as ReportController from '@/actions/App/Http/Controllers/ReportController';
-import ReportsMedalsController from '@/actions/App/Http/Controllers/ReportsMedalsController';
+import { REPORT_GROUPS } from '@/components/reports/report-groups';
 import {
     SidebarGroup,
     SidebarGroupLabel,
@@ -31,135 +15,14 @@ import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useTranslation } from '@/hooks/use-translation';
 import type { Auth } from '@/types';
 
-// Paths: medals uses the dedicated controller; all others use ReportController.show.
-const REPORT_PATHS = {
-    medals: ReportsMedalsController.definition.url,
-    medalsByMember: ReportController.show('medals-by-member').url,
-    playerPerformanceRanking: ReportController.show(
-        'player-performance-ranking',
-    ).url,
-    achievementHistory: ReportController.show('achievement-history').url,
-    participation: ReportController.show('participation').url,
-    promotionsRewards: ReportController.show('promotions-rewards').url,
-    teamRoster: ReportController.show('team-roster').url,
-    teamStaffing: ReportController.show('team-staffing').url,
-    teamMovements: ReportController.show('team-movements').url,
-    joiningExitLog: ReportController.show('joining-exit-log').url,
-    ageService: ReportController.show('age-service').url,
-    strength: ReportController.show('strength').url,
-    missingDetails: ReportController.show('missing-details').url,
-    externalAttendance: ReportController.show('external-attendance').url,
-    externalPerformance: ReportController.show('external-performance').url,
-    sportsCalendar: ReportController.show('sports-calendar').url,
-} as const;
-
+/** The reports in the groups of the reports page. */
 export function NavReports() {
     const { t } = useTranslation();
-    const { isCurrentUrl } = useCurrentUrl();
     const { auth } = usePage().props as { auth?: Partial<Auth> };
 
     if (!auth?.permissions?.includes('reports.view')) {
         return null;
     }
-
-    const items = [
-        {
-            key: 'medals',
-            title: t('Medal Tally'),
-            href: REPORT_PATHS.medals,
-            icon: Medal,
-        },
-        {
-            key: 'medals-by-member',
-            title: t('Medals by Member'),
-            href: REPORT_PATHS.medalsByMember,
-            icon: Award,
-        },
-        {
-            key: 'player-performance-ranking',
-            title: t('Player Performance Ranking'),
-            href: REPORT_PATHS.playerPerformanceRanking,
-            icon: TrendingUp,
-        },
-        {
-            key: 'achievement-history',
-            title: t('Achievement History'),
-            href: REPORT_PATHS.achievementHistory,
-            icon: Star,
-        },
-        {
-            key: 'participation',
-            title: t('Participation Report'),
-            href: REPORT_PATHS.participation,
-            icon: ListChecks,
-        },
-        {
-            key: 'promotions-rewards',
-            title: t('Promotions and Rewards'),
-            href: REPORT_PATHS.promotionsRewards,
-            icon: IndianRupee,
-        },
-        {
-            key: 'team-roster',
-            title: t('Team Roster'),
-            href: REPORT_PATHS.teamRoster,
-            icon: ClipboardList,
-        },
-        {
-            key: 'team-staffing',
-            title: t('Team Staffing'),
-            href: REPORT_PATHS.teamStaffing,
-            icon: UserCog,
-        },
-        {
-            key: 'team-movements',
-            title: t('Team Movements'),
-            href: REPORT_PATHS.teamMovements,
-            icon: Shuffle,
-        },
-        {
-            key: 'joining-exit-log',
-            title: t('Joining and Exit Log'),
-            href: REPORT_PATHS.joiningExitLog,
-            icon: ArrowLeftRight,
-        },
-        {
-            key: 'age-service',
-            title: t('Age and Service'),
-            href: REPORT_PATHS.ageService,
-            icon: CalendarClock,
-        },
-        {
-            key: 'strength',
-            title: t('Strength Report'),
-            href: REPORT_PATHS.strength,
-            icon: Users,
-        },
-        {
-            key: 'missing-details',
-            title: t('Missing Details'),
-            href: REPORT_PATHS.missingDetails,
-            icon: FileWarning,
-        },
-        {
-            key: 'external-attendance',
-            title: t('External Attendance Summary'),
-            href: REPORT_PATHS.externalAttendance,
-            icon: CalendarCheck,
-        },
-        {
-            key: 'external-performance',
-            title: t('External Performance Trend'),
-            href: REPORT_PATHS.externalPerformance,
-            icon: Activity,
-        },
-        {
-            key: 'sports-calendar',
-            title: t('Sports Calendar Status'),
-            href: REPORT_PATHS.sportsCalendar,
-            icon: CalendarRange,
-        },
-    ];
 
     return (
         <SidebarGroup className="px-2 py-0">
@@ -168,21 +31,56 @@ export function NavReports() {
                 <span>{t('Reports')}</span>
             </SidebarGroupLabel>
             <SidebarMenu>
-                {items.map((item) => (
-                    <SidebarMenuItem key={item.key}>
-                        <SidebarMenuButton
-                            asChild
-                            isActive={isCurrentUrl(item.href)}
-                            tooltip={item.title}
-                        >
-                            <Link href={item.href} prefetch>
-                                <item.icon />
-                                <span>{item.title}</span>
-                            </Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                ))}
+                <ReportLink
+                    href={ReportController.index.url()}
+                    title={t('All reports')}
+                    icon={LayoutList}
+                />
             </SidebarMenu>
+            {REPORT_GROUPS.map((group) => (
+                <Fragment key={group.title}>
+                    <p className="px-2 pt-3 pb-1 text-xs text-sidebar-foreground/60 group-data-[collapsible=icon]:hidden">
+                        {t(group.title)}
+                    </p>
+                    <SidebarMenu aria-label={t(group.title)}>
+                        {group.reports.map(({ key, name, icon }) => (
+                            <ReportLink
+                                key={key}
+                                href={ReportController.show.url(key)}
+                                title={t(name)}
+                                icon={icon}
+                            />
+                        ))}
+                    </SidebarMenu>
+                </Fragment>
+            ))}
         </SidebarGroup>
+    );
+}
+
+function ReportLink({
+    href,
+    title,
+    icon: Icon,
+}: {
+    href: string;
+    title: string;
+    icon: LucideIcon;
+}) {
+    const { isCurrentUrl } = useCurrentUrl();
+
+    return (
+        <SidebarMenuItem>
+            <SidebarMenuButton
+                asChild
+                isActive={isCurrentUrl(href)}
+                tooltip={title}
+            >
+                <Link href={href} prefetch>
+                    <Icon />
+                    <span>{title}</span>
+                </Link>
+            </SidebarMenuButton>
+        </SidebarMenuItem>
     );
 }
