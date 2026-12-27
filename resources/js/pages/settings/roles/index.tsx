@@ -1,9 +1,9 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import RoleController from '@/actions/App/Http/Controllers/Settings/RoleController';
-import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { ListingCell } from '@/components/data-table/table-primitives';
+import { DeleteRoleDialog } from '@/components/settings/roles/delete-role-dialog';
 import {
     SettingsListing,
     SettingsRowActions,
@@ -85,29 +85,9 @@ export default function Index({ roles }: { roles: RoleRow[] }) {
                 )}
             />
 
-            <ConfirmationDialog
-                open={deletingRole !== null}
-                onOpenChange={(open) => {
-                    if (!open) {
-                        setDeletingRole(null);
-                    }
-                }}
-                variant="destructive"
-                title={t('Delete role')}
-                description={t(
-                    'Deleting a role will remove it from all users who hold it.',
-                )}
-                confirmLabel={t('Delete role')}
-                onConfirm={() => {
-                    if (deletingRole) {
-                        router.delete(
-                            RoleController.destroy.url(deletingRole.id),
-                            {
-                                onSuccess: () => setDeletingRole(null),
-                            },
-                        );
-                    }
-                }}
+            <DeleteRoleDialog
+                roleId={deletingRole?.id ?? null}
+                onClose={() => setDeletingRole(null)}
             />
         </>
     );
