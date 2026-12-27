@@ -1,16 +1,8 @@
-import { achievementsByPeriod } from '@/lib/coach';
 import { formatDate } from '@/lib/dates';
 import { escapeHtml } from '@/lib/escape-html';
 import { genderLabel } from '@/lib/gender';
 import { printRow, printTable, printTableRow } from '@/lib/print-window';
-import {
-    legacyAchievementCells,
-    legacyAchievementHeadings,
-    memberAchievementCells,
-    memberAchievementHeadings,
-    playingAchievementsTitle,
-    teamStatusLabel,
-} from './helpers';
+import { teamStatusLabel } from './helpers';
 import type { CoachPreview, Translate } from './types';
 
 const PRINT_STYLES = `
@@ -26,9 +18,6 @@ const PRINT_STYLES = `
         td{padding:4px 8px;border:1px solid #ccc;font-size:12px}
         @media print{@page{margin:1cm}}
     `;
-
-const GROUP_STYLE =
-    'background:#f0f0f0;font-weight:bold;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#555';
 
 function certificationsTable(data: CoachPreview, t: Translate): string {
     const rows = data.certifications.map((certification) =>
@@ -86,30 +75,6 @@ function specialAchievementsTable(data: CoachPreview, t: Translate): string {
     return printTable(t('Special achievements'), headings, rows);
 }
 
-function playingAchievementsTable(data: CoachPreview, t: Translate): string {
-    const title = playingAchievementsTitle(data.playing_achievements_source, t);
-
-    if (data.playing_achievements_source === 'member') {
-        const rows = data.playing_achievements.map((achievement) =>
-            printTableRow(memberAchievementCells(achievement, t)),
-        );
-
-        return printTable(title, memberAchievementHeadings(t), rows);
-    }
-
-    const headings = legacyAchievementHeadings(t);
-    const rows = achievementsByPeriod(data.playing_achievements, t).flatMap(
-        ({ label, achievements }) => [
-            `<tr><td colspan="${headings.length}" style="${GROUP_STYLE}">${escapeHtml(label)}</td></tr>`,
-            ...achievements.map((achievement) =>
-                printTableRow(legacyAchievementCells(achievement, t)),
-            ),
-        ],
-    );
-
-    return printTable(title, headings, rows);
-}
-
 function assignmentsTable(data: CoachPreview, t: Translate): string {
     const headings = [
         t('Role'),
@@ -155,6 +120,7 @@ function printHeader(data: CoachPreview, t: Translate): string {
     </div>`;
 }
 
+/** Only coaching data: what the coach won as an athlete is printed from the athlete page. */
 export function buildPrintHtml(data: CoachPreview, t: Translate): string {
     return `<!DOCTYPE html><html><head>
     <meta charset="utf-8"><title>${escapeHtml(data.full_name)}</title>
@@ -169,7 +135,6 @@ export function buildPrintHtml(data: CoachPreview, t: Translate): string {
     ${certificationsTable(data, t)}
     ${sportsTable(data, t)}
     ${specialAchievementsTable(data, t)}
-    ${playingAchievementsTable(data, t)}
     ${assignmentsTable(data, t)}
     </body></html>`;
 }

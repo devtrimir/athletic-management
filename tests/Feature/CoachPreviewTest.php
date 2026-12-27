@@ -222,11 +222,9 @@ test('coach web print preview loads inertia page with tournament tier labels and
             ->has('coachTeams')
             ->has('coachAchievements')
             ->has('specialAchievements')
-            ->has('playingAchievements')
             ->has('ranks')
-            ->where('playingAchievements.records.0.tournament.tier_code', 'NATIONAL')
-            ->where('playingAchievements.records.0.tournament.tier_label_en', 'National Championship')
-            ->where('playingAchievements.records.0.tournament.tier_label_hi', 'राष्ट्रीय चैंपियनशिप')
+            // The coach's own medals are printed from the athlete page.
+            ->missing('playingAchievements')
         );
 });
 

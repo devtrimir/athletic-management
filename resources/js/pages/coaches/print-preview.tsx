@@ -5,7 +5,6 @@ import {
     CoachAchievementsSection,
     CoachAssignmentsSection,
     CoachCertificationsSection,
-    CoachPlayingAchievementsSection,
     CoachPrintOptions,
     CoachProfileSection,
     CoachPromotionsSection,
@@ -27,7 +26,6 @@ export default function CoachPrintPreview({
     statusHistory = [],
     coachAchievements,
     specialAchievements,
-    playingAchievements,
     ranks = [],
 }: CoachPrintPreviewProps) {
     const { t } = useTranslation();
@@ -98,15 +96,6 @@ export default function CoachPrintPreview({
                     (specialAchievements?.records?.length ?? 0) > 0 && (
                         <CoachSpecialAchievementsSection
                             specialAchievements={specialAchievements}
-                            t={t}
-                        />
-                    )}
-
-                {enabled('playingAchievements') &&
-                    (playingAchievements?.records?.length ?? 0) > 0 && (
-                        <CoachPlayingAchievementsSection
-                            playingAchievements={playingAchievements}
-                            locale={locale}
                             t={t}
                         />
                     )}

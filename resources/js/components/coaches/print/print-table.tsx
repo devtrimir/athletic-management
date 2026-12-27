@@ -76,13 +76,3 @@ export function TextCell({
         </td>
     );
 }
-
-export function ResultCell({ children }: { children: ReactNode }) {
-    return (
-        <td className="border p-1.5 align-middle print:p-1">
-            <div className="text-xs leading-4 font-semibold text-foreground print:text-[9px]">
-                {children || '—'}
-            </div>
-        </td>
-    );
-}

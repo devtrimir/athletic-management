@@ -101,60 +101,6 @@ export type SpecialAchievementsData = {
     };
 };
 
-export type PlayingAchievementRecord = {
-    id: number;
-    title: string;
-    period: string | null;
-    level: string | null;
-    competition_details: string | null;
-    event_date: string | null;
-    venue: string | null;
-    sport_id: number;
-    sport: { id: number; name: string } | null;
-    event: string | null;
-    medal_type: string | null;
-    event_type: 'team' | 'individual' | null;
-    position: number | null;
-    achieved_on: string | null;
-    remarks: string | null;
-};
-
-export type MemberPlayingAchievementRecord = {
-    id: number;
-    medal_type: string | null;
-    position: number | null;
-    remarks: string | null;
-    session: { id: number; name: string };
-    tournament: {
-        id: number;
-        name: string;
-        tier_code: string | null;
-        tier_label: string | null;
-        tier_label_en?: string | null;
-        tier_label_hi?: string | null;
-        date_from: string | null;
-        date_to: string | null;
-        venue: string | null;
-    };
-    event: { id: number; name: string };
-    event_kind: 'team' | 'individual';
-    achieved_on: string | null;
-};
-
-export type PlayingAchievementsData = {
-    source: 'member' | 'legacy';
-    linked_member: {
-        id: number;
-        member_code: string;
-        full_name: string;
-    } | null;
-    records: (PlayingAchievementRecord | MemberPlayingAchievementRecord)[];
-    summary: {
-        total: number;
-        medals: number;
-    };
-};
-
 export type CoachPromotion = {
     id: number;
     promotion_date: string | null;
@@ -240,7 +186,6 @@ export type SectionKey =
     | 'assignments'
     | 'achievements'
     | 'specialAchievements'
-    | 'playingAchievements'
     | 'certifications'
     | 'promotions'
     | 'status';
@@ -251,7 +196,6 @@ export type CoachPrintPreviewProps = {
     statusHistory?: CoachStatusHistory[];
     coachAchievements?: CoachAchievementsData;
     specialAchievements?: SpecialAchievementsData;
-    playingAchievements?: PlayingAchievementsData;
     ranks?: RankOption[];
 };
 
@@ -262,7 +206,6 @@ export const SECTION_LABELS: Record<SectionKey, string> = {
     assignments: 'Team assignments',
     achievements: 'Achievements',
     specialAchievements: 'Special achievements',
-    playingAchievements: 'Playing career achievements',
     certifications: 'Certifications',
     promotions: 'Promotions / rewards',
     status: 'Status history',
@@ -275,7 +218,6 @@ export const DEFAULT_SECTIONS: SectionKey[] = [
     'assignments',
     'achievements',
     'specialAchievements',
-    'playingAchievements',
     'certifications',
     'promotions',
     'status',
