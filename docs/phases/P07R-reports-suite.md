@@ -41,7 +41,7 @@ One task is one branch and one PR into `staging`.
 - **P7R-T04 — Team Staffing:** coach, in-charge and player count per team, with a filter for teams without a coach or in-charge.
 - **P7R-T05 — Missing Details:** athletes, coaches and teams with incomplete records; one filter per missing detail and a link to the edit page.
 - **P7R-T06 — Age and Service:** age, years of service and expected retirement date per athlete, with age groups.
-- **P7R-T07 — Team Movements:** who joined, left or changed team, with date, role and reason.
+- **P7R-T07 — Team Movements:** who joined, left or changed team, with date, role and reason. Leaving one team and joining another in the same sport and session is one change of team.
 
 ### Phase R3 — Medals and performance
 
