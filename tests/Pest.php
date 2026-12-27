@@ -5,6 +5,7 @@ use App\Models\Competition;
 use App\Models\Event;
 use App\Models\ExternalCoach;
 use App\Models\ExternalCoachingAssignment;
+use App\Models\ExternalTrainingAttendance;
 use App\Models\Member;
 use App\Models\Organization;
 use App\Models\Participation;
@@ -23,6 +24,7 @@ use App\Support\Members\MemberImportSchema;
 use Database\Seeders\PointSchemeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
@@ -305,4 +307,22 @@ function coachingAssignment(Organization $org, string $athlete = 'Amit', string 
         'sport_id' => Sport::query()->withoutGlobalScopes()->where([...$inOrg, 'name' => $sport])->first()->id
             ?? Sport::factory()->create([...$inOrg, 'name' => $sport])->id,
     ]);
+}
+
+/** One record per status, on the days from the first day. */
+function attended(ExternalCoachingAssignment $assignment, array $statuses, array $details = [], string $firstDay = '2026-03-01'): void
+{
+    foreach ($statuses as $index => $status) {
+        ExternalTrainingAttendance::factory()->create([
+            'organization_id' => $assignment->organization_id,
+            'external_coaching_assignment_id' => $assignment->id,
+            'member_id' => $assignment->member_id,
+            'external_coach_id' => $assignment->external_coach_id,
+            'training_venue_id' => $assignment->training_venue_id,
+            'attendance_date' => Carbon::parse($firstDay)->addDays($index)->toDateString(),
+            'attendance_status' => $status,
+            'review_status' => 'accepted',
+            ...$details,
+        ]);
+    }
 }
