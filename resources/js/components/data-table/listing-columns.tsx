@@ -36,3 +36,19 @@ export function EmptyRow({ children }: { children: ReactNode }) {
         </TableRow>
     );
 }
+
+/** Heading across all columns, above the rows that belong together. */
+export function SectionRow({ children }: { children: ReactNode }) {
+    const { shownIds } = useTableColumns();
+
+    return (
+        <TableRow className="hover:bg-transparent">
+            <TableCell
+                colSpan={shownIds.length}
+                className="bg-muted px-3 py-2 text-left text-xs font-semibold whitespace-normal"
+            >
+                {children}
+            </TableCell>
+        </TableRow>
+    );
+}

@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace App\Services\Reports;
 
 use App\Support\Reports\MedalsFilters;
-use App\Support\Reports\ReportColumn;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-class TeamRosterReport implements Report
+class TeamRosterReport
 {
     /**
      * Return one row per team with a nested member list.
@@ -101,17 +100,5 @@ class TeamRosterReport implements Report
                 ];
             })
             ->values();
-    }
-
-    /** @return list<ReportColumn> */
-    public function columns(array $filters): array
-    {
-        return [
-            new ReportColumn('team', __('Team'), 'team.name', required: true),
-            new ReportColumn('sport', __('Sport'), 'team.sport.name'),
-            new ReportColumn('session', __('Session'), 'team.session.name'),
-            new ReportColumn('unit', __('Unit'), 'team.unit.name', hiddenByDefault: true),
-            new ReportColumn('members', __('Members'), 'members.*.member.full_name'),
-        ];
     }
 }

@@ -1,7 +1,9 @@
+import { Fragment } from 'react';
 import * as MemberController from '@/actions/App/Http/Controllers/MemberController';
 import {
     EmptyRow,
     ListingColumnHeads,
+    SectionRow,
 } from '@/components/data-table/listing-columns';
 import { ListingTable } from '@/components/data-table/listing-table';
 import {
@@ -39,19 +41,28 @@ export function ReportTable({
             </TableHeader>
             <TableBody>
                 {rows.length === 0 && <EmptyRow>{t('No data found')}</EmptyRow>}
-                {rows.map((row) => (
-                    <TableRow key={row.id} className="group/row">
-                        <SerialCell number={row.id} />
-                        {columns.map((column) => (
-                            <ListingCell key={column.key} column={column.key}>
-                                <CellContent
-                                    column={column}
-                                    row={row}
-                                    onOpenAthletes={onOpenAthletes}
-                                />
-                            </ListingCell>
-                        ))}
-                    </TableRow>
+                {rows.map((row, index) => (
+                    <Fragment key={row.id}>
+                        {row.section !== null &&
+                            row.section !== rows[index - 1]?.section && (
+                                <SectionRow>{row.section}</SectionRow>
+                            )}
+                        <TableRow className="group/row">
+                            <SerialCell number={row.number} />
+                            {columns.map((column) => (
+                                <ListingCell
+                                    key={column.key}
+                                    column={column.key}
+                                >
+                                    <CellContent
+                                        column={column}
+                                        row={row}
+                                        onOpenAthletes={onOpenAthletes}
+                                    />
+                                </ListingCell>
+                            ))}
+                        </TableRow>
+                    </Fragment>
                 ))}
                 {totals && (
                     <TableRow className="group/row font-semibold">

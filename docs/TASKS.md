@@ -407,7 +407,7 @@ See [phases/P07R-reports-suite.md](phases/P07R-reports-suite.md) for the details
 - [x] **P7R-T01** Shared columns, print and Excel for the reports, and the Strength Report
 
 **R2 — Athletes and teams**
-- [ ] **P7R-T02** Team Roster with one row per player
+- [x] **P7R-T02** Team Roster with one row per player
 - [ ] **P7R-T03** Joining and Exit Log
 - [ ] **P7R-T04** Team Staffing
 - [x] **P7R-T05** Missing Details

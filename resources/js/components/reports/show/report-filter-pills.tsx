@@ -43,6 +43,12 @@ export function ReportFilterPills({
             options: namedOptions(lists.units),
         },
         {
+            key: 'team_id',
+            label: t('Teams'),
+            searchPlaceholder: t('Search teams…'),
+            options: lists.teams,
+        },
+        {
             key: 'posting',
             label: t('Posting'),
             searchPlaceholder: t('Search postings…'),
