@@ -25,6 +25,7 @@ use App\Services\Reports\ParticipationReport;
 use App\Services\Reports\PlayerPerformanceReport;
 use App\Services\Reports\PromotionsRewardsReport;
 use App\Services\Reports\Report;
+use App\Services\Reports\SportsCalendarReport;
 use App\Services\Reports\StrengthReport;
 use App\Services\Reports\TeamMovementsReport;
 use App\Services\Reports\TeamPlayersReport;
@@ -63,6 +64,7 @@ class ReportController extends Controller
         'promotions-rewards' => ['name_hi' => 'पदोन्नति एवं पुरस्कार', 'name_en' => 'Promotions and Rewards', 'class' => PromotionsRewardsReport::class],
         'external-attendance' => ['name_hi' => 'बाहरी प्रशिक्षण उपस्थिति सारांश', 'name_en' => 'External Attendance Summary', 'class' => ExternalAttendanceReport::class],
         'external-performance' => ['name_hi' => 'बाहरी प्रशिक्षण प्रदर्शन रुझान', 'name_en' => 'External Performance Trend', 'class' => ExternalPerformanceReport::class],
+        'sports-calendar' => ['name_hi' => 'खेल कैलेंडर स्थिति', 'name_en' => 'Sports Calendar Status', 'class' => SportsCalendarReport::class],
     ];
 
     public function __construct(
@@ -119,10 +121,12 @@ class ReportController extends Controller
                 $key === 'participation' => ParticipationReport::STATUSES,
                 $key === 'promotions-rewards' => PromotionsRewardsReport::STATUSES,
                 $key === 'joining-exit-log' && $filters['group_by'] === JoiningExitReport::LEFT => JoiningExitReport::EXIT_STATUSES,
+                $key === 'sports-calendar' && $filters['group_by'] === SportsCalendarReport::BY_COMPETITION => SportsCalendarReport::STATUSES,
                 default => [],
             },
             'externalCoaches' => in_array($key, ['external-attendance', 'external-performance'], true) ? ExternalAttendanceReport::coachOptions($orgId) : [],
             'trainingVenues' => $key === 'external-attendance' ? ExternalAttendanceReport::venueOptions($orgId) : [],
+            'years' => $key === 'sports-calendar' ? SportsCalendarReport::yearOptions($orgId) : [],
             'ageGroups' => $key === 'age-service' ? AgeServiceReport::ageGroupOptions() : [],
             'details' => $key === 'missing-details' ? app(MissingDetailsReport::class)->options($orgId, $filters['group_by']) : [],
             ...$this->filterOptions($orgId),
@@ -329,6 +333,7 @@ class ReportController extends Controller
             'promotions-rewards' => PromotionsRewardsReport::filterRules(),
             'external-attendance' => ExternalAttendanceReport::filterRules(),
             'external-performance' => ExternalPerformanceReport::filterRules(),
+            'sports-calendar' => SportsCalendarReport::filterRules(),
             'player-performance-ranking' => PlayerPerformanceReport::filterRules(),
             default => [],
         })];
@@ -377,6 +382,12 @@ class ReportController extends Controller
 
         if ($key === 'external-attendance') {
             $filters['group_by'] ??= ExternalAttendanceReport::BY_ATHLETE;
+        }
+
+        if ($key === 'sports-calendar') {
+            $filters['group_by'] ??= SportsCalendarReport::BY_COMPETITION;
+            // The numbers of a year are about both statuses.
+            $filters['status'] = $filters['group_by'] === SportsCalendarReport::BY_COMPETITION ? $filters['status'] ?? null : null;
         }
 
         if ($key === 'player-performance-ranking') {

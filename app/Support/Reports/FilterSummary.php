@@ -40,6 +40,7 @@ class FilterSummary
         $list = self::LISTS[$filters['group_by'] ?? ''] ?? null;
         $values = [
             'List' => $list === null ? null : __($list),
+            'Year' => isset($filters['year']) ? (string) $filters['year'] : null,
             'Session' => self::namesInOrganisation(SportSession::class, $orgId, $filters, 'session_id'),
             'Sport' => self::namesInOrganisation(Sport::class, $orgId, $filters, 'sport_id'),
             'Tournament' => self::namesInOrganisation(Tournament::class, $orgId, $filters, 'tournament_id'),
