@@ -7,7 +7,7 @@ namespace App\Support\Reports;
 use Illuminate\Support\Collection;
 
 /**
- * Puts what an athlete was given for the same medal together, such as a
+ * Puts what an athlete or a coach was given for the same medal together, such as a
  * promotion and a cash award that have their own records.
  *
  * @phpstan-import-type Award from Awards
@@ -18,7 +18,8 @@ use Illuminate\Support\Collection;
 class AwardsByMedal
 {
     /**
-     * One entry per athlete and medal, by the name of the athlete. The medals of
+     * One entry per person and medal, by name. For a coach it is the event the team
+     * won medals in. The medals of
      * one promotion or cash award follow each other, so that they can share a cell.
      *
      * @param  Collection<int, covariant Award>  $awards
@@ -33,7 +34,7 @@ class AwardsByMedal
             $medals = $award['medals'] === [] ? [null] : $award['medals'];
 
             foreach ($medals as $medal) {
-                $key = $award['id'].':'.($medal['event_id'] ?? $award['source']);
+                $key = $award['profile'].':'.($medal['key'] ?? $award['source']);
                 $entries[$key] ??= ['key' => $key, 'medal' => $medal, 'promotions' => [], 'cash' => [], 'others' => []];
                 $entries[$key][self::kind($award)][] = $award;
             }
@@ -102,15 +103,16 @@ class AwardsByMedal
      */
     private static function row(array $entry, ?array $promotion, ?array $cash, array $others, bool $isPaid, string $rowKey): array
     {
-        $athlete = self::awards($entry)[0];
+        $person = self::awards($entry)[0];
         $given = array_column(array_filter([$promotion, $cash, ...$others]), 'type');
 
         return [
-            'id' => $athlete['id'],
-            'name' => $athlete['name'],
-            'pno' => $athlete['pno'],
-            'posting' => $athlete['posting'],
-            'current_rank' => $athlete['current_rank'],
+            'role' => $person['role'],
+            'id' => $person['id'],
+            'name' => $person['name'],
+            'pno' => $person['pno'],
+            'posting' => $person['posting'],
+            'current_rank' => $person['current_rank'],
             'medal' => $entry['medal'],
             'medal_type' => $entry['medal']['medal_type'] ?? null,
             'given' => implode(' + ', array_map(__(...), array_unique($given))),
@@ -118,7 +120,7 @@ class AwardsByMedal
             'cash' => $cash,
             'amount' => $isPaid ? null : ($cash['amount'] ?? null),
             'shared' => [
-                'athlete' => $athlete['id'],
+                'person' => $person['profile'],
                 'medal' => $entry['key'],
                 // Empty cells are not merged: they do not belong together.
                 'promotion' => $promotion['key'] ?? $rowKey,
@@ -141,17 +143,17 @@ class AwardsByMedal
     }
 
     /**
-     * By athlete, then the newest promotion and the newest cash award first.
+     * By person, then the newest promotion and the newest cash award first.
      *
      * @param  MedalAwards  $a
      * @param  MedalAwards  $b
      */
     private static function compare(array $a, array $b): int
     {
-        [$athleteA, $athleteB] = [self::awards($a)[0], self::awards($b)[0]];
+        [$personA, $personB] = [self::awards($a)[0], self::awards($b)[0]];
 
-        return strcmp($athleteA['name'], $athleteB['name'])
-            ?: $athleteA['id'] <=> $athleteB['id']
+        return strcmp($personA['name'], $personB['name'])
+            ?: $personA['profile'] <=> $personB['profile']
             ?: self::newestFirst($a['promotions'], $b['promotions'])
             ?: self::newestFirst($a['cash'], $b['cash'])
             ?: ($b['medal']['date'] ?? '') <=> ($a['medal']['date'] ?? '');

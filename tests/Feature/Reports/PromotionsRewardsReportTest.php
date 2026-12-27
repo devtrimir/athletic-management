@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 use App\Models\Achievement;
 use App\Models\AchievementBenefit;
+use App\Models\Coach;
+use App\Models\CoachAssignment;
+use App\Models\CoachPromotion;
+use App\Models\CoachPromotionEvidence;
 use App\Models\Event;
 use App\Models\Member;
 use App\Models\MemberPromotion;
@@ -11,6 +15,8 @@ use App\Models\Organization;
 use App\Models\Participation;
 use App\Models\PromotionEvidence;
 use App\Models\Rank;
+use App\Models\Sport;
+use App\Models\Team;
 use App\Models\Tournament;
 use App\Models\TournamentTier;
 use App\Services\Reports\PromotionsRewardsReport;
@@ -125,6 +131,76 @@ function awardRows(Organization $org, array $filters = []): Collection
     $filters = ['group_by' => PromotionsRewardsReport::BY_DATE, ...$filters];
 
     return app(PromotionsRewardsReport::class)->run($org->id, $filters)->reject(fn (array $row): bool => $row['is_total'] ?? false);
+}
+
+/**
+ * Coach Chetan had the team when two of its players won gold in Judo and one won silver.
+ *
+ * @param  array<string, mixed>  $details
+ * @return array{coach: Coach, team: Team, medal: Achievement}
+ */
+function coachWithMedals(Organization $org, array $details = []): array
+{
+    rewardedAthlete($org, 'Player');
+    $coach = Coach::factory()->create([
+        'organization_id' => $org->id,
+        'full_name' => 'Chetan',
+        'pno' => '333',
+        'rank_master_id' => Rank::query()->where('code', 'HEAD_CONSTABLE')->value('id'),
+        ...$details,
+    ]);
+    $medal = coachedMedal(['organization' => $org, 'event_name' => 'Judo']);
+    $participation = $medal->participation;
+    $team = $participation->team;
+    $sameEvent = ['organization' => $org, 'session' => $participation->session, 'sport' => $team->sport, 'team' => $team, 'tournament' => $participation->event->tournament, 'event' => $participation->event];
+    coachedMedal($sameEvent);
+    coachedMedal([...$sameEvent, 'medal_type' => 'SILVER']);
+    CoachAssignment::factory()->create(['coach_id' => $coach->id, 'team_id' => $team->id, 'session_id' => $participation->session_id, 'assigned_at' => '2026-01-01']);
+
+    return compact('coach', 'team', 'medal');
+}
+
+/** @param  array<string, mixed>  $details */
+function coachRecord(Coach $coach, array $details): CoachPromotion
+{
+    return CoachPromotion::factory()->create([
+        'coach_id' => $coach->id,
+        'promotion_date' => null,
+        'from_rank' => 'CONSTABLE',
+        'to_rank' => null,
+        'cash_reward_amount' => null,
+        'cash_reward_date' => null,
+        'cash_reward_reference' => null,
+        'cash_reward_remarks' => null,
+        'reason' => null,
+        'remarks' => null,
+        ...$details,
+    ]);
+}
+
+/** Links the record to the event of the medal, or to all events of its tournament. */
+function coachedFor(CoachPromotion $record, Achievement $medal, bool $isForAllEvents = false): CoachPromotion
+{
+    $participation = $medal->participation;
+
+    CoachPromotionEvidence::factory()->create([
+        'coach_promotion_id' => $record->id,
+        'session_id' => $participation->session_id,
+        'tournament_id' => $participation->event->tournament_id,
+        'event_id' => $isForAllEvents ? null : $participation->event_id,
+        'team_id' => $participation->team_id,
+        'achievement_id' => null,
+    ]);
+
+    return $record;
+}
+
+function signedInOrganization(): Organization
+{
+    $user = rcUser('reports.view');
+    test()->actingAs($user);
+
+    return Organization::findOrFail($user->organization_id);
 }
 
 test('a promotion and a reward in one record are two rows, each with its own date and order', function (): void {
@@ -252,9 +328,9 @@ test('by rank, the ranks are in their order with the numbers and the amount', fu
     [$constable, $headConstable, $total] = app(PromotionsRewardsReport::class)
         ->run($org->id, ['group_by' => PromotionsRewardsReport::BY_RANK])->all();
 
-    expect($constable)->toMatchArray(['rank' => 'Constable', 'athletes' => 1, 'PROMOTION' => 0, 'CASH_AWARD' => 1, 'COMMENDATION' => 1, 'amount' => 2500.0])
-        ->and($headConstable)->toMatchArray(['rank' => 'Head Constable', 'athletes' => 1, 'PROMOTION' => 1, 'CASH_AWARD' => 2, 'amount' => 51000.5])
-        ->and($total)->toMatchArray(['is_total' => true, 'athletes' => 2, 'PROMOTION' => 1, 'CASH_AWARD' => 3, 'COMMENDATION' => 1, 'amount' => 53500.5]);
+    expect($constable)->toMatchArray(['rank' => 'Constable', 'people' => 1, 'PROMOTION' => 0, 'CASH_AWARD' => 1, 'COMMENDATION' => 1, 'amount' => 2500.0])
+        ->and($headConstable)->toMatchArray(['rank' => 'Head Constable', 'people' => 1, 'PROMOTION' => 1, 'CASH_AWARD' => 2, 'amount' => 51000.5])
+        ->and($total)->toMatchArray(['is_total' => true, 'people' => 2, 'PROMOTION' => 1, 'CASH_AWARD' => 3, 'COMMENDATION' => 1, 'amount' => 53500.5]);
 });
 
 test('the filters limit the rows', function (array $filters, int $count): void {
@@ -321,4 +397,97 @@ test('the page shows the total, the print names the filters and the Excel file d
     $this->get(route('reports.export', ['key' => 'promotions-rewards', 'format' => 'xlsx', 'group_by' => 'rank']))
         ->assertOk()
         ->assertDownload('promotions-and-rewards-'.now()->format('Y-m-d').'.xlsx');
+});
+
+test('a promotion and a cash reward of a coach for the same event are one row, with the medals of the team', function (): void {
+    $org = signedInOrganization();
+    ['coach' => $coach, 'team' => $team, 'medal' => $medal] = coachWithMedals($org);
+    coachedFor(coachRecord($coach, ['promotion_date' => '2026-03-01', 'to_rank' => 'HEAD_CONSTABLE', 'reason' => 'PHQ 77']), $medal);
+    coachedFor(coachRecord($coach, ['cash_reward_amount' => 20000, 'cash_reward_date' => '2026-03-02', 'cash_reward_reference' => 'CASH-7']), $medal);
+
+    $table = ReportTable::build(app(PromotionsRewardsReport::class), $org->id, []);
+
+    expect($table->rows)->toHaveCount(1)
+        ->and($table->rows[0])->toMatchArray(['member_id' => $coach->id, 'is_coach' => true])
+        ->and($table->rows[0]['cells'])->toMatchArray([
+            'name' => 'Chetan',
+            'role' => __('Coach'),
+            'current_rank' => 'Head Constable',
+            'medal' => __('GOLD').' ×2, '.__('SILVER'),
+            'event' => 'Judo',
+            'team' => $team->name,
+            'given' => __('PROMOTION').' + '.__('CASH_AWARD'),
+            'from_rank' => 'Constable',
+            'to_rank' => 'Head Constable',
+            'promotion_order' => 'PHQ 77',
+            'amount' => 20000.0,
+            'cash_order' => 'CASH-7',
+        ]);
+
+    // The reward was given before the coach had the present rank.
+    expect(awardRows($org, ['status' => 'CASH_AWARD'])->pluck('rank')->all())->toBe(['Constable']);
+});
+
+test('a reward of a coach for all events of a tournament has the medals of all of them', function (): void {
+    $org = signedInOrganization();
+    ['coach' => $coach, 'medal' => $medal] = coachWithMedals($org);
+    coachedFor(coachRecord($coach, ['cash_reward_amount' => 100, 'cash_reward_date' => '2026-03-02']), $medal, isForAllEvents: true);
+
+    $medal = awardRows($org, ['group_by' => PromotionsRewardsReport::BY_MEDAL])->sole()['medal'];
+
+    expect($medal['event'])->toBe(__('All Events'))->and($medal['medal'])->toBe(__('GOLD').' ×2, '.__('SILVER'));
+});
+
+test('the role filter separates athletes and coaches with the same id', function (?string $role, array $names): void {
+    $org = signedInOrganization();
+    $amit = rewardedAthlete($org);
+    $coach = Coach::factory()->create(['id' => $amit->id, 'organization_id' => $org->id, 'full_name' => 'Amit']);
+    $reward = ['cash_reward_amount' => 100, 'cash_reward_date' => '2026-01-01'];
+    promotionRecord($amit, $reward);
+    coachRecord($coach, $reward);
+
+    $table = ReportTable::build(app(PromotionsRewardsReport::class), $org->id, ['role' => $role]);
+
+    expect(array_column($table->rows, 'is_coach'))->toBe($names)
+        ->and(array_column(array_column($table->rows, 'spans'), 'name'))->each->toBe(1);
+})->with([
+    'both' => [null, [false, true]],
+    'athletes' => ['ATHLETE', [false]],
+    'coaches' => ['COACH', [true]],
+]);
+
+test('someone who is an athlete and a coach has each award once and counts as one person', function (): void {
+    $org = signedInOrganization();
+    $amit = rewardedAthlete($org);
+    $coach = Coach::factory()->withMember($amit)->create(['organization_id' => $org->id]);
+    coachRecord($coach, ['promotion_date' => '2026-03-01', 'to_rank' => 'HEAD_CONSTABLE']);
+    // The copies on the other profile.
+    promotionRecord($amit, ['promotion_date' => '2026-03-01', 'to_rank' => 'HEAD_CONSTABLE'])->forceFill(['source' => 'synced'])->save();
+    promotionRecord($amit, ['promotion_date' => '2026-02-01', 'to_rank' => 'HEAD_CONSTABLE']);
+    coachRecord($coach, ['promotion_date' => '2026-02-01', 'to_rank' => 'HEAD_CONSTABLE'])->forceFill(['source' => 'synced'])->save();
+
+    expect(awardRows($org, ['group_by' => PromotionsRewardsReport::BY_RANK])->sole())
+        ->toMatchArray(['people' => 1, 'PROMOTION' => 2]);
+});
+
+test('the filters work for coaches, and those deleted or of another organisation are left out', function (): void {
+    $org = signedInOrganization();
+    $sport = Sport::factory()->create(['organization_id' => $org->id]);
+    ['coach' => $coach] = coachWithMedals($org);
+    $coach->sports()->attach($sport->id);
+    $reward = ['cash_reward_amount' => 100, 'cash_reward_date' => '2026-01-01'];
+    coachRecord($coach, $reward);
+    coachRecord(Coach::factory()->create(['organization_id' => $org->id, 'full_name' => 'Dev', 'pno' => '444']), $reward);
+    $deleted = Coach::factory()->create(['organization_id' => $org->id, 'full_name' => 'Chetan']);
+    coachRecord($deleted, $reward);
+    $deleted->delete();
+
+    expect(awardRows($org))->toHaveCount(2)
+        ->and(awardRows($org, ['sport_id' => $sport->id])->pluck('name')->all())->toBe(['Chetan'])
+        ->and(awardRows($org, ['member_name' => 'Chetan'])->pluck('pno')->all())->toBe(['333'])
+        ->and(awardRows($org, ['pno' => '444'])->pluck('name')->all())->toBe(['Dev'])
+        ->and(awardRows(Organization::factory()->create()))->toBeEmpty();
+
+    $this->get(route('reports.print', ['key' => 'promotions-rewards', 'role' => 'COACH']))
+        ->assertInertia(fn ($page) => $page->has('table.rows', 2)->where('filterLines', [__('Role').': '.__('Coach')]));
 });

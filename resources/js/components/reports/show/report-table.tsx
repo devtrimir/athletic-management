@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import * as CoachController from '@/actions/App/Http/Controllers/CoachController';
 import * as MemberController from '@/actions/App/Http/Controllers/MemberController';
 import {
     EmptyRow,
@@ -151,6 +152,7 @@ function CellContent({
 
     if (column.type === 'profile' && row.member_id !== null) {
         const memberId = row.member_id;
+        const profile = row.is_coach ? CoachController : MemberController;
 
         if (onOpenMember) {
             return (
@@ -165,9 +167,7 @@ function CellContent({
         }
 
         return (
-            <ProfileLink href={MemberController.show.url(memberId)}>
-                {value}
-            </ProfileLink>
+            <ProfileLink href={profile.show.url(memberId)}>{value}</ProfileLink>
         );
     }
 

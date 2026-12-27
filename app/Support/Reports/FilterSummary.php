@@ -48,6 +48,7 @@ class FilterSummary
             'Unit' => self::namesInOrganisation(Unit::class, $orgId, $filters, 'unit_id'),
             'Age group' => isset($filters['age_group']) ? Age::groups()[$filters['age_group']] : null,
             'Posting' => isset($filters['posting']) ? Posting::name($orgId, $filters['posting']) : null,
+            'Role' => isset($filters['role']) ? __(Awards::ROLES[$filters['role']]) : null,
             'Rank' => isset($filters['rank']) ? app(RankLabels::class)->label($filters['rank']) : null,
             'Problem' => isset($filters['detail']) ? MissingDetailsReport::details($filters['group_by'])[$filters['detail']] : null,
             'Status' => isset($filters['status']) ? __($filters['status']) : null,

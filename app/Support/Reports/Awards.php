@@ -13,11 +13,11 @@ use Illuminate\Support\Facades\DB;
 use stdClass;
 
 /**
- * What the athletes were given: promotions, cash rewards and medal benefits,
- * each with the medals it was given for. Only a cash award has an amount.
+ * What the athletes and coaches were given: promotions, cash rewards and medal
+ * benefits, each with the medals it was given for. Only a cash award has an amount.
  *
- * @phpstan-type AwardMedal array{event_id: int, event: string, sport: string|null, tournament: string, date: string|null, medal_type: string|null, medal: string}
- * @phpstan-type Award array{key: string, source: string, id: int, name: string, pno: string|null, posting: string|null, current_rank: string|null, type: string, date: string|null, rank: string|null, from_rank: string|null, amount: float|null, order_reference: string|null, remarks: string|null, medals: list<AwardMedal>}
+ * @phpstan-type AwardMedal array{key: string, event: string, sport: string|null, tournament: string, team: string|null, date: string|null, medal_type: string|null, medal: string}
+ * @phpstan-type Award array{key: string, source: string, role: string, id: int, profile: string, person: string, name: string, pno: string|null, posting: string|null, current_rank: string|null, type: string, date: string|null, rank: string|null, from_rank: string|null, amount: float|null, order_reference: string|null, remarks: string|null, medals: list<AwardMedal>}
  */
 class Awards
 {
@@ -32,38 +32,80 @@ class Awards
     /** The types of a medal benefit. NONE is left out: it records that nothing was given. */
     public const TYPES = [...self::PROMOTIONS, self::CASH_AWARD, 'COMMENDATION', 'OTHER'];
 
-    public function __construct(private readonly RankLabels $ranks) {}
+    public const ATHLETE = 'ATHLETE';
+
+    public const COACH = 'COACH';
+
+    /** Who was given the award, with the untranslated name. */
+    public const ROLES = [self::ATHLETE => 'Athlete', self::COACH => 'Coach'];
+
+    public function __construct(
+        private readonly RankLabels $ranks,
+        private readonly CoachedMedals $coachedMedals,
+    ) {}
 
     /**
-     * @param  array<string, mixed>  $filters  Those of Athletes::query().
+     * @param  array<string, mixed>  $filters  Those of Athletes::query(), and `role`.
      * @return Collection<int, covariant Award>
      */
     public function get(int $orgId, array $filters): Collection
     {
-        return $this->fromRecords($orgId, $filters)->concat($this->fromBenefits($orgId, $filters));
+        return match ($filters['role'] ?? null) {
+            self::ATHLETE => $this->ofAthletes($orgId, $filters),
+            self::COACH => $this->ofCoaches($orgId, $filters),
+            default => $this->ofAthletes($orgId, $filters)->concat($this->ofCoaches($orgId, $filters)),
+        };
     }
 
     /**
-     * The records of the promotions tab of an athlete. Those copied from the
-     * athlete's coach profile are left out there too, as they belong to the coach.
-     *
      * @param  array<string, mixed>  $filters
      * @return Collection<int, covariant Award>
      */
-    private function fromRecords(int $orgId, array $filters): Collection
+    private function ofAthletes(int $orgId, array $filters): Collection
     {
         $medals = $this->medalsOfRecords($orgId);
 
-        return Athletes::query($orgId, $filters)
-            ->join('member_promotions as p', 'p.member_id', '=', 'm.id')
+        return $this->records($this->athletes($orgId, $filters)->join('member_promotions as p', 'p.member_id', '=', 'm.id'))
+            ->flatMap(fn (stdClass $record): array => $this->awardsOfRecord($record, $medals[$record->record_id] ?? []))
+            ->concat($this->fromBenefits($orgId, $filters));
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return Collection<int, covariant Award>
+     */
+    private function ofCoaches(int $orgId, array $filters): Collection
+    {
+        $coaches = Coaches::query($orgId, $filters)->selectRaw("'".self::COACH."' as role");
+        $records = $this->records($coaches->join('coach_promotions as p', 'p.coach_id', '=', 'c.id'));
+        $medals = $this->coachedMedals->ofRecords($orgId, $records->pluck('id')->unique()->values()->all());
+
+        return $records->flatMap(fn (stdClass $record): array => $this->awardsOfRecord($record, $medals[$record->record_id] ?? []));
+    }
+
+    /** @param  array<string, mixed>  $filters */
+    private function athletes(int $orgId, array $filters): Builder
+    {
+        return Athletes::query($orgId, $filters)->selectRaw("'".self::ATHLETE."' as role");
+    }
+
+    /**
+     * The records of the promotions tab of an athlete or a coach (table alias `p`).
+     * Someone who is both has a copy of each promotion on the other profile. It is
+     * left out here as on the tab, so the promotion counts once.
+     *
+     * @return Collection<int, stdClass>
+     */
+    private function records(Builder $query): Collection
+    {
+        return $query
             ->where('p.source', 'native')
             ->addSelect([
                 'p.id as record_id', 'p.record_type', 'p.promotion_date', 'p.from_rank', 'p.to_rank', 'p.reason', 'p.remarks',
                 'p.cash_reward_amount', 'p.cash_reward_date', 'p.cash_reward_reference', 'p.cash_reward_remarks',
             ])
             ->orderBy('p.id')
-            ->get()
-            ->flatMap(fn (stdClass $record): array => $this->awardsOfRecord($record, $medals[$record->record_id] ?? []));
+            ->get();
     }
 
     /**
@@ -74,7 +116,7 @@ class Awards
      */
     private function awardsOfRecord(stdClass $record, array $medals): array
     {
-        $source = "record:{$record->record_id}";
+        $source = "{$record->role}:record:{$record->record_id}";
         $awards = [];
 
         if ($record->record_type !== 'reward') {
@@ -91,7 +133,8 @@ class Awards
         if ($record->record_type !== 'promotion') {
             $awards[] = $this->award($record, $source, self::CASH_AWARD, $medals, [
                 'date' => $record->cash_reward_date,
-                'rank' => $record->to_rank,
+                // The reward of a coach only has the rank at that time.
+                'rank' => $record->to_rank ?: $record->from_rank,
                 'amount' => $record->cash_reward_amount,
                 'order_reference' => $record->cash_reward_reference,
                 'remarks' => $record->cash_reward_remarks,
@@ -109,7 +152,7 @@ class Awards
      */
     private function fromBenefits(int $orgId, array $filters): Collection
     {
-        $query = Athletes::query($orgId, $filters)
+        $query = $this->athletes($orgId, $filters)
             ->join('participations as p', 'p.member_id', '=', 'm.id')
             ->join('achievements as a', 'a.participation_id', '=', 'p.id')
             ->join('achievement_benefits as b', 'b.benefitable_id', '=', 'a.id')
@@ -188,9 +231,10 @@ class Awards
             ->join('tournaments as t', 't.id', '=', 'e.tournament_id')
             ->leftJoin('tournament_tiers as tt', 'tt.id', '=', 't.tier_id')
             ->leftJoin('sports as s', 's.id', '=', 'e.sport_id')
+            ->leftJoin('teams as tm', 'tm.id', '=', 'p.team_id')
             ->addSelect([
                 'a.medal_type', 'e.id as event_id', 'e.name as event_name', 's.name as sport_name',
-                't.name as tournament_name', 't.date_from as tournament_date',
+                't.name as tournament_name', 't.date_from as tournament_date', 'tm.name as team_name',
             ]);
     }
 
@@ -198,10 +242,11 @@ class Awards
     private function medal(stdClass $row): array
     {
         return [
-            'event_id' => (int) $row->event_id,
+            'key' => (string) $row->event_id,
             'event' => $row->event_name,
             'sport' => $row->sport_name,
             'tournament' => $row->tournament_name,
+            'team' => $row->team_name,
             'date' => $row->tournament_date,
             'medal_type' => $row->medal_type,
             // The app also accepts a participation without a medal as the reason.
@@ -210,28 +255,33 @@ class Awards
     }
 
     /**
-     * @param  stdClass  $athlete  A record of Athletes::query().
+     * @param  stdClass  $person  A record of Athletes::query() or Coaches::query(), with the role.
      * @param  string  $source  The record or benefit that holds the award.
      * @param  list<AwardMedal>  $medals
      * @param  array{date: string|null, rank: string|null, from_rank?: string|null, amount?: string|float|null, order_reference: string|null, remarks: string|null}  $details
      * @return Award
      */
-    private function award(stdClass $athlete, string $source, string $type, array $medals, array $details): array
+    private function award(stdClass $person, string $source, string $type, array $medals, array $details): array
     {
         $amount = $details['amount'] ?? null;
 
         return [
             'key' => "{$source}:{$type}",
             'source' => $source,
-            'id' => $athlete->id,
-            'name' => $athlete->name,
-            'pno' => $athlete->pno,
-            'posting' => $athlete->posting,
-            'current_rank' => $this->ranks->label($athlete->rank),
+            'role' => $person->role,
+            'id' => $person->id,
+            // An athlete and a coach can have the same id.
+            'profile' => "{$person->role}:{$person->id}",
+            // A coach who is an athlete too is one person.
+            'person' => isset($person->member_id) ? self::ATHLETE.":{$person->member_id}" : "{$person->role}:{$person->id}",
+            'name' => $person->name,
+            'pno' => $person->pno,
+            'posting' => $person->posting,
+            'current_rank' => $this->ranks->label($person->rank),
             'type' => $type,
             'date' => $details['date'] === null ? null : substr($details['date'], 0, 10),
-            // Without a rank in the record, the one the athlete has now is the best known.
-            'rank' => $this->ranks->label($details['rank'] ?: $athlete->rank),
+            // Without a rank in the record, the one the person has now is the best known.
+            'rank' => $this->ranks->label($details['rank'] ?: $person->rank),
             'from_rank' => $this->ranks->label($details['from_rank'] ?? null),
             'amount' => $amount === null ? null : (float) $amount,
             'order_reference' => $details['order_reference'],

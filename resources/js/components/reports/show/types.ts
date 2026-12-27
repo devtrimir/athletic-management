@@ -39,8 +39,9 @@ export type ReportRow = {
     number: number;
     /** Heading above the rows that belong together, such as a team. */
     section: string | null;
-    /** The athlete the `profile` column opens. */
+    /** The athlete, or the coach, the `profile` column opens. */
     member_id: number | null;
+    is_coach: boolean;
     /** Id of the group an `athletes` or `results` column counts. */
     group: string | null;
     /** Code of the medal, for its colour. */

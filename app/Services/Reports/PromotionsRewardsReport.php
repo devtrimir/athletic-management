@@ -13,7 +13,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 
 /**
- * Promotions and Rewards: what each medal brought the athlete, every order, or the numbers per rank.
+ * Promotions and Rewards: what each medal brought the athlete or coach, every order, or the numbers per rank.
  *
  * @phpstan-import-type Award from Awards
  * @phpstan-import-type AwardMedal from Awards
@@ -21,7 +21,7 @@ use Illuminate\Validation\Rule;
  */
 class PromotionsRewardsReport implements Report
 {
-    /** One row per athlete and medal, with the promotion and the cash award next to each other. */
+    /** One row per person and medal, with the promotion and the cash award next to each other. */
     public const BY_MEDAL = 'medal';
 
     /** One row per promotion or reward, the newest first. */
@@ -45,6 +45,7 @@ class PromotionsRewardsReport implements Report
         return [
             'group_by' => ['nullable', 'string', Rule::in([self::BY_MEDAL, self::BY_DATE, self::BY_RANK])],
             'status' => ['nullable', 'string', Rule::in(self::STATUSES)],
+            'role' => ['nullable', 'string', Rule::in(array_keys(Awards::ROLES))],
             'rank' => ['nullable', 'string', 'max:100'],
             'posting' => ['nullable', 'string', Posting::RULE],
             'member_name' => ['nullable', 'string', 'max:100'],
@@ -101,20 +102,22 @@ class PromotionsRewardsReport implements Report
     /** @return list<ReportColumn> */
     private function medalColumns(): array
     {
-        $athlete = __('Athlete');
+        $person = __('People');
         $medal = __('Medal');
         $promotion = __('Promotion');
         $cash = __('CASH_AWARD');
 
         return [
-            new ReportColumn('name', __('Name'), group: $athlete, required: true, type: ReportColumn::PROFILE, memberIdPath: 'id', sharedBy: 'athlete'),
-            new ReportColumn('pno', __('PNO'), group: $athlete, sharedBy: 'athlete'),
-            new ReportColumn('current_rank', __('Current rank'), group: $athlete, hiddenByDefault: true, sharedBy: 'athlete'),
-            new ReportColumn('posting', __('Posting'), group: $athlete, hiddenByDefault: true, sharedBy: 'athlete'),
+            new ReportColumn('name', __('Name'), group: $person, required: true, type: ReportColumn::PROFILE, memberIdPath: 'id', sharedBy: 'person'),
+            new ReportColumn('role', __('Role'), group: $person, sharedBy: 'person', format: self::roleName(...)),
+            new ReportColumn('pno', __('PNO'), group: $person, sharedBy: 'person'),
+            new ReportColumn('current_rank', __('Current rank'), group: $person, hiddenByDefault: true, sharedBy: 'person'),
+            new ReportColumn('posting', __('Posting'), group: $person, hiddenByDefault: true, sharedBy: 'person'),
             new ReportColumn('medal', $medal, 'medal.medal', group: $medal, type: ReportColumn::MEDAL, sharedBy: 'medal'),
             new ReportColumn('sport', __('Sport'), 'medal.sport', group: $medal, hiddenByDefault: true, sharedBy: 'medal'),
             new ReportColumn('event', __('Event'), 'medal.event', group: $medal, sharedBy: 'medal'),
             new ReportColumn('tournament', __('Tournament'), 'medal.tournament', group: $medal, sharedBy: 'medal'),
+            new ReportColumn('team', __('Team'), 'medal.team', group: $medal, hiddenByDefault: true, sharedBy: 'medal'),
             new ReportColumn('given', __('Given')),
             new ReportColumn('from_rank', __('Promoted from'), 'promotion.from_rank', group: $promotion, sharedBy: 'promotion'),
             new ReportColumn('to_rank', __('Promoted to'), 'promotion.rank', group: $promotion, sharedBy: 'promotion'),
@@ -132,6 +135,7 @@ class PromotionsRewardsReport implements Report
         return [
             new ReportColumn('date', __('Date'), format: ReportColumn::dateText(...)),
             new ReportColumn('name', __('Name'), required: true, type: ReportColumn::PROFILE, memberIdPath: 'id'),
+            new ReportColumn('role', __('Role'), format: self::roleName(...)),
             new ReportColumn('pno', __('PNO')),
             new ReportColumn('posting', __('Posting'), hiddenByDefault: true),
             new ReportColumn('type', __('Type'), format: ReportColumn::codeName(...)),
@@ -149,7 +153,7 @@ class PromotionsRewardsReport implements Report
     {
         return [
             new ReportColumn('rank', __('Rank'), required: true),
-            new ReportColumn('athletes', __('Athletes')),
+            new ReportColumn('people', __('People')),
             ...array_map(fn (string $type): ReportColumn => new ReportColumn($type, __($type)), Awards::TYPES),
             new ReportColumn('amount', __('Cash amount (₹)'), type: ReportColumn::AMOUNT),
         ];
@@ -255,7 +259,7 @@ class PromotionsRewardsReport implements Report
     {
         $types = $awards->countBy('type');
         $counts = [
-            'athletes' => $awards->unique('id')->count(),
+            'people' => $awards->unique('person')->count(),
             'amount' => $this->sum($awards),
         ];
 
@@ -264,6 +268,11 @@ class PromotionsRewardsReport implements Report
         }
 
         return $counts;
+    }
+
+    private static function roleName(string $role): string
+    {
+        return __(Awards::ROLES[$role]);
     }
 
     /** @param  Collection<int, covariant array<string, mixed>>  $rows */

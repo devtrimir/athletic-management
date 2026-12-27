@@ -50,6 +50,7 @@ const REPORT_FILTERS: Record<string, string[]> = {
     [PROMOTIONS_REWARDS]: [
         'group_by',
         'status',
+        'role',
         'rank',
         'sport_id',
         'posting',

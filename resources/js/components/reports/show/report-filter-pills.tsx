@@ -55,6 +55,14 @@ export function ReportFilterPills({
             options: lists.postings,
         },
         {
+            key: 'role',
+            label: t('Role'),
+            options: [
+                { value: 'ATHLETE', label: t('Athlete') },
+                { value: 'COACH', label: t('Coach') },
+            ],
+        },
+        {
             key: 'rank',
             label: t('Rank'),
             searchPlaceholder: t('Search ranks…'),

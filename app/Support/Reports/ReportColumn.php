@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Gate;
 /** One column of a report, with the way to read its value from a row. */
 final readonly class ReportColumn
 {
-    /** The value opens the profile of the athlete. */
+    /** The value opens the profile of the athlete, or of the coach when the `role` of the row says so. */
     public const PROFILE = 'profile';
 
     /** The value is the path of a photo, which only the page can show. */
@@ -39,7 +39,7 @@ final readonly class ReportColumn
      * @param  string  $label  In the language of the user.
      * @param  string|null  $path  Place of the value in the row, such as `member.pno`; the key when left out.
      * @param  string|null  $group  Heading in the column picker.
-     * @param  string  $memberIdPath  Place of the athlete's id, for a PROFILE column.
+     * @param  string  $memberIdPath  Place of the id of the athlete or coach, for a PROFILE column.
      * @param  string|null  $permission  Needed besides `reports.view`, such as for a phone number.
      * @param  string|null  $sharedBy  Neighbouring rows with the same `shared` value of this name have one cell together.
      * @param  (Closure(mixed): mixed)|null  $format  Turns the stored value into text, such as a code into its name.
