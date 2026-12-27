@@ -15,6 +15,7 @@ use App\Models\Unit;
 use App\Services\Performance\MemberPerformanceService;
 use App\Services\Performance\PlayerPointsService;
 use App\Services\Reports\AchievementHistoryReport;
+use App\Services\Reports\AgeServiceReport;
 use App\Services\Reports\JoiningExitReport;
 use App\Services\Reports\MedalsByMemberReport;
 use App\Services\Reports\MedalTallyReport;
@@ -50,6 +51,7 @@ class ReportController extends Controller
         'team-roster' => ['name_hi' => 'दल सूची',              'name_en' => 'Team Roster', 'class' => TeamPlayersReport::class],
         'team-staffing' => ['name_hi' => 'दल स्टाफ विवरण', 'name_en' => 'Team Staffing', 'class' => TeamStaffingReport::class],
         'joining-exit-log' => ['name_hi' => 'भर्ती एवं सेवा समाप्ति लॉग', 'name_en' => 'Joining and Exit Log', 'class' => JoiningExitReport::class],
+        'age-service' => ['name_hi' => 'आयु एवं सेवा', 'name_en' => 'Age and Service', 'class' => AgeServiceReport::class],
         'player-performance-ranking' => ['name_hi' => 'खिलाड़ी प्रदर्शन रैंकिंग', 'name_en' => 'Player Performance Ranking', 'class' => PlayerPerformanceReport::class],
         'achievement-history' => ['name_hi' => 'उपलब्धि इतिहास',       'name_en' => 'Achievement History', 'class' => AchievementHistoryReport::class],
     ];
@@ -110,13 +112,14 @@ class ReportController extends Controller
             'report' => $this->reportMeta($key),
             'table' => $this->reportTable($key, $orgId, $filters)->forPage(),
             'filters' => $filters,
-            'postings' => in_array($key, ['strength', 'team-roster', 'team-staffing', 'joining-exit-log'], true) ? Posting::options($orgId) : [],
+            'postings' => in_array($key, ['strength', 'team-roster', 'team-staffing', 'joining-exit-log', 'age-service'], true) ? Posting::options($orgId) : [],
             'teams' => $key === 'team-roster' ? TeamPlayersReport::teamOptions($orgId) : [],
             'statuses' => match (true) {
                 $key === 'team-staffing' => TeamStaffingReport::STATUSES,
                 $key === 'joining-exit-log' && $filters['group_by'] === JoiningExitReport::LEFT => JoiningExitReport::EXIT_STATUSES,
                 default => [],
             },
+            'ageGroups' => $key === 'age-service' ? AgeServiceReport::ageGroupOptions() : [],
             'details' => $key === 'missing-details' ? app(MissingDetailsReport::class)->options($orgId, $filters['group_by']) : [],
             ...$this->filterOptions($orgId),
         ]);
@@ -334,9 +337,11 @@ class ReportController extends Controller
             $filters['posting'] = $extra['posting'] ?? null;
         }
 
-        if ($key === 'team-staffing') {
-            $filters = [...$filters, ...$request->validate(TeamStaffingReport::filterRules())];
-        }
+        $filters = [...$filters, ...$request->validate(match ($key) {
+            'team-staffing' => TeamStaffingReport::filterRules(),
+            'age-service' => AgeServiceReport::filterRules(),
+            default => [],
+        })];
 
         if ($key === 'missing-details') {
             $groupBy = $request->validate([

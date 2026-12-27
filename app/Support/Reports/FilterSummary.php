@@ -10,6 +10,7 @@ use App\Models\Team;
 use App\Models\TournamentTier;
 use App\Models\Unit;
 use App\Services\Reports\MissingDetailsReport;
+use App\Support\Members\Age;
 
 /** Names the filters of a report, so a printed page says what it contains. */
 class FilterSummary
@@ -37,6 +38,7 @@ class FilterSummary
             'Tier' => TournamentTier::query()->find($filters['tier_id'] ?? null)?->label,
             'Team' => self::nameInOrganisation(Team::class, $orgId, $filters['team_id'] ?? null),
             'Unit' => self::nameInOrganisation(Unit::class, $orgId, $filters['unit_id'] ?? null),
+            'Age group' => isset($filters['age_group']) ? Age::groups()[$filters['age_group']] : null,
             'Posting' => isset($filters['posting']) ? Posting::name($orgId, $filters['posting']) : null,
             'Problem' => isset($filters['detail']) ? MissingDetailsReport::details($filters['group_by'])[$filters['detail']] : null,
             'Status' => isset($filters['status']) ? __($filters['status']) : null,

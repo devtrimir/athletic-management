@@ -15,7 +15,7 @@ function shownColumns(TestResponse $response): array
     return array_column($response->inertiaProps('table')['columns'], 'key');
 }
 
-test('a phone number needs the permission to see that person', function (array $report, string $column, string $permission): void {
+test('personal details need the permission to see that person', function (array $report, string $column, string $permission): void {
     $this->actingAs(rcUser('reports.view'));
     expect(shownColumns($this->get(route('reports.show', $report))))->not->toContain($column)
         ->and(shownColumns($this->get(route('reports.print', [...$report, 'columns' => [$column]]))))->not->toContain($column);
@@ -26,6 +26,7 @@ test('a phone number needs the permission to see that person', function (array $
     [['key' => 'team-roster'], 'mobile', 'members.view'],
     [['key' => 'missing-details', 'group_by' => 'athletes'], 'mobile', 'members.view'],
     [['key' => 'missing-details', 'group_by' => 'coaches'], 'mobile', 'coaches.view'],
+    [['key' => 'age-service'], 'dob', 'members.view'],
     [['key' => 'team-staffing'], 'coach_mobile', 'coaches.view'],
     [['key' => 'team-staffing'], 'in_charge_mobile', 'incharges.view'],
 ]);
