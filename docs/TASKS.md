@@ -422,7 +422,7 @@ See [phases/P07R-reports-suite.md](phases/P07R-reports-suite.md) for the details
 - [x] **P7R-T12** Promotions and Rewards
 
 **R4 — External coaching and calendar**
-- [ ] **P7R-T13** External Attendance Summary
+- [x] **P7R-T13** External Attendance Summary
 - [ ] **P7R-T14** External Performance Trend
 - [ ] **P7R-T15** Sports Calendar Status
 

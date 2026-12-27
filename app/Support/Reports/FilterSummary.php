@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Support\Reports;
 
 use App\Models\District;
+use App\Models\ExternalCoach;
 use App\Models\Member;
 use App\Models\Sport;
 use App\Models\SportSession;
 use App\Models\Team;
 use App\Models\Tournament;
 use App\Models\TournamentTier;
+use App\Models\TrainingVenue;
 use App\Models\Unit;
 use App\Services\Reports\MissingDetailsReport;
 use App\Support\Members\Age;
@@ -44,6 +46,8 @@ class FilterSummary
             'Event name' => $filters['event_name'] ?? null,
             'Tier' => self::join(TournamentTier::query()->findMany(self::ids($filters, 'tier_id'))->pluck('label')),
             'Team' => self::namesInOrganisation(Team::class, $orgId, $filters, 'team_id'),
+            'External coach' => self::namesInOrganisation(ExternalCoach::class, $orgId, $filters, 'external_coach_id'),
+            'Training venue' => self::namesInOrganisation(TrainingVenue::class, $orgId, $filters, 'training_venue_id'),
             'District' => self::join(District::query()->findMany(self::ids($filters, 'district_id'))->pluck('name')),
             'Unit' => self::namesInOrganisation(Unit::class, $orgId, $filters, 'unit_id'),
             'Age group' => isset($filters['age_group']) ? Age::groups()[$filters['age_group']] : null,
@@ -86,7 +90,7 @@ class FilterSummary
     }
 
     /**
-     * @param  class-string<Member|SportSession|Sport|Team|Tournament|Unit>  $model
+     * @param  class-string<ExternalCoach|Member|SportSession|Sport|Team|Tournament|TrainingVenue|Unit>  $model
      * @param  array<string, mixed>  $filters
      */
     private static function namesInOrganisation(string $model, int $orgId, array $filters, string $key, string $nameColumn = 'name'): ?string

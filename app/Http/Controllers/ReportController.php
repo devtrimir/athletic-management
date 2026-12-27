@@ -15,6 +15,7 @@ use App\Services\Performance\MemberPerformanceService;
 use App\Services\Performance\PlayerPointsService;
 use App\Services\Reports\AchievementHistoryReport;
 use App\Services\Reports\AgeServiceReport;
+use App\Services\Reports\ExternalAttendanceReport;
 use App\Services\Reports\JoiningExitReport;
 use App\Services\Reports\MedalsByMemberReport;
 use App\Services\Reports\MedalTallyReport;
@@ -59,6 +60,7 @@ class ReportController extends Controller
         'achievement-history' => ['name_hi' => 'उपलब्धि इतिहास',       'name_en' => 'Achievement History', 'class' => AchievementHistoryReport::class],
         'participation' => ['name_hi' => 'प्रतिभागिता रिपोर्ट', 'name_en' => 'Participation Report', 'class' => ParticipationReport::class],
         'promotions-rewards' => ['name_hi' => 'पदोन्नति एवं पुरस्कार', 'name_en' => 'Promotions and Rewards', 'class' => PromotionsRewardsReport::class],
+        'external-attendance' => ['name_hi' => 'बाहरी प्रशिक्षण उपस्थिति सारांश', 'name_en' => 'External Attendance Summary', 'class' => ExternalAttendanceReport::class],
     ];
 
     public function __construct(
@@ -106,7 +108,7 @@ class ReportController extends Controller
             'report' => $this->reportMeta($key),
             'table' => $this->reportTable($key, $orgId, $filters)->forPage($isPaged ? $this->perPage($request) : null),
             'filters' => $filters,
-            'postings' => in_array($key, ['strength', 'team-roster', 'team-staffing', 'team-movements', 'joining-exit-log', 'age-service', 'medals-by-member', 'achievement-history', 'participation', 'promotions-rewards'], true) ? Posting::options($orgId) : [],
+            'postings' => in_array($key, ['strength', 'team-roster', 'team-staffing', 'team-movements', 'joining-exit-log', 'age-service', 'medals-by-member', 'achievement-history', 'participation', 'promotions-rewards', 'external-attendance'], true) ? Posting::options($orgId) : [],
             'teams' => in_array($key, ['team-roster', 'team-movements', 'medals-by-member', 'achievement-history', 'participation'], true) ? TeamPlayersReport::teamOptions($orgId) : [],
             'tournaments' => in_array($key, ['achievement-history', 'participation'], true) ? AchievementHistoryReport::tournamentOptions($orgId) : [],
             'statuses' => match (true) {
@@ -117,6 +119,8 @@ class ReportController extends Controller
                 $key === 'joining-exit-log' && $filters['group_by'] === JoiningExitReport::LEFT => JoiningExitReport::EXIT_STATUSES,
                 default => [],
             },
+            'externalCoaches' => $key === 'external-attendance' ? ExternalAttendanceReport::coachOptions($orgId) : [],
+            'trainingVenues' => $key === 'external-attendance' ? ExternalAttendanceReport::venueOptions($orgId) : [],
             'ageGroups' => $key === 'age-service' ? AgeServiceReport::ageGroupOptions() : [],
             'details' => $key === 'missing-details' ? app(MissingDetailsReport::class)->options($orgId, $filters['group_by']) : [],
             ...$this->filterOptions($orgId),
@@ -321,6 +325,7 @@ class ReportController extends Controller
             'achievement-history' => AchievementHistoryReport::filterRules(),
             'participation' => ParticipationReport::filterRules(),
             'promotions-rewards' => PromotionsRewardsReport::filterRules(),
+            'external-attendance' => ExternalAttendanceReport::filterRules(),
             'player-performance-ranking' => PlayerPerformanceReport::filterRules(),
             default => [],
         })];
@@ -365,6 +370,10 @@ class ReportController extends Controller
 
         if ($key === 'promotions-rewards') {
             $filters['group_by'] ??= PromotionsRewardsReport::BY_MEDAL;
+        }
+
+        if ($key === 'external-attendance') {
+            $filters['group_by'] ??= ExternalAttendanceReport::BY_ATHLETE;
         }
 
         if ($key === 'player-performance-ranking') {

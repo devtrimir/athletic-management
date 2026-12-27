@@ -1,5 +1,6 @@
 import {
     ACHIEVEMENT_HISTORY,
+    EXTERNAL_ATTENDANCE,
     JOINING_EXIT_LOG,
     MISSING_DETAILS,
     PARTICIPATION,
@@ -39,6 +40,11 @@ export const REPORT_GROUPINGS: Record<
         medal: 'By medal',
         date: 'By date',
         rank: 'By rank',
+    },
+    [EXTERNAL_ATTENDANCE]: {
+        athlete: 'By athlete',
+        coach: 'By coach',
+        venue: 'By venue',
     },
     [JOINING_EXIT_LOG]: {
         joined: 'Joined',
