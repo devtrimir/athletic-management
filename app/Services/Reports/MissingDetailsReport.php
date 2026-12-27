@@ -7,6 +7,7 @@ namespace App\Services\Reports;
 use App\Support\Members\JoiningDate;
 use App\Support\Reports\ReportColumn;
 use App\Support\Reports\TeamPlayers;
+use App\Support\Reports\TeamStaff;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -239,28 +240,16 @@ class MissingDetailsReport implements Report
 
     private function teams(): Builder
     {
-        return DB::table('teams as r')
+        $query = DB::table('teams as r')
             ->join('sports as s', 's.id', '=', 'r.sport_id')
             ->join('sport_sessions as ss', 'ss.id', '=', 'r.session_id')
-            ->leftJoin('team_incharge_assignments as ia', fn ($join) => $join
-                ->on('ia.team_id', '=', 'r.id')
-                ->where('ia.is_current', true)
-                ->whereNull('ia.deleted_at'))
             ->select(['r.id', 'r.name', 's.name as sport'])
-            ->selectRaw('COALESCE(ia.full_name, r.in_charge) as in_charge')
-            ->selectSub(
-                DB::table('coach_assignments as ca')
-                    ->join('coaches as c', 'c.id', '=', 'ca.coach_id')
-                    ->selectRaw('COUNT(*)')
-                    ->whereColumn('ca.team_id', 'r.id')
-                    ->where('ca.is_current', true)
-                    ->whereNull('c.deleted_at')
-                    ->havingRaw('COUNT(*) > 0'),
-                'coach',
-            )
+            ->selectSub(TeamStaff::coaches()->selectRaw('COUNT(*)')->whereColumn('ca.team_id', 'r.id')->havingRaw('COUNT(*) > 0'), 'coach')
             ->selectSub(TeamPlayers::current()->selectRaw('COUNT(*)')->whereColumn('tm.team_id', 'r.id')->havingRaw('COUNT(*) > 0'), 'players')
             ->where('r.is_active', true)
             ->where('ss.is_current', true);
+
+        return TeamStaff::addInCharge($query, 'r');
     }
 
     /** Says what is wrong with the joining date, or null when it can be right. */

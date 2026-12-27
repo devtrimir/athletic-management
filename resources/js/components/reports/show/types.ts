@@ -48,7 +48,7 @@ export type ReportFilterLists = {
     teams: FilterOption[];
     /** The details that are missing somewhere, with the number of records. */
     details: FilterOption[];
-    /** Codes of the ways to leave, such as RETIRED. */
+    /** Codes such as RETIRED, or WITHOUT_COACH for a team. */
     statuses: string[];
 };
 

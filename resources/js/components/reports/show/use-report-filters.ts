@@ -7,6 +7,7 @@ const REPORT_FILTERS: Record<string, string[]> = {
     'medal-tally': ['session_id', 'sport_id', 'tier_id', 'unit_id'],
     'medals-by-member': ['session_id', 'sport_id', 'tier_id', 'unit_id'],
     'team-roster': ['session_id', 'sport_id', 'team_id', 'posting'],
+    'team-staffing': ['session_id', 'sport_id', 'posting', 'status'],
     [STRENGTH]: ['group_by', 'sport_id', 'posting'],
     [MISSING_DETAILS]: ['group_by', 'detail'],
     [JOINING_EXIT_LOG]: [

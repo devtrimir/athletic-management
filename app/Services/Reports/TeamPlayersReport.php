@@ -8,6 +8,7 @@ use App\Support\RankLabels;
 use App\Support\Reports\Posting;
 use App\Support\Reports\ReportColumn;
 use App\Support\Reports\TeamPlayers;
+use App\Support\Reports\TeamStaff;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use stdClass;
@@ -82,21 +83,18 @@ class TeamPlayersReport implements Report
             ->join('sport_sessions as ss', 'ss.id', '=', 't.session_id')
             ->leftJoin('units as u', 'u.id', '=', 'm.current_unit_id')
             ->leftJoin('districts as d', 'd.id', '=', 'm.posting_district_id')
-            ->leftJoin('team_incharge_assignments as ia', fn ($join) => $join
-                ->on('ia.team_id', '=', 't.id')
-                ->where('ia.is_current', true)
-                ->whereNull('ia.deleted_at'))
             ->select([
                 'm.id', 'm.full_name as name', 'm.pno', 'm.rank', 'm.mobile', 'tm.role', 'tm.joined_on',
                 't.id as team_id', 't.name as team', 's.name as sport', 'ss.name as session', 'ss.start_year',
             ])
             ->selectRaw('COALESCE(u.name, d.name) as posting')
-            ->selectRaw('COALESCE(ia.full_name, t.in_charge) as in_charge')
             ->where('t.organization_id', $orgId)
             ->whereNull('t.deleted_at')
             ->when($filters['session_id'] ?? null, fn ($query, int $id) => $query->where('t.session_id', $id))
             ->when($filters['sport_id'] ?? null, fn ($query, int $id) => $query->where('t.sport_id', $id))
             ->when($filters['team_id'] ?? null, fn ($query, int $id) => $query->where('t.id', $id));
+
+        TeamStaff::addInCharge($query, 't');
 
         return Posting::apply($query, $filters['posting'] ?? null)
             ->get()
@@ -123,11 +121,8 @@ class TeamPlayersReport implements Report
      */
     private function coaches(array $teamIds): array
     {
-        return DB::table('coach_assignments as ca')
-            ->join('coaches as c', 'c.id', '=', 'ca.coach_id')
+        return TeamStaff::coaches()
             ->whereIn('ca.team_id', $teamIds)
-            ->where('ca.is_current', true)
-            ->whereNull('c.deleted_at')
             ->orderByRaw("CASE ca.role WHEN 'HEAD' THEN 0 ELSE 1 END")
             ->orderBy('c.full_name')
             ->get(['ca.team_id', 'c.full_name'])

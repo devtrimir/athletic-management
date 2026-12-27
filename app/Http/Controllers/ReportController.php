@@ -24,6 +24,7 @@ use App\Services\Reports\PlayerPerformanceReportPage;
 use App\Services\Reports\Report;
 use App\Services\Reports\StrengthReport;
 use App\Services\Reports\TeamPlayersReport;
+use App\Services\Reports\TeamStaffingReport;
 use App\Support\Reports\FilterSummary;
 use App\Support\Reports\Posting;
 use App\Support\Reports\ReportSheet;
@@ -47,6 +48,7 @@ class ReportController extends Controller
         'strength' => ['name_hi' => 'संख्यात्मक रिपोर्ट',       'name_en' => 'Strength Report', 'class' => StrengthReport::class],
         'missing-details' => ['name_hi' => 'अपूर्ण विवरण',           'name_en' => 'Missing Details', 'class' => MissingDetailsReport::class],
         'team-roster' => ['name_hi' => 'दल सूची',              'name_en' => 'Team Roster', 'class' => TeamPlayersReport::class],
+        'team-staffing' => ['name_hi' => 'दल स्टाफ विवरण', 'name_en' => 'Team Staffing', 'class' => TeamStaffingReport::class],
         'joining-exit-log' => ['name_hi' => 'भर्ती एवं सेवा समाप्ति लॉग', 'name_en' => 'Joining and Exit Log', 'class' => JoiningExitReport::class],
         'player-performance-ranking' => ['name_hi' => 'खिलाड़ी प्रदर्शन रैंकिंग', 'name_en' => 'Player Performance Ranking', 'class' => PlayerPerformanceReport::class],
         'achievement-history' => ['name_hi' => 'उपलब्धि इतिहास',       'name_en' => 'Achievement History', 'class' => AchievementHistoryReport::class],
@@ -108,9 +110,13 @@ class ReportController extends Controller
             'report' => $this->reportMeta($key),
             'table' => $this->reportTable($key, $orgId, $filters)->forPage(),
             'filters' => $filters,
-            'postings' => in_array($key, ['strength', 'team-roster', 'joining-exit-log'], true) ? Posting::options($orgId) : [],
+            'postings' => in_array($key, ['strength', 'team-roster', 'team-staffing', 'joining-exit-log'], true) ? Posting::options($orgId) : [],
             'teams' => $key === 'team-roster' ? TeamPlayersReport::teamOptions($orgId) : [],
-            'statuses' => $key === 'joining-exit-log' && $filters['group_by'] === JoiningExitReport::LEFT ? JoiningExitReport::EXIT_STATUSES : [],
+            'statuses' => match (true) {
+                $key === 'team-staffing' => TeamStaffingReport::STATUSES,
+                $key === 'joining-exit-log' && $filters['group_by'] === JoiningExitReport::LEFT => JoiningExitReport::EXIT_STATUSES,
+                default => [],
+            },
             'details' => $key === 'missing-details' ? app(MissingDetailsReport::class)->options($orgId, $filters['group_by']) : [],
             ...$this->filterOptions($orgId),
         ]);
@@ -326,6 +332,10 @@ class ReportController extends Controller
             ]);
             $filters['team_id'] = isset($extra['team_id']) ? (int) $extra['team_id'] : null;
             $filters['posting'] = $extra['posting'] ?? null;
+        }
+
+        if ($key === 'team-staffing') {
+            $filters = [...$filters, ...$request->validate(TeamStaffingReport::filterRules())];
         }
 
         if ($key === 'missing-details') {

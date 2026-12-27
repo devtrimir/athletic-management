@@ -8,6 +8,7 @@ import {
     Medal,
     Star,
     TrendingUp,
+    UserCog,
     Users,
 } from 'lucide-react';
 import * as ReportController from '@/actions/App/Http/Controllers/ReportController';
@@ -32,6 +33,7 @@ const REPORT_PATHS = {
     ).url,
     achievementHistory: ReportController.show('achievement-history').url,
     teamRoster: ReportController.show('team-roster').url,
+    teamStaffing: ReportController.show('team-staffing').url,
     joiningExitLog: ReportController.show('joining-exit-log').url,
     strength: ReportController.show('strength').url,
     missingDetails: ReportController.show('missing-details').url,
@@ -76,6 +78,12 @@ export function NavReports() {
             title: t('Team Roster'),
             href: REPORT_PATHS.teamRoster,
             icon: ClipboardList,
+        },
+        {
+            key: 'team-staffing',
+            title: t('Team Staffing'),
+            href: REPORT_PATHS.teamStaffing,
+            icon: UserCog,
         },
         {
             key: 'joining-exit-log',
