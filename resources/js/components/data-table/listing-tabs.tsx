@@ -16,8 +16,8 @@ export function ListingTabs({
     preserveScroll?: boolean;
 }) {
     return (
-        <Tabs value={value} className="shrink-0">
-            <TabsList className="h-9 w-auto max-w-full gap-1 rounded-lg border-none bg-muted/60 p-1">
+        <Tabs value={value} className="max-w-full">
+            <TabsList className="h-9 w-auto [scrollbar-width:none] gap-1 rounded-lg border-none bg-muted/60 p-1 md:flex-nowrap md:overflow-x-auto">
                 {tabs.map((tab) => (
                     <TabsTrigger
                         key={tab.value}

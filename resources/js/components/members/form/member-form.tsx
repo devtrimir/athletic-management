@@ -61,22 +61,20 @@ export function MemberForm({
         <form id={MEMBER_FORM_ID} onSubmit={submit}>
             <Tabs defaultValue="personal">
                 <div className="overflow-hidden rounded-xl border bg-card">
-                    <div className="overflow-x-auto">
-                        <TabsList className="px-2">
-                            <TabsTrigger value="personal">
-                                {t('Personal information')}
-                                {hasError(PERSONAL_FIELDS) && <ErrorDot />}
-                            </TabsTrigger>
-                            <TabsTrigger value="service">
-                                {t('Service information')}
-                                {hasError(SERVICE_FIELDS) && <ErrorDot />}
-                            </TabsTrigger>
-                            <TabsTrigger value="sports">
-                                {t('Player information')}
-                                {hasError(SPORTS_FIELDS) && <ErrorDot />}
-                            </TabsTrigger>
-                        </TabsList>
-                    </div>
+                    <TabsList className="px-2">
+                        <TabsTrigger value="personal">
+                            {t('Personal information')}
+                            {hasError(PERSONAL_FIELDS) && <ErrorDot />}
+                        </TabsTrigger>
+                        <TabsTrigger value="service">
+                            {t('Service information')}
+                            {hasError(SERVICE_FIELDS) && <ErrorDot />}
+                        </TabsTrigger>
+                        <TabsTrigger value="sports">
+                            {t('Player information')}
+                            {hasError(SPORTS_FIELDS) && <ErrorDot />}
+                        </TabsTrigger>
+                    </TabsList>
 
                     <div className="p-6">
                         <TabsContent
