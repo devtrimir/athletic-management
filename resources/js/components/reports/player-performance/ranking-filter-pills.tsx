@@ -40,10 +40,13 @@ const CHOICES: { key: ChoiceKey; label: string; options: FilterOption[] }[] = [
     {
         key: 'limit',
         label: 'Top',
-        options: ['10', '25', '50', '100'].map((limit) => ({
-            value: limit,
-            label: limit,
-        })),
+        options: [
+            { value: '', label: 'All' },
+            ...['10', '25', '50', '100'].map((limit) => ({
+                value: limit,
+                label: limit,
+            })),
+        ],
     },
     {
         key: 'group_by',

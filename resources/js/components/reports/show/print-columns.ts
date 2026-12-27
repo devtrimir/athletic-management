@@ -12,8 +12,20 @@ export function reportPrintColumns(
             key,
             label,
             optional: !chosenKeys.includes(key),
-            // Numbers need less room than names.
-            weight: type === 'athletes' ? 1 : 2,
+            weight: columnWeight(label, type),
             cell: ({ cells }) => cells[key] ?? '-',
         }));
+}
+
+/** Numbers need less room than names, but a word of the heading cannot wrap. */
+function columnWeight(label: string, type: ReportColumn['type']): number {
+    if (type !== 'athletes' && type !== 'results') {
+        return 2;
+    }
+
+    const longestWord = Math.max(
+        ...label.split(' ').map((word) => word.length),
+    );
+
+    return Math.max(1, longestWord / 7);
 }

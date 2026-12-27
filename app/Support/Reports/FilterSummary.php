@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Reports;
 
+use App\Models\District;
+use App\Models\Member;
 use App\Models\Sport;
 use App\Models\SportSession;
 use App\Models\Team;
@@ -12,6 +14,7 @@ use App\Models\TournamentTier;
 use App\Models\Unit;
 use App\Services\Reports\MissingDetailsReport;
 use App\Support\Members\Age;
+use Illuminate\Support\Collection;
 
 /** Names the filters of a report, so a printed page says what it contains. */
 class FilterSummary
@@ -34,20 +37,24 @@ class FilterSummary
         $list = self::LISTS[$filters['group_by'] ?? ''] ?? null;
         $values = [
             'List' => $list === null ? null : __($list),
-            'Session' => self::nameInOrganisation(SportSession::class, $orgId, $filters['session_id'] ?? null),
-            'Sport' => self::nameInOrganisation(Sport::class, $orgId, $filters['sport_id'] ?? null),
-            'Tournament' => self::nameInOrganisation(Tournament::class, $orgId, $filters['tournament_id'] ?? null),
+            'Session' => self::namesInOrganisation(SportSession::class, $orgId, $filters, 'session_id'),
+            'Sport' => self::namesInOrganisation(Sport::class, $orgId, $filters, 'sport_id'),
+            'Tournament' => self::namesInOrganisation(Tournament::class, $orgId, $filters, 'tournament_id'),
             'Event name' => $filters['event_name'] ?? null,
-            'Tier' => TournamentTier::query()->find($filters['tier_id'] ?? null)?->label,
-            'Team' => self::nameInOrganisation(Team::class, $orgId, $filters['team_id'] ?? null),
-            'Unit' => self::nameInOrganisation(Unit::class, $orgId, $filters['unit_id'] ?? null),
+            'Tier' => self::join(TournamentTier::query()->findMany(self::ids($filters, 'tier_id'))->pluck('label')),
+            'Team' => self::namesInOrganisation(Team::class, $orgId, $filters, 'team_id'),
+            'District' => self::join(District::query()->findMany(self::ids($filters, 'district_id'))->pluck('name')),
+            'Unit' => self::namesInOrganisation(Unit::class, $orgId, $filters, 'unit_id'),
             'Age group' => isset($filters['age_group']) ? Age::groups()[$filters['age_group']] : null,
             'Posting' => isset($filters['posting']) ? Posting::name($orgId, $filters['posting']) : null,
             'Problem' => isset($filters['detail']) ? MissingDetailsReport::details($filters['group_by'])[$filters['detail']] : null,
             'Status' => isset($filters['status']) ? __($filters['status']) : null,
+            'Members' => self::namesInOrganisation(Member::class, $orgId, $filters, 'member_id', 'full_name'),
             'Member name' => $filters['member_name'] ?? null,
             'PNO' => $filters['pno'] ?? null,
             'Date' => ReportColumn::dateRangeText($filters['from_date'] ?? null, $filters['to_date'] ?? null),
+            'Ranking' => ($filters['ranking_scope'] ?? null) === 'overall' ? __('Overall') : null,
+            'Top' => isset($filters['limit']) ? (string) $filters['limit'] : null,
         ];
 
         return self::named($values);
@@ -74,9 +81,33 @@ class FilterSummary
         return $lines;
     }
 
-    /** @param  class-string<SportSession|Sport|Team|Tournament|Unit>  $model */
-    private static function nameInOrganisation(string $model, int $orgId, ?int $id): ?string
+    /**
+     * @param  class-string<Member|SportSession|Sport|Team|Tournament|Unit>  $model
+     * @param  array<string, mixed>  $filters
+     */
+    private static function namesInOrganisation(string $model, int $orgId, array $filters, string $key, string $nameColumn = 'name'): ?string
     {
-        return $id === null ? null : $model::query()->where('organization_id', $orgId)->find($id)?->name;
+        $ids = self::ids($filters, $key);
+
+        return $ids === [] ? null : self::join(
+            $model::query()->where('organization_id', $orgId)->findMany($ids)->pluck($nameColumn),
+        );
+    }
+
+    /**
+     * Some reports filter by one record, such as `sport_id`, and others by a list, such as `sport_ids`.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return list<int>
+     */
+    private static function ids(array $filters, string $key): array
+    {
+        return array_values(array_filter([$filters[$key] ?? null, ...($filters["{$key}s"] ?? [])]));
+    }
+
+    /** @param  Collection<int, string|null>  $names */
+    private static function join(Collection $names): ?string
+    {
+        return $names->filter()->implode(', ') ?: null;
     }
 }

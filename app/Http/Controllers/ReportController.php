@@ -20,7 +20,6 @@ use App\Services\Reports\MedalsByMemberReport;
 use App\Services\Reports\MedalTallyReport;
 use App\Services\Reports\MissingDetailsReport;
 use App\Services\Reports\PlayerPerformanceReport;
-use App\Services\Reports\PlayerPerformanceReportPage;
 use App\Services\Reports\Report;
 use App\Services\Reports\StrengthReport;
 use App\Services\Reports\TeamMovementsReport;
@@ -59,7 +58,6 @@ class ReportController extends Controller
     ];
 
     public function __construct(
-        private readonly PlayerPerformanceReportPage $playerPerformancePage,
         private readonly MemberPerformanceService $memberPerformance,
     ) {}
 
@@ -88,7 +86,7 @@ class ReportController extends Controller
         if ($key === 'player-performance-ranking') {
             return Inertia::render('reports/player-performance-ranking', [
                 'report' => $this->reportMeta($key),
-                'data' => $this->playerPerformancePage->run($orgId, $filters),
+                'table' => $this->reportTable($key, $orgId, $filters)->forPage($this->perPage($request, 50)),
                 'filters' => $filters,
                 'selected_members' => $this->selectedMembers($orgId, $filters),
                 ...$this->filterOptions($orgId),
@@ -290,29 +288,6 @@ class ReportController extends Controller
             $filters['limit'] = isset($extra['limit']) ? (int) $extra['limit'] : null;
         }
 
-        if ($key === 'player-performance-ranking') {
-            $extra = $request->validate([
-                'limit' => ['nullable', 'integer', 'min:1', 'max:500'],
-                'page' => ['nullable', 'integer', 'min:1'],
-                'member_name' => ['nullable', 'string', 'max:100'],
-                'pno' => ['nullable', 'string', 'max:20'],
-                'from_date' => ['nullable', 'date'],
-                'to_date' => ['nullable', 'date', 'after_or_equal:from_date'],
-                'group_by' => ['nullable', 'string', 'in:overall,session,sport,tier,district,unit,member'],
-                'subgroup_by' => ['nullable', 'string', 'in:none,overall,session,sport,tier,district,unit,member'],
-                'ranking_scope' => ['nullable', 'string', 'in:overall,within_group'],
-            ]);
-            $filters['limit'] = isset($extra['limit']) ? (int) $extra['limit'] : 50;
-            $filters['page'] = isset($extra['page']) ? (int) $extra['page'] : 1;
-            $filters['member_name'] = $extra['member_name'] ?? null;
-            $filters['pno'] = $extra['pno'] ?? null;
-            $filters['from_date'] = $extra['from_date'] ?? null;
-            $filters['to_date'] = $extra['to_date'] ?? null;
-            $filters['group_by'] = $extra['group_by'] ?? 'overall';
-            $filters['subgroup_by'] = $extra['subgroup_by'] ?? 'none';
-            $filters['ranking_scope'] = $extra['ranking_scope'] ?? 'within_group';
-        }
-
         if ($key === 'strength') {
             $extra = $request->validate([
                 'group_by' => ['nullable', 'string', Rule::in(array_keys(StrengthReport::GROUPS))],
@@ -334,6 +309,7 @@ class ReportController extends Controller
             'age-service' => AgeServiceReport::filterRules(),
             'medals-by-member' => MedalsByMemberReport::filterRules(),
             'achievement-history' => AchievementHistoryReport::filterRules(),
+            'player-performance-ranking' => PlayerPerformanceReport::filterRules(),
             default => [],
         })];
 
@@ -369,6 +345,12 @@ class ReportController extends Controller
 
         if ($key === 'achievement-history') {
             $filters['group_by'] ??= AchievementHistoryReport::BY_DATE;
+        }
+
+        if ($key === 'player-performance-ranking') {
+            $filters['group_by'] ??= 'overall';
+            $filters['subgroup_by'] ??= 'none';
+            $filters['ranking_scope'] ??= 'within_group';
         }
 
         return $filters;

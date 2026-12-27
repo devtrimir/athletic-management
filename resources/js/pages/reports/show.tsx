@@ -78,7 +78,7 @@ export default function ReportShow({
                     )
                 }
             >
-                <ReportTable table={table} onOpenAthletes={openAthletes} />
+                <ReportTable table={table} onOpenCount={openAthletes} />
             </ListingLayout>
 
             <AthletesDialog {...dialog} />
