@@ -38,6 +38,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[ObservedBy([AuditObserver::class])]
 class ExternalCoachPerformanceUpdate extends Model
 {
+    public const LEVELS = ['improving', 'stable', 'needs_attention', 'excellent'];
+
     /** @use HasFactory<ExternalCoachPerformanceUpdateFactory> */
     use Auditable, HasFactory, SoftDeletes, Tenanted;
 

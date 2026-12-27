@@ -97,9 +97,10 @@ test('rejected, deleted and empty scores do not count, and those not accepted ye
     scored($assignment, ['2026-03-04' => 6], ['review_status' => 'locked']);
     scored($assignment, ['2026-03-05' => 7], ['review_status' => 'pending']);
     scored($assignment, ['2026-03-06' => 8], ['review_status' => 'needs_correction']);
+    scored($assignment, ['2026-03-07' => 9], ['review_status' => 'corrected']);
 
     expect(performanceCells($org)[0])->toMatchArray([
-        'first_score' => 6, 'latest_score' => 8, 'scores' => 3, 'not_accepted' => 2,
+        'first_score' => 6, 'latest_score' => 9, 'scores' => 4, 'not_accepted' => 2,
     ]);
 });
 

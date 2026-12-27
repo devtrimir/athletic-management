@@ -32,6 +32,12 @@ class ExternalCoachPerformanceUpdatePolicy
             && $externalCoachPerformanceUpdate->review_status !== 'locked';
     }
 
+    public function correct(User $user, ExternalCoachPerformanceUpdate $externalCoachPerformanceUpdate): bool
+    {
+        return $this->update($user, $externalCoachPerformanceUpdate)
+            && $user->can('external-coach-performance-updates.correct');
+    }
+
     public function delete(User $user, ExternalCoachPerformanceUpdate $externalCoachPerformanceUpdate): bool
     {
         return false;

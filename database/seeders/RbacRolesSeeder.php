@@ -21,6 +21,7 @@ class RbacRolesSeeder extends Seeder
         'reference_data.manage',
         'external-training-attendances.correct',
         'external-training-attendances.lock',
+        'external-coach-performance-updates.correct',
     ];
 
     /**
