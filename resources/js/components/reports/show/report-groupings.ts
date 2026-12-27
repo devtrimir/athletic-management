@@ -36,7 +36,8 @@ export const REPORT_GROUPINGS: Record<
         tournament: 'By tournament',
     },
     [PROMOTIONS_REWARDS]: {
-        date: 'All promotions and rewards',
+        medal: 'By medal',
+        date: 'By date',
         rank: 'By rank',
     },
     [JOINING_EXIT_LOG]: {

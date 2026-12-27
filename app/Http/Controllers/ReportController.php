@@ -97,10 +97,14 @@ class ReportController extends Controller
             ]);
         }
 
+        // The lists of achievements, participations and rewards only get longer, so they come in pages.
+        $isPaged = in_array($key, ['achievement-history', 'participation', 'promotions-rewards'], true)
+            // Its rows share cells, which can not cross a page.
+            && $filters['group_by'] !== PromotionsRewardsReport::BY_MEDAL;
+
         return Inertia::render('reports/show', [
             'report' => $this->reportMeta($key),
-            // The lists of achievements, participations and rewards only get longer, so they come in pages.
-            'table' => $this->reportTable($key, $orgId, $filters)->forPage(in_array($key, ['achievement-history', 'participation', 'promotions-rewards'], true) ? $this->perPage($request) : null),
+            'table' => $this->reportTable($key, $orgId, $filters)->forPage($isPaged ? $this->perPage($request) : null),
             'filters' => $filters,
             'postings' => in_array($key, ['strength', 'team-roster', 'team-staffing', 'team-movements', 'joining-exit-log', 'age-service', 'medals-by-member', 'achievement-history', 'participation', 'promotions-rewards'], true) ? Posting::options($orgId) : [],
             'teams' => in_array($key, ['team-roster', 'team-movements', 'medals-by-member', 'achievement-history', 'participation'], true) ? TeamPlayersReport::teamOptions($orgId) : [],
@@ -109,7 +113,7 @@ class ReportController extends Controller
                 $key === 'team-staffing' => TeamStaffingReport::STATUSES,
                 $key === 'team-movements' => TeamMovementsReport::STATUSES,
                 $key === 'participation' => ParticipationReport::STATUSES,
-                $key === 'promotions-rewards' => PromotionsRewardsReport::TYPES,
+                $key === 'promotions-rewards' => PromotionsRewardsReport::STATUSES,
                 $key === 'joining-exit-log' && $filters['group_by'] === JoiningExitReport::LEFT => JoiningExitReport::EXIT_STATUSES,
                 default => [],
             },
@@ -360,7 +364,7 @@ class ReportController extends Controller
         }
 
         if ($key === 'promotions-rewards') {
-            $filters['group_by'] ??= PromotionsRewardsReport::BY_DATE;
+            $filters['group_by'] ??= PromotionsRewardsReport::BY_MEDAL;
         }
 
         if ($key === 'player-performance-ranking') {

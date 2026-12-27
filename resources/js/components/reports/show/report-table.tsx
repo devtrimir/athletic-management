@@ -64,18 +64,22 @@ export function ReportTable({
                             )}
                         <TableRow className="group/row">
                             <SerialCell number={row.number} />
-                            {columns.map((column) => (
-                                <ListingCell
-                                    key={column.key}
-                                    column={column.key}
-                                >
-                                    <CellContent
-                                        column={column}
-                                        row={row}
-                                        {...actions}
-                                    />
-                                </ListingCell>
-                            ))}
+                            {columns.map((column) =>
+                                // A cell above covers this row.
+                                row.spans[column.key] === 0 ? null : (
+                                    <ListingCell
+                                        key={column.key}
+                                        column={column.key}
+                                        rowSpan={row.spans[column.key]}
+                                    >
+                                        <CellContent
+                                            column={column}
+                                            row={row}
+                                            {...actions}
+                                        />
+                                    </ListingCell>
+                                ),
+                            )}
                         </TableRow>
                     </Fragment>
                 ))}

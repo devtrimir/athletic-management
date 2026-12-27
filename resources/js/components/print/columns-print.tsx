@@ -30,6 +30,7 @@ export function ColumnsPrint<T extends { id: number | string }>({
     rows,
     totals,
     sectionOf,
+    spanOf,
     columns,
     emptyText,
     defaultOrientation = 'landscape',
@@ -42,6 +43,8 @@ export function ColumnsPrint<T extends { id: number | string }>({
     totals?: T | null;
     /** Heading of the rows that belong together; each one starts a new page. */
     sectionOf?: (row: T) => string | null;
+    /** How many rows the cell covers. It is 0 when a cell above covers this row. */
+    spanOf?: (row: T, columnKey: string) => number | undefined;
     columns: PrintColumn<T>[];
     emptyText: string;
     defaultOrientation?: PrintOrientation;
@@ -107,6 +110,7 @@ export function ColumnsPrint<T extends { id: number | string }>({
                         <PrintTable
                             rows={section.rows}
                             columns={shown}
+                            spanOf={spanOf}
                             totals={
                                 index === sections.length - 1 ? totals : null
                             }
@@ -121,10 +125,12 @@ export function ColumnsPrint<T extends { id: number | string }>({
 function PrintTable<T extends { id: number | string }>({
     rows,
     columns,
+    spanOf,
     totals,
 }: {
     rows: T[];
     columns: PrintColumn<T>[];
+    spanOf?: (row: T, columnKey: string) => number | undefined;
     totals?: T | null;
 }) {
     const { t } = useTranslation();
@@ -160,11 +166,17 @@ function PrintTable<T extends { id: number | string }>({
                 {rows.map((row, index) => (
                     <tr key={row.id}>
                         <td>{index + 1}</td>
-                        {columns.map((column) => (
-                            <td key={column.key} className={classOf(column)}>
-                                {column.cell(row, t)}
-                            </td>
-                        ))}
+                        {columns.map((column) =>
+                            spanOf?.(row, column.key) === 0 ? null : (
+                                <td
+                                    key={column.key}
+                                    className={classOf(column)}
+                                    rowSpan={spanOf?.(row, column.key)}
+                                >
+                                    {column.cell(row, t)}
+                                </td>
+                            ),
+                        )}
                     </tr>
                 ))}
                 {totals && (
