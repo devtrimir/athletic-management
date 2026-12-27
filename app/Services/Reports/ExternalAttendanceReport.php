@@ -7,13 +7,11 @@ namespace App\Services\Reports;
 use App\Models\ExternalCoach;
 use App\Models\TrainingVenue;
 use App\Support\RankLabels;
-use App\Support\Reports\Athletes;
+use App\Support\Reports\ExternalCoachingRecords;
 use App\Support\Reports\Posting;
 use App\Support\Reports\ReportColumn;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use stdClass;
 
@@ -141,29 +139,18 @@ class ExternalAttendanceReport implements Report
     }
 
     /**
-     * The records that count. Those of a coach or venue that was deleted later stay.
+     * The records that count. Those of a venue that was deleted later stay.
      *
      * @param  array<string, mixed>  $filters
      */
     private function attendances(int $orgId, array $filters): Builder
     {
-        // The sport is the one of the coaching, not one of the other sports of the athlete.
-        $athletes = Athletes::query($orgId, Arr::except($filters, 'sport_id'));
-
-        return DB::table('external_training_attendances as a')
-            ->joinSub($athletes, 'm', 'm.id', '=', 'a.member_id')
-            ->join('external_coaches as ec', 'ec.id', '=', 'a.external_coach_id')
+        return ExternalCoachingRecords::query('external_training_attendances', 'attendance_date', $orgId, $filters)
             ->join('training_venues as v', 'v.id', '=', 'a.training_venue_id')
             ->join('external_coaching_assignments as ea', 'ea.id', '=', 'a.external_coaching_assignment_id')
             ->leftJoin('sports as s', 's.id', '=', 'ea.sport_id')
-            ->where('a.organization_id', $orgId)
-            ->whereNull('a.deleted_at')
-            ->where('a.review_status', '<>', 'rejected')
             ->when($filters['sport_id'] ?? null, fn (Builder $query, int $id): Builder => $query->where('ea.sport_id', $id))
-            ->when($filters['external_coach_id'] ?? null, fn (Builder $query, int $id): Builder => $query->where('a.external_coach_id', $id))
-            ->when($filters['training_venue_id'] ?? null, fn (Builder $query, int $id): Builder => $query->where('a.training_venue_id', $id))
-            ->when($filters['from_date'] ?? null, fn (Builder $query, string $date): Builder => $query->whereDate('a.attendance_date', '>=', $date))
-            ->when($filters['to_date'] ?? null, fn (Builder $query, string $date): Builder => $query->whereDate('a.attendance_date', '<=', $date));
+            ->when($filters['training_venue_id'] ?? null, fn (Builder $query, int $id): Builder => $query->where('a.training_venue_id', $id));
     }
 
     /** Adds the numbers. A correction by the reviewer replaces the status the coach sent. */

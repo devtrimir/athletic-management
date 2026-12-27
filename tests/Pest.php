@@ -3,6 +3,8 @@
 use App\Models\Achievement;
 use App\Models\Competition;
 use App\Models\Event;
+use App\Models\ExternalCoach;
+use App\Models\ExternalCoachingAssignment;
 use App\Models\Member;
 use App\Models\Organization;
 use App\Models\Participation;
@@ -15,6 +17,7 @@ use App\Models\Team;
 use App\Models\TeamMember;
 use App\Models\Tournament;
 use App\Models\TournamentTier;
+use App\Models\TrainingVenue;
 use App\Models\User;
 use App\Support\Members\MemberImportSchema;
 use Database\Seeders\PointSchemeSeeder;
@@ -283,5 +286,23 @@ function coachedMedal(array $overrides = []): Achievement
         'medal_type' => $overrides['medal_type'] ?? 'GOLD',
         'position' => $overrides['position'] ?? 1,
         'remarks' => $overrides['remarks'] ?? null,
+    ]);
+}
+
+/** Finds or adds the athlete, coach, venue and sport by name, and connects them. */
+function coachingAssignment(Organization $org, string $athlete = 'Amit', string $coach = 'Coach A', string $venue = 'Venue A', string $sport = 'Judo'): ExternalCoachingAssignment
+{
+    $inOrg = ['organization_id' => $org->id];
+
+    return ExternalCoachingAssignment::factory()->create([
+        ...$inOrg,
+        'member_id' => Member::query()->withoutGlobalScopes()->where([...$inOrg, 'full_name' => $athlete])->first()->id
+            ?? Member::factory()->create([...$inOrg, 'full_name' => $athlete, 'pno' => "PNO-{$athlete}"])->id,
+        'external_coach_id' => ExternalCoach::query()->where([...$inOrg, 'name' => $coach])->first()->id
+            ?? ExternalCoach::factory()->create([...$inOrg, 'name' => $coach])->id,
+        'training_venue_id' => TrainingVenue::query()->withoutGlobalScopes()->where([...$inOrg, 'name' => $venue])->first()->id
+            ?? TrainingVenue::factory()->create([...$inOrg, 'name' => $venue])->id,
+        'sport_id' => Sport::query()->withoutGlobalScopes()->where([...$inOrg, 'name' => $sport])->first()->id
+            ?? Sport::factory()->create([...$inOrg, 'name' => $sport])->id,
     ]);
 }
