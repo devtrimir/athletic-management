@@ -232,6 +232,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [x] Date fields: a typed date outside the allowed range changes to the first or last allowed day without a message (`components/date-picker.tsx`). Fixed: the field keeps its last valid date and names the allowed days.
 - [x] Date fields: the month names in the calendar are always in English (`components/date-picker-popover.tsx`). Fixed: month and day names follow the language.
 - [x] Coach promotion dialog: the evidence section says "justifying this cash reward" for a promotion too (`components/coaches/show/promotions/evidence-picker.tsx`). Fixed.
+- [ ] Ranks shown as codes, such as "INSPECTOR": the in-charge of a team (list, dialogs, card and history in `components/teams/`), the players in the print of a team (`TeamExportController`), and the notice about an archived athlete with the same PNO (`components/members/pno-conflict-notice.tsx`). `RankLabels` on the server gives the names. Found by reading the code, not tried.
 
 ## Clean-up
 

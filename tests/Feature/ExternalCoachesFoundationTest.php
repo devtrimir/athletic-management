@@ -12,6 +12,7 @@ use App\Models\ExternalCoachStatusHistory;
 use App\Models\ExternalTrainingAttendance;
 use App\Models\Member;
 use App\Models\Organization;
+use App\Models\Rank;
 use App\Models\Sport;
 use App\Models\TrainingVenue;
 use App\Models\User;
@@ -769,6 +770,26 @@ test('the print and the csv file of the assignments get all pages', function () 
             ->reloadOnly('allAssignments', fn (Assert $reload) => $reload
                 ->has('allAssignments', 12)
                 ->has('allAssignments.0.is_active_now')));
+});
+
+test('the assignments show the name of the rank, not its code', function () {
+    $user = rcUser('external-coaches.view');
+    $org = $user->organization_id;
+    $rank = Rank::query()->updateOrCreate(['code' => 'HEAD_CONSTABLE_PAC'], ['name' => 'मुख्य आरक्षी पीएसी', 'short_name' => 'HC PAC', 'rank_order' => 90, 'is_active' => true]);
+    $coach = ExternalCoach::factory()->create(['organization_id' => $org]);
+    $player = Member::factory()->create(['organization_id' => $org, 'rank' => $rank->code]);
+    ExternalCoachingAssignment::factory()->create(['organization_id' => $org, 'external_coach_id' => $coach->id, 'member_id' => $player->id]);
+
+    $this->actingAs($user)
+        ->get(route('external-coaches.assignments', $coach))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('assignments.data.0.member.rank', $rank->name)
+            // The print and the CSV file.
+            ->reloadOnly('allAssignments', fn (Assert $reload) => $reload->where('allAssignments.0.member.rank', $rank->name)));
+
+    $this->actingAs($user)
+        ->get(route('external-coaches.player-assignments', [$coach, $player]))
+        ->assertInertia(fn (Assert $page) => $page->where('member.rank', $rank->name));
 });
 
 test('a combined document must be a pdf', function () {
