@@ -1,26 +1,14 @@
-import type { ReactNode } from 'react';
 import { DetailItem } from '@/components/shared/detail-item';
+import {
+    DetailCard,
+    DetailGrid,
+    DetailSection,
+} from '@/components/shared/detail-section';
+import { Badge } from '@/components/ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
 import { rankLabel } from '@/lib/ranks';
 import type { RankOption } from '@/lib/ranks';
 import type { Incharge } from './types';
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-    return (
-        <section className="space-y-3 rounded-xl border bg-card p-6">
-            <h3 className="text-sm font-semibold">{title}</h3>
-            {children}
-        </section>
-    );
-}
-
-function DetailGrid({ children }: { children: ReactNode }) {
-    return (
-        <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
-            {children}
-        </dl>
-    );
-}
 
 export function InchargeOverviewTab({
     incharge,
@@ -34,41 +22,58 @@ export function InchargeOverviewTab({
     const { t } = useTranslation();
 
     return (
-        <div className="space-y-6">
-            <Section title={t('Identity')}>
+        <DetailCard>
+            <DetailSection title={t('Identity')}>
                 <DetailGrid>
-                    <DetailItem
-                        label={t('Full name')}
-                        value={incharge.full_name}
-                    />
-                    <DetailItem label={t('PNO')} value={incharge.pno} />
-                    <DetailItem
-                        label={t('Rank')}
-                        value={rankLabel(incharge.rank, ranks)}
-                    />
+                    <DetailItem label={t('Name')} value={incharge.full_name} />
+                </DetailGrid>
+            </DetailSection>
+
+            <DetailSection title={t('Contact')}>
+                <DetailGrid>
                     <DetailItem label={t('Mobile')} value={incharge.mobile} />
                     <DetailItem label={t('Email')} value={incharge.email} />
                 </DetailGrid>
-            </Section>
+            </DetailSection>
 
-            <Section title={t('Service status')}>
+            <DetailSection title={t('Service')}>
                 <DetailGrid>
                     <DetailItem
-                        label={t('Status')}
-                        value={incharge.is_active ? t('Active') : t('Inactive')}
+                        label={t('PNO')}
+                        value={
+                            <span className="font-mono">{incharge.pno}</span>
+                        }
+                    />
+                    <DetailItem
+                        label={t('Current status')}
+                        value={
+                            <Badge variant="outline">
+                                {incharge.is_active
+                                    ? t('Active')
+                                    : t('Inactive')}
+                            </Badge>
+                        }
+                    />
+                    <DetailItem
+                        label={t('Rank')}
+                        value={rankLabel(incharge.rank, ranks)}
                     />
                     <DetailItem
                         label={t('Current teams')}
                         value={currentTeamsCount}
                     />
                 </DetailGrid>
-            </Section>
+            </DetailSection>
 
-            {incharge.remarks ? (
-                <Section title={t('Remarks')}>
-                    <p className="text-sm">{incharge.remarks}</p>
-                </Section>
-            ) : null}
-        </div>
+            <DetailSection title={t('Notes')}>
+                <DetailGrid>
+                    <DetailItem
+                        label={t('Remarks')}
+                        value={incharge.remarks}
+                        wide
+                    />
+                </DetailGrid>
+            </DetailSection>
+        </DetailCard>
     );
 }

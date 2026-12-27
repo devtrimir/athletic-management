@@ -883,6 +883,34 @@ test('show includes nis master name when coach has nis info', function () {
         );
 });
 
+test('coach overview includes the posting, level, blood group and sports', function () {
+    $user = coachUser('coaches.view');
+    $unit = Unit::factory()->create(['organization_id' => $user->organization_id]);
+    $tier = TournamentTier::factory()->create();
+    $sport = Sport::factory()->create(['organization_id' => $user->organization_id]);
+    $coach = Coach::factory()->create([
+        'organization_id' => $user->organization_id,
+        'blood_group' => 'B+',
+        'unit_id' => $unit->id,
+        'district_id' => null,
+        'tier_master_id' => $tier->id,
+    ]);
+    $coach->sports()->attach($sport, ['is_primary' => true, 'sport_event' => 'Marathon']);
+
+    $this->actingAs($user)
+        ->get(route('coaches.show', $coach))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('coach.blood_group', 'B+')
+            ->where('coach.unit.name', $unit->name)
+            ->where('coach.district', null)
+            ->where('coach.tier_master.label', $tier->label)
+            ->where('coach.sports.0.name', $sport->name)
+            ->where('coach.sports.0.is_primary', true)
+            ->where('coach.sports.0.sport_event', 'Marathon')
+        );
+});
+
 test('show includes rank master name when coach has a rank', function () {
     $user = coachUser('coaches.view');
     $rank = coachRank('INSPECTOR', 1);

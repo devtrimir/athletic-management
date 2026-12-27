@@ -3,6 +3,8 @@ export type Member = {
     member_code: string;
     pno: string | null;
     full_name: string;
+    /** The name in English letters. */
+    full_name_normalized: string | null;
     father_name: string | null;
     rank: string | null;
     gender: string;

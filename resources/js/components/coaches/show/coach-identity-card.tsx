@@ -16,11 +16,13 @@ export function CoachIdentityCard({ coach }: { coach: Coach }) {
         <ProfilePhotoCard
             name={coach.full_name}
             photoPath={coach.photo_path}
-            uploadUrl={storeCoachPhoto.url(coach)}
-            removeUrl={destroyCoachPhoto.url(coach)}
-            removeQuestion={t(
-                "Are you sure you want to remove this coach's photo?",
-            )}
+            photoActions={{
+                uploadUrl: storeCoachPhoto.url(coach),
+                removeUrl: destroyCoachPhoto.url(coach),
+                removeQuestion: t(
+                    "Are you sure you want to remove this coach's photo?",
+                ),
+            }}
             caption={
                 coach.pno ? `${t('PNO')}: ${coach.pno}` : t('Coach profile')
             }

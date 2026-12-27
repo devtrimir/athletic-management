@@ -40,6 +40,9 @@ export type Coach = {
     coach_status: string | null;
     bio: string | null;
     address: string | null;
+    blood_group: string | null;
+    district?: { id: number; name: string } | null;
+    unit?: { id: number; name: string } | null;
     pno: string | null;
     mobile: string | null;
     photo_path: string | null;
@@ -48,6 +51,7 @@ export type Coach = {
     nis_master?: MasterOption | null;
     team_activity_status?: 'active' | 'inactive';
     rank_master?: MasterOption | null;
+    tier_master?: { id: number; label: string } | null;
     certifications?: CoachCertification[];
     promotions?: CoachPromotion[];
     sports?: CoachSport[];

@@ -24,11 +24,13 @@ export function MemberIdentityCard({
         <ProfilePhotoCard
             name={member.full_name}
             photoPath={member.photo_path}
-            uploadUrl={storeMemberPhoto.url(member)}
-            removeUrl={destroyMemberPhoto.url(member)}
-            removeQuestion={t(
-                "Are you sure you want to remove this member's photo?",
-            )}
+            photoActions={{
+                uploadUrl: storeMemberPhoto.url(member),
+                removeUrl: destroyMemberPhoto.url(member),
+                removeQuestion: t(
+                    "Are you sure you want to remove this member's photo?",
+                ),
+            }}
             caption={
                 member.pno ? `${t('PNO')}: ${member.pno}` : t('Member profile')
             }
@@ -36,7 +38,7 @@ export function MemberIdentityCard({
                 <>
                     <Badge
                         variant={
-                            member.current_status === 'active'
+                            member.current_status === 'ACTIVE'
                                 ? 'default'
                                 : 'outline'
                         }

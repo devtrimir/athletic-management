@@ -15,7 +15,7 @@ export const INCHARGE_SHOW_TABS = [
         label: 'Special achievements',
         route: specialAchievements,
     },
-    { value: 'changelog', label: 'Changelog', route: changelog },
+    { value: 'changelog', label: 'Change log', route: changelog },
 ] as const;
 
 export type InchargeShowTab = (typeof INCHARGE_SHOW_TABS)[number]['value'];

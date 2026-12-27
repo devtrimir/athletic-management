@@ -23,6 +23,7 @@ class MemberResource extends JsonResource
             'member_code' => $this->member_code,
             'pno' => $this->pno,
             'full_name' => $this->full_name,
+            'full_name_normalized' => $this->full_name_normalized,
             'father_name' => $this->father_name,
             'rank' => $this->rank,
             'initial_rank' => $this->initial_rank,
