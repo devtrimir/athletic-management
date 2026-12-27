@@ -17,6 +17,8 @@ type Update = {
     reviewed_by: string | null;
     training_summary: string | null;
     improvement_notes: string | null;
+    injury_or_fitness_notes: string | null;
+    next_focus: string | null;
 };
 
 type Filters = {
@@ -101,6 +103,20 @@ const COLUMNS: PrintColumn<Update>[] = [
         label: 'Improvement notes',
         optional: true,
         cell: (u) => u.improvement_notes ?? '-',
+    },
+    {
+        key: 'injury',
+        weight: 3,
+        label: 'Injury or fitness notes',
+        optional: true,
+        cell: (u) => u.injury_or_fitness_notes ?? '-',
+    },
+    {
+        key: 'next_focus',
+        weight: 2,
+        label: 'Next focus',
+        optional: true,
+        cell: (u) => u.next_focus ?? '-',
     },
 ];
 

@@ -203,6 +203,8 @@ class ExternalCoachPerformanceUpdateController extends Controller
                 'reviewed_by' => $update->reviewer?->name,
                 'training_summary' => $update->training_summary,
                 'improvement_notes' => $update->improvement_notes,
+                'injury_or_fitness_notes' => $update->injury_or_fitness_notes,
+                'next_focus' => $update->next_focus,
             ]);
 
         return Inertia::render('external-coach-performance-updates/print', [
