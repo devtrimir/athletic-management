@@ -16,6 +16,12 @@ final readonly class ReportColumn
     /** The value is the path of a photo, which only the page can show. */
     public const PHOTO = 'photo';
 
+    /** The value is the address of the edit page, which only the page can show. */
+    public const EDIT = 'edit';
+
+    /** The value names a mistake in the record. */
+    public const WARNING = 'warning';
+
     /** The value is a number of athletes, whose names can be opened. */
     public const ATHLETES = 'athletes';
 
@@ -37,6 +43,12 @@ final readonly class ReportColumn
         public string $memberIdPath = 'member.id',
         private ?Closure $format = null,
     ) {}
+
+    /** A photo or a button has no use on paper or in Excel. */
+    public function isOnlyForPage(): bool
+    {
+        return in_array($this->type, [self::PHOTO, self::EDIT], true);
+    }
 
     /** @param  array<string, mixed>  $row */
     public function value(array $row): string|int|float|null

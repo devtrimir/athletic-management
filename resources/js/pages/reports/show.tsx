@@ -6,8 +6,7 @@ import { reportColumnChoice } from '@/components/reports/show/column-choice';
 import { OutputButtons } from '@/components/reports/show/output-buttons';
 import { ReportFilterPills } from '@/components/reports/show/report-filter-pills';
 import { ReportTable } from '@/components/reports/show/report-table';
-import { StrengthTabs } from '@/components/reports/show/strength-tabs';
-import { STRENGTH } from '@/components/reports/show/types';
+import { ReportTabs } from '@/components/reports/show/report-tabs';
 import type {
     ReportFilterLists,
     ReportMeta,
@@ -56,11 +55,7 @@ export default function ReportShow({
                         filterState={filterState}
                     />
                 }
-                tabs={
-                    report.key === STRENGTH && (
-                        <StrengthTabs state={filterState} />
-                    )
-                }
+                tabs={<ReportTabs reportKey={report.key} state={filterState} />}
                 filters={
                     <ReportFilterPills state={filterState} lists={lists} />
                 }

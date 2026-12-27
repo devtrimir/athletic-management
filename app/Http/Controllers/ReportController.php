@@ -18,6 +18,7 @@ use App\Services\Performance\PlayerPointsService;
 use App\Services\Reports\AchievementHistoryReport;
 use App\Services\Reports\MedalsByMemberReport;
 use App\Services\Reports\MedalTallyReport;
+use App\Services\Reports\MissingDetailsReport;
 use App\Services\Reports\NewJoinersReport;
 use App\Services\Reports\PlayerPerformanceReport;
 use App\Services\Reports\PlayerPerformanceReportPage;
@@ -48,6 +49,7 @@ class ReportController extends Controller
         'medal-tally' => ['name_hi' => 'पदक तालिका',           'name_en' => 'Medal Tally', 'class' => MedalTallyReport::class],
         'medals-by-member' => ['name_hi' => 'सदस्य द्वारा पदक',     'name_en' => 'Medals by Member', 'class' => MedalsByMemberReport::class],
         'strength' => ['name_hi' => 'संख्यात्मक रिपोर्ट',       'name_en' => 'Strength Report', 'class' => StrengthReport::class],
+        'missing-details' => ['name_hi' => 'अपूर्ण विवरण',           'name_en' => 'Missing Details', 'class' => MissingDetailsReport::class],
         'team-roster' => ['name_hi' => 'दल सूची',              'name_en' => 'Team Roster', 'class' => TeamRosterReport::class],
         'resignation-dismissal-log' => ['name_hi' => 'त्याग/बर्खास्तगी लॉग', 'name_en' => 'Resignation / Dismissal Log', 'class' => ResignationDismissalLogReport::class],
         'player-performance-ranking' => ['name_hi' => 'खिलाड़ी प्रदर्शन रैंकिंग', 'name_en' => 'Player Performance Ranking', 'class' => PlayerPerformanceReport::class],
@@ -112,6 +114,7 @@ class ReportController extends Controller
             'table' => $this->reportTable($key, $orgId, $filters)->forPage(),
             'filters' => $filters,
             'postings' => $key === 'strength' ? Posting::options($orgId) : [],
+            'details' => $key === 'missing-details' ? app(MissingDetailsReport::class)->options($orgId, $filters['group_by']) : [],
             ...$this->filterOptions($orgId),
         ]);
     }
@@ -317,6 +320,16 @@ class ReportController extends Controller
             ]);
             $filters['group_by'] = $extra['group_by'] ?? 'posting';
             $filters['posting'] = $extra['posting'] ?? null;
+        }
+
+        if ($key === 'missing-details') {
+            $groupBy = $request->validate([
+                'group_by' => ['nullable', 'string', Rule::in(MissingDetailsReport::groups())],
+            ])['group_by'] ?? 'athletes';
+            $filters['group_by'] = $groupBy;
+            $filters['detail'] = $request->validate([
+                'detail' => ['nullable', 'string', Rule::in(array_keys(MissingDetailsReport::details($groupBy)))],
+            ])['detail'] ?? null;
         }
 
         if (in_array($key, ['resignation-dismissal-log', 'new-joiners'], true)) {

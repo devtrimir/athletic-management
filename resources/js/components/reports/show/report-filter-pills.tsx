@@ -49,6 +49,11 @@ export function ReportFilterPills({
             options: lists.postings,
         },
         {
+            key: 'detail',
+            label: t('Problem'),
+            options: lists.details,
+        },
+        {
             key: 'status',
             label: t('Status'),
             options: ['RESIGNED', 'DISMISSED'].map((status) => ({
