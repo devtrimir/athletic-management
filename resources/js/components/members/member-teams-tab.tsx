@@ -1,6 +1,9 @@
 import { Link } from '@inertiajs/react';
 import { show as showTeam } from '@/actions/App/Http/Controllers/TeamController';
-import { SerialCell, SerialHead } from '@/components/data-table/table-primitives';
+import {
+    SerialCell,
+    SerialHead,
+} from '@/components/data-table/table-primitives';
 import { Badge } from '@/components/ui/badge';
 import {
     Table,
@@ -26,7 +29,6 @@ export type MemberTeamRow = {
 type Props = {
     teams: MemberTeamRow[] | undefined;
 };
-
 
 function roleBadgeVariant(
     role: string | null,

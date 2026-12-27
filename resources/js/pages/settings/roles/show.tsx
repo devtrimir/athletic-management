@@ -1,4 +1,10 @@
-import { Head, router, setLayoutProps, useForm, usePage } from '@inertiajs/react';
+import {
+    Head,
+    router,
+    setLayoutProps,
+    useForm,
+    usePage,
+} from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 import RoleController from '@/actions/App/Http/Controllers/Settings/RoleController';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';

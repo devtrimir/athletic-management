@@ -13,7 +13,11 @@ import {
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 
-export type ConfirmationVariant = 'destructive' | 'warning' | 'info' | 'default';
+export type ConfirmationVariant =
+    | 'destructive'
+    | 'warning'
+    | 'info'
+    | 'default';
 
 export interface ConfirmationDialogProps {
     open: boolean;
@@ -60,7 +64,9 @@ export function ConfirmationDialog({
                     <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400" />
                 );
             case 'info':
-                return <Info className="h-5 w-5 text-sky-600 dark:text-sky-400" />;
+                return (
+                    <Info className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+                );
             default:
                 return null;
         }
@@ -104,7 +110,7 @@ export function ConfirmationDialog({
                             </div>
                         )}
                         <div className="space-y-1 text-left">
-                            <DialogTitle className="text-base font-semibold leading-6">
+                            <DialogTitle className="text-base leading-6 font-semibold">
                                 {title}
                             </DialogTitle>
                             <DialogDescription className="text-sm leading-relaxed text-muted-foreground">
@@ -126,7 +132,11 @@ export function ConfirmationDialog({
                     </DialogClose>
                     <Button
                         type="button"
-                        variant={variant === 'destructive' ? 'destructive' : 'default'}
+                        variant={
+                            variant === 'destructive'
+                                ? 'destructive'
+                                : 'default'
+                        }
                         disabled={processing}
                         onClick={onConfirm}
                     >

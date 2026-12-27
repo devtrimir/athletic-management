@@ -1,7 +1,15 @@
 import { Head, Link } from '@inertiajs/react';
-import { ChevronLeft, ChevronRight, CalendarDays, ExternalLink } from 'lucide-react';
+import {
+    ChevronLeft,
+    ChevronRight,
+    CalendarDays,
+    ExternalLink,
+} from 'lucide-react';
 
-import { SerialCell, SerialHead } from '@/components/data-table/table-primitives';
+import {
+    SerialCell,
+    SerialHead,
+} from '@/components/data-table/table-primitives';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -102,7 +110,9 @@ export default function ExternalCoachPlayerAssignments({
 
                 <div className="flex flex-wrap items-center gap-2">
                     <Button asChild variant="outline">
-                        <Link href={`/external-coaches/${externalCoach.id}/assignments`}>
+                        <Link
+                            href={`/external-coaches/${externalCoach.id}/assignments`}
+                        >
                             <ExternalLink className="mr-2 size-4" />
                             {t('Back to coach assignments')}
                         </Link>
@@ -110,22 +120,32 @@ export default function ExternalCoachPlayerAssignments({
                 </div>
 
                 <section className="rounded-lg border bg-card p-5">
-                    <h2 className="mb-3 text-base font-semibold">{t('Player details')}</h2>
+                    <h2 className="mb-3 text-base font-semibold">
+                        {t('Player details')}
+                    </h2>
                     <div className="grid gap-2 text-sm sm:grid-cols-2">
                         <div>
-                            <span className="text-muted-foreground">{t('Name')}:</span>{' '}
+                            <span className="text-muted-foreground">
+                                {t('Name')}:
+                            </span>{' '}
                             {member.full_name}
                         </div>
                         <div>
-                            <span className="text-muted-foreground">{t('PNO')}:</span>{' '}
+                            <span className="text-muted-foreground">
+                                {t('PNO')}:
+                            </span>{' '}
                             {member.pno ?? '-'}
                         </div>
                         <div>
-                            <span className="text-muted-foreground">{t('Mobile')}:</span>{' '}
+                            <span className="text-muted-foreground">
+                                {t('Mobile')}:
+                            </span>{' '}
                             {member.mobile ?? '-'}
                         </div>
                         <div>
-                            <span className="text-muted-foreground">{t('Rank')}:</span>{' '}
+                            <span className="text-muted-foreground">
+                                {t('Rank')}:
+                            </span>{' '}
                             {member.rank ?? '-'}
                         </div>
                     </div>
@@ -142,7 +162,9 @@ export default function ExternalCoachPlayerAssignments({
                                     <SerialHead />
                                     <TableHead>{t('Sport')}</TableHead>
                                     <TableHead>{t('Venue')}</TableHead>
-                                    <TableHead>{t('Attendance mode')}</TableHead>
+                                    <TableHead>
+                                        {t('Attendance mode')}
+                                    </TableHead>
                                     <TableHead>{t('Period')}</TableHead>
                                     <TableHead>{t('Status')}</TableHead>
                                 </TableRow>
@@ -150,7 +172,10 @@ export default function ExternalCoachPlayerAssignments({
                             <TableBody>
                                 {assignments.length === 0 ? (
                                     <TableRow>
-                                        <TableCell colSpan={6} className="text-muted-foreground">
+                                        <TableCell
+                                            colSpan={6}
+                                            className="text-muted-foreground"
+                                        >
                                             {t('No assignments found.')}
                                         </TableCell>
                                     </TableRow>
@@ -158,12 +183,28 @@ export default function ExternalCoachPlayerAssignments({
                                     assignments.map((assignment, index) => (
                                         <TableRow key={assignment.id}>
                                             <SerialCell number={index + 1} />
-                                            <TableCell>{assignment.sport?.name ?? '-'}</TableCell>
-                                            <TableCell>{assignment.training_venue?.name ?? '-'}</TableCell>
-                                            <TableCell>{attendanceModeLabel(assignment.attendance_mode, t)}</TableCell>
-                                            <TableCell>{`${formatDate(assignment.start_date, '-')}`} → {`${formatDate(assignment.end_date, '-')}`}</TableCell>
                                             <TableCell>
-                                                <Badge variant="outline">{t(assignment.status)}</Badge>
+                                                {assignment.sport?.name ?? '-'}
+                                            </TableCell>
+                                            <TableCell>
+                                                {assignment.training_venue
+                                                    ?.name ?? '-'}
+                                            </TableCell>
+                                            <TableCell>
+                                                {attendanceModeLabel(
+                                                    assignment.attendance_mode,
+                                                    t,
+                                                )}
+                                            </TableCell>
+                                            <TableCell>
+                                                {`${formatDate(assignment.start_date, '-')}`}{' '}
+                                                →{' '}
+                                                {`${formatDate(assignment.end_date, '-')}`}
+                                            </TableCell>
+                                            <TableCell>
+                                                <Badge variant="outline">
+                                                    {t(assignment.status)}
+                                                </Badge>
                                             </TableCell>
                                         </TableRow>
                                     ))
@@ -176,7 +217,8 @@ export default function ExternalCoachPlayerAssignments({
                 <section className="rounded-lg border bg-card p-5">
                     <div className="mb-3 flex items-center justify-between gap-2">
                         <h2 className="text-base font-semibold">
-                            {t('Attendance related data')} · {attendanceFilters.label}
+                            {t('Attendance related data')} ·{' '}
+                            {attendanceFilters.label}
                         </h2>
                         <div className="flex items-center gap-2">
                             <Button asChild size="sm" variant="outline">
@@ -206,7 +248,9 @@ export default function ExternalCoachPlayerAssignments({
                                 <TableRow>
                                     <SerialHead />
                                     <TableHead>{t('Date')}</TableHead>
-                                    <TableHead>{t('Attendance status')}</TableHead>
+                                    <TableHead>
+                                        {t('Attendance status')}
+                                    </TableHead>
                                     <TableHead>{t('Review status')}</TableHead>
                                     <TableHead>{t('Geo status')}</TableHead>
                                     <TableHead>{t('Distance')}</TableHead>
@@ -217,7 +261,10 @@ export default function ExternalCoachPlayerAssignments({
                             <TableBody>
                                 {attendances.length === 0 ? (
                                     <TableRow>
-                                        <TableCell colSpan={8} className="text-muted-foreground">
+                                        <TableCell
+                                            colSpan={8}
+                                            className="text-muted-foreground"
+                                        >
                                             {t('No attendance records found.')}
                                         </TableCell>
                                     </TableRow>
@@ -225,27 +272,56 @@ export default function ExternalCoachPlayerAssignments({
                                     attendances.map((attendance, index) => (
                                         <TableRow key={attendance.id}>
                                             <SerialCell number={index + 1} />
-                                            <TableCell>{formatDate(attendance.attendance_date)}</TableCell>
                                             <TableCell>
-                                                {t(attendance.final_attendance_status)}
-                                                {attendance.final_attendance_status !== attendance.attendance_status && (
-                                                    <span className="ml-1 text-xs text-muted-foreground">({t('Submitted as')} {t(attendance.attendance_status)})</span>
+                                                {formatDate(
+                                                    attendance.attendance_date,
                                                 )}
                                             </TableCell>
                                             <TableCell>
-                                                <Badge variant="outline">{t(attendance.review_status)}</Badge>
+                                                {t(
+                                                    attendance.final_attendance_status,
+                                                )}
+                                                {attendance.final_attendance_status !==
+                                                    attendance.attendance_status && (
+                                                    <span className="ml-1 text-xs text-muted-foreground">
+                                                        ({t('Submitted as')}{' '}
+                                                        {t(
+                                                            attendance.attendance_status,
+                                                        )}
+                                                        )
+                                                    </span>
+                                                )}
+                                            </TableCell>
+                                            <TableCell>
+                                                <Badge variant="outline">
+                                                    {t(
+                                                        attendance.review_status,
+                                                    )}
+                                                </Badge>
                                             </TableCell>
                                             <TableCell>
                                                 <Badge
-                                                    variant={attendance.geo_status === 'valid' ? 'secondary' : 'destructive'}
+                                                    variant={
+                                                        attendance.geo_status ===
+                                                        'valid'
+                                                            ? 'secondary'
+                                                            : 'destructive'
+                                                    }
                                                 >
                                                     {t(attendance.geo_status)}
                                                 </Badge>
                                             </TableCell>
                                             <TableCell>
-                                                {metersLabel(attendance.distance_from_venue_meters)}
+                                                {metersLabel(
+                                                    attendance.distance_from_venue_meters,
+                                                )}
                                             </TableCell>
-                                            <TableCell>{formatDateTime(attendance.submitted_at, '-')}</TableCell>
+                                            <TableCell>
+                                                {formatDateTime(
+                                                    attendance.submitted_at,
+                                                    '-',
+                                                )}
+                                            </TableCell>
                                             <TableCell>
                                                 {attendance.review_remarks ??
                                                     attendance.coach_remarks ??

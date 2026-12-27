@@ -1,4 +1,8 @@
-import { destroy, store, update } from '@/actions/App/Http/Controllers/MemberSpecialAchievementController';
+import {
+    destroy,
+    store,
+    update,
+} from '@/actions/App/Http/Controllers/MemberSpecialAchievementController';
 import { SpecialAchievementsTab as SharedSpecialAchievementsTab } from '@/components/shared/special-achievements/special-achievements-tab';
 import type { SpecialAchievementsData } from '@/components/shared/special-achievements/types';
 
