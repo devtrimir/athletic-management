@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    Activity,
     ArrowLeftRight,
     Award,
     BarChart2,
@@ -47,6 +48,7 @@ const REPORT_PATHS = {
     strength: ReportController.show('strength').url,
     missingDetails: ReportController.show('missing-details').url,
     externalAttendance: ReportController.show('external-attendance').url,
+    externalPerformance: ReportController.show('external-performance').url,
 } as const;
 
 export function NavReports() {
@@ -142,6 +144,12 @@ export function NavReports() {
             title: t('External Attendance Summary'),
             href: REPORT_PATHS.externalAttendance,
             icon: CalendarCheck,
+        },
+        {
+            key: 'external-performance',
+            title: t('External Performance Trend'),
+            href: REPORT_PATHS.externalPerformance,
+            icon: Activity,
         },
     ];
 
