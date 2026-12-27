@@ -167,6 +167,8 @@ export function useQuickAddAchievement(
             quickAddPayload(form),
             {
                 forceFormData: true,
+                // Also runs when the server or the connection fails, so the form stays usable.
+                onFinish: () => setSaving(false),
                 onError: (serverErrors: Record<string, string | string[]>) => {
                     setErrors(
                         Object.fromEntries(
@@ -176,10 +178,8 @@ export function useQuickAddAchievement(
                             ]),
                         ),
                     );
-                    setSaving(false);
                 },
                 onSuccess: () => {
-                    setSaving(false);
                     setForm(emptyQuickAddForm(String(sessions[0]?.id ?? '')));
                     setErrors({});
                     onSaved();

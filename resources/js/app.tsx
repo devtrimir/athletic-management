@@ -7,12 +7,15 @@ import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import ExternalCoachLayout from '@/layouts/external-coach-layout';
 import SettingsLayout from '@/layouts/settings/layout';
+import { registerRequestErrorToasts } from '@/lib/request-error-toasts';
 
 configureEcho({
     broadcaster: 'reverb',
 });
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+
+registerRequestErrorToasts();
 
 createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
