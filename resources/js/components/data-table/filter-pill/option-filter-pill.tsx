@@ -9,12 +9,15 @@ export function OptionFilterPill({
     value,
     onChange,
     searchPlaceholder,
+    activeLabelClass,
 }: {
     label: string;
     options: FilterOption[];
     value: string | null | undefined;
     onChange: (value: string | undefined) => void;
     searchPlaceholder?: string;
+    /** For options that need more room than a name. */
+    activeLabelClass?: string;
 }) {
     const selected = value || undefined;
     const activeLabel =
@@ -24,6 +27,7 @@ export function OptionFilterPill({
         <FilterPill
             label={label}
             activeLabel={activeLabel}
+            activeLabelClass={activeLabelClass}
             onClear={() => onChange(undefined)}
         >
             {searchPlaceholder ? (
