@@ -86,9 +86,7 @@ class JoiningExitReport implements Report
     private function athletes(int $orgId, array $filters): Builder
     {
         return Athletes::query($orgId, $filters)
-            ->addSelect(['m.joining_date', 'm.current_status as status'])
-            ->when($filters['member_name'] ?? null, fn (Builder $query, string $name): Builder => $query->where('m.full_name', 'like', "%{$name}%"))
-            ->when($filters['pno'] ?? null, fn (Builder $query, string $pno): Builder => $query->where('m.pno', 'like', "%{$pno}%"));
+            ->addSelect(['m.joining_date', 'm.current_status as status']);
     }
 
     /**
