@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\EventParticipants\StoreEventParticipantsRequest;
 use App\Http\Requests\EventParticipants\UpdateParticipantRequest;
 use App\Models\Achievement;
+use App\Models\Coach;
 use App\Models\Event;
 use App\Models\Participation;
 use App\Models\Tournament;
@@ -34,6 +35,7 @@ class EventParticipantController extends Controller
 
         DB::transaction(function () use ($tournament, $event, $rows, $isTeamEvent): void {
             foreach ($rows as $row) {
+                $row = $this->withCoachesAsAthletes($row, $isTeamEvent);
                 $medalType = (string) ($row['medal_type'] ?? '');
                 $position = $row['position'] ?? $row['medal_position'] ?? null;
                 $remarks = $row['remarks'] ?? null;
@@ -124,6 +126,25 @@ class EventParticipantController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Participants saved.')]);
 
         return to_route('tournaments.events.show', [$tournament, $event]);
+    }
+
+    /**
+     * Only athletes take part in events, so a coach who is added becomes one here.
+     *
+     * @param  array<string, mixed>  $row
+     * @return array<string, mixed>
+     */
+    private function withCoachesAsAthletes(array $row, bool $isTeamEvent): array
+    {
+        if ($isTeamEvent) {
+            foreach ($row['coach_ids'] ?? [] as $coachId) {
+                $row['player_ids'][] = Coach::findOrFail($coachId)->ensureLinkedMember()->id;
+            }
+        } elseif (empty($row['member_id'])) {
+            $row['member_id'] = Coach::findOrFail($row['coach_id'])->ensureLinkedMember()->id;
+        }
+
+        return $row;
     }
 
     public function update(UpdateParticipantRequest $request, Tournament $tournament, Event $event, Participation $participation, PromotionDependencyGuard $guard): RedirectResponse

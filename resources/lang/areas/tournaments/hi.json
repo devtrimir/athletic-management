@@ -56,6 +56,7 @@
     "Event updated.": "स्पर्धा अपडेट की गई।",
     "Events are changed on the tournament page.": "स्पर्धाएं प्रतियोगिता पेज पर बदली जाती हैं।",
     "Events can be added from the tournament page after saving.": "सहेजने के बाद प्रतियोगिता पेज से स्पर्धाएं जोड़ी जा सकती हैं।",
+    "One or more selected coaches are not assigned to this team and session.": "एक या अधिक चयनित प्रशिक्षक इस टीम और सत्र में नियुक्त नहीं हैं।",
     "events shown": "स्पर्धाएं दिख रही हैं",
     "Everyone on the matching active roster is already added or filtered out by the event gender.": "मेल खाने वाले सक्रिय रोस्टर के सभी खिलाड़ी पहले से जोड़े जा चुके हैं या स्पर्धा के लिंग वर्ग में नहीं आते।",
     "Excel export": "Excel निर्यात",
