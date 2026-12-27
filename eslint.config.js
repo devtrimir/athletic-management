@@ -137,6 +137,13 @@ export default [
         },
     },
     {
+        // Server files such as the PM2 configuration run in Node, not in the browser.
+        files: ['*.cjs'],
+        languageOptions: {
+            globals: globals.node,
+        },
+    },
+    {
         files: ['resources/js/**/*.{ts,tsx}'],
         rules: {
             'max-lines': ['error', { max: MAX_FILE_LINES }],

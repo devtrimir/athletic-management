@@ -1,10 +1,5 @@
 import { router } from '@inertiajs/react';
-import {
-    AlertCircle,
-    Loader2,
-    RotateCcw,
-    Trash2,
-} from 'lucide-react';
+import { AlertCircle, Loader2, RotateCcw, Trash2 } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import {
     checkPno,
@@ -130,7 +125,7 @@ export function PnoConflictNotice({
 
     if (isChecking) {
         return (
-            <div className="col-span-full flex items-center gap-2 text-xs text-muted-foreground py-0.5">
+            <div className="col-span-full flex items-center gap-2 py-0.5 text-xs text-muted-foreground">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 <span>{t('Checking…')}</span>
             </div>
@@ -146,11 +141,16 @@ export function PnoConflictNotice({
         return (
             <div className="col-span-full rounded-lg border border-destructive/30 bg-destructive/10 p-3.5 text-destructive dark:border-destructive/40">
                 <div className="flex items-start gap-2.5">
-                    <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                     <div className="space-y-1 text-xs">
                         <p className="font-semibold">
-                            {t('This PNO is currently in use by an active :role (:name).')
-                                .replace(':role', conflict.entity ?? t('person'))
+                            {t(
+                                'This PNO is currently in use by an active :role (:name).',
+                            )
+                                .replace(
+                                    ':role',
+                                    conflict.entity ?? t('person'),
+                                )
                                 .replace(':name', conflict.name ?? '')}
                         </p>
                     </div>
@@ -176,27 +176,38 @@ export function PnoConflictNotice({
                         </div>
                         <div>
                             <div className="flex flex-wrap items-center gap-2">
-                                <h4 className="font-semibold text-amber-950 dark:text-amber-100 text-sm">
+                                <h4 className="text-sm font-semibold text-amber-950 dark:text-amber-100">
                                     {t('Archived Member Found with this PNO')}
                                 </h4>
                             </div>
                             <p className="mt-1 text-xs text-amber-900/90 dark:text-amber-200/90">
-                                <span className="font-medium">{m.full_name}</span>
+                                <span className="font-medium">
+                                    {m.full_name}
+                                </span>
                                 {m.rank && ` (${m.rank})`}
-                                {m.deleted_at && ` • ${t('Archived on')} ${m.deleted_at}`}
+                                {m.deleted_at &&
+                                    ` • ${t('Archived on')} ${m.deleted_at}`}
                             </p>
                             <div className="mt-2 flex flex-wrap gap-3 text-xs text-amber-800 dark:text-amber-300">
-                                <span>{t('Medals')}: {m.summary?.medals?.total ?? 0}</span>
-                                <span>•</span>
-                                <span>{t('Participations')}: {m.summary?.participations_count ?? 0}</span>
+                                <span>
+                                    {t('Medals')}:{' '}
+                                    {m.summary?.medals?.total ?? 0}
+                                </span>
                                 <span>•</span>
                                 <span>
-                                    {t('Teams')}: {(m.summary?.active_teams_count ?? 0) + (m.summary?.past_teams_count ?? 0)}
+                                    {t('Participations')}:{' '}
+                                    {m.summary?.participations_count ?? 0}
+                                </span>
+                                <span>•</span>
+                                <span>
+                                    {t('Teams')}:{' '}
+                                    {(m.summary?.active_teams_count ?? 0) +
+                                        (m.summary?.past_teams_count ?? 0)}
                                 </span>
                             </div>
                         </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 pt-1 sm:pt-0 sm:shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 pt-1 sm:shrink-0 sm:pt-0">
                         {/* Restore Member — requires confirmation */}
                         <AlertDialog>
                             <AlertDialogTrigger asChild>
@@ -217,7 +228,10 @@ export function PnoConflictNotice({
                             <AlertDialogContent>
                                 <AlertDialogHeader>
                                     <AlertDialogTitle>
-                                        {t('Restore :name?').replace(':name', m.full_name)}
+                                        {t('Restore :name?').replace(
+                                            ':name',
+                                            m.full_name,
+                                        )}
                                     </AlertDialogTitle>
                                     <AlertDialogDescription>
                                         {t(
@@ -226,7 +240,9 @@ export function PnoConflictNotice({
                                     </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
-                                    <AlertDialogCancel>{t('Cancel')}</AlertDialogCancel>
+                                    <AlertDialogCancel>
+                                        {t('Cancel')}
+                                    </AlertDialogCancel>
                                     <AlertDialogAction
                                         className="bg-amber-700 text-white hover:bg-amber-800 dark:bg-amber-600 dark:hover:bg-amber-500"
                                         onClick={() => handleRestore(m.id)}
@@ -285,7 +301,9 @@ export function PnoConflictNotice({
                                     </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
-                                    <AlertDialogCancel>{t('Cancel')}</AlertDialogCancel>
+                                    <AlertDialogCancel>
+                                        {t('Cancel')}
+                                    </AlertDialogCancel>
                                     <AlertDialogAction
                                         onClick={() => setDismissedId(m.id)}
                                     >
