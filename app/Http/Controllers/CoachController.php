@@ -940,6 +940,12 @@ class CoachController extends Controller
             return back();
         }
 
+        if (Gate::denies('makeAthlete', $coach)) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('The athlete record of this coach is archived. You do not have permission to restore it.')]);
+
+            return back();
+        }
+
         $member = DB::transaction(fn (): Member => $coach->ensureLinkedMember());
         app(PromotionSyncService::class)->syncLinkedProfiles($member, $coach);
 

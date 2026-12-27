@@ -943,7 +943,7 @@ test('an athlete record of another person or organization is not the own one', f
 });
 
 test('making a coach an athlete again restores the archived record', function () {
-    $user = lifecycleUser('coaches.update');
+    $user = lifecycleUser('coaches.update', 'members.restore');
     $this->actingAs($user);
     ['coach' => $coach, 'athlete' => $athlete] = coachWhoPlays($user);
     app(MemberDeletionService::class)->delete($athlete, $user);
@@ -957,7 +957,7 @@ test('making a coach an athlete again restores the archived record', function ()
 });
 
 test('adding a coach to an individual event makes them an athlete', function () {
-    $user = lifecycleUser('tournaments.update');
+    $user = lifecycleUser('tournaments.update', 'members.restore');
     $this->actingAs($user);
     ['coach' => $coach, 'athlete' => $athlete, 'team' => $team, 'tournament' => $tournament] = coachWhoPlays($user);
     app(MemberDeletionService::class)->delete($athlete, $user);
@@ -985,5 +985,23 @@ test('a coach of another team cannot be added and does not become an athlete', f
     ])->assertSessionHasErrors('participants.0.'.array_key_first($chosen));
 
     expect($otherCoach->refresh()->member_id)->toBeNull()
+        ->and($event->participations()->exists())->toBeFalse();
+})->with(['individual', 'team']);
+
+test('without permission to restore athletes, an archived athlete record of a coach stays archived', function (string $eventType) {
+    $user = lifecycleUser('coaches.update', 'tournaments.update');
+    $this->actingAs($user);
+    ['coach' => $coach, 'athlete' => $athlete, 'team' => $team, 'tournament' => $tournament] = coachWhoPlays($user);
+    app(MemberDeletionService::class)->delete($athlete, $user);
+    $event = Event::factory()->create(['tournament_id' => $tournament->id, 'sport_id' => $team->sport_id, 'event_type' => $eventType]);
+    $chosen = $eventType === 'team' ? ['coach_ids' => [$coach->id]] : ['coach_id' => $coach->id];
+
+    $this->post(route('coaches.generate-athlete-profile', $coach))->assertRedirect();
+    $this->post(route('tournaments.events.participants.store', [$tournament, $event]), [
+        'participants' => [['team_id' => $team->id, ...$chosen]],
+    ])->assertSessionHasErrors('participants.0.coach_id');
+
+    expect($athlete->refresh()->trashed())->toBeTrue()
+        ->and($coach->refresh()->member_id)->toBeNull()
         ->and($event->participations()->exists())->toBeFalse();
 })->with(['individual', 'team']);
