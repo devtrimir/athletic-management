@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Actions\ExternalCoaches\SaveExternalCoach;
 use App\Http\Requests\ExternalCoaches\StoreExternalCoachRequest;
 use App\Http\Requests\ExternalCoaches\UpdateExternalCoachRequest;
+use App\Models\District;
 use App\Models\ExternalCoach;
 use App\Models\ExternalCoachingAssignment;
 use App\Models\ExternalTrainingAttendance;
@@ -48,8 +49,7 @@ class ExternalCoachController extends Controller
                 'sport_id' => $sportId === null ? null : (string) $sportId,
                 'training_venue_id' => $venueId === null ? null : (string) $venueId,
             ],
-            'statuses' => $this->statuses(),
-            ...$this->formOptions(),
+            ...$this->filterOptions(),
             'perPage' => $perPage,
         ]);
     }
@@ -93,10 +93,7 @@ class ExternalCoachController extends Controller
     {
         Gate::authorize('create', ExternalCoach::class);
 
-        return Inertia::render('external-coaches/create', [
-            'statuses' => $this->statuses(),
-            ...$this->formOptions(),
-        ]);
+        return Inertia::render('external-coaches/create', $this->formOptions());
     }
 
     /**
@@ -324,7 +321,6 @@ class ExternalCoachController extends Controller
                 'sport_ids' => $externalCoach->sports()->pluck('sports.id')->map(fn ($id): string => (string) $id)->all(),
                 'training_venue_ids' => $externalCoach->trainingVenues()->pluck('training_venues.id')->map(fn ($id): string => (string) $id)->all(),
             ],
-            'statuses' => $this->statuses(),
             ...$this->formOptions(),
         ]);
     }
@@ -356,23 +352,27 @@ class ExternalCoachController extends Controller
     }
 
     /**
-     * @return array{sports: Collection<int, Sport>, trainingVenues: Collection<int, TrainingVenue>}
+     * @return array{statuses: list<string>, sports: Collection<int, Sport>, trainingVenues: Collection<int, TrainingVenue>, districts: Collection<int, District>}
      */
     private function formOptions(): array
     {
-        $orgId = (int) auth()->user()->organization_id;
-
         return [
-            'sports' => Sport::query()->where('organization_id', $orgId)->orderBy('name')->get(['id', 'name']),
-            'trainingVenues' => TrainingVenue::query()->where('organization_id', $orgId)->orderBy('name')->get(['id', 'name']),
+            ...$this->filterOptions(),
+            'districts' => District::query()->orderBy('name')->get(['id', 'name']),
         ];
     }
 
     /**
-     * @return list<string>
+     * @return array{statuses: list<string>, sports: Collection<int, Sport>, trainingVenues: Collection<int, TrainingVenue>}
      */
-    private function statuses(): array
+    private function filterOptions(): array
     {
-        return ['pending_invite', 'active', 'inactive', 'suspended', 'blacklisted'];
+        $orgId = (int) auth()->user()->organization_id;
+
+        return [
+            'statuses' => ['pending_invite', 'active', 'inactive', 'suspended', 'blacklisted'],
+            'sports' => Sport::query()->where('organization_id', $orgId)->orderBy('name')->get(['id', 'name']),
+            'trainingVenues' => TrainingVenue::query()->where('organization_id', $orgId)->orderBy('name')->get(['id', 'name']),
+        ];
     }
 }

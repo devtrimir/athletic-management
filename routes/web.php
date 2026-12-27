@@ -26,6 +26,7 @@ use App\Http\Controllers\ExternalCoachController;
 use App\Http\Controllers\ExternalCoachDocumentController;
 use App\Http\Controllers\ExternalCoachingAssignmentController;
 use App\Http\Controllers\ExternalCoachPerformanceUpdateController as AdminExternalCoachPerformanceUpdateController;
+use App\Http\Controllers\ExternalCoachPhotoController;
 use App\Http\Controllers\ExternalTrainingAttendanceController as AdminExternalTrainingAttendanceController;
 use App\Http\Controllers\InchargeAchievementController;
 use App\Http\Controllers\InchargeController;
@@ -108,6 +109,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('external-coaches/{externalCoach}/members/{member}/assignments', [ExternalCoachController::class, 'playerAssignments'])->name('external-coaches.player-assignments');
     Route::get('external-coaches/{externalCoach}/documents/{document}', [ExternalCoachDocumentController::class, 'show'])->name('external-coaches.documents.show');
     Route::delete('external-coaches/{externalCoach}/documents/{document}', [ExternalCoachDocumentController::class, 'destroy'])->name('external-coaches.documents.destroy');
+    Route::post('external-coaches/{externalCoach}/photo', [ExternalCoachPhotoController::class, 'store'])->name('external-coaches.photo.store');
+    Route::delete('external-coaches/{externalCoach}/photo', [ExternalCoachPhotoController::class, 'destroy'])->name('external-coaches.photo.destroy');
     Route::get('external-coaches/print', [ExternalCoachController::class, 'print'])->name('external-coaches.print');
     Route::resource('external-coaches', ExternalCoachController::class);
     Route::get('training-venues/print', [TrainingVenueController::class, 'print'])->name('training-venues.print');

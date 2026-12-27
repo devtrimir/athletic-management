@@ -834,6 +834,73 @@ test('external coach overview includes all details and the newest status first',
                 ->etc()));
 });
 
+test('external coach edit form saves the personal details', function () {
+    $user = rcUser('external-coaches.view', 'external-coaches.update');
+    $district = District::factory()->create();
+    $coach = ExternalCoach::factory()->create(['organization_id' => $user->organization_id]);
+    $details = [
+        'gender' => 'M',
+        'date_of_birth' => '1985-12-31',
+        'address' => 'Civil Lines, Lucknow',
+        'district_id' => $district->id,
+        'emergency_contact' => '9876543210',
+        'certification_details' => 'NIS Diploma',
+    ];
+
+    $this->actingAs($user)
+        ->put(route('external-coaches.update', $coach), [
+            ...$coach->only(['name', 'email', 'status']),
+            ...$details,
+        ])
+        ->assertSessionHasNoErrors();
+
+    $this->actingAs($user)->get(route('external-coaches.edit', $coach))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('districts.0.id', $district->id)
+            ->has('externalCoach', fn (Assert $coachData) => $coachData->whereAll($details)->etc()));
+});
+
+test('external coach photo can be uploaded, replaced and removed on the profile', function () {
+    Storage::fake('public');
+    $user = rcUser('external-coaches.view', 'external-coaches.update');
+    $coach = ExternalCoach::factory()->create(['organization_id' => $user->organization_id]);
+    $upload = fn (UploadedFile $photo) => $this->actingAs($user)
+        ->from(route('external-coaches.assignments', $coach))
+        ->post(route('external-coaches.photo.store', $coach), ['photo' => $photo]);
+
+    $upload(UploadedFile::fake()->image('first.jpg'))
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('external-coaches.assignments', $coach));
+    $firstPath = $coach->refresh()->photo_path;
+    Storage::disk('public')->assertExists($firstPath);
+
+    $upload(UploadedFile::fake()->create('notes.pdf', 10, 'application/pdf'))->assertSessionHasErrors('photo');
+    expect($coach->refresh()->photo_path)->toBe($firstPath);
+
+    $upload(UploadedFile::fake()->image('second.jpg'))->assertSessionHasNoErrors();
+    $secondPath = $coach->refresh()->photo_path;
+    Storage::disk('public')->assertMissing($firstPath);
+    Storage::disk('public')->assertExists($secondPath);
+
+    $this->actingAs($user)->delete(route('external-coaches.photo.destroy', $coach))->assertRedirect();
+    expect($coach->refresh()->photo_path)->toBeNull();
+    Storage::disk('public')->assertMissing($secondPath);
+});
+
+test('external coach photo needs the update permission and the same organization', function () {
+    Storage::fake('public');
+    $viewer = rcUser('external-coaches.view');
+    $coach = ExternalCoach::factory()->create(['organization_id' => $viewer->organization_id]);
+    $photo = ['photo' => UploadedFile::fake()->image('me.jpg')];
+
+    $this->actingAs($viewer)->post(route('external-coaches.photo.store', $coach), $photo)->assertForbidden();
+    $this->actingAs($viewer)->delete(route('external-coaches.photo.destroy', $coach))->assertForbidden();
+
+    $foreignCoach = ExternalCoach::factory()->create(['organization_id' => Organization::factory()->create()->id]);
+    $editor = rcUser('external-coaches.view', 'external-coaches.update');
+    $this->actingAs($editor)->post(route('external-coaches.photo.store', $foreignCoach), $photo)->assertNotFound();
+});
+
 test('external coach assignments page includes the photo and status of the profile header', function () {
     $user = rcUser('external-coaches.view');
     $coach = ExternalCoach::factory()->create([
