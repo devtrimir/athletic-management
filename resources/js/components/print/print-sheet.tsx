@@ -68,8 +68,10 @@ export function PrintSheet({
                 .print-root tbody tr:nth-child(even) td { background: #fafafa; }
                 .print-root thead { display: table-header-group; }
                 .print-root tr { break-inside: avoid; }
+                .print-section-title { margin: 14px 0 6px; font-size: 12.5px; font-weight: 700; }
                 .print-empty { padding: 28px; text-align: center; color: #64748b; }
                 @media print {
+                    .print-new-page { break-before: page; }
                     html, body, #app { margin: 0 !important; padding: 0 !important; width: 100% !important; min-height: 0 !important; background: #fff !important; }
                     .print-controls { display: none !important; }
                     .print-root { padding: 0; max-width: none; width: 100%; min-height: 0; }

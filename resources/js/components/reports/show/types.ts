@@ -22,6 +22,10 @@ export type ReportColumn = {
 
 export type ReportRow = {
     id: number;
+    /** Starts again at 1 in each section. */
+    number: number;
+    /** Heading above the rows that belong together, such as a team. */
+    section: string | null;
     /** The athlete the `profile` column opens. */
     member_id: number | null;
     /** Id of the group an `athletes` column counts. */
@@ -41,6 +45,7 @@ export type ReportFilterLists = {
     tiers: TierOption[];
     units: NamedOption[];
     postings: FilterOption[];
+    teams: FilterOption[];
     /** The details that are missing somewhere, with the number of records. */
     details: FilterOption[];
 };

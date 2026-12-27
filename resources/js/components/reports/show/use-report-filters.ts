@@ -6,7 +6,7 @@ import { MISSING_DETAILS, STRENGTH } from './types';
 const REPORT_FILTERS: Record<string, string[]> = {
     'medal-tally': ['session_id', 'sport_id', 'tier_id', 'unit_id'],
     'medals-by-member': ['session_id', 'sport_id', 'tier_id', 'unit_id'],
-    'team-roster': ['session_id', 'sport_id', 'unit_id'],
+    'team-roster': ['session_id', 'sport_id', 'team_id', 'posting'],
     [STRENGTH]: ['group_by', 'sport_id', 'posting'],
     [MISSING_DETAILS]: ['group_by', 'detail'],
     'new-joiners': ['session_id', 'unit_id', 'from_date', 'to_date'],

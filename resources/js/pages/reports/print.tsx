@@ -29,9 +29,12 @@ export default function ReportPrint({
                 printedAt={printedAt}
                 info={filterLines}
                 rows={table.rows}
+                sectionOf={(row) => row.section}
                 totals={
                     table.totals && {
                         id: 0,
+                        number: 0,
+                        section: null,
                         member_id: null,
                         group: null,
                         cells: table.totals,
