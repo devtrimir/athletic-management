@@ -25,7 +25,7 @@ class PersonFilters
                     ->whereColumn("{$sports}.{$personKey}", "{$people}.id")
                     ->where("{$sports}.sport_id", $sportId)
             ))
-            ->when($filters['member_name'] ?? null, fn (Builder $query, string $name): Builder => $query->where("{$people}.full_name", 'like', "%{$name}%"))
-            ->when($filters['pno'] ?? null, fn (Builder $query, string $pno): Builder => $query->where("{$people}.pno", 'like', "%{$pno}%"));
+            ->when($filters['member_name'] ?? null, fn (Builder $query, string $name): Builder => $query->whereLike("{$people}.full_name", "%{$name}%"))
+            ->when($filters['pno'] ?? null, fn (Builder $query, string $pno): Builder => $query->whereLike("{$people}.pno", "%{$pno}%"));
     }
 }

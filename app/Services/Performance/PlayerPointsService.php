@@ -211,14 +211,14 @@ class PlayerPointsService
                 ->whereNull('deleted_at')
                 ->where(function ($nameQuery) use ($memberName): void {
                     $nameQuery
-                        ->where('full_name', 'like', "%{$memberName}%")
-                        ->orWhere('full_name', 'like', "%{$memberName}%");
+                        ->whereLike('full_name', "%{$memberName}%")
+                        ->orWhereLike('pno', "%{$memberName}%");
                 })))
             ->when(is_string($pno) && $pno !== '', fn (Builder $query) => $query->whereHas('member', fn ($memberQuery) => $memberQuery
                 ->withoutGlobalScopes()
                 ->where('organization_id', $orgId)
                 ->whereNull('deleted_at')
-                ->where('pno', 'like', "%{$pno}%")))
+                ->whereLike('pno', "%{$pno}%")))
             ->when($tierId, fn (Builder $query) => $query->whereHas('event.tournament', fn ($tournamentQuery) => $tournamentQuery
                 ->withoutGlobalScopes()
                 ->where('organization_id', $orgId)

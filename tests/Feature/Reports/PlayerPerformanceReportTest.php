@@ -251,3 +251,13 @@ test('the total counts the listed athletes and leaves out the medals', function 
         ->and($total)->not->toHaveKey('GOLD')
         ->and(app(PlayerPerformanceReport::class)->run(pprOrg()->id, []))->toBeEmpty();
 });
+
+test('the name filter also finds the PNO', function (): void {
+    $org = pprOrg();
+    $member = Member::factory()->create(['organization_id' => $org->id, 'full_name' => 'Asha Verma', 'pno' => '912345678']);
+    pprSeedParticipation($org, ['member' => $member]);
+    pprSeedParticipation($org, ['member' => Member::factory()->create(['organization_id' => $org->id, 'full_name' => 'Ravi Yadav', 'pno' => '900000001'])]);
+
+    expect(pprRows($org, [...pprNoFilters(), 'member_name' => '12345'])->pluck('member.full_name')->all())->toBe(['Asha Verma'])
+        ->and(pprRows($org, [...pprNoFilters(), 'member_name' => 'asha'])->pluck('member.full_name')->all())->toBe(['Asha Verma']);
+});
