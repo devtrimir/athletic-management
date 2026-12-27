@@ -1,4 +1,5 @@
 import { FileText, Plus } from 'lucide-react';
+import InputError from '@/components/input-error';
 import { FormCard } from '@/components/shared/form-card';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
@@ -9,7 +10,7 @@ import type { ExternalCoachFormState } from './use-external-coach-form';
 
 /** Saved documents, which are removed as soon as the user confirms, and new ones, which are sent with the form. */
 export function DocumentsCard({
-    form: { data, errors, setData },
+    form: { data, errors, setData, clearErrors },
     coach,
 }: {
     form: ExternalCoachFormState;
@@ -23,6 +24,7 @@ export function DocumentsCard({
     function setDocuments(
         change: (documents: NewDocument[]) => NewDocument[],
     ): void {
+        clearErrors('documents');
         setData((current) => ({
             ...current,
             documents: change(current.documents),
@@ -51,7 +53,7 @@ export function DocumentsCard({
             icon={FileText}
             title={t('Documents')}
             description={t(
-                'Aadhaar, PAN, certificates and other proofs. PDF or image, up to 20 MB each.',
+                'Aadhaar, PAN, certificates and other proofs. PDF or image, up to 17 MB together.',
             )}
             aside={
                 <Button
@@ -84,6 +86,7 @@ export function DocumentsCard({
                     onRemove={() => removeRow(row.key)}
                 />
             ))}
+            <InputError message={errors.documents} />
             {saved.length === 0 && data.documents.length === 0 && (
                 <p className="text-sm text-muted-foreground">
                     {t('No documents added yet.')}
