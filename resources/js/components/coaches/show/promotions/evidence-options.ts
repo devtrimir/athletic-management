@@ -1,3 +1,4 @@
+import type { RecordEvent } from '@/components/shared/promotions/records-by-event';
 import type { PromotionMode } from '@/components/shared/promotions/types';
 import type {
     CoachedSessionOption,
@@ -41,6 +42,20 @@ export function savedEvidenceKeys(promotion: CoachPromotion | null): string[] {
             ? []
             : [evidenceKey({ ...evidence, team_id: evidence.team_id })],
     );
+}
+
+/** The events a promotion or cash reward was given for. */
+export function recordEvents(
+    { evidences }: CoachPromotion,
+    t: (key: string) => string,
+): RecordEvent[] {
+    return evidences.map((evidence) => ({
+        key: evidenceKey({ ...evidence, team_id: evidence.team_id ?? 0 }),
+        name: evidence.event?.name ?? t('All Events'),
+        tournament: evidence.tournament?.name,
+        team: evidence.team?.name,
+        medalCounts: evidence.medal_counts,
+    }));
 }
 
 function tournamentOptions(
@@ -159,10 +174,4 @@ export function groupByTournament(options: EvidenceOption[]): EvidenceGroup[] {
         key,
         options: groupOptions,
     }));
-}
-
-export function wonMedals(
-    medalCounts: Record<string, number> | undefined,
-): [string, number][] {
-    return Object.entries(medalCounts ?? {}).filter(([, count]) => count > 0);
 }

@@ -6,6 +6,9 @@ export type OrderedRankOption = RankOption & { rank_order?: number | null };
 /** "reward" records a cash reward without a change of rank. */
 export type PromotionMode = 'promotion' | 'reward';
 
+/** "medals" lists what each event brought, with both kinds next to each other. */
+export type PromotionView = 'medals' | PromotionMode;
+
 /** What a member's and a coach's promotion or cash reward have in common. */
 export type PromotionRecordBase = {
     id: number;
