@@ -168,9 +168,9 @@ test('teams without coach, in-charge or players are listed', function (): void {
     expect(array_column(missingDetails($org, 'teams'), 'missing'))->toBe([['Coach', 'In-charge', 'Players']]);
 
     TeamInchargeAssignment::factory()->create(['team_id' => $team->id, 'is_current' => true]);
-    TeamMember::factory()->create(['team_id' => $team->id]);
+    TeamMember::factory()->create(['team_id' => $team->id, 'session_id' => $team->session_id]);
     $coach = Coach::factory()->create(['organization_id' => $org->id]);
-    CoachAssignment::factory()->create(['team_id' => $team->id, 'coach_id' => $coach->id, 'is_current' => true]);
+    CoachAssignment::factory()->create(['team_id' => $team->id, 'session_id' => $team->session_id, 'coach_id' => $coach->id, 'is_current' => true]);
 
     expect(missingDetails($org, 'teams'))->toBe([]);
 

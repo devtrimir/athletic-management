@@ -13,6 +13,7 @@ use App\Models\Team;
 use App\Models\TeamInchargeAssignment;
 use App\Models\TeamMember;
 use App\Models\Unit;
+use App\Services\Reports\MissingDetailsReport;
 use App\Services\Reports\TeamStaffingReport;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -45,7 +46,7 @@ function emptyTeam(Organization $org, string $name, array $values = []): Team
 function assignCoach(Team $team, string $name, string $role = 'HEAD', bool $isCurrent = true, array $coach = []): Coach
 {
     $record = Coach::factory()->create(['organization_id' => $team->organization_id, 'full_name' => $name, ...$coach]);
-    CoachAssignment::factory()->create(['team_id' => $team->id, 'coach_id' => $record->id, 'role' => $role, 'is_current' => $isCurrent]);
+    CoachAssignment::factory()->create(['team_id' => $team->id, 'session_id' => $team->session_id, 'coach_id' => $record->id, 'role' => $role, 'is_current' => $isCurrent]);
 
     return $record;
 }
@@ -53,7 +54,7 @@ function assignCoach(Team $team, string $name, string $role = 'HEAD', bool $isCu
 function addPlayer(Team $team, string $gender, ?string $leftOn = null): void
 {
     $member = Member::factory()->create(['organization_id' => $team->organization_id, 'gender' => $gender]);
-    TeamMember::factory()->create(['team_id' => $team->id, 'member_id' => $member->id, 'left_on' => $leftOn]);
+    TeamMember::factory()->create(['team_id' => $team->id, 'session_id' => $team->session_id, 'member_id' => $member->id, 'left_on' => $leftOn]);
 }
 
 /**
@@ -107,6 +108,37 @@ test('closed, deleted and other organisations\' teams are left out', function ()
     emptyTeam(Organization::factory()->create(), 'Other');
 
     expect(staffingTeams($org))->toBe(['Active']);
+});
+
+test('a team that is carried forward counts its players once, in the new session', function (): void {
+    $user = rcUser('teams.update');
+    $user->update(['locale' => 'en']);
+    $org = $user->organization;
+    $team = emptyTeam($org, 'Judo A');
+    $next = SportSession::factory()->create(['organization_id' => $org->id, 'name' => 'Next session', 'start_year' => 2027, 'is_current' => true]);
+    addPlayer($team, 'F');
+    addPlayer($team, 'M');
+    Member::withoutGlobalScopes()->get()->each(fn (Member $member) => $member->playableSports()->attach($team->sport_id));
+    assignCoach($team, 'Head');
+
+    $this->actingAs($user)
+        ->post(route('teams.clone', $team), [
+            'session_id' => $next->id,
+            'member_ids' => TeamMember::query()->pluck('id')->all(),
+            'coach_ids' => CoachAssignment::query()->pluck('id')->all(),
+        ])
+        ->assertSessionHasNoErrors();
+    expect(TeamMember::query()->whereNull('left_on')->count())->toBe(4);
+
+    $rows = app(TeamStaffingReport::class)->run($org->id, []);
+
+    expect($rows)->toHaveCount(2)
+        ->and($rows->first())->toMatchArray(['session' => 'Next session', 'head_coach' => ['Head'], 'women' => 1, 'men' => 1, 'players' => 2])
+        ->and($rows->last()['players'])->toBe(2)
+        ->and(staffingTeams($org, ['session_id' => $next->id]))->toBe(['Judo A'])
+        ->and(staffingTeams($org, ['session_id' => $team->session_id]))->toBe([])
+        // The new session is the current one, so only the in-charge is missing.
+        ->and(array_column(app(MissingDetailsReport::class)->run($org->id, ['group_by' => 'teams'])->all(), 'missing'))->toBe([['In-charge']]);
 });
 
 test('teams without a coach or without an in-charge can be found', function (): void {

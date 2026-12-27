@@ -10,6 +10,7 @@ use App\Support\Reports\PlayerStatus;
 use App\Support\Reports\Posting;
 use App\Support\Reports\ReportColumn;
 use App\Support\Reports\TeamPlayers;
+use App\Support\Reports\TeamSessions;
 use App\Support\Reports\TeamStaff;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +35,7 @@ class TeamPlayersReport implements Report
         $players = $this->players($orgId, $filters);
         $coaches = $this->coaches($players->pluck('team_id')->unique()->all());
 
-        return $players->map(fn (stdClass $player): array => $this->row($player, $coaches[$this->rosterKey($player)] ?? null));
+        return $players->map(fn (stdClass $player): array => $this->row($player, $coaches[TeamSessions::key($player)] ?? null));
     }
 
     /** @return list<ReportColumn> */
@@ -132,15 +133,9 @@ class TeamPlayersReport implements Report
             ->orderByRaw("CASE ca.role WHEN 'HEAD' THEN 0 ELSE 1 END")
             ->orderBy('c.full_name')
             ->get(['ca.team_id', 'ca.session_id', 'c.full_name'])
-            ->groupBy($this->rosterKey(...))
+            ->groupBy(TeamSessions::key(...))
             ->map(fn (Collection $coaches): string => $coaches->pluck('full_name')->unique()->implode(', '))
             ->all();
-    }
-
-    /** A team has a roster for each session it plays in. */
-    private function rosterKey(stdClass $record): string
-    {
-        return "{$record->team_id}:{$record->session_id}";
     }
 
     /** @return array<string, mixed> The player, with the heading of the team as `section`. */

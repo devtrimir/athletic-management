@@ -7,6 +7,7 @@ namespace App\Services\Reports;
 use App\Support\Reports\Posting;
 use App\Support\Reports\ReportColumn;
 use App\Support\Reports\TeamPlayers;
+use App\Support\Reports\TeamSessions;
 use App\Support\Reports\TeamStaff;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
@@ -33,7 +34,7 @@ class TeamStaffingReport implements Report
     }
 
     /**
-     * One row per team and a total of the players.
+     * One row per team and active session, and a total of the players.
      *
      * @param  array{session_id?: int|null, sport_id?: int|null, posting?: string|null, status?: string|null}  $filters
      * @return Collection<int, array<string, mixed>>
@@ -41,9 +42,9 @@ class TeamStaffingReport implements Report
     public function run(int $orgId, array $filters): Collection
     {
         $teams = $this->teams($orgId, $filters);
-        $coaches = $this->coaches($teams->pluck('id')->all());
+        $coaches = $this->coaches($teams->pluck('team_id')->all());
         $rows = $teams
-            ->map(fn (stdClass $team): array => $this->row($team, $coaches->get($team->id, collect())))
+            ->map(fn (stdClass $team): array => $this->row($team, $coaches->get(TeamSessions::key($team), collect())))
             ->filter(fn (array $row): bool => $this->hasStatus($row, $filters['status'] ?? null))
             ->values();
 
@@ -89,26 +90,29 @@ class TeamStaffingReport implements Report
     private function teams(int $orgId, array $filters): Collection
     {
         $players = TeamPlayers::current()
-            ->select('tm.team_id')
+            ->select(['tm.team_id', 'tm.session_id'])
             ->selectRaw("SUM(CASE WHEN m.gender = 'F' THEN 1 ELSE 0 END) as women")
             ->selectRaw("SUM(CASE WHEN m.gender = 'M' THEN 1 ELSE 0 END) as men")
             ->selectRaw('COUNT(*) as players')
-            ->groupBy('tm.team_id');
+            ->groupBy('tm.team_id', 'tm.session_id');
 
         $query = DB::table('teams as t')
             ->join('sports as s', 's.id', '=', 't.sport_id')
-            ->join('sport_sessions as ss', 'ss.id', '=', 't.session_id')
+            ->joinSub(TeamSessions::active(), 'ts', 'ts.team_id', '=', 't.id')
+            ->join('sport_sessions as ss', 'ss.id', '=', 'ts.session_id')
             ->leftJoin('units as u', 'u.id', '=', 't.unit_id')
             ->leftJoin('districts as d', 'd.id', '=', 't.district_id')
-            ->leftJoinSub($players, 'p', 'p.team_id', '=', 't.id')
+            ->leftJoinSub($players, 'p', fn ($join) => $join
+                ->on('p.team_id', '=', 'ts.team_id')
+                ->on('p.session_id', '=', 'ts.session_id'))
             ->select([
-                't.id', 't.name', 's.name as sport', 'ss.name as session', 'ss.start_year',
+                't.id as team_id', 'ts.session_id', 't.name', 's.name as sport', 'ss.name as session', 'ss.start_year',
                 'u.name as unit', 'd.name as district', 'p.women', 'p.men', 'p.players',
             ])
             ->where('t.organization_id', $orgId)
             ->whereNull('t.deleted_at')
             ->where('t.is_active', true)
-            ->when($filters['session_id'] ?? null, fn (Builder $query, int $id): Builder => $query->where('t.session_id', $id))
+            ->when($filters['session_id'] ?? null, fn (Builder $query, int $id): Builder => $query->where('ts.session_id', $id))
             ->when($filters['sport_id'] ?? null, fn (Builder $query, int $id): Builder => $query->where('t.sport_id', $id));
 
         TeamStaff::addInCharge($query, 't')->addSelect('ia.mobile as in_charge_mobile');
@@ -123,7 +127,7 @@ class TeamStaffingReport implements Report
 
     /**
      * @param  array<int, int>  $teamIds
-     * @return Collection<int, Collection<int, stdClass>> The current coaches by team.
+     * @return Collection<string, Collection<int, stdClass>> The current coaches by team and session.
      */
     private function coaches(array $teamIds): Collection
     {
@@ -131,8 +135,8 @@ class TeamStaffingReport implements Report
             ->whereIn('ca.team_id', $teamIds)
             ->orderByRaw("CASE ca.role WHEN 'HEAD' THEN 0 ELSE 1 END")
             ->orderBy('c.full_name')
-            ->get(['ca.team_id', 'ca.role', 'c.full_name', 'c.mobile'])
-            ->groupBy('team_id');
+            ->get(['ca.team_id', 'ca.session_id', 'ca.role', 'c.full_name', 'c.mobile'])
+            ->groupBy(TeamSessions::key(...));
     }
 
     /**

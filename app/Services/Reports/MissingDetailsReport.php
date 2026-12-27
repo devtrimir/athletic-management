@@ -8,6 +8,7 @@ use App\Support\Members\JoiningDate;
 use App\Support\Reports\PlayerStatus;
 use App\Support\Reports\ReportColumn;
 use App\Support\Reports\TeamPlayers;
+use App\Support\Reports\TeamSessions;
 use App\Support\Reports\TeamStaff;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
@@ -264,10 +265,11 @@ class MissingDetailsReport implements Report
     {
         $query = DB::table('teams as r')
             ->join('sports as s', 's.id', '=', 'r.sport_id')
-            ->join('sport_sessions as ss', 'ss.id', '=', 'r.session_id')
+            ->joinSub(TeamSessions::active(), 'ts', 'ts.team_id', '=', 'r.id')
+            ->join('sport_sessions as ss', 'ss.id', '=', 'ts.session_id')
             ->select(['r.id', 'r.name', 's.name as sport'])
-            ->selectSub(TeamStaff::coaches()->selectRaw('COUNT(*)')->whereColumn('ca.team_id', 'r.id')->havingRaw('COUNT(*) > 0'), 'coach')
-            ->selectSub(TeamPlayers::current()->selectRaw('COUNT(*)')->whereColumn('tm.team_id', 'r.id')->havingRaw('COUNT(*) > 0'), 'players')
+            ->selectSub(TeamStaff::coaches()->selectRaw('COUNT(*)')->whereColumn('ca.team_id', 'r.id')->whereColumn('ca.session_id', 'ts.session_id')->havingRaw('COUNT(*) > 0'), 'coach')
+            ->selectSub(TeamPlayers::current()->selectRaw('COUNT(*)')->whereColumn('tm.team_id', 'r.id')->whereColumn('tm.session_id', 'ts.session_id')->havingRaw('COUNT(*) > 0'), 'players')
             ->where('r.is_active', true)
             ->where('ss.is_current', true);
 
