@@ -31,12 +31,10 @@ export function useSavePromotion({
         setOtherErrors([]);
 
         const visitOptions = {
-            onSuccess: () => {
-                setIsSubmitting(false);
-                onSaved();
-            },
+            // Also runs when the server or the connection fails, so the form stays usable.
+            onFinish: () => setIsSubmitting(false),
+            onSuccess: onSaved,
             onError: (errors: Record<string, string>) => {
-                setIsSubmitting(false);
                 form.setError(
                     errors as Partial<Record<keyof PromotionFormData, string>>,
                 );

@@ -6,14 +6,13 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Members\StoreMemberPromotionRequest;
 use App\Http\Requests\Members\UpdateMemberPromotionRequest;
-use App\Models\Achievement;
 use App\Models\Coach;
 use App\Models\Member;
 use App\Models\MemberPromotion;
-use App\Models\Participation;
 use App\Models\PromotionEvidence;
 use App\Models\Rank;
 use App\Services\PromotionSyncService;
+use App\Support\PrivateDocument;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -26,6 +25,7 @@ class MemberPromotionController extends Controller
 {
     public function __construct(
         private readonly PromotionSyncService $promotionSyncService,
+        private readonly PrivateDocument $documents,
     ) {}
 
     public function store(StoreMemberPromotionRequest $request, Member $member): RedirectResponse
@@ -37,24 +37,24 @@ class MemberPromotionController extends Controller
 
         $data = $this->promotionData($validated, $request->boolean('cash_reward_only'), $member->rank);
 
-        $promotion = MemberPromotion::create(array_merge(
-            $data,
-            $this->storeDocument($request, $member),
-            [
+        $this->documents->saveWith($request->file('document'), $this->documentFolder($member), function (array $document) use ($request, $member, $data): void {
+            $promotion = MemberPromotion::create([
+                ...$data,
+                ...$document,
                 'organization_id' => $member->organization_id,
                 'member_id' => $member->id,
                 'recorded_by' => $request->user()?->id,
                 'source' => 'native',
-            ],
-        ));
+            ]);
 
-        $this->syncEvidences($promotion, $member, $request->validated('evidences', []));
+            $this->saveEvidences($promotion, $request->validated('evidences', []));
 
-        if ($this->promotionSyncService->isMemberRankPromotion($promotion)) {
-            $this->syncMemberPromotionState($member);
-        }
+            if ($this->promotionSyncService->isMemberRankPromotion($promotion)) {
+                $this->syncMemberPromotionState($member);
+            }
 
-        $this->promotionSyncService->syncFromMember($promotion);
+            $this->promotionSyncService->syncFromMember($promotion);
+        });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Promotion recorded.')]);
 
@@ -77,25 +77,21 @@ class MemberPromotionController extends Controller
         );
 
         $wasRankPromotion = $this->promotionSyncService->isMemberRankPromotion($promotion);
-        $oldDocumentPath = $promotion->document_path;
-        $documentData = $this->storeDocument($request, $member);
 
-        $promotion->update(array_merge($data, $documentData));
+        $this->documents->saveWith($request->file('document'), $this->documentFolder($member), function (array $document) use ($request, $member, $promotion, $data, $wasRankPromotion): void {
+            $promotion->update([...$data, ...$document]);
 
-        if ($documentData !== [] && $oldDocumentPath !== null) {
-            $this->deleteDocument($oldDocumentPath);
-        }
+            if ($request->filled('evidences')) {
+                $promotion->evidences()->delete();
+                $this->saveEvidences($promotion, $request->validated('evidences', []));
+            }
 
-        if ($request->filled('evidences')) {
-            $promotion->evidences()->delete();
-            $this->syncEvidences($promotion, $member, $request->validated('evidences', []));
-        }
+            if ($wasRankPromotion || $this->promotionSyncService->isMemberRankPromotion($promotion)) {
+                $this->syncMemberPromotionState($member);
+            }
 
-        if ($wasRankPromotion || $this->promotionSyncService->isMemberRankPromotion($promotion)) {
-            $this->syncMemberPromotionState($member);
-        }
-
-        $this->promotionSyncService->syncFromMember($promotion);
+            $this->promotionSyncService->syncFromMember($promotion);
+        }, replacedPath: $promotion->document_path);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Promotion updated.')]);
 
@@ -153,30 +149,9 @@ class MemberPromotionController extends Controller
         return $response;
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    private function storeDocument(
-        StoreMemberPromotionRequest|UpdateMemberPromotionRequest $request,
-        Member $member,
-    ): array {
-        $file = $request->file('document');
-
-        if ($file === null) {
-            return [];
-        }
-
-        $path = $file->store(
-            "member-promotions/{$member->organization_id}",
-            'local',
-        );
-
-        return [
-            'document_path' => $path,
-            'document_original_name' => $file->getClientOriginalName(),
-            'document_mime_type' => $file->getMimeType(),
-            'document_size_bytes' => $file->getSize(),
-        ];
+    private function documentFolder(Member $member): string
+    {
+        return "member-promotions/{$member->organization_id}";
     }
 
     private function deleteDocument(string $path): void
@@ -233,21 +208,14 @@ class MemberPromotionController extends Controller
     /**
      * @param  array<int, array{type: string, id: int}>  $evidences
      */
-    private function syncEvidences(MemberPromotion $promotion, Member $member, array $evidences): void
+    private function saveEvidences(MemberPromotion $promotion, array $evidences): void
     {
-        $achievementIds = Achievement::forMember($member)->pluck('id')->all();
-        $participationIds = Participation::forMember($member)->pluck('id')->all();
+        $uniqueEvidences = collect($evidences)
+            ->unique(fn (array $evidence): string => $evidence['type'].':'.(int) $evidence['id']);
 
-        foreach ($evidences as $evidence) {
-            $isAllowed = match ($evidence['type']) {
-                'achievement' => in_array($evidence['id'], $achievementIds, true),
-                'participation' => in_array($evidence['id'], $participationIds, true),
-            };
-
-            abort_if(! $isAllowed, 422, __('Invalid promotion evidence.'));
-
+        foreach ($uniqueEvidences as $evidence) {
             PromotionEvidence::create([
-                'organization_id' => $member->organization_id,
+                'organization_id' => $promotion->organization_id,
                 'member_promotion_id' => $promotion->id,
                 'evidencable_type' => $evidence['type'],
                 'evidencable_id' => $evidence['id'],
