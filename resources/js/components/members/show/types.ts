@@ -46,6 +46,7 @@ export type Member = {
 
 export type Alias = { id: number; alias: string; source: string };
 
+/** Attendance and performance are missing for users who may not see them. */
 export type ExternalCoachingData = {
     assignments: Array<{
         id: number;
@@ -57,7 +58,7 @@ export type ExternalCoachingData = {
         training_venue: { id: number; name: string } | null;
         sport: { id: number; name: string } | null;
     }>;
-    attendances: Array<{
+    attendances?: Array<{
         id: number;
         attendance_date: string | null;
         attendance_status: string;
@@ -70,7 +71,7 @@ export type ExternalCoachingData = {
         training_venue: { name: string } | null;
         sport: { name: string } | null;
     }>;
-    performanceUpdates: Array<{
+    performanceUpdates?: Array<{
         id: number;
         update_date: string | null;
         performance_level: string | null;

@@ -3,8 +3,6 @@
 declare(strict_types=1);
 
 use App\Models\ExternalCoach;
-use App\Models\ExternalCoachingAssignment;
-use App\Models\ExternalTrainingAttendance;
 use App\Models\Member;
 use App\Models\Organization;
 use App\Services\Reports\ExternalAttendanceReport;
@@ -12,24 +10,6 @@ use App\Support\Reports\ReportTable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
-
-/** One record per status, on the days from 1 March 2026. */
-function attended(ExternalCoachingAssignment $assignment, array $statuses, array $details = []): void
-{
-    foreach ($statuses as $index => $status) {
-        ExternalTrainingAttendance::factory()->create([
-            'organization_id' => $assignment->organization_id,
-            'external_coaching_assignment_id' => $assignment->id,
-            'member_id' => $assignment->member_id,
-            'external_coach_id' => $assignment->external_coach_id,
-            'training_venue_id' => $assignment->training_venue_id,
-            'attendance_date' => sprintf('2026-03-%02d', $index + 1),
-            'attendance_status' => $status,
-            'review_status' => 'accepted',
-            ...$details,
-        ]);
-    }
-}
 
 function attendanceTable(Organization $org, array $filters = []): ReportTable
 {

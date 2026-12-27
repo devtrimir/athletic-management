@@ -7,6 +7,7 @@ namespace App\Services\Reports;
 use App\Models\ExternalCoach;
 use App\Models\TrainingVenue;
 use App\Support\RankLabels;
+use App\Support\Reports\AttendanceDays;
 use App\Support\Reports\ExternalCoachingRecords;
 use App\Support\Reports\Posting;
 use App\Support\Reports\ReportColumn;
@@ -34,9 +35,6 @@ class ExternalAttendanceReport implements Report
         self::BY_COACH => ['ec.id', 'ec.name'],
         self::BY_VENUE => ['v.id', 'v.name'],
     ];
-
-    /** The statuses that make up the days. "not_marked" is left out: nothing is known about that day. */
-    private const DAY_STATUSES = ['present', 'late', 'absent', 'excused'];
 
     public function __construct(private readonly RankLabels $ranks) {}
 
@@ -83,7 +81,7 @@ class ExternalAttendanceReport implements Report
             ->addSelect($group)
             ->groupBy($group)
             ->get()
-            ->map(fn (stdClass $row): array => [...$this->row($row), ...$names[$row->id]])
+            ->map(fn (stdClass $row): array => [...AttendanceDays::withPercentage((array) $row), ...$names[$row->id]])
             ->sort(fn (array $a, array $b): int => [$a['percentage'] === null, $a['percentage']] <=> [$b['percentage'] === null, $b['percentage']]
                 ?: strcmp($a['name'], $b['name']))
             ->values();
@@ -93,7 +91,7 @@ class ExternalAttendanceReport implements Report
         }
 
         return $rows->push([
-            ...$this->row($this->count($attendances)->sole()),
+            ...AttendanceDays::withPercentage((array) $this->count($attendances)->sole()),
             'is_total' => true,
             'name' => __('Total'),
         ]);
@@ -153,32 +151,10 @@ class ExternalAttendanceReport implements Report
             ->when($filters['training_venue_id'] ?? null, fn (Builder $query, int $id): Builder => $query->where('a.training_venue_id', $id));
     }
 
-    /** Adds the numbers. A correction by the reviewer replaces the status the coach sent. */
+    /** Adds the numbers of days and of athletes. */
     private function count(Builder $attendances): Builder
     {
-        $attendances
-            ->selectRaw('COUNT(DISTINCT m.id) as athletes')
-            ->selectRaw("SUM(CASE WHEN a.review_status = 'pending' THEN 1 ELSE 0 END) as pending");
-
-        foreach ([...self::DAY_STATUSES, 'not_marked'] as $status) {
-            $attendances->selectRaw("SUM(CASE WHEN COALESCE(a.corrected_attendance_status, a.attendance_status) = '{$status}' THEN 1 ELSE 0 END) as {$status}");
-        }
-
-        return $attendances;
-    }
-
-    /** @return array<string, mixed> The counted row with its days and percentage. */
-    private function row(stdClass $counts): array
-    {
-        $attended = $counts->present + $counts->late;
-        // An excused day is neither for nor against the athlete.
-        $expected = $attended + $counts->absent;
-
-        return [
-            ...(array) $counts,
-            'days' => $expected + $counts->excused,
-            'percentage' => $expected === 0 ? null : round($attended / $expected * 100, 1),
-        ];
+        return AttendanceDays::count($attendances->selectRaw('COUNT(DISTINCT m.id) as athletes'));
     }
 
     /**
