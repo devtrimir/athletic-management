@@ -162,30 +162,22 @@ class TeamRosterService
 
     /**
      * Changes the role and dates of a membership, and keeps its movements in
-     * step, because the Team Movements report reads the dates from there.
+     * step, because the Team Movements report reads the dates from there. Who is
+     * still in the team leaves it through removeMembers().
      *
      * @param  array{role: string, joined_on?: string|null, left_on?: string|null}  $data
      */
     public function updateMembership(Team $team, TeamMember $teamMember, array $data, int $userId): void
     {
         DB::transaction(function () use ($team, $teamMember, $data, $userId): void {
-            $hadLeft = $teamMember->left_on !== null;
-
             $teamMember->update($data);
 
             if ($teamMember->wasChanged('joined_on')) {
                 $this->correctMovementDate($team, $teamMember, ['ADDED', 'CARRIED_FORWARD'], $teamMember->joined_on?->toDateString(), $userId);
             }
 
-            if (! $teamMember->wasChanged('left_on')) {
-                return;
-            }
-
-            if ($hadLeft) {
+            if ($teamMember->wasChanged('left_on')) {
                 $this->correctMovementDate($team, $teamMember, ['REMOVED'], $teamMember->left_on?->toDateString(), $userId);
-            } elseif ($teamMember->left_on !== null) {
-                // An older "REMOVED" can exist from before the player came back, so this one is new.
-                $this->recordMovementOfRow($team, $teamMember, 'REMOVED', $teamMember->left_on->toDateString(), $userId);
             }
         });
     }

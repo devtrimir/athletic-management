@@ -547,53 +547,53 @@ class ExternalTrainingAttendanceController extends Controller
             ->when($filters['query'] !== null, function (Builder $query) use ($filters): void {
                 $query->where(function (Builder $searchQuery) use ($filters): void {
                     $searchQuery
-                        ->where('flag_reason', 'like', "%{$filters['query']}%")
-                        ->orWhere('coach_remarks', 'like', "%{$filters['query']}%")
-                        ->orWhere('venue_name_snapshot', 'like', "%{$filters['query']}%")
+                        ->whereLike('flag_reason', "%{$filters['query']}%")
+                        ->orWhereLike('coach_remarks', "%{$filters['query']}%")
+                        ->orWhereLike('venue_name_snapshot', "%{$filters['query']}%")
                         ->orWhereHas('member', function (Builder $memberQueryBuilder) use ($filters): void {
                             $memberQueryBuilder
-                                ->where('full_name', 'like', "%{$filters['query']}%")
-                                ->orWhere('member_code', 'like', "%{$filters['query']}%")
-                                ->orWhere('pno', 'like', "%{$filters['query']}%");
+                                ->whereLike('full_name', "%{$filters['query']}%")
+                                ->orWhereLike('member_code', "%{$filters['query']}%")
+                                ->orWhereLike('pno', "%{$filters['query']}%");
                         })
                         ->orWhereHas('externalCoach', function (Builder $coachQueryBuilder) use ($filters): void {
                             $coachQueryBuilder
-                                ->where('name', 'like', "%{$filters['query']}%")
-                                ->orWhere('phone', 'like', "%{$filters['query']}%")
-                                ->orWhere('email', 'like', "%{$filters['query']}%");
+                                ->whereLike('name', "%{$filters['query']}%")
+                                ->orWhereLike('phone', "%{$filters['query']}%")
+                                ->orWhereLike('email', "%{$filters['query']}%");
                         })
                         ->orWhereHas('trainingVenue', function (Builder $venueQueryBuilder) use ($filters): void {
-                            $venueQueryBuilder->where('name', 'like', "%{$filters['query']}%");
+                            $venueQueryBuilder->whereLike('name', "%{$filters['query']}%");
                         })
                         ->orWhereHas('assignment.sport', function (Builder $sportQueryBuilder) use ($filters): void {
-                            $sportQueryBuilder->where('name', 'like', "%{$filters['query']}%");
+                            $sportQueryBuilder->whereLike('name', "%{$filters['query']}%");
                         });
                 });
             })
             ->when($filters['memberQuery'] !== null, function (Builder $query) use ($filters): void {
                 $query->whereHas('member', function (Builder $memberQueryBuilder) use ($filters): void {
                     $memberQueryBuilder
-                        ->where('full_name', 'like', "%{$filters['memberQuery']}%")
-                        ->orWhere('member_code', 'like', "%{$filters['memberQuery']}%")
-                        ->orWhere('pno', 'like', "%{$filters['memberQuery']}%");
+                        ->whereLike('full_name', "%{$filters['memberQuery']}%")
+                        ->orWhereLike('member_code', "%{$filters['memberQuery']}%")
+                        ->orWhereLike('pno', "%{$filters['memberQuery']}%");
                 });
             })
             ->when($filters['coachQuery'] !== null, function (Builder $query) use ($filters): void {
                 $query->whereHas('externalCoach', function (Builder $coachQueryBuilder) use ($filters): void {
                     $coachQueryBuilder
-                        ->where('name', 'like', "%{$filters['coachQuery']}%")
-                        ->orWhere('phone', 'like', "%{$filters['coachQuery']}%")
-                        ->orWhere('email', 'like', "%{$filters['coachQuery']}%");
+                        ->whereLike('name', "%{$filters['coachQuery']}%")
+                        ->orWhereLike('phone', "%{$filters['coachQuery']}%")
+                        ->orWhereLike('email', "%{$filters['coachQuery']}%");
                 });
             })
             ->when($filters['venueQuery'] !== null, function (Builder $query) use ($filters): void {
                 $query->whereHas('trainingVenue', function (Builder $venueQueryBuilder) use ($filters): void {
-                    $venueQueryBuilder->where('name', 'like', "%{$filters['venueQuery']}%");
+                    $venueQueryBuilder->whereLike('name', "%{$filters['venueQuery']}%");
                 });
             })
             ->when($filters['sportQuery'] !== null, function (Builder $query) use ($filters): void {
                 $query->whereHas('assignment.sport', function (Builder $sportQueryBuilder) use ($filters): void {
-                    $sportQueryBuilder->where('name', 'like', "%{$filters['sportQuery']}%");
+                    $sportQueryBuilder->whereLike('name', "%{$filters['sportQuery']}%");
                 });
             })
             ->when($filters['memberId'] !== null, fn (Builder $query) => $query->where('member_id', $filters['memberId']))

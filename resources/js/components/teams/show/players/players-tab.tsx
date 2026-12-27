@@ -146,6 +146,7 @@ export function PlayersTab({
                     totalCount={removedMembers.length}
                     selection={state.removedSelection}
                     ranks={ranks}
+                    onEdit={editMembership.start}
                 />
             </Deferred>
 

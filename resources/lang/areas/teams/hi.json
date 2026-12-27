@@ -198,6 +198,7 @@
     "Try changing filters or use the manual search below.": "फ़िल्टर बदलें या नीचे मैन्युअल खोज का उपयोग करें।",
     "Unable to activate session.": "सत्र सक्रिय नहीं किया जा सका।",
     "Unable to restore selected players.": "चयनित खिलाड़ियों को वापस नहीं जोड़ा जा सका।",
+    "Use \"Remove\" to take a player out of the team.": "खिलाड़ी को टीम से हटाने के लिए \"हटाएं\" का उपयोग करें।",
     "Use Backfill to add history records safely for past sessions.": "पिछले सत्रों का इतिहास सुरक्षित रूप से जोड़ने के लिए \"पुराना डेटा जोड़ें\" का उपयोग करें।",
     "Use the team page to assign or change the current incharge with history tracking.": "इतिहास के साथ वर्तमान प्रभारी नियुक्त या बदलने के लिए टीम पेज का उपयोग करें।",
     "View incharge details": "प्रभारी विवरण देखें",

@@ -5,7 +5,7 @@ import { update } from '@/actions/App/Http/Controllers/TeamMemberController';
 import type { TeamMemberRow } from '../types';
 
 export function useEditMembership(teamId: number) {
-    const [membershipId, setMembershipId] = useState<number | null>(null);
+    const [membership, setMembership] = useState<TeamMemberRow | null>(null);
     const [data, setData] = useState({
         role: 'PLAYER',
         joined_on: '',
@@ -13,7 +13,7 @@ export function useEditMembership(teamId: number) {
     });
 
     function start(row: TeamMemberRow) {
-        setMembershipId(row.id);
+        setMembership(row);
         setData({
             role: row.role ?? 'PLAYER',
             joined_on: row.joined_on ?? '',
@@ -22,24 +22,26 @@ export function useEditMembership(teamId: number) {
     }
 
     function cancel() {
-        setMembershipId(null);
+        setMembership(null);
     }
 
     function submit(event: FormEvent) {
         event.preventDefault();
 
-        if (membershipId === null) {
+        if (membership === null) {
             return;
         }
 
-        router.patch(update.url([teamId, membershipId]), data, {
+        router.patch(update.url([teamId, membership.id]), data, {
             preserveScroll: true,
             onSuccess: cancel,
         });
     }
 
     return {
-        open: membershipId !== null,
+        open: membership !== null,
+        /** Only then there is a leaving date to correct. */
+        hasLeft: Boolean(membership?.left_on),
         data,
         setData,
         start,

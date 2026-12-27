@@ -1,7 +1,9 @@
+import { Pencil } from 'lucide-react';
 import {
     SerialCell,
     SerialHead,
 } from '@/components/data-table/table-primitives';
+import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Table,
@@ -25,11 +27,13 @@ export function RemovedPlayersTable({
     selectableIds,
     selection,
     ranks,
+    onEdit,
 }: {
     rows: TeamMemberRow[];
     selectableIds: number[];
     selection: IdSelection;
     ranks: RankOption[];
+    onEdit: (row: TeamMemberRow) => void;
 }) {
     const { t } = useTranslation();
     const memberName = useMemberName(ranks);
@@ -72,13 +76,14 @@ export function RemovedPlayersTable({
                         <TableHead className="hidden md:table-cell">
                             {t('Left on')}
                         </TableHead>
+                        <TableHead className="w-12" />
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {rows.length === 0 ? (
                         <TableRow>
                             <TableCell
-                                colSpan={10}
+                                colSpan={11}
                                 className="text-center text-muted-foreground"
                             >
                                 {t('No removed members for this session.')}
@@ -136,6 +141,19 @@ export function RemovedPlayersTable({
                                 <TableCell>{row.joined_on}</TableCell>
                                 <TableCell className="hidden md:table-cell">
                                     {row.left_on}
+                                </TableCell>
+                                <TableCell>
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        title={t('Edit membership')}
+                                        onClick={() =>
+                                            onEdit({ member, ...row })
+                                        }
+                                        disabled={!member}
+                                    >
+                                        <Pencil className="h-4 w-4" />
+                                    </Button>
                                 </TableCell>
                             </TableRow>
                         ))

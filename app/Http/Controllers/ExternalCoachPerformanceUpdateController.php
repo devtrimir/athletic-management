@@ -154,9 +154,9 @@ class ExternalCoachPerformanceUpdateController extends Controller
                 function ($query) use ($memberQuery): void {
                     $query->whereHas('member', function ($memberQueryBuilder) use ($memberQuery): void {
                         $memberQueryBuilder
-                            ->where('full_name', 'like', "%{$memberQuery}%")
-                            ->orWhere('member_code', 'like', "%{$memberQuery}%")
-                            ->orWhere('pno', 'like', "%{$memberQuery}%");
+                            ->whereLike('full_name', "%{$memberQuery}%")
+                            ->orWhereLike('member_code', "%{$memberQuery}%")
+                            ->orWhereLike('pno', "%{$memberQuery}%");
                     });
                 },
             )
@@ -165,9 +165,9 @@ class ExternalCoachPerformanceUpdateController extends Controller
                 function ($query) use ($coachQuery): void {
                     $query->whereHas('externalCoach', function ($coachQueryBuilder) use ($coachQuery): void {
                         $coachQueryBuilder
-                            ->where('name', 'like', "%{$coachQuery}%")
-                            ->orWhere('phone', 'like', "%{$coachQuery}%")
-                            ->orWhere('email', 'like', "%{$coachQuery}%");
+                            ->whereLike('name', "%{$coachQuery}%")
+                            ->orWhereLike('phone', "%{$coachQuery}%")
+                            ->orWhereLike('email', "%{$coachQuery}%");
                     });
                 },
             )

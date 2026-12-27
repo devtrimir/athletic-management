@@ -231,9 +231,9 @@ class TournamentProfileData
         $eventsQuery = $tournament->events()
             ->when($filters['q'], function (Builder $query, string $search): void {
                 $query->where(function (Builder $query) use ($search): void {
-                    $query->where('name', 'like', "%{$search}%")
-                        ->orWhere('discipline', 'like', "%{$search}%")
-                        ->orWhere('weight_category', 'like', "%{$search}%");
+                    $query->whereLike('name', "%{$search}%")
+                        ->orWhereLike('discipline', "%{$search}%")
+                        ->orWhereLike('weight_category', "%{$search}%");
                 });
             })
             ->when($filters['sport_id'], fn (Builder $query, string $sportId): Builder => $query->where('sport_id', (int) $sportId))
