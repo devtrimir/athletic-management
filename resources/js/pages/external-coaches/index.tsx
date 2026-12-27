@@ -3,11 +3,11 @@ import { index as externalCoachesIndex } from '@/actions/App/Http/Controllers/Ex
 import { ListingLayout } from '@/components/data-table/listing-layout';
 import { coachFilterPills } from '@/components/external-coaches/list/coach-filter-pills';
 import { CoachesTable } from '@/components/external-coaches/list/coaches-table';
-import { exportCoaches } from '@/components/external-coaches/list/export-coaches';
 import { ListActions } from '@/components/external-coaches/list/list-actions';
 import { EXTERNAL_COACHES_TABLE } from '@/components/external-coaches/list/table-columns';
 import type { ExternalCoachesIndexProps } from '@/components/external-coaches/list/types';
 import { useCoachSelection } from '@/components/external-coaches/list/use-coach-selection';
+import { useCoachesExport } from '@/components/external-coaches/list/use-coaches-export';
 import { useExternalCoachFilters } from '@/components/external-coaches/list/use-external-coach-filters';
 import { ListingPagination } from '@/components/listing-pagination';
 import { openPrintView } from '@/hooks/use-listing-filters';
@@ -22,6 +22,7 @@ export default function ExternalCoachesIndex({
     const { t } = useTranslation();
     const filterState = useExternalCoachFilters(filters, perPage);
     const selection = useCoachSelection({ externalCoaches, filters, perPage });
+    const csv = useCoachesExport(externalCoaches.data, selection.ids);
 
     return (
         <>
@@ -44,9 +45,8 @@ export default function ExternalCoachesIndex({
                                 ...selection.ids,
                             ])
                         }
-                        onExport={() =>
-                            exportCoaches(externalCoaches, selection.ids, t)
-                        }
+                        isExporting={csv.isLoading}
+                        onExport={csv.exportCsv}
                     />
                 }
                 filters={coachFilterPills(filterState, lists, t)}
