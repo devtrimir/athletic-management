@@ -77,6 +77,14 @@ test('each player of a team in a district has a row, the captain first', functio
     expect(rosterNames($org))->toBe(['Captain', 'A player', 'B player', 'Reserve']);
 });
 
+test('hindi names are in alphabetical order, however many words they have', function (): void {
+    $org = Organization::factory()->create();
+    $team = districtTeam($org, 'Judo A');
+    array_map(fn (string $name): Member => teamPlayer($team, $name), ['राघव', 'अनुराग पटेल', 'टीना', 'अभय नारायण यादव', 'अजीत']);
+
+    expect(rosterNames($org))->toBe(['अजीत', 'अनुराग पटेल', 'अभय नारायण यादव', 'टीना', 'राघव']);
+});
+
 test('only current players of the own organisation are listed', function (): void {
     $org = Organization::factory()->create();
     $team = districtTeam($org, 'Judo A');

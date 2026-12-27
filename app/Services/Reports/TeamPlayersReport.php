@@ -18,6 +18,8 @@ use stdClass;
  */
 class TeamPlayersReport implements Report
 {
+    private const ROLE_ORDER = ['CAPTAIN' => 0, 'PLAYER' => 1, 'RESERVE' => 2];
+
     public function __construct(private readonly RankLabels $ranks) {}
 
     /**
@@ -86,7 +88,7 @@ class TeamPlayersReport implements Report
                 ->whereNull('ia.deleted_at'))
             ->select([
                 'm.id', 'm.full_name as name', 'm.pno', 'm.rank', 'm.mobile', 'tm.role', 'tm.joined_on',
-                't.id as team_id', 't.name as team', 's.name as sport', 'ss.name as session',
+                't.id as team_id', 't.name as team', 's.name as sport', 'ss.name as session', 'ss.start_year',
             ])
             ->selectRaw('COALESCE(u.name, d.name) as posting')
             ->selectRaw('COALESCE(ia.full_name, t.in_charge) as in_charge')
@@ -97,12 +99,22 @@ class TeamPlayersReport implements Report
             ->when($filters['team_id'] ?? null, fn ($query, int $id) => $query->where('t.id', $id));
 
         return Posting::apply($query, $filters['posting'] ?? null)
-            ->orderByDesc('ss.start_year')
-            ->orderBy('t.name')
-            ->orderBy('t.id')
-            ->orderByRaw("CASE tm.role WHEN 'CAPTAIN' THEN 0 WHEN 'PLAYER' THEN 1 ELSE 2 END")
-            ->orderBy('m.full_name')
-            ->get();
+            ->get()
+            ->sort($this->comparePlayers(...))
+            ->values();
+    }
+
+    /**
+     * By team, then the captain first and the reserves last, then by name. Sorted
+     * here, because the order of Hindi names differs between databases.
+     */
+    private function comparePlayers(stdClass $a, stdClass $b): int
+    {
+        return $b->start_year <=> $a->start_year
+            ?: strcmp($a->team, $b->team)
+            ?: $a->team_id <=> $b->team_id
+            ?: self::ROLE_ORDER[$a->role] <=> self::ROLE_ORDER[$b->role]
+            ?: strcmp($a->name, $b->name);
     }
 
     /**
