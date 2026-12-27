@@ -19,6 +19,7 @@ export function RemovedPlayers({
     totalCount,
     selection,
     ranks,
+    onEdit,
 }: {
     teamId: number;
     sessionId: number | null;
@@ -26,6 +27,7 @@ export function RemovedPlayers({
     totalCount: number;
     selection: IdSelection;
     ranks: RankOption[];
+    onEdit: (row: TeamMemberRow) => void;
 }) {
     const { t } = useTranslation();
     const selectableIds = rows.flatMap(({ member }) =>
@@ -113,6 +115,7 @@ export function RemovedPlayers({
                 selectableIds={selectableIds}
                 selection={selection}
                 ranks={ranks}
+                onEdit={onEdit}
             />
         </div>
     );

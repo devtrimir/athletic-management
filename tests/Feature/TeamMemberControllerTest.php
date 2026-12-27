@@ -754,6 +754,7 @@ test('membership row can update role and dates', function (): void {
         'member_id' => $member->id,
         'session_id' => $team->session_id,
         'role' => 'PLAYER',
+        'left_on' => '2026-01-31',
     ]);
 
     $this->actingAs($user)
@@ -781,6 +782,7 @@ test('membership update rejects left date before joined date', function (): void
         'team_id' => $team->id,
         'member_id' => $member->id,
         'session_id' => $team->session_id,
+        'left_on' => '2026-03-01',
     ]);
 
     $this->actingAs($user)
@@ -790,6 +792,30 @@ test('membership update rejects left date before joined date', function (): void
             'left_on' => '2026-01-01',
         ])
         ->assertSessionHasErrors(['left_on']);
+});
+
+test('editing a membership neither takes a player out of the team nor brings one back', function (): void {
+    $user = rcUser('teams.update');
+    $team = teamWithOrg(Organization::find($user->organization_id));
+    $row = fn (?string $leftOn): TeamMember => TeamMember::factory()->create([
+        'team_id' => $team->id,
+        'member_id' => playableMember($team->organization, $team)->id,
+        'session_id' => $team->session_id,
+        'joined_on' => null,
+        'left_on' => $leftOn,
+    ]);
+    [$playing, $removed] = [$row(null), $row('2026-02-01')];
+    $save = fn (TeamMember $teamMember, string $leftOn) => $this->actingAs($user)
+        ->patch(route('teams.members.update', [$team, $teamMember]), ['role' => 'PLAYER', 'joined_on' => '', 'left_on' => $leftOn]);
+
+    $save($playing, '2026-02-01')->assertSessionHasErrors('left_on');
+    $save($removed, '')->assertSessionHasErrors('left_on');
+    expect($playing->refresh()->left_on)->toBeNull()
+        ->and($removed->refresh()->left_on->toDateString())->toBe('2026-02-01');
+
+    // A row without a joining date can have its leaving date corrected too.
+    $save($removed, '2026-02-10')->assertSessionHasNoErrors();
+    expect($removed->refresh()->left_on->toDateString())->toBe('2026-02-10');
 });
 
 test('re-adding a removed member reactivates the same row and marks member active', function (): void {
@@ -987,7 +1013,7 @@ test('changing the dates of a membership corrects its movements', function (): v
     $save('2026-03-05', null);
     expect(movementDates($row))->toBe([...$history, ['ADDED', '2026-03-05']]);
 
-    $save('2026-03-05', '2026-04-01');
+    $roster->removeMembers($team, [$member->id], $team->session_id, '2026-04-01', 'Training', $user->id);
     expect(movementDates($row))->toBe([...$history, ['ADDED', '2026-03-05'], ['REMOVED', '2026-04-01']]);
 
     $save('2026-03-05', '2026-04-10');

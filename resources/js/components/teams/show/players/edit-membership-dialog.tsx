@@ -18,7 +18,7 @@ export function EditMembershipDialog({
     editMembership: EditMembership;
 }) {
     const { t } = useTranslation();
-    const { open, data, setData, cancel, submit } = editMembership;
+    const { open, hasLeft, data, setData, cancel, submit } = editMembership;
 
     return (
         <Dialog open={open} onOpenChange={(next) => !next && cancel()}>
@@ -49,22 +49,26 @@ export function EditMembershipDialog({
                                 }
                             />
                         </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="edit-member-left">
-                                {t('Left on')}
-                            </Label>
-                            <Input
-                                id="edit-member-left"
-                                type="date"
-                                value={data.left_on}
-                                onChange={(event) =>
-                                    setData({
-                                        ...data,
-                                        left_on: event.target.value,
-                                    })
-                                }
-                            />
-                        </div>
+                        {hasLeft && (
+                            <div className="grid gap-2">
+                                <Label htmlFor="edit-member-left">
+                                    {t('Left on')}
+                                </Label>
+                                <Input
+                                    id="edit-member-left"
+                                    type="date"
+                                    required
+                                    min={data.joined_on || undefined}
+                                    value={data.left_on}
+                                    onChange={(event) =>
+                                        setData({
+                                            ...data,
+                                            left_on: event.target.value,
+                                        })
+                                    }
+                                />
+                            </div>
+                        )}
                     </div>
                     <DialogFooter>
                         <Button
