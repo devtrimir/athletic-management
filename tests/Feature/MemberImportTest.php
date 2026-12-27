@@ -405,6 +405,16 @@ test('real Excel dates in date-formatted cells are converted on import', functio
         ->and($member->joining_date->toDateString())->toBe('2021-12-15');
 });
 
+test('a joining date with a short year is refused on import', function () {
+    $user = importUser('imports.run');
+
+    $this->actingAs($user)->post(route('members.import.store'), [
+        'file' => importFile([importRow(['full_name' => 'Short Year', 'joining_date' => '09.06.21'])]),
+    ]);
+
+    expect(Member::withoutGlobalScopes()->count())->toBe(0);
+});
+
 test('rank and initial rank cells resolve master names, short names, and aliases to codes', function () {
     $user = importUser('imports.run');
 

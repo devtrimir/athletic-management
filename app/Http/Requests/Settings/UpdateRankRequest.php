@@ -32,7 +32,7 @@ class UpdateRankRequest extends FormRequest
             'code' => ['required', 'string', 'max:50', 'unique:ranks,code,'.(string) $this->route('rank')?->id],
             'name' => ['required', 'string', 'max:255'],
             'short_name' => ['nullable', 'string', 'max:100'],
-            'rank_order' => ['required', 'integer', 'min:1'],
+            'rank_order' => ['required', 'integer', 'min:1', 'max:32767'],
             'cadre_type' => ['nullable', 'string', 'max:50'],
             'is_gazetted' => ['boolean'],
             'aliases' => ['nullable', 'array'],

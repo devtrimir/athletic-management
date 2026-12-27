@@ -144,7 +144,7 @@ class SportController extends Controller
         $data = $request->validated();
 
         $sport->update(array_merge($data, [
-            'slug' => $this->slugForName($data['name']),
+            'slug' => $this->slugForName($data['name'], $sport->id),
         ]));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Sport updated.')]);
@@ -163,11 +163,19 @@ class SportController extends Controller
         return to_route('sports.index');
     }
 
-    private function slugForName(string $name): string
+    /**
+     * Different names can give the same slug, such as "Kho Kho" and "Kho-Kho", so a number is added when it is taken.
+     */
+    private function slugForName(string $name, ?int $ignoredSportId = null): string
     {
-        $slug = Str::slug($name);
+        $base = Str::limit(Str::slug($name), 240, '') ?: 'sport-'.substr(sha1($name), 0, 10);
+        $slug = $base;
 
-        return $slug !== '' ? $slug : 'sport-'.substr(sha1($name), 0, 10);
+        for ($suffix = 2; Sport::where('slug', $slug)->whereKeyNot($ignoredSportId)->exists(); $suffix++) {
+            $slug = $base.'-'.$suffix;
+        }
+
+        return $slug;
     }
 
     /**
