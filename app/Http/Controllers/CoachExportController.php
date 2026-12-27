@@ -8,6 +8,7 @@ use App\Exports\ReportExport;
 use App\Models\Coach;
 use App\Models\CoachAssignment;
 use App\Models\Sport;
+use App\Support\Coaches\CoachStatusScope;
 use App\Support\GenderLabel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -65,7 +66,7 @@ class CoachExportController extends Controller
         $ids = $this->normalizedIds($request->query('ids', []));
         $filters = $request->query('filter', []);
         $filters = is_array($filters) ? $filters : [];
-        $statusScope = $this->statusScopeFromFilters($filters);
+        $statusScope = CoachStatusScope::fromFilters($filters);
         $sportsById = Sport::query()
             ->where('organization_id', $request->user()->organization_id)
             ->pluck('name', 'id')
@@ -90,7 +91,7 @@ class CoachExportController extends Controller
                             'notes',
                         ]),
                     'certifications:id,coach_id,name,certificate_type',
-                    'currentAssignments:id,coach_id,team_id,session_id,role,assigned_at',
+                    'currentAssignments' => fn ($q) => $q->inActiveTeam(),
                     'currentAssignments.team:id,name,sport_id,session_id',
                     'currentAssignments.team.sport:id,name',
                     'currentAssignments.session:id,name',
@@ -101,9 +102,9 @@ class CoachExportController extends Controller
                 ->unique('id')
                 ->values();
         } else {
-            $coaches = QueryBuilder::for($this->filterByStatusScope(Coach::query(), $statusScope))
+            $coaches = QueryBuilder::for(CoachStatusScope::apply(Coach::query(), $statusScope))
                 ->allowedFilters([
-                    AllowedFilter::callback('status_scope', fn (Builder $query, mixed $value): Builder => $this->filterByStatusScope($query, (string) $value)),
+                    AllowedFilter::callback('status_scope', fn (Builder $query, mixed $value): Builder => CoachStatusScope::apply($query, (string) $value)),
                     AllowedFilter::exact('blood_group'),
                     AllowedFilter::exact('gender'),
                     AllowedFilter::exact('district_id'),
@@ -141,17 +142,11 @@ class CoachExportController extends Controller
                         $sportId = (int) $value;
 
                         $query->where(function (Builder $query) use ($sportId): void {
-                            $query->whereHas('currentAssignments', fn (Builder $q) => $q->whereHas('team', fn (Builder $teamQuery) => $teamQuery->where('sport_id', $sportId)));
+                            $query->whereHas('activeCurrentSessionAssignments', fn (Builder $q) => $q->whereHas('team', fn (Builder $teamQuery) => $teamQuery->where('sport_id', $sportId)));
                             $query->orWhereHas('sports', fn (Builder $q) => $q->where('sports.id', $sportId));
                         });
                     }),
-                    AllowedFilter::callback('has_active_assignment', function (Builder $query, mixed $value): void {
-                        if ($value === 'true' || $value === true) {
-                            $query->whereHas('currentAssignments');
-                        } elseif ($value === 'false' || $value === false) {
-                            $query->whereDoesntHave('currentAssignments');
-                        }
-                    }),
+                    AllowedFilter::callback('has_active_assignment', fn (Builder $query, mixed $value) => CoachStatusScope::filterByAssignment($query, $value)),
                     AllowedFilter::callback('q', function (Builder $query, mixed $value): void {
                         $term = '%'.mb_strtolower(trim((string) $value).'%');
                         $query->where(function (Builder $q) use ($term): void {
@@ -169,6 +164,7 @@ class CoachExportController extends Controller
                     'unit:id,name',
                     'rankMaster:id,code,name,short_name',
                     'currentAssignments' => fn ($q) => $q
+                        ->inActiveTeam()
                         ->select(['id', 'team_id', 'coach_id', 'session_id', 'role', 'assigned_at'])
                         ->with([
                             'team:id,name,sport_id,session_id',
@@ -631,31 +627,5 @@ class CoachExportController extends Controller
         $valid = array_values(array_intersect($requested, array_keys(self::COLUMN_LABELS)));
 
         return $valid === [] ? self::DEFAULT_COLUMNS : $valid;
-    }
-
-    private function filterByStatusScope(Builder $query, string $value): Builder
-    {
-        return match ($value) {
-            'inactive' => $query->whereDoesntHave('currentAssignments'),
-            default => $query->whereHas('currentAssignments'),
-        };
-    }
-
-    /**
-     * @param  array<string, mixed>  $filters
-     */
-    private function statusScopeFromFilters(array $filters): string
-    {
-        $assignmentScope = $filters['has_active_assignment'] ?? null;
-
-        if ($assignmentScope === false || $assignmentScope === 'false' || $assignmentScope === '0' || $assignmentScope === 0) {
-            return 'inactive';
-        }
-
-        if ($assignmentScope === true || $assignmentScope === 'true' || $assignmentScope === '1' || $assignmentScope === 1) {
-            return 'active';
-        }
-
-        return ($filters['status_scope'] ?? null) === 'inactive' ? 'inactive' : 'active';
     }
 }

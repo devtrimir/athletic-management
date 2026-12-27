@@ -197,10 +197,7 @@ class Coach extends Model
     /** @return HasMany<CoachAssignment, $this> */
     public function activeCurrentSessionAssignments(): HasMany
     {
-        return $this->currentAssignments()
-            ->whereHas('team', fn (Builder $query) => $query
-                ->where('is_active', true)
-                ->whereHas('session', fn (Builder $sessionQuery) => $sessionQuery->where('is_current', true)));
+        return $this->hasMany(CoachAssignment::class)->inActiveTeam();
     }
 
     /** @return HasOne<CoachAssignment, $this> */

@@ -261,7 +261,7 @@ test('index no longer narrows results by the nis_certified filter', function () 
         ->assertBadRequest();
 });
 
-test('index defaults to coaches with a current assignment', function () {
+test('the list, print and profile call a coach active only in an active team of the current session', function () {
     $user = coachUser('coaches.view');
     $currentSession = SportSession::factory()->create(['organization_id' => $user->organization_id, 'is_current' => true]);
     $oldSession = SportSession::factory()->create(['organization_id' => $user->organization_id, 'is_current' => false]);
@@ -304,11 +304,27 @@ test('index defaults to coaches with a current assignment', function () {
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->where('filters.status_scope', 'active')
-            ->where('coaches.total', 3)
-            ->where('coaches.data', fn ($coaches) => collect($coaches)->pluck('id')->doesntContain($inactiveCoach->id))
-            ->where('activeCoachCount', 3)
-            ->where('inactiveCoachCount', 1)
+            ->where('coaches.total', 1)
+            ->where('coaches.data.0.id', $activeCoach->id)
+            ->where('activeCoachCount', 1)
+            ->where('inactiveCoachCount', 3)
         );
+
+    $this->get(route('coaches.index', ['filter' => ['status_scope' => 'inactive']]))
+        ->assertInertia(fn ($page) => $page
+            ->where('coaches.total', 3)
+            ->where('coaches.data', fn ($coaches) => collect($coaches)->pluck('current_assignments')->flatten(1)->isEmpty())
+        );
+
+    $this->get(route('coaches.print'))
+        ->assertOk()
+        ->assertSee('Active Coach')
+        ->assertDontSee('Inactive Team Coach')
+        ->assertDontSee('Old Session Coach');
+
+    expect($activeCoach->hasActiveCurrentSessionTeamAssignment())->toBeTrue()
+        ->and($inactiveTeamCoach->hasActiveCurrentSessionTeamAssignment())->toBeFalse()
+        ->and($oldSessionCoach->hasActiveCurrentSessionTeamAssignment())->toBeFalse();
 });
 
 test('index inactive tab shows coaches without active current-session team assignment', function () {

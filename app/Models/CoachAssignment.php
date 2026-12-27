@@ -72,6 +72,18 @@ class CoachAssignment extends Model
         $query->where('is_current', true);
     }
 
+    /**
+     * Assignments that make a coach active: current, to an active team of the current session.
+     *
+     * @param  Builder<CoachAssignment>  $query
+     */
+    public function scopeInActiveTeam(Builder $query): void
+    {
+        $query->current()->whereHas('team', fn (Builder $team) => $team
+            ->where('is_active', true)
+            ->whereHas('session', fn (Builder $session) => $session->where('is_current', true)));
+    }
+
     /** @param  Builder<CoachAssignment>  $query */
     public function scopeHistorical(Builder $query): void
     {
