@@ -1,7 +1,7 @@
 import type { ReportChartDefinition } from '../report-chart';
 import { EXTERNAL_ATTENDANCE, STRENGTH } from './types';
 
-/** The chart above a report. The keys of its series are columns of the report. */
+/** The graph of a report. The keys of its series are columns of the report. */
 export const REPORT_CHARTS: Record<string, ReportChartDefinition | undefined> =
     {
         [STRENGTH]: {
@@ -10,8 +10,7 @@ export const REPORT_CHARTS: Record<string, ReportChartDefinition | undefined> =
                 { key: 'women', label: 'Women', color: '#ec4899' },
                 { key: 'men', label: 'Men', color: '#3b82f6' },
             ],
-            choose: 'largest',
-            chosenLabel: 'Most athletes',
+            longestFirst: true,
         },
         [EXTERNAL_ATTENDANCE]: {
             title: 'Attendance',
@@ -22,8 +21,5 @@ export const REPORT_CHARTS: Record<string, ReportChartDefinition | undefined> =
                 { key: 'absent', label: 'Absent', color: '#ef4444' },
             ],
             asShare: true,
-            // The table starts with the lowest attendance.
-            choose: 'first',
-            chosenLabel: 'Lowest attendance',
         },
     };

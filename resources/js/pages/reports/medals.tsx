@@ -26,6 +26,7 @@ import { TallySummary } from '@/components/reports/medals/tally/tally-summary';
 import { TallyTable } from '@/components/reports/medals/tally/tally-table';
 import { useMedalTally } from '@/components/reports/medals/tally/use-medal-tally';
 import type { MedalRow } from '@/components/reports/medals/types';
+import { ReportViewTabs } from '@/components/reports/report-view-tabs';
 import { reportColumnChoice } from '@/components/reports/show/column-choice';
 import { OutputButtons } from '@/components/reports/show/output-buttons';
 import type { ReportColumn } from '@/components/reports/show/types';
@@ -105,6 +106,11 @@ export default function ReportsMedals({
                 ...outputQuery,
                 columns: chosen,
             }),
+    };
+    const tallyStatus = {
+        loading: tally.loading,
+        error: tally.error,
+        isEmpty: tally.rows.length === 0,
     };
     const tallyDescription =
         tally.mode === 'team'
@@ -204,8 +210,6 @@ export default function ReportsMedals({
                                     />
                                 )}
                         </div>
-
-                        {isTally && <TallyChart rows={tally.rows} />}
                     </>
                 }
                 footer={
@@ -229,13 +233,20 @@ export default function ReportsMedals({
                 }
             >
                 {isTally ? (
-                    <ReportBody
-                        loading={tally.loading}
-                        error={tally.error}
-                        isEmpty={tally.rows.length === 0}
+                    <ReportViewTabs
+                        graph={
+                            <ReportBody {...tallyStatus}>
+                                <TallyChart rows={tally.rows} />
+                            </ReportBody>
+                        }
                     >
-                        <TallyTable rows={tally.rows} onOpenTier={openTier} />
-                    </ReportBody>
+                        <ReportBody {...tallyStatus}>
+                            <TallyTable
+                                rows={tally.rows}
+                                onOpenTier={openTier}
+                            />
+                        </ReportBody>
+                    </ReportViewTabs>
                 ) : (
                     <ReportBody
                         loading={detailList.loading}
