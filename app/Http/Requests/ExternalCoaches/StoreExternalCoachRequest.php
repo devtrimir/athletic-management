@@ -12,6 +12,9 @@ use Illuminate\Validation\Rule;
 
 class StoreExternalCoachRequest extends FormRequest
 {
+    /** Shared by the form and the photo buttons of the profile page. */
+    public const PHOTO_RULES = ['image', 'mimes:jpeg,png,webp', 'max:2048'];
+
     public function authorize(): bool
     {
         return true;
@@ -59,7 +62,7 @@ class StoreExternalCoachRequest extends FormRequest
         $orgId = (int) auth()->user()?->organization_id;
 
         return [
-            'photo' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:2048'],
+            'photo' => ['nullable', ...self::PHOTO_RULES],
             'remove_photo' => ['nullable', 'boolean'],
             'sport_ids' => ['nullable', 'array'],
             'sport_ids.*' => ['integer', Rule::exists('sports', 'id')->where('organization_id', $orgId)],

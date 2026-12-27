@@ -61,19 +61,20 @@ class SaveExternalCoach
 
             $externalCoach->sports()->sync($validated['sport_ids'] ?? []);
             $externalCoach->trainingVenues()->sync($validated['training_venue_ids'] ?? []);
-            $this->savePhoto($externalCoach, $validated['photo'] ?? null, (bool) ($validated['remove_photo'] ?? false));
+
+            if (isset($validated['photo']) || ($validated['remove_photo'] ?? false)) {
+                $this->replacePhoto($externalCoach, $validated['photo'] ?? null);
+            }
+
             $this->saveDocuments($externalCoach, $validated['documents'] ?? [], $user);
 
             return $externalCoach;
         });
     }
 
-    private function savePhoto(ExternalCoach $externalCoach, ?UploadedFile $photo, bool $remove): void
+    /** Without a new photo, the saved one is only removed. */
+    public function replacePhoto(ExternalCoach $externalCoach, ?UploadedFile $photo): void
     {
-        if ($photo === null && ! $remove) {
-            return;
-        }
-
         if ($externalCoach->photo_path !== null) {
             Storage::disk('public')->delete($externalCoach->photo_path);
         }
