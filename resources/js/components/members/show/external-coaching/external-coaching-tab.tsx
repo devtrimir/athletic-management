@@ -1,4 +1,10 @@
+import { Link } from '@inertiajs/react';
+import { ListChecks } from 'lucide-react';
+import { index as attendancesIndex } from '@/actions/App/Http/Controllers/ExternalTrainingAttendanceController';
 import { ListingTabs } from '@/components/data-table/listing-tabs';
+import { useRememberListAddress } from '@/components/external-coaching/attendance/list-address';
+import { Button } from '@/components/ui/button';
+import { listingUrl } from '@/hooks/use-listing-filters';
 import { useTranslation } from '@/hooks/use-translation';
 import { Assignments } from './assignments';
 import { AttendanceMonths } from './attendance-months';
@@ -17,8 +23,13 @@ const VIEW_LABELS: [ExternalCoachingView, string][] = [
 
 /** Totals first, then the rows of one view, so that years of records stay readable. */
 export function ExternalCoachingTab({
+    memberId,
+    canReview,
     data,
 }: {
+    memberId: number;
+    /** Whether the user may review attendance records. */
+    canReview: boolean;
     data: ExternalCoachingData | undefined;
 }) {
     const { t } = useTranslation();
@@ -51,18 +62,45 @@ export function ExternalCoachingTab({
                         trainings={data.trainings}
                         years={data.years}
                     />
+                    {data.view === 'attendance' && (
+                        <AttendanceListLink memberId={memberId} />
+                    )}
                 </div>
 
-                <ViewRows data={data} />
+                <ViewRows data={data} canReview={canReview} />
             </div>
         </div>
     );
 }
 
-function ViewRows({ data }: { data: ExternalCoachingData }) {
+/** The list has the review, the print and the Excel file for all records of the athlete. */
+function AttendanceListLink({ memberId }: { memberId: number }) {
+    const { t } = useTranslation();
+
+    return (
+        <Button asChild variant="outline" size="sm" className="sm:ml-auto">
+            <Link
+                href={listingUrl(attendancesIndex.url(), {
+                    member_id: String(memberId),
+                })}
+            >
+                <ListChecks className="size-4" />
+                {t('Open in attendance list')}
+            </Link>
+        </Button>
+    );
+}
+
+function ViewRows({
+    data,
+    canReview,
+}: {
+    data: ExternalCoachingData;
+    canReview: boolean;
+}) {
     switch (data.view) {
         case 'attendance':
-            return <AttendanceRows {...data} />;
+            return <AttendanceRows {...data} canReview={canReview} />;
         case 'performance':
             return <PerformanceUpdates updates={data.updates} />;
         case 'assignments':
@@ -75,13 +113,23 @@ function AttendanceRows({
     months,
     month,
     days,
-}: Extract<ExternalCoachingData, { view: 'attendance' }>) {
+    canReview,
+}: Extract<ExternalCoachingData, { view: 'attendance' }> & {
+    canReview: boolean;
+}) {
+    useRememberListAddress();
     const selected = months.find((row) => row.month === month);
 
     return (
         <div className="space-y-4">
             <AttendanceMonths months={months} selected={month} />
-            {selected && <MonthDays label={selected.label} days={days} />}
+            {selected && (
+                <MonthDays
+                    label={selected.label}
+                    days={days}
+                    canReview={canReview}
+                />
+            )}
         </div>
     );
 }

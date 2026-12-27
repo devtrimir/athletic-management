@@ -153,7 +153,13 @@ export default function MembersShow({
                             data="externalCoaching"
                             fallback={<TabSkeleton />}
                         >
-                            <ExternalCoachingTab data={externalCoaching} />
+                            <ExternalCoachingTab
+                                memberId={member.id}
+                                canReview={permissions.includes(
+                                    'external-training-attendances.review',
+                                )}
+                                data={externalCoaching}
+                            />
                         </Deferred>
                     </TabsContent>
                     <TabsContent value="special-achievements">
