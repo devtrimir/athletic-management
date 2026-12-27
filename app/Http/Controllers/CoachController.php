@@ -20,6 +20,7 @@ use App\Models\Unit;
 use App\Services\Coaches\CoachDeletionService;
 use App\Services\PromotionSyncService;
 use App\Support\Coaches\CoachProfileData;
+use App\Support\Coaches\CoachStatusScope;
 use App\Support\GenderLabel;
 use App\Support\Organisation;
 use Illuminate\Database\Eloquent\Builder;
@@ -303,7 +304,7 @@ class CoachController extends Controller
 
         $filters = $request->query('filter', []);
         $filters = is_array($filters) ? $filters : [];
-        $statusScope = $this->statusScopeFromFilters($filters);
+        $statusScope = CoachStatusScope::fromFilters($filters);
 
         $coaches = $this->listingQuery($statusScope)
             ->withCount(['assignmentHistory as assignments_count' => fn ($q) => $q->current()])
@@ -353,7 +354,7 @@ class CoachController extends Controller
 
         $filters = $request->query('filter', []);
         $filters = is_array($filters) ? $filters : [];
-        $statusScope = $this->statusScopeFromFilters($filters);
+        $statusScope = CoachStatusScope::fromFilters($filters);
         $columns = $this->selectedPrintColumns($request->query('columns', self::DEFAULT_PRINT_COLUMNS));
         $orientation = $request->query('orientation') === 'portrait' ? 'portrait' : 'landscape';
         $sportsById = Sport::query()
@@ -365,10 +366,6 @@ class CoachController extends Controller
             ->with([
                 'member:id,full_name,pno',
                 'certifications:id,coach_id,name,certificate_type',
-                'currentAssignments:id,coach_id,team_id,session_id,role,assigned_at',
-                'currentAssignments.team:id,name,sport_id,session_id',
-                'currentAssignments.team.sport:id,name',
-                'currentAssignments.session:id,name',
             ])
             ->withCount(['assignmentHistory as assignments_count' => fn ($q) => $q->current()])
             ->get()
@@ -394,7 +391,7 @@ class CoachController extends Controller
             ->limit(($coaches->currentPage() - 1) * $coaches->perPage())
             ->pluck('id');
         $assignments = CoachAssignment::query()
-            ->current()
+            ->inActiveTeam()
             ->whereIn('coach_id', $earlierCoachIds)
             ->with('team:id')
             ->get(['id', 'coach_id', 'team_id']);
@@ -411,7 +408,7 @@ class CoachController extends Controller
     {
         return QueryBuilder::for($this->coachStatusScopeQuery($statusScope))
             ->allowedFilters([
-                AllowedFilter::callback('status_scope', fn (Builder $query, mixed $value): Builder => $this->filterByStatusScope($query, (string) $value)),
+                AllowedFilter::callback('status_scope', fn (Builder $query, mixed $value): Builder => CoachStatusScope::apply($query, (string) $value)),
                 AllowedFilter::exact('blood_group'),
                 AllowedFilter::exact('gender'),
                 AllowedFilter::exact('district_id'),
@@ -455,17 +452,11 @@ class CoachController extends Controller
                     }
 
                     $query->where(function (Builder $query) use ($sportId): void {
-                        $query->whereHas('currentAssignments', fn (Builder $q) => $q->whereHas('team', fn (Builder $teamQuery) => $teamQuery->where('sport_id', $sportId)));
+                        $query->whereHas('activeCurrentSessionAssignments', fn (Builder $q) => $q->whereHas('team', fn (Builder $teamQuery) => $teamQuery->where('sport_id', $sportId)));
                         $query->orWhereHas('sports', fn (Builder $q) => $q->where('sports.id', $sportId));
                     });
                 }),
-                AllowedFilter::callback('has_active_assignment', function (Builder $query, mixed $value): void {
-                    if ($value === 'true' || $value === true) {
-                        $query->whereHas('currentAssignments');
-                    } elseif ($value === 'false' || $value === false) {
-                        $query->whereDoesntHave('currentAssignments');
-                    }
-                }),
+                AllowedFilter::callback('has_active_assignment', fn (Builder $query, mixed $value) => CoachStatusScope::filterByAssignment($query, $value)),
                 AllowedFilter::callback('q', function (Builder $query, mixed $value): void {
                     $term = '%'.mb_strtolower(trim((string) $value)).'%';
 
@@ -496,7 +487,9 @@ class CoachController extends Controller
                         'effective_to',
                         'notes',
                     ]),
+                // The teams that make the coach active; an old assignment is no reason to list one.
                 'currentAssignments' => fn ($q) => $q
+                    ->inActiveTeam()
                     ->select(['id', 'team_id', 'coach_id', 'session_id', 'role', 'assigned_at'])
                     ->with([
                         'team:id,name,sport_id,session_id,location_type,district_id,unit_id',
@@ -797,42 +790,11 @@ class CoachController extends Controller
         return $activeFilters->prepend($scopeLabel)->join(', ');
     }
 
-    private function filterByStatusScope(Builder $query, string $value): Builder
-    {
-        return match ($value) {
-            'player_coaches' => $query->playerCoaches(),
-            'inactive' => $query->whereDoesntHave('currentAssignments'),
-            default => $query->whereHas('currentAssignments'),
-        };
-    }
-
     private function coachStatusScopeQuery(string $scope): Builder
     {
         $query = Coach::query();
 
-        return $this->filterByStatusScope($query, $scope);
-    }
-
-    /**
-     * @param  array<string, mixed>  $filters
-     */
-    private function statusScopeFromFilters(array $filters): string
-    {
-        if (($filters['status_scope'] ?? null) === 'player_coaches') {
-            return 'player_coaches';
-        }
-
-        $assignmentScope = $filters['has_active_assignment'] ?? null;
-
-        if ($assignmentScope === false || $assignmentScope === 'false' || $assignmentScope === '0' || $assignmentScope === 0) {
-            return 'inactive';
-        }
-
-        if ($assignmentScope === true || $assignmentScope === 'true' || $assignmentScope === '1' || $assignmentScope === 1) {
-            return 'active';
-        }
-
-        return ($filters['status_scope'] ?? null) === 'inactive' ? 'inactive' : 'active';
+        return CoachStatusScope::apply($query, $scope);
     }
 
     public function create(Request $request): Response

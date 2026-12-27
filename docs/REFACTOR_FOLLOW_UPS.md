@@ -276,7 +276,8 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [x] Archiving the athlete record of a coach removed the coach's own medals from the coach page, and a second athlete with the same PNO could be created afterwards. Fixed: the medals stay, and the archived record is restored instead (`Coach::ownAthletes`).
 - [x] Opening an event page created an athlete profile for every coach of the listed teams. Fixed: only a coach who is added to the event gets one.
 - [ ] Coach print and quick view: for a coach with an athlete record, the achievements typed in by hand ("Prior / Pre-Recruitment Achievements") are missing; only the coach page shows them.
-- [ ] The coach list calls a coach active when there is any current assignment; the coach profile also asks for an active team in the current session (`Coach::hasActiveCurrentSessionTeamAssignment`). Decide on one meaning.
+- [x] The coach list calls a coach active when there is any current assignment; the coach profile also asks for an active team in the current session (`Coach::hasActiveCurrentSessionTeamAssignment`). Decided: a coach is active while assigned to an active team of the current session, also when the team has no athletes. Fixed: the list, its print and Excel file, the profile and the dashboard agree (`CoachAssignment::scopeInActiveTeam`, `CoachStatusScope`).
+- [x] Coach list: the Excel file of the "Player-Coaches" tab contained the active coaches. Fixed: it contains the coaches of the tab.
 - [ ] `lineup_member_ids` is no longer filled, because a team result is stored as one row per player. The medal reports and `TournamentProfileData` still read it.
 - [x] `MemberController::memberViewProps` and the methods only it uses are no longer called. Removed.
 - [ ] Coach print: the status is shown in English on the Hindi print (`humanize` in `components/coaches/print/sections/coach-profile-section.tsx`).

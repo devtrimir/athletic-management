@@ -135,6 +135,35 @@ test('coaches.export groups the coaches by sport and team', function () {
     });
 });
 
+test('coaches.export contains the coaches of the chosen status tab', function (string $scope, array $expectedNames) {
+    Excel::fake();
+
+    $user = coachExportUser('coaches.view');
+    $team = fn (bool $isCurrent): Team => Team::factory()->create([
+        'organization_id' => $user->organization_id,
+        'session_id' => SportSession::factory()->create(['organization_id' => $user->organization_id, 'is_current' => $isCurrent])->id,
+        'is_active' => true,
+    ]);
+    $assignedCoach = function (string $name, Team $team, ?Member $athlete = null) use ($user): void {
+        $coach = Coach::factory()->create(['organization_id' => $user->organization_id, 'full_name' => $name, 'member_id' => $athlete?->id]);
+        CoachAssignment::factory()->create(['coach_id' => $coach->id, 'team_id' => $team->id, 'session_id' => $team->session_id, 'is_current' => true]);
+    };
+    $assignedCoach('Current Coach', $team(true));
+    $assignedCoach('Earlier Coach', $team(false), Member::factory()->create(['organization_id' => $user->organization_id]));
+
+    $this->actingAs($user)->get(route('coaches.export', ['filter' => ['status_scope' => $scope]]))->assertOk();
+
+    Excel::assertDownloaded('coaches-'.now()->format('Y-m-d').'.xlsx', function (ReportExport $export) use ($expectedNames): bool {
+        expect($export->collection()->pluck(4)->all())->toBe($expectedNames);
+
+        return true;
+    });
+})->with([
+    'active' => ['active', ['Current Coach']],
+    'inactive' => ['inactive', ['Earlier Coach']],
+    'player-coaches' => ['player_coaches', ['Earlier Coach']],
+]);
+
 test('coaches.export with ids[] exports only specified coaches', function () {
     Excel::fake();
 
