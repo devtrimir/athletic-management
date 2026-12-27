@@ -46,7 +46,6 @@ class ExternalAttendanceReport implements Report
             'external_coach_id' => ['nullable', 'integer'],
             'training_venue_id' => ['nullable', 'integer'],
             'posting' => ['nullable', 'string', Posting::RULE],
-            'member_name' => ['nullable', 'string', 'max:100'],
             'pno' => ['nullable', 'string', 'max:20'],
             'from_date' => ['nullable', 'date_format:Y-m-d'],
             'to_date' => ['nullable', 'date_format:Y-m-d'],

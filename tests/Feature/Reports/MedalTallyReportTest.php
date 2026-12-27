@@ -213,6 +213,16 @@ test('team tally athlete search matches lineup pno', function (): void {
     expect($rows[0]['GOLD'])->toBe(1);
 });
 
+test('team tally athlete search matches the name in latin letters', function (): void {
+    $org = tallyOrg();
+    $setup = tallyTeamSetup($org, medalType: 'GOLD');
+    $setup['members']->first()->update(['full_name' => 'बरखा सोनकर', 'full_name_normalized' => 'Barkha Sonkar']);
+    $search = fn (string $text) => app(MedalTallyReport::class)->tiers($org->id, ['group_by' => 'team', 'member_name' => $text]);
+
+    expect($search('barkha'))->toHaveCount(1)
+        ->and($search('mangat'))->toBeEmpty();
+});
+
 test('team tally counts duplicate lineup medals once per event medal type', function (): void {
     $org = tallyOrg();
     $setup = tallyTeamSetup($org, medalType: 'GOLD');

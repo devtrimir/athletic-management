@@ -75,6 +75,8 @@ export type ReportFilterLists = {
     ranks: { code: string; name: string }[];
     /** Codes such as RETIRED, or WITHOUT_COACH for a team. */
     statuses: string[];
+    /** Active and inactive, for a report about athletes that can show either. */
+    playerStatuses: string[];
 };
 
 export const STRENGTH = 'strength';

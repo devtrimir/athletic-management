@@ -48,7 +48,6 @@ class PromotionsRewardsReport implements Report
             'role' => ['nullable', 'string', Rule::in(array_keys(Awards::ROLES))],
             'rank' => ['nullable', 'string', 'max:100'],
             'posting' => ['nullable', 'string', Posting::RULE],
-            'member_name' => ['nullable', 'string', 'max:100'],
             'pno' => ['nullable', 'string', 'max:20'],
             'order_reference' => ['nullable', 'string', 'max:100'],
             // This format sorts like the date, so the rows can be compared as text.

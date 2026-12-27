@@ -23,7 +23,6 @@ class MedalsByMemberReport implements Report
     {
         return [
             'posting' => ['nullable', 'string', Posting::RULE],
-            'member_name' => ['nullable', 'string', 'max:100'],
             'pno' => ['nullable', 'string', 'max:20'],
         ];
     }
@@ -55,6 +54,7 @@ class MedalsByMemberReport implements Report
                 'm.id',
                 'm.member_code',
                 'm.full_name',
+                'm.full_name_normalized',
                 'm.pno',
                 'm.photo_path',
                 'm.rank',

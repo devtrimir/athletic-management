@@ -31,7 +31,6 @@ class TeamMovementsReport implements Report
         return [
             'status' => ['nullable', 'string', Rule::in(self::STATUSES)],
             'posting' => ['nullable', 'string', Posting::RULE],
-            'member_name' => ['nullable', 'string', 'max:100'],
             'pno' => ['nullable', 'string', 'max:20'],
             // This format sorts like the date, so the rows can be compared as text.
             'from_date' => ['nullable', 'date_format:Y-m-d'],
