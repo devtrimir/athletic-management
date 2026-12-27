@@ -112,6 +112,7 @@ No file in `resources/js` may be longer than **350 lines**. ESLint enforces this
 - Page forms use `FormGrid` (`components/shared/form-grid.tsx`) with `FormField`, inside a `FormPage` (`components/shared/form-page.tsx`), which centers the form and limits it to `max-w-5xl`. Save and Cancel go in a `FormActionBar`, the last item of the `FormPage`, with a short note about the form on its left. Short values (dates, numbers, ranks, lists) take one column; names and longer text get `wide`. Fields never stretch over the whole page.
 - Settings forms with one card use `SettingsForm` (`components/settings/settings-form.tsx`), which brings the card and the save bar. The form and its values are in one file, `components/settings/<area>/<name>-form.tsx`, shared by the new and edit pages.
 - Fields of a page form come from `components/shared/`: `TextField`, `LongTextField`, `SelectField`, `YesNoField` and `CheckboxField`.
+- Profile pages (athlete, coach, external coach, team prabhari) use `ProfileHeader`, `ProfilePhotoCard` and tabs. Their overview tab is a `DetailCard` with `DetailSection`s in this order: Identity, Contact, Service, Sports, Notes. It shows every stored detail; an empty one shows a dash (`DetailItem`) instead of being hidden.
 - Printed profiles (member, coach, in-charge) use `ProfilePrintSheet` and the section and table parts beside it in `components/print/profile/`.
 - Tabs, dialogs and tables get one file each in `components/<area>/<page>/`.
 - State and submit logic goes in a hook beside the component that uses it.
