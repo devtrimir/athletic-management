@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 /** The athletes of an organisation with the details every list of athletes shows (table alias `m`). */
 class Athletes
 {
-    /** @param  array<string, mixed>  $filters  Only `sport_id` and `posting` are used. */
+    /** @param  array<string, mixed>  $filters  Only `sport_id`, `posting`, `member_name` and `pno` are used. */
     public static function query(int $orgId, array $filters): Builder
     {
         $query = DB::table('members as m')
@@ -26,7 +26,9 @@ class Athletes
                     ->from('member_sport')
                     ->whereColumn('member_sport.member_id', 'm.id')
                     ->where('member_sport.sport_id', $sportId)
-            ));
+            ))
+            ->when($filters['member_name'] ?? null, fn (Builder $query, string $name): Builder => $query->where('m.full_name', 'like', "%{$name}%"))
+            ->when($filters['pno'] ?? null, fn (Builder $query, string $pno): Builder => $query->where('m.pno', 'like', "%{$pno}%"));
 
         return Posting::apply($query, $filters['posting'] ?? null);
     }

@@ -7,6 +7,7 @@ import {
     ClipboardList,
     FileWarning,
     Medal,
+    Shuffle,
     Star,
     TrendingUp,
     UserCog,
@@ -35,6 +36,7 @@ const REPORT_PATHS = {
     achievementHistory: ReportController.show('achievement-history').url,
     teamRoster: ReportController.show('team-roster').url,
     teamStaffing: ReportController.show('team-staffing').url,
+    teamMovements: ReportController.show('team-movements').url,
     joiningExitLog: ReportController.show('joining-exit-log').url,
     ageService: ReportController.show('age-service').url,
     strength: ReportController.show('strength').url,
@@ -86,6 +88,12 @@ export function NavReports() {
             title: t('Team Staffing'),
             href: REPORT_PATHS.teamStaffing,
             icon: UserCog,
+        },
+        {
+            key: 'team-movements',
+            title: t('Team Movements'),
+            href: REPORT_PATHS.teamMovements,
+            icon: Shuffle,
         },
         {
             key: 'joining-exit-log',
