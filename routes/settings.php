@@ -82,7 +82,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->names('point-schemes');
 
     Route::resource('settings/nis-masters', NisMasterController::class)
-        ->except(['show'])
+        ->only(['index', 'store'])
         ->names('nis-masters');
 
     Route::resource('settings/ranks', RankController::class)
