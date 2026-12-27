@@ -1,6 +1,5 @@
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
-import { ByEventTable } from '@/components/shared/promotions/by-event-table';
 import {
     PromotionsLayout,
     recordsInView,
@@ -9,14 +8,12 @@ import { RecordsTable } from '@/components/shared/promotions/records-table';
 import type {
     OrderedRankOption,
     PromotionMode,
-    PromotionView,
 } from '@/components/shared/promotions/types';
 import { Button } from '@/components/ui/button';
 import { useExpandedRows } from '@/hooks/use-expanded-rows';
 import { useTranslation } from '@/hooks/use-translation';
 import { resolveRankLabel } from '@/lib/ranks';
 import { DeletePromotionDialog } from './delete-promotion-dialog';
-import { recordEvents } from './evidence-options';
 import { CoachPromotionDialog } from './promotion-dialog';
 import { CoachPromotionRow } from './promotion-record-row';
 import type {
@@ -44,7 +41,7 @@ export function CoachPromotionsTab({
     evidenceSessions: CoachedSessionOption[];
 }) {
     const { t } = useTranslation();
-    const [view, setView] = useState<PromotionView>('medals');
+    const [view, setView] = useState<PromotionMode>('promotion');
     const expandedRows = useExpandedRows<number>();
     // The record stays set after closing, so the text does not change while the dialog fades out.
     const [dialog, setDialog] = useState<DialogState>({
@@ -54,72 +51,52 @@ export function CoachPromotionsTab({
     });
     const [deletingId, setDeletingId] = useState<number | null>(null);
     const records = recordsInView(promotions, view);
-    const rankName = (rank: string | null | undefined) =>
-        resolveRankLabel(rank, ranks, '') || '—';
+    const coachRank = coach.rank_master?.code ?? coach.rank_master?.name;
 
-    function openDialog(
-        mode: PromotionMode,
-        promotion: CoachPromotion | null = null,
-    ): void {
-        setDialog({ open: true, promotion, mode });
+    function openEdit(promotion: CoachPromotion): void {
+        setDialog({ open: true, promotion, mode: view });
     }
 
     return (
         <>
             <PromotionsLayout
-                currentRankName={rankName(
-                    coach.rank_master?.code ?? coach.rank_master?.name,
-                )}
+                currentRankName={resolveRankLabel(coachRank, ranks, '') || '—'}
                 view={view}
                 onViewChange={setView}
-                addButtons={
-                    <>
-                        {view !== 'reward' && (
-                            <Button
-                                size="sm"
-                                onClick={() => openDialog('promotion')}
-                            >
-                                <Plus className="mr-1.5 size-3.5" />
-                                {t('Add promotion')}
-                            </Button>
-                        )}
-                        {view !== 'promotion' && (
-                            <Button
-                                size="sm"
-                                onClick={() => openDialog('reward')}
-                            >
-                                <Plus className="mr-1.5 size-3.5" />
-                                {t('Add cash reward')}
-                            </Button>
-                        )}
-                    </>
+                addButton={
+                    <Button
+                        size="sm"
+                        onClick={() =>
+                            setDialog({
+                                open: true,
+                                promotion: null,
+                                mode: view,
+                            })
+                        }
+                    >
+                        <Plus className="mr-1.5 size-3.5" />
+                        {view === 'promotion'
+                            ? t('Add promotion')
+                            : t('Add cash reward')}
+                    </Button>
                 }
                 isEmpty={records.length === 0}
             >
-                {view === 'medals' ? (
-                    <ByEventTable
-                        records={records}
-                        eventsOf={(record) => recordEvents(record, t)}
-                        rankName={rankName}
-                        showTeam
-                    />
-                ) : (
-                    <RecordsTable view={view}>
-                        {records.map((record, index) => (
-                            <CoachPromotionRow
-                                key={record.id}
-                                number={index + 1}
-                                view={view}
-                                record={record}
-                                ranks={ranks}
-                                isExpanded={expandedRows.isExpanded(record.id)}
-                                onToggle={() => expandedRows.toggle(record.id)}
-                                onEdit={() => openDialog(view, record)}
-                                onDelete={() => setDeletingId(record.id)}
-                            />
-                        ))}
-                    </RecordsTable>
-                )}
+                <RecordsTable view={view}>
+                    {records.map((record, index) => (
+                        <CoachPromotionRow
+                            key={record.id}
+                            number={index + 1}
+                            view={view}
+                            record={record}
+                            ranks={ranks}
+                            isExpanded={expandedRows.isExpanded(record.id)}
+                            onToggle={() => expandedRows.toggle(record.id)}
+                            onEdit={() => openEdit(record)}
+                            onDelete={() => setDeletingId(record.id)}
+                        />
+                    ))}
+                </RecordsTable>
             </PromotionsLayout>
 
             <CoachPromotionDialog
