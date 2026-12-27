@@ -28,6 +28,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [x] **A sports calendar entry could not be added without a report**, and no message said why. Fixed in #337: the report file may be empty unless "Report arrived" is ticked.
 - [x] **A sports calendar entry with only the UP Police annual month caused a server error.** Fixed in #337: the first month may be empty in the database, and the form no longer marks both months as required.
 - [x] **Adding the same competition twice in one year causes a server error.** Only the database checks for it (`sc_org_year_comp_idx`); `StoreSportsCalendarRequest` and `UpdateSportsCalendarRequest` need a rule with a message. Fixed: the form names the problem.
+- [ ] The Team Roster and Missing Details reports show mobile numbers to everyone with `reports.view`. The plan of Phase 7R asks for `members.view` as well (`coaches.view` for coaches), as Team Staffing does.
 
 ## Missing or wrong feedback
 
@@ -258,6 +259,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Coach print: the status is shown in English on the Hindi print (`humanize` in `components/coaches/print/sections/coach-profile-section.tsx`).
 - [ ] Athlete list, print and Excel: the status is shown as a code ("ACTIVE") in both languages (`MemberExportController::memberRow`).
 - [ ] `npm run lint:check` reports four errors in `ecosystem.config.cjs`, because the rules do not know Node files, and `npm run format:check` lists 12 files that are not formatted.
+- [ ] `ReportController` does too much: the filters of every report, the lists for the filters and the player performance details. Move the filters into the report classes, as `TeamStaffingReport::filterRules()` does, and the rest into their own classes. Other large controllers: `TournamentExportController` (2,493 lines), `CoachController` (1,073), `TeamExportController` (872), `ExternalTrainingAttendanceController` (746) and `CoachExportController` (661). Waits until the report features are built.
 
 ## Tests
 
