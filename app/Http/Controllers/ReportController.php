@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Exports\ReportExport;
 use App\Models\District;
 use App\Models\Member;
 use App\Models\Rank;
@@ -25,11 +24,10 @@ use App\Services\Reports\PlayerPerformanceReportPage;
 use App\Services\Reports\Report;
 use App\Services\Reports\ResignationDismissalLogReport;
 use App\Services\Reports\StrengthReport;
-use App\Services\Reports\TeamRosterReport;
-use App\Support\Organisation;
+use App\Services\Reports\TeamPlayersReport;
 use App\Support\Reports\FilterSummary;
 use App\Support\Reports\Posting;
-use App\Support\Reports\ReportColumn;
+use App\Support\Reports\ReportSheet;
 use App\Support\Reports\ReportTable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -39,7 +37,6 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Maatwebsite\Excel\Facades\Excel;
-use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ReportController extends Controller
@@ -50,7 +47,7 @@ class ReportController extends Controller
         'medals-by-member' => ['name_hi' => 'सदस्य द्वारा पदक',     'name_en' => 'Medals by Member', 'class' => MedalsByMemberReport::class],
         'strength' => ['name_hi' => 'संख्यात्मक रिपोर्ट',       'name_en' => 'Strength Report', 'class' => StrengthReport::class],
         'missing-details' => ['name_hi' => 'अपूर्ण विवरण',           'name_en' => 'Missing Details', 'class' => MissingDetailsReport::class],
-        'team-roster' => ['name_hi' => 'दल सूची',              'name_en' => 'Team Roster', 'class' => TeamRosterReport::class],
+        'team-roster' => ['name_hi' => 'दल सूची',              'name_en' => 'Team Roster', 'class' => TeamPlayersReport::class],
         'resignation-dismissal-log' => ['name_hi' => 'त्याग/बर्खास्तगी लॉग', 'name_en' => 'Resignation / Dismissal Log', 'class' => ResignationDismissalLogReport::class],
         'player-performance-ranking' => ['name_hi' => 'खिलाड़ी प्रदर्शन रैंकिंग', 'name_en' => 'Player Performance Ranking', 'class' => PlayerPerformanceReport::class],
         'new-joiners' => ['name_hi' => 'नए शामिल सदस्य',       'name_en' => 'New Joiners', 'class' => NewJoinersReport::class],
@@ -113,7 +110,8 @@ class ReportController extends Controller
             'report' => $this->reportMeta($key),
             'table' => $this->reportTable($key, $orgId, $filters)->forPage(),
             'filters' => $filters,
-            'postings' => $key === 'strength' ? Posting::options($orgId) : [],
+            'postings' => in_array($key, ['strength', 'team-roster'], true) ? Posting::options($orgId) : [],
+            'teams' => $key === 'team-roster' ? TeamPlayersReport::teamOptions($orgId) : [],
             'details' => $key === 'missing-details' ? app(MissingDetailsReport::class)->options($orgId, $filters['group_by']) : [],
             ...$this->filterOptions($orgId),
         ]);
@@ -151,7 +149,7 @@ class ReportController extends Controller
         $filename = Str::slug(self::REPORTS[$key]['name_en']).'-'.now()->format('Y-m-d').'.xlsx';
 
         // ponytail: built in the request, about 170 MB for 20,000 rows; queue it like the medals report if reports outgrow that.
-        return Excel::download($this->excelFile(
+        return Excel::download(ReportSheet::make(
             $table,
             $table->chosenColumns($this->chosenColumnKeys($request)),
             $this->reportMeta($key)['name'],
@@ -322,6 +320,15 @@ class ReportController extends Controller
             $filters['posting'] = $extra['posting'] ?? null;
         }
 
+        if ($key === 'team-roster') {
+            $extra = $request->validate([
+                'team_id' => ['nullable', 'integer'],
+                'posting' => ['nullable', 'string', Posting::RULE],
+            ]);
+            $filters['team_id'] = isset($extra['team_id']) ? (int) $extra['team_id'] : null;
+            $filters['posting'] = $extra['posting'] ?? null;
+        }
+
         if ($key === 'missing-details') {
             $groupBy = $request->validate([
                 'group_by' => ['nullable', 'string', Rule::in(MissingDetailsReport::groups())],
@@ -386,37 +393,6 @@ class ReportController extends Controller
     private function printedAt(): string
     {
         return now()->timezone('Asia/Kolkata')->format('d M Y, h:i A').' IST';
-    }
-
-    /**
-     * An Excel sheet with the organisation, the name of the report and its
-     * filters above the table.
-     *
-     * @param  list<ReportColumn>  $columns
-     * @param  list<string>  $infoLines
-     */
-    private function excelFile(ReportTable $table, array $columns, string $title, array $infoLines): ReportExport
-    {
-        $keys = array_column($columns, 'key');
-        $values = fn (array $cells): array => array_map(fn (string $key): string|int|float|null => $cells[$key], $keys);
-        $rows = array_map(fn (array $row): array => [$row['id'], ...$values($row['cells'])], $table->rows);
-        $headerRows = [[Organisation::name()], [$title], [implode('  |  ', $infoLines)]];
-        $lastColumn = Coordinate::stringFromColumnIndex(count($columns) + 1);
-        $rowStyles = [2 => ['font' => ['bold' => true]]];
-
-        if ($table->totals !== null) {
-            $rows[] = ['', ...$values($table->totals)];
-            $rowStyles[count($headerRows) + 1 + count($rows)] = ['font' => ['bold' => true]];
-        }
-
-        return new ReportExport(
-            collect($rows),
-            [__('S. No.'), ...array_column($columns, 'label')],
-            $title,
-            $headerRows,
-            array_map(fn (int $row): string => "A{$row}:{$lastColumn}{$row}", range(1, count($headerRows))),
-            rowStyles: $rowStyles,
-        );
     }
 
     /** @return array{key: string, name: string, name_hi: string, name_en: string} */

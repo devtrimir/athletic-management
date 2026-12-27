@@ -11,7 +11,7 @@ use App\Services\Reports\Report;
  * Excel file are all made from it, so they always agree.
  *
  * @phpstan-type Cells array<string, string|int|float|null>
- * @phpstan-type Row array{id: int, member_id: int|null, group: string|null, cells: Cells}
+ * @phpstan-type Row array{id: int, number: int, section: string|null, member_id: int|null, group: string|null, cells: Cells}
  */
 final readonly class ReportTable
 {
@@ -32,6 +32,8 @@ final readonly class ReportTable
         $columns = $report->columns($filters);
         $rows = [];
         $totals = null;
+        $section = null;
+        $number = 0;
 
         foreach ($report->run($orgId, $filters) as $row) {
             if ($row['is_total'] ?? false) {
@@ -40,8 +42,14 @@ final readonly class ReportTable
                 continue;
             }
 
+            // Each section, such as a team, has its own numbers.
+            $number = ($row['section'] ?? null) === $section ? $number + 1 : 1;
+            $section = $row['section'] ?? null;
+
             $rows[] = [
                 'id' => count($rows) + 1,
+                'number' => $number,
+                'section' => $section,
                 'member_id' => self::memberId($columns, $row),
                 'group' => $row['group'] ?? null,
                 'cells' => self::cells($columns, $row),

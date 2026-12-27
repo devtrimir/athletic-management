@@ -7,15 +7,15 @@ namespace App\Support\Reports;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
-/** The players who are in a team now (table alias `tm`). */
+/** The players who are in a team now (table aliases `tm` and `m`). */
 class TeamPlayers
 {
     public static function current(): Builder
     {
         return DB::table('team_members as tm')
-            ->join('members as tmm', 'tmm.id', '=', 'tm.member_id')
+            ->join('members as m', 'm.id', '=', 'tm.member_id')
             ->whereNull('tm.left_on')
-            ->whereNull('tmm.deleted_at');
+            ->whereNull('m.deleted_at');
     }
 
     /** Adds the team (table alias `t`) and leaves out closed teams. */
