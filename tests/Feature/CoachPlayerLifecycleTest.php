@@ -22,6 +22,7 @@ use App\Models\Tournament;
 use App\Models\TournamentTier;
 use App\Models\Unit;
 use App\Models\User;
+use App\Services\Members\MemberDeletionService;
 use App\Support\Coaches\CoachProfileData;
 use App\Support\Teams\TeamProfileData;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -498,14 +499,13 @@ test('team assigned coach appears in participantCandidates and can participate i
         'X-Inertia-Version' => $version,
     ])->assertOk();
 
-    // Verify coach was automatically linked and included in candidates
-    $coach->refresh();
-    expect($coach->member_id)->not->toBeNull();
-
+    // Opening the page lists the coach, but does not make them an athlete
     $candidates = $response->json('props.participantCandidates.0.members');
-    $coachCandidate = collect($candidates)->firstWhere('id', $coach->member_id);
+    $coachCandidate = collect($candidates)->firstWhere('id', -$coach->id);
     expect($coachCandidate)->not->toBeNull()
-        ->and($coachCandidate['is_coach'])->toBeTrue();
+        ->and($coachCandidate['is_coach'])->toBeTrue()
+        ->and($coach->refresh()->member_id)->toBeNull()
+        ->and(Member::where('pno', 'PNO889900')->exists())->toBeFalse();
 
     // Store team event participants with both player and coach in lineup
     $storeResponse = $this->actingAs($user)->post(
@@ -514,7 +514,8 @@ test('team assigned coach appears in participantCandidates and can participate i
             'participants' => [
                 [
                     'team_id' => $team->id,
-                    'player_ids' => [$player->id, $coach->member_id],
+                    'player_ids' => [$player->id],
+                    'coach_ids' => [$coach->id],
                     'medal_type' => 'GOLD',
                     'position' => 1,
                 ],
@@ -523,6 +524,7 @@ test('team assigned coach appears in participantCandidates and can participate i
     );
 
     $storeResponse->assertRedirect(route('tournaments.events.show', [$tournament, $teamEvent]));
+    expect($coach->refresh()->member?->pno)->toBe('PNO889900');
 
     $participations = Participation::where('event_id', $teamEvent->id)->get();
     expect($participations)->toHaveCount(2)
@@ -820,3 +822,168 @@ test('store coach keeps the link to a member without a pno', function (): void {
 
     expect(Coach::latest('id')->first()->member_id)->toBe($member->id);
 });
+
+/**
+ * A coach with an athlete record and one team, and a way to record medals for that team.
+ *
+ * @return array{coach: Coach, athlete: Member, team: Team, tournament: Tournament, medal: Closure(string, Member): Achievement}
+ */
+function coachWhoPlays(User $user): array
+{
+    $orgId = $user->organization_id;
+    $session = SportSession::factory()->create(['organization_id' => $orgId, 'is_current' => true]);
+    $sport = Sport::factory()->create(['organization_id' => $orgId]);
+    $team = Team::factory()->create(['organization_id' => $orgId, 'session_id' => $session->id, 'sport_id' => $sport->id, 'is_active' => true]);
+    $tournament = Tournament::factory()->create(['organization_id' => $orgId, 'session_id' => $session->id, 'sport_id' => $sport->id]);
+    $athlete = Member::factory()->create(['organization_id' => $orgId, 'pno' => 'PNO771100', 'gender' => 'M']);
+    $coach = Coach::factory()->create(['organization_id' => $orgId, 'member_id' => $athlete->id, 'pno' => 'PNO771100', 'gender' => 'M']);
+    CoachAssignment::factory()->create(['coach_id' => $coach->id, 'team_id' => $team->id, 'session_id' => $session->id, 'is_current' => true]);
+
+    $medal = function (string $eventType, Member $winner) use ($tournament, $team, $session, $sport): Achievement {
+        $event = Event::firstOrCreate(
+            ['tournament_id' => $tournament->id, 'event_type' => $eventType],
+            Event::factory()->raw(['tournament_id' => $tournament->id, 'sport_id' => $sport->id, 'event_type' => $eventType, 'gender_class' => 'men']),
+        );
+        $participation = Participation::factory()->create([
+            'event_id' => $event->id,
+            'session_id' => $session->id,
+            'team_id' => $team->id,
+            'member_id' => $winner->id,
+        ]);
+
+        return Achievement::factory()->create(['participation_id' => $participation->id, 'medal_type' => 'GOLD', 'position' => 1]);
+    };
+
+    return compact('coach', 'athlete', 'team', 'tournament', 'medal');
+}
+
+/** @return array{coaching: array<int, int>, athlete: array<int, int>} The ids of the medals on each side of the coach page. */
+function medalsOfCoachPage(Coach $coach): array
+{
+    $payload = app(CoachProfileData::class)->achievements($coach->fresh());
+
+    return [
+        'coaching' => collect($payload['coachAchievements']['groups'])->pluck('players')->flatten(1)->pluck('member.id')->sort()->values()->all(),
+        'athlete' => collect($payload['playingAchievements']['records'])->pluck('id')->sort()->values()->all(),
+    ];
+}
+
+test('a medal the coach wins as an athlete is no coaching medal', function (string $eventType) {
+    $user = lifecycleUser('coaches.view');
+    $this->actingAs($user);
+    ['coach' => $coach, 'athlete' => $athlete, 'medal' => $medal] = coachWhoPlays($user);
+
+    $ownMedal = $medal($eventType, $athlete);
+
+    expect(medalsOfCoachPage($coach))->toBe(['coaching' => [], 'athlete' => [$ownMedal->id]]);
+})->with(['individual', 'team']);
+
+test('a team medal won with other players counts for the coach, an individual one only for its winner', function () {
+    $user = lifecycleUser('coaches.view');
+    $this->actingAs($user);
+    ['coach' => $coach, 'athlete' => $athlete, 'team' => $team, 'medal' => $medal] = coachWhoPlays($user);
+    $player = Member::factory()->create(['organization_id' => $user->organization_id]);
+    TeamMember::factory()->create(['team_id' => $team->id, 'member_id' => $player->id, 'session_id' => $team->session_id]);
+
+    $medal('individual', $player);
+    $ownIndividualMedal = $medal('individual', $athlete);
+
+    expect(medalsOfCoachPage($coach))->toBe(['coaching' => [$player->id], 'athlete' => [$ownIndividualMedal->id]]);
+
+    $medal('team', $player);
+    $ownTeamMedal = $medal('team', $athlete);
+
+    $coachingMembers = collect([$player->id, $player->id, $athlete->id])->sort()->values()->all();
+    expect(medalsOfCoachPage($coach))->toBe(['coaching' => $coachingMembers, 'athlete' => [$ownIndividualMedal->id, $ownTeamMedal->id]]);
+});
+
+test('archiving the athlete record keeps the medals on the coach page and out of the coaching medals', function () {
+    $user = lifecycleUser('coaches.view');
+    $this->actingAs($user);
+    ['coach' => $coach, 'athlete' => $athlete, 'medal' => $medal] = coachWhoPlays($user);
+    $ownMedal = $medal('individual', $athlete);
+
+    app(MemberDeletionService::class)->delete($athlete, $user);
+
+    expect(medalsOfCoachPage($coach))->toBe(['coaching' => [], 'athlete' => [$ownMedal->id]])
+        ->and(app(CoachProfileData::class)->achievements($coach->fresh())['playingAchievements']['linked_member']['is_archived'])->toBeTrue();
+
+    $this->getJson(route('v1.coaches.preview', $coach))
+        ->assertOk()
+        ->assertJsonPath('playing_achievements_source', 'member')
+        ->assertJsonPath('playing_achievements.0.id', $ownMedal->id)
+        ->assertJsonPath('linked_member.is_archived', true);
+});
+
+test('medals of an archived athlete stay when a second record with the same P.No. exists', function () {
+    $user = lifecycleUser('coaches.view');
+    $this->actingAs($user);
+    ['coach' => $coach, 'athlete' => $athlete, 'medal' => $medal] = coachWhoPlays($user);
+    $ownMedal = $medal('individual', $athlete);
+    app(MemberDeletionService::class)->delete($athlete, $user);
+
+    $secondRecord = Member::factory()->create(['organization_id' => $user->organization_id, 'pno' => $coach->pno]);
+    $coach->refresh()->update(['member_id' => $secondRecord->id]);
+
+    expect(medalsOfCoachPage($coach))->toBe(['coaching' => [], 'athlete' => [$ownMedal->id]])
+        ->and($coach->fresh()->ownAthletes()->modelKeys())->toBe([$secondRecord->id, $athlete->id]);
+});
+
+test('an athlete record of another person or organization is not the own one', function () {
+    $user = lifecycleUser('coaches.view');
+    $this->actingAs($user);
+    $coach = Coach::factory()->create(['organization_id' => $user->organization_id, 'member_id' => null, 'pno' => 'PNO771100']);
+    Member::factory()->create(['organization_id' => $user->organization_id, 'pno' => 'PNO771101']);
+    Member::factory()->create(['organization_id' => Organization::factory()->create()->id, 'pno' => 'PNO771100']);
+    Member::factory()->create(['organization_id' => $user->organization_id, 'pno' => null]);
+    $coachWithoutPno = Coach::factory()->create(['organization_id' => $user->organization_id, 'member_id' => null, 'pno' => null]);
+
+    expect($coach->ownAthletes())->toBeEmpty()
+        ->and($coachWithoutPno->ownAthletes())->toBeEmpty();
+});
+
+test('making a coach an athlete again restores the archived record', function () {
+    $user = lifecycleUser('coaches.update');
+    $this->actingAs($user);
+    ['coach' => $coach, 'athlete' => $athlete] = coachWhoPlays($user);
+    app(MemberDeletionService::class)->delete($athlete, $user);
+
+    $this->post(route('coaches.generate-athlete-profile', $coach))->assertRedirect();
+
+    expect($coach->refresh()->member_id)->toBe($athlete->id)
+        ->and($athlete->refresh()->trashed())->toBeFalse()
+        ->and($athlete->current_status)->toBe('ACTIVE')
+        ->and(Member::withTrashed()->where('pno', $coach->pno)->count())->toBe(1);
+});
+
+test('adding a coach to an individual event makes them an athlete', function () {
+    $user = lifecycleUser('tournaments.update');
+    $this->actingAs($user);
+    ['coach' => $coach, 'athlete' => $athlete, 'team' => $team, 'tournament' => $tournament] = coachWhoPlays($user);
+    app(MemberDeletionService::class)->delete($athlete, $user);
+    $event = Event::factory()->create(['tournament_id' => $tournament->id, 'sport_id' => $team->sport_id, 'event_type' => 'individual']);
+
+    $this->post(route('tournaments.events.participants.store', [$tournament, $event]), [
+        'participants' => [['coach_id' => $coach->id, 'team_id' => $team->id]],
+    ])->assertSessionHasNoErrors();
+
+    expect($event->participations()->pluck('member_id')->all())->toBe([$athlete->id])
+        ->and($event->participations()->value('team_id'))->toBe($team->id)
+        ->and($coach->refresh()->member_id)->toBe($athlete->id);
+});
+
+test('a coach of another team cannot be added and does not become an athlete', function (string $eventType) {
+    $user = lifecycleUser('tournaments.update');
+    $this->actingAs($user);
+    ['team' => $team, 'tournament' => $tournament] = coachWhoPlays($user);
+    $otherCoach = Coach::factory()->create(['organization_id' => $user->organization_id, 'member_id' => null]);
+    $event = Event::factory()->create(['tournament_id' => $tournament->id, 'sport_id' => $team->sport_id, 'event_type' => $eventType]);
+    $chosen = $eventType === 'team' ? ['coach_ids' => [$otherCoach->id]] : ['coach_id' => $otherCoach->id];
+
+    $this->post(route('tournaments.events.participants.store', [$tournament, $event]), [
+        'participants' => [['team_id' => $team->id, ...$chosen]],
+    ])->assertSessionHasErrors('participants.0.'.array_key_first($chosen));
+
+    expect($otherCoach->refresh()->member_id)->toBeNull()
+        ->and($event->participations()->exists())->toBeFalse();
+})->with(['individual', 'team']);
