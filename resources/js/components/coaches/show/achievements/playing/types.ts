@@ -39,6 +39,8 @@ export type RecordedAchievementsData = {
 
 export type LinkedAthleteAchievementsData = {
     source: 'member';
+    /** The coach's own athlete record. An archived one still holds the medals won. */
+    linked_member: { is_archived: boolean };
     records: TournamentAchievement[];
     pre_recruitment_records: RecordedAchievement[];
     sports: AchievementSport[];
