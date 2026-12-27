@@ -151,13 +151,13 @@ class TeamMemberController extends Controller
         return to_route('teams.show', ['team' => $team, 'filter' => ['session_id' => $sessionId]]);
     }
 
-    public function update(UpdateTeamMemberRequest $request, Team $team, TeamMember $teamMember): RedirectResponse
+    public function update(UpdateTeamMemberRequest $request, Team $team, TeamMember $teamMember, TeamRosterService $roster): RedirectResponse
     {
         Gate::authorize('update', $team);
 
         abort_unless($teamMember->team_id === $team->id, 404);
 
-        $teamMember->update($request->validated());
+        $roster->updateMembership($team, $teamMember, $request->validated(), (int) $request->user()->id);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Team member updated.')]);
 
