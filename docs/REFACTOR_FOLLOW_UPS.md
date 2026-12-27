@@ -183,9 +183,9 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [x] Attendance print: the line with the filters says "Under review" where the table says "Pending review". The page has its own labels (`REVIEW_LABELS` in `pages/external-training-attendances/print.tsx`); use `attendanceReviewLabel` for both. Fixed: both use `attendanceReviewLabel`.
 - [x] Coach portal, performance: a coach sees "Needs correction" but cannot correct the update. Only one update per athlete and day is accepted, so the coach can send it again only after an admin has removed it. Decided: the coach tells the admin, and the admin corrects the update, as with attendance. Fixed: the review has the action "Correct the update" in place of "Needs correction"; the change log keeps what the coach had sent.
 - [x] Coach portal, performance: athletes whose update was already sent today are still offered; only the server rejects them. Fixed: the form leaves them out and says so.
-- [ ] Performance updates print: the notes on injuries or fitness and the next focus are missing.
-- [ ] External coach list: the CSV file contains only the current page, without a note.
-- [ ] Attendance review list: the Excel file shows statuses as codes, and the line with the filters on the print names only some of them.
+- [x] Performance updates print: the notes on injuries or fitness and the next focus are missing. Fixed: both can be ticked, like the other notes.
+- [x] External coach list: the CSV file contains only the current page, without a note. Fixed: it contains all coaches that match the filters, or only the ticked ones.
+- [x] Attendance review list: the Excel file shows statuses as codes, and the line with the filters on the print names only some of them. Fixed: the Excel file has the same texts as the print, and the print names every filter.
 - [x] Performance updates list: a record of an archived athlete or a deleted external coach has no name to show, so the page would fail. Fixed: the update keeps both names, in the list, the review page and the print, like attendance records.
 - [x] Coach portal, dashboard: "Past athletes" fails for an archived athlete whose history the coach may still see, because `ExternalCoachingAssignment` has no athlete to show for it. Decided: an external coach never sees an archived athlete. Fixed: the list leaves them out.
 - [x] All print pages with `PrintSheet`: in dark mode the letterhead and title are dark on dark on the screen. Paper is not affected. Fixed: the sheet is always white.

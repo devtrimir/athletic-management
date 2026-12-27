@@ -1,10 +1,5 @@
 import type { PrintColumn } from '@/components/print/columns-print';
 import { formatDate, formatTime } from '@/lib/dates';
-import {
-    attendanceReviewLabel,
-    flagReasonLabel,
-} from '@/lib/external-coaching';
-import { translateValue } from '@/lib/translate-value';
 import { COLUMN_GROUPS } from '../list/export-columns';
 
 /** A record with only the chosen columns, under the keys of COLUMN_GROUPS. */
@@ -13,7 +8,7 @@ export type PrintedAttendance = { id: number } & Record<
     string | number | null
 >;
 
-type FormatValue = (value: string, t: (key: string) => string) => string;
+type FormatValue = (value: string) => string;
 
 /** Share of the width for the columns that need more or less than the others. */
 const WEIGHTS: Record<string, number> = {
@@ -38,24 +33,13 @@ const WEIGHTS: Record<string, number> = {
 const formatDay: FormatValue = (value) => formatDate(value, '-');
 const formatClock: FormatValue = (value) => formatTime(value, '-');
 
-/** Values that are codes or dates; all others are printed as they are. */
+/** The server sends the statuses as readable texts, so only dates and times are left. */
 const FORMATS: Record<string, FormatValue> = {
     date: formatDay,
     assignment_start_date: formatDay,
     assignment_end_date: formatDay,
     training_start_time: formatClock,
     training_end_time: formatClock,
-    attendance_status: translateValue,
-    corrected_attendance_status: translateValue,
-    assignment_status: translateValue,
-    attendance_mode: translateValue,
-    geo_status: translateValue,
-    check_in_geo_status: translateValue,
-    check_out_geo_status: translateValue,
-    photo_source: translateValue,
-    submitted_source: translateValue,
-    review_status: attendanceReviewLabel,
-    flag_reason: (value, t) => flagReasonLabel(value, t) ?? '-',
 };
 
 /** Long values without spaces, which would otherwise run into the next column. */
@@ -74,20 +58,16 @@ export function printColumns(keys: string[]): PrintColumn<PrintedAttendance>[] {
         label: labels.get(key) ?? key,
         weight: WEIGHTS[key],
         breakAny: BREAK_ANYWHERE.includes(key),
-        cell: (attendance, t) => printedValue(key, attendance[key], t),
+        cell: (attendance) => printedValue(key, attendance[key]),
     }));
 }
 
-function printedValue(
-    key: string,
-    value: string | number | null,
-    t: (key: string) => string,
-): string {
+function printedValue(key: string, value: string | number | null): string {
     if (value === null || value === '') {
         return '-';
     }
 
     const format = FORMATS[key];
 
-    return format ? format(String(value), t) : String(value);
+    return format ? format(String(value)) : String(value);
 }

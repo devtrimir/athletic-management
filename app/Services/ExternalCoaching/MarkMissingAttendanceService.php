@@ -15,7 +15,7 @@ class MarkMissingAttendanceService
 {
     private const string AutoAbsentStatus = 'absent';
 
-    private const string AutoAbsentReason = 'coach_not_submitted_attendance';
+    public const string AutoAbsentReason = 'coach_not_submitted_attendance';
 
     private const string AutoGeoStatus = 'manual_review_required';
 
