@@ -1,9 +1,9 @@
 import { Activity, ShieldCheck, Swords } from 'lucide-react';
+import { CountBarChart, DonutChart } from '@/components/shared/charts';
+import type { ChartItem } from '@/components/shared/charts';
 import { useTranslation } from '@/hooks/use-translation';
 import { genderLabel } from '@/lib/gender';
 import { ChartPanel } from './chart-panel';
-import { CountBarChart, DonutChart } from './charts';
-import type { ChartItem } from './charts';
 import type { MemberStats } from './types';
 
 /** One color for each of the six levels. */

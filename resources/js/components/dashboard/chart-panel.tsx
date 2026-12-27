@@ -1,8 +1,8 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import type { ChartItem } from '@/components/shared/charts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import type { ChartItem } from './charts';
 
 /** Card around a chart. Shows `emptyText` instead when every number is zero. */
 export function ChartPanel({

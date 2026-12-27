@@ -2,9 +2,11 @@ import { Head, setLayoutProps } from '@inertiajs/react';
 import * as ReportController from '@/actions/App/Http/Controllers/ReportController';
 import { ListingLayout } from '@/components/data-table/listing-layout';
 import { ListingPagination } from '@/components/listing-pagination';
+import { ReportChart } from '@/components/reports/report-chart';
 import { AthletesDialog } from '@/components/reports/show/athletes-dialog';
 import { reportColumnChoice } from '@/components/reports/show/column-choice';
 import { OutputButtons } from '@/components/reports/show/output-buttons';
+import { REPORT_CHARTS } from '@/components/reports/show/report-charts';
 import { ReportFilterPills } from '@/components/reports/show/report-filter-pills';
 import { REPORT_GROUPINGS } from '@/components/reports/show/report-groupings';
 import { ReportTable } from '@/components/reports/show/report-table';
@@ -33,6 +35,7 @@ export default function ReportShow({
     const filterState = useReportFilters(report.key, filters);
     const { openAthletes, dialog } = useAthletesDialog(filterState.values);
     const groupings = REPORT_GROUPINGS[report.key];
+    const chart = REPORT_CHARTS[report.key];
     const columnChoice = reportColumnChoice(report.key, table.columns);
 
     setLayoutProps({
@@ -69,6 +72,17 @@ export default function ReportShow({
                 hasFilters={filterState.hasFilters}
                 onClearFilters={filterState.clearAll}
                 resultCount={table.pagination?.total ?? table.rows.length}
+                banner={
+                    chart && (
+                        <ReportChart
+                            definition={chart}
+                            rows={table.rows.map(({ cells }) => ({
+                                ...cells,
+                                name: String(cells.name),
+                            }))}
+                        />
+                    )
+                }
                 footer={
                     table.pagination && (
                         <ListingPagination

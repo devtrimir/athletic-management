@@ -1,6 +1,7 @@
 import {
     Bar,
     BarChart,
+    BarStack,
     Cell,
     Pie,
     PieChart,
@@ -9,10 +10,16 @@ import {
     XAxis,
     YAxis,
 } from 'recharts';
+import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
-import { formatCount } from './helpers';
 
 export type ChartItem = { name: string; value: number; color: string };
+
+/** One colour of a stacked bar. The rows of the chart hold its number under `key`. */
+export type ChartSeries = { key: string; label: string; color: string };
+
+/** One stacked bar: its name and the number of each series. */
+export type ChartRow = { name: string } & Record<string, string | number>;
 
 const RING_WIDTH = 28;
 
@@ -123,6 +130,90 @@ export function CountBarChart({
                         <Cell key={item.name} fill={item.color} />
                     ))}
                 </Bar>
+            </BarChart>
+        </ResponsiveContainer>
+    );
+}
+
+const STACKED_ROW_HEIGHT = 22;
+const STACKED_AXIS_HEIGHT = 24;
+
+/** A longer name would leave no room for the bars. The tooltip shows it in full. */
+const MAX_NAME_LENGTH = 26;
+
+function shortName(name: string): string {
+    return name.length > MAX_NAME_LENGTH
+        ? `${name.slice(0, MAX_NAME_LENGTH - 1)}…`
+        : name;
+}
+
+function percentText(share: number): string {
+    return `${Math.round(share * 100)}%`;
+}
+
+/** One horizontal bar per row, made of the numbers of every series. */
+export function StackedBarChart({
+    rows,
+    series,
+    asShare = false,
+}: {
+    rows: ChartRow[];
+    series: ChartSeries[];
+    /** Every bar is 100% long, so rows with few and with many can be compared. */
+    asShare?: boolean;
+}) {
+    const tick = { fontSize: 11, fill: 'var(--muted-foreground)' };
+
+    return (
+        <ResponsiveContainer
+            width="100%"
+            height={rows.length * STACKED_ROW_HEIGHT + STACKED_AXIS_HEIGHT}
+        >
+            <BarChart
+                data={rows}
+                layout="vertical"
+                stackOffset={asShare ? 'expand' : 'none'}
+                barSize={14}
+                margin={{ top: 0, right: 16, bottom: 0, left: 0 }}
+            >
+                <XAxis
+                    type="number"
+                    allowDecimals={asShare}
+                    domain={asShare ? [0, 1] : undefined}
+                    height={STACKED_AXIS_HEIGHT}
+                    tickFormatter={asShare ? percentText : formatCount}
+                    tick={tick}
+                    axisLine={false}
+                    tickLine={false}
+                />
+                <YAxis
+                    type="category"
+                    dataKey="name"
+                    width="auto"
+                    interval={0}
+                    tickFormatter={shortName}
+                    tick={tick}
+                    axisLine={false}
+                    tickLine={false}
+                />
+                <Tooltip
+                    cursor={{ fill: 'var(--accent)' }}
+                    formatter={(value) => formatCount(value as number)}
+                    contentStyle={TOOLTIP_STYLE}
+                    itemStyle={TOOLTIP_ITEM_STYLE}
+                />
+                <BarStack radius={[0, 4, 4, 0]}>
+                    {series.map(({ key, label, color }) => (
+                        <Bar
+                            key={key}
+                            dataKey={key}
+                            name={label}
+                            fill={color}
+                            // A line in the colour of the card keeps neighbouring parts apart.
+                            stroke="var(--card)"
+                        />
+                    ))}
+                </BarStack>
             </BarChart>
         </ResponsiveContainer>
     );

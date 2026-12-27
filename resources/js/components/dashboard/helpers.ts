@@ -1,10 +1,6 @@
 import CoachController from '@/actions/App/Http/Controllers/CoachController';
 import type { DashboardSession, SessionKind } from './types';
 
-export function formatCount(count: number): string {
-    return count.toLocaleString('hi-IN');
-}
-
 export function sessionKind(
     selected: DashboardSession | null,
     current: DashboardSession | null,

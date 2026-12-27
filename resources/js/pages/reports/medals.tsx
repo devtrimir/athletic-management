@@ -21,6 +21,7 @@ import { useMedalFilterPills } from '@/components/reports/medals/filters/use-med
 import { useMedalFilters } from '@/components/reports/medals/filters/use-medal-filters';
 import { MedalDetailDialog } from '@/components/reports/medals/medal-detail-dialog';
 import { ReportBody } from '@/components/reports/medals/report-body';
+import { TallyChart } from '@/components/reports/medals/tally/tally-chart';
 import { TallySummary } from '@/components/reports/medals/tally/tally-summary';
 import { TallyTable } from '@/components/reports/medals/tally/tally-table';
 import { useMedalTally } from '@/components/reports/medals/tally/use-medal-tally';
@@ -203,6 +204,8 @@ export default function ReportsMedals({
                                     />
                                 )}
                         </div>
+
+                        {isTally && <TallyChart rows={tally.rows} />}
                     </>
                 }
                 footer={
