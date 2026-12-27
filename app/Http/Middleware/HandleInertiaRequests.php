@@ -59,6 +59,7 @@ class HandleInertiaRequests extends Middleware
                 'import_id' => $request->session()->get('flash.import_id'),
             ],
             'sidebarState' => $this->sidebarState($request),
+            'isSectionMenuRail' => $request->cookie('section_menu') === 'rail',
             'tableColumns' => $this->tableColumns($request),
         ];
     }

@@ -17,6 +17,7 @@ declare module '@inertiajs/core' {
             translations: Record<string, string>;
             flash: { toast?: FlashToast; import_id?: number };
             sidebarState: SidebarState;
+            isSectionMenuRail: boolean;
             tableColumns: string | null;
             organisation: { name: string };
             [key: string]: unknown;
