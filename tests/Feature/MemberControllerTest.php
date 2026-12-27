@@ -105,6 +105,47 @@ test('user with members.view sees index', function () {
         );
 });
 
+test('index sends the fields of the columns a user can add', function () {
+    $user = memberUser('members.view');
+    connectMemberToActiveTeam(Member::factory()->create([
+        'organization_id' => $user->organization_id,
+        'father_name' => 'Ram Singh',
+        'mobile' => '9876543210',
+        'dob' => '1995-05-01',
+        'joining_date' => '2018-07-02',
+        'home_district_id' => null,
+        'other_home_district' => 'Patna',
+        'home_address' => 'Civil Lines',
+        'current_status' => 'ACTIVE',
+        'member_code' => 'M-001',
+        'caste' => 'OBC',
+        'initial_rank' => 'CONSTABLE',
+        'promotion_date' => '2021-03-04',
+        'appointment' => 'Sports cell',
+        'team_since' => '2019-01-05',
+        'other_notes' => 'Left handed',
+    ]));
+
+    $this->actingAs($user)
+        ->get(route('members.index'))
+        ->assertInertia(fn ($page) => $page
+            ->where('members.data.0.father_name', 'Ram Singh')
+            ->where('members.data.0.mobile', '9876543210')
+            ->where('members.data.0.dob', '1995-05-01')
+            ->where('members.data.0.joining_date', '2018-07-02')
+            ->where('members.data.0.home_district.name', 'Patna')
+            ->where('members.data.0.home_address', 'Civil Lines')
+            ->where('members.data.0.current_status', 'ACTIVE')
+            ->where('members.data.0.member_code', 'M-001')
+            ->where('members.data.0.caste', 'OBC')
+            ->where('members.data.0.initial_rank', 'CONSTABLE')
+            ->where('members.data.0.promotion_date', '2021-03-04')
+            ->where('members.data.0.appointment', 'Sports cell')
+            ->where('members.data.0.team_since', '2019-01-05')
+            ->where('members.data.0.other_notes', 'Left handed')
+        );
+});
+
 test('user without members.view gets 403', function () {
     $user = memberUser();
 
@@ -693,8 +734,9 @@ test('preview includes special achievement and external coaching tab data', func
             ->where('specialAchievements.summary.total', 1)
             ->where('specialAchievements.records.0.title', 'Commendation Disc')
             ->where('externalCoaching.assignments.0.start_date', '2026-01-10')
-            ->where('externalCoaching.attendances.0.attendance_status', 'present')
-            ->where('externalCoaching.performanceUpdates.0.performance_score', 9)
+            // The print shows only the assignments, so the rest is not loaded.
+            ->missing('externalCoaching.summary')
+            ->missing('externalCoaching.updates')
         );
 });
 

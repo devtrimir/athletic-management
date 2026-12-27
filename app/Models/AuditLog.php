@@ -48,6 +48,8 @@ class AuditLog extends Model
             // A resolved route means an HTTP request is being handled (also true under test
             // runners, where runningInConsole() is true); queue jobs and commands have none.
             $isHttp = request()->route() !== null;
+            // Not left to the database, which would use the time zone of its server.
+            $log->at ??= now();
             $log->source ??= $isHttp ? 'web' : 'console';
             $log->request_id ??= Context::rememberHidden('audit_request_id', fn (): string => (string) Str::uuid());
 

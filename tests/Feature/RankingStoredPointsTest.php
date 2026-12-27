@@ -38,8 +38,10 @@ it('ranks players by stored points, each result on the version it was scored wit
 
     $result = app(PlayerPointsService::class)->run($org->id);
 
-    expect($result['by_member'])->toHaveCount(1)
-        ->and($result['by_member'][0]['points'])->toBe(60 + 31 + 51)
+    $ranking = app(PlayerPointsService::class)->ranking($org->id);
+
+    expect($ranking)->toHaveCount(1)
+        ->and($ranking[0]['total_points'])->toBe(60 + 31 + 51)
         ->and($result['rows']->pluck('scoring.version')->sort()->values()->all())->toBe([1, 2, 2]);
 
     // Changing Version 2 later does not touch what Version 1 already gave.

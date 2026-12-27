@@ -1,8 +1,6 @@
 export * from './types';
 export * from './helpers';
-export * from './shared';
-export * from './coach-print-toolbar';
-export * from './coach-print-header';
+export * from './coach-print-options';
 export * from './promotion-evidence-table';
 export * from './sections/coach-profile-section';
 export * from './sections/coach-service-section';
@@ -10,7 +8,6 @@ export * from './sections/coach-sports-section';
 export * from './sections/coach-assignments-section';
 export * from './sections/coach-achievements-section';
 export * from './sections/coach-special-achievements-section';
-export * from './sections/coach-playing-achievements-section';
 export * from './sections/coach-certifications-section';
 export * from './sections/coach-promotions-section';
 export * from './sections/coach-status-section';

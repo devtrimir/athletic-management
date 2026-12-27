@@ -1,6 +1,6 @@
+import { PrintSection } from '@/components/print/profile/print-section';
 import { coachRoleLabel } from '@/lib/coach';
 import { formatDate, hasAnyValue } from '../helpers';
-import { Section } from '../shared';
 import type { CoachAssignment } from '../types';
 
 export function CoachAssignmentsSection({
@@ -30,7 +30,7 @@ export function CoachAssignmentsSection({
     );
 
     return (
-        <Section title={t('Team assignments')}>
+        <PrintSection title={t('Team assignments')}>
             <div className="overflow-hidden rounded-md border print:rounded-sm">
                 <table className="w-full border-collapse text-xs">
                     <thead className="bg-muted/40 text-left text-xs tracking-wide text-muted-foreground uppercase print:text-[9px]">
@@ -121,6 +121,6 @@ export function CoachAssignmentsSection({
                     </tbody>
                 </table>
             </div>
-        </Section>
+        </PrintSection>
     );
 }

@@ -64,6 +64,7 @@ test('unauthenticated users cannot close a team session', function (): void {
         'closed_on' => '2026-06-23',
         'reason' => 'Session ended',
         'remove_coaches' => false,
+        'preserve_members' => false,
     ])->assertRedirect(route('login'));
 });
 
@@ -78,6 +79,7 @@ test('user without teams update permission cannot close a team session', functio
             'closed_on' => '2026-06-23',
             'reason' => 'Session ended',
             'remove_coaches' => false,
+            'preserve_members' => false,
         ])
         ->assertForbidden();
 });
@@ -110,6 +112,7 @@ test('closing a team session ends active members and marks them inactive', funct
             'closed_on' => '2026-06-23',
             'reason' => 'Session ended',
             'remove_coaches' => false,
+            'preserve_members' => false,
         ])
         ->assertRedirect(route('teams.show', ['team' => $team, 'filter' => ['session_id' => $team->session_id]]));
 
@@ -175,6 +178,7 @@ test('closing can optionally remove current coaches for the selected session', f
             'closed_on' => '2026-06-23',
             'reason' => 'Coaches also closed',
             'remove_coaches' => true,
+            'preserve_members' => false,
         ])
         ->assertRedirect();
 
@@ -210,6 +214,7 @@ test('closing leaves coaches current when remove coaches is false', function ():
             'closed_on' => '2026-06-23',
             'reason' => 'Players closed only',
             'remove_coaches' => false,
+            'preserve_members' => false,
         ])
         ->assertRedirect();
 
@@ -233,8 +238,9 @@ test('closure validates session date reason and remove coaches flag', function (
             'closed_on' => 'not-a-date',
             'reason' => '',
             'remove_coaches' => 'sometimes',
+            'preserve_members' => 'sometimes',
         ])
-        ->assertSessionHasErrors(['session_id', 'closed_on', 'reason', 'remove_coaches']);
+        ->assertSessionHasErrors(['session_id', 'closed_on', 'reason', 'remove_coaches', 'preserve_members']);
 });
 
 function sessionClosurePlayableMember(Organization $org, Team $team, array $attributes = []): Member

@@ -17,6 +17,7 @@ use App\Models\TournamentTier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 uses(RefreshDatabase::class);
 
@@ -73,6 +74,22 @@ function medalsSetup(User $user, string $tierCode = 'NATIONAL', string $medalTyp
     ]);
 
     return compact('tier', 'session', 'sport', 'tournament', 'event', 'member', 'participation', 'achievement');
+}
+
+/** A team result is stored as one row per player, each with the same medal. */
+function addTeamMate(array $setup, Team $team, Member $member): void
+{
+    $participation = Participation::factory()->create([
+        'member_id' => $member->id,
+        'event_id' => $setup['event']->id,
+        'session_id' => $setup['session']->id,
+        'team_id' => $team->id,
+    ]);
+
+    Achievement::factory()->create([
+        'participation_id' => $participation->id,
+        'medal_type' => $setup['achievement']->medal_type,
+    ]);
 }
 
 // ---------------------------------------------------------------------------
@@ -332,11 +349,7 @@ test('team medal tally groups team event medals by tier', function () {
     ]);
 
     $setup['event']->update(['event_type' => 'team']);
-    $setup['participation']->update([
-        'member_id' => null,
-        'team_id' => $team->id,
-        'lineup_member_ids' => [$setup['participation']->member_id],
-    ]);
+    $setup['participation']->update(['team_id' => $team->id]);
 
     $response = $this->actingAs($user)
         ->getJson(route('v1.reports.medals', ['group_by' => 'team']))
@@ -365,11 +378,8 @@ test('team medal tally counts one team medal for a multi player lineup', functio
     $secondMember = Member::factory()->create(['organization_id' => $user->organization_id]);
 
     $setup['event']->update(['event_type' => 'team']);
-    $setup['participation']->update([
-        'member_id' => null,
-        'team_id' => $team->id,
-        'lineup_member_ids' => [$setup['participation']->member_id, $secondMember->id],
-    ]);
+    $setup['participation']->update(['team_id' => $team->id]);
+    addTeamMate($setup, $team, $secondMember);
 
     $response = $this->actingAs($user)
         ->getJson(route('v1.reports.medals', ['group_by' => 'team']))
@@ -437,11 +447,8 @@ test('medal detail separates medal total from expanded team event player rows', 
     $secondMember = Member::factory()->create(['organization_id' => $user->organization_id]);
 
     $setup['event']->update(['event_type' => 'team']);
-    $setup['participation']->update([
-        'member_id' => null,
-        'team_id' => $team->id,
-        'lineup_member_ids' => [$setup['participation']->member_id, $secondMember->id],
-    ]);
+    $setup['participation']->update(['team_id' => $team->id]);
+    addTeamMate($setup, $team, $secondMember);
 
     $response = $this->actingAs($user)
         ->getJson(route('v1.reports.medals.detail'))
@@ -468,6 +475,7 @@ test('other tier medals are shown as display only and excluded from calculated m
 
 test('team medal tally export returns tier rows scoped to team events', function () {
     $user = medalsUser('reports.view');
+    $user->update(['locale' => 'en']);
     $setup = medalsSetup($user, 'NATIONAL', 'SILVER');
     $team = Team::factory()->create([
         'organization_id' => $user->organization_id,
@@ -477,20 +485,20 @@ test('team medal tally export returns tier rows scoped to team events', function
     ]);
 
     $setup['event']->update(['event_type' => 'team']);
-    $setup['participation']->update([
-        'member_id' => null,
-        'team_id' => $team->id,
-        'lineup_member_ids' => [$setup['participation']->member_id],
-    ]);
+    $setup['participation']->update(['team_id' => $team->id]);
 
-    $response = $this->actingAs($user)
+    // A medal of a single athlete, which is not in the team tally.
+    medalsSetup($user, 'NATIONAL', 'GOLD');
+
+    $file = $this->actingAs($user)
         ->get(route('reports.medals.export', ['group_by' => 'team']))
-        ->assertOk();
+        ->assertOk()
+        ->baseResponse
+        ->getFile();
+    $rows = IOFactory::load($file->getPathname())->getActiveSheet()->rangeToArray('A3:H6');
 
-    $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
-    expect($response->streamedContent())
-        ->toContain('Rank,Tier')
-        ->toContain('NATIONAL')
-        ->toContain('Gold,Silver,Bronze,Merit')
-        ->toContain(',0,1,0,0,1,0');
+    expect($rows[0][0])->toStartWith('Grouping: Team events')
+        ->and($rows[1])->toBe(['S. No.', 'Tier', 'Gold', 'Silver', 'Bronze', 'Merit', 'Calculated', 'Display only'])
+        ->and($rows[2])->toEqual([1, 'NATIONAL', 0, 1, 0, 0, 1, 0])
+        ->and($rows[3])->toEqual([null, 'Total', 0, 1, 0, 0, 1, 0]);
 });

@@ -68,10 +68,15 @@ test('backfill fills team_id on member participations and is safe to re-run', fu
         'sport_id' => $sport->id,
         'event_type' => 'team',
     ]);
-    $teamRow = Participation::factory()->create([
+    $otherTeam = Team::factory()->create([
+        'organization_id' => $org->id,
+        'sport_id' => $sport->id,
+        'session_id' => $session->id,
+    ]);
+    $rowWithTeam = Participation::factory()->create([
         'event_id' => $teamEvent->id,
-        'member_id' => null,
-        'team_id' => $team->id,
+        'member_id' => $member->id,
+        'team_id' => $otherTeam->id,
         'session_id' => $session->id,
     ]);
 
@@ -80,5 +85,5 @@ test('backfill fills team_id on member participations and is safe to re-run', fu
 
     expect($fillable->refresh()->team_id)->toBe($team->id)
         ->and($unresolved->refresh()->team_id)->toBeNull()
-        ->and($teamRow->refresh()->team_id)->toBe($team->id);
+        ->and($rowWithTeam->refresh()->team_id)->toBe($otherTeam->id);
 });

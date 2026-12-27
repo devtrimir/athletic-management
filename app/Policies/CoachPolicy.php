@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Models\Coach;
 use App\Models\User;
 
 class CoachPolicy
@@ -86,6 +87,17 @@ class CoachPolicy
     public function viewAuditLog(User $user, mixed $coach): bool
     {
         return $user->can('coaches.viewAuditLog') || $user->can('coaches.view');
+    }
+
+    /**
+     * Whether the coach may be made an athlete (Coach::ensureLinkedMember). That brings back an
+     * archived athlete record of the coach, so it needs the permission to restore athletes.
+     */
+    public function makeAthlete(User $user, Coach $coach): bool
+    {
+        $ownAthlete = $coach->ownAthletes()->first();
+
+        return $ownAthlete === null || ! $ownAthlete->trashed() || $user->can('restore', $ownAthlete);
     }
 
     public function delete(User $user, mixed $coach): bool

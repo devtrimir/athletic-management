@@ -38,7 +38,7 @@ Route::middleware(['auth', SetLocale::class])->prefix('v1')->name('v1.')->group(
     Route::get('members/{member}/teams', MemberTeamsController::class)->name('members.teams.index');
     Route::get('members/{member}/participations', MemberParticipationsController::class)->name('members.participations.index');
     Route::get('members/{member}/achievements', MemberAchievementsController::class)->name('members.achievements.index');
-    Route::get('members/{member}/media', MemberMediaController::class)->name('members.media.index');
+    Route::get('members/{member}/media', MemberMediaController::class)->withTrashed()->name('members.media.index');
     Route::get('coaches/{coach}/preview', CoachPreviewController::class)->name('coaches.preview');
     Route::get('coaches/{coach}/teams', CoachTeamsController::class)->name('coaches.teams.index');
     Route::get('coaches/{coach}/audit-log', CoachAuditLogController::class)->name('coaches.audit-log.index');

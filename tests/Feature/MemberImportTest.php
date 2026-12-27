@@ -405,6 +405,16 @@ test('real Excel dates in date-formatted cells are converted on import', functio
         ->and($member->joining_date->toDateString())->toBe('2021-12-15');
 });
 
+test('a joining date with a short year is refused on import', function () {
+    $user = importUser('imports.run');
+
+    $this->actingAs($user)->post(route('members.import.store'), [
+        'file' => importFile([importRow(['full_name' => 'Short Year', 'joining_date' => '09.06.21'])]),
+    ]);
+
+    expect(Member::withoutGlobalScopes()->count())->toBe(0);
+});
+
 test('rank and initial rank cells resolve master names, short names, and aliases to codes', function () {
     $user = importUser('imports.run');
 
@@ -500,7 +510,7 @@ test('an upload with no data rows completes with zero counts so the client can w
 
     expect(session('inertia.flash_data.toast'))->toBe([
         'type' => 'info',
-        'message' => 'Import queued. The members table will update automatically when it finishes.',
+        'message' => __('Import queued. The members table will update automatically when it finishes.'),
     ])->and(session('inertia.flash_data.import_id'))->toBe(
         Import::withoutGlobalScopes()->firstOrFail()->id,
     );
@@ -930,7 +940,9 @@ test('a row with both unit and posting district is rejected', function () {
 
     $record = Import::withoutGlobalScopes()->firstOrFail();
     expect($record->rowErrors())->toHaveCount(1)
-        ->and($record->rowErrors()[0]['errors'][0])->toContain('unit');
+        ->and($record->rowErrors()[0]['errors'])->toBe([
+            __('Posting district and unit cannot both be filled — a member is posted at a unit or a district, not both.'),
+        ]);
 });
 
 test('template download supports type=extended query param', function () {

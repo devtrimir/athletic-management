@@ -7,11 +7,13 @@ use App\Models\CoachAssignment;
 use App\Models\Incharge;
 use App\Models\Member;
 use App\Models\Organization;
+use App\Models\Rank;
 use App\Models\SportSession;
 use App\Models\Team;
 use App\Models\TeamInchargeAssignment;
 use App\Models\TeamMember;
 use App\Models\TeamMemberMovement;
+use Illuminate\Support\Facades\DB;
 
 test('team overview route returns a focused profile shell without heavy tab props', function (): void {
     $user = rcUser('teams.view');
@@ -158,6 +160,55 @@ test('team prabhari tab returns incharge history and selection payload only', fu
             ->missing('coaches')
             ->missing('auditLog')
         );
+});
+
+test('the prabhari pages show the name of the rank, and read the ranks only once for all teams', function (): void {
+    Rank::query()->updateOrCreate(
+        ['code' => 'INSPECTOR'],
+        ['name' => 'निरीक्षक', 'short_name' => 'Insp', 'rank_order' => 40, 'is_active' => true],
+    );
+    $user = rcUser('teams.view');
+    $organization = Organization::findOrFail($user->organization_id);
+    $session = SportSession::factory()->create(['organization_id' => $organization->id, 'is_current' => true]);
+    $incharge = Incharge::factory()->create(['organization_id' => $organization->id, 'rank' => 'INSPECTOR']);
+    $teams = Team::factory()->count(2)->forOrganization($organization)->create(['session_id' => $session->id]);
+
+    foreach ($teams as $team) {
+        TeamInchargeAssignment::factory()->create([
+            'team_id' => $team->id,
+            'incharge_id' => $incharge->id,
+            'rank' => 'INSPECTOR',
+        ]);
+    }
+
+    $this->actingAs($user)
+        ->get(route('teams.incharge', $teams->first()))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('team.current_incharge_rank', 'निरीक्षक')
+            ->where('team.current_incharge_assignment.rank', 'निरीक्षक')
+            ->where('inchargeHistory.0.rank', 'निरीक्षक')
+            ->where('incharges.0.id', $incharge->id)
+            ->where('incharges.0.rank', 'निरीक्षक')
+        );
+
+    app()->forgetScopedInstances();
+    $rankQueries = 0;
+    DB::listen(function ($query) use (&$rankQueries): void {
+        // Only the lookup of the names; the page reads its list of ranks in another order.
+        $rankQueries += str_starts_with($query->sql, 'select "code", "name", "short_name", "rank_order" from "ranks"')
+            && ! str_contains($query->sql, 'order by') ? 1 : 0;
+    });
+
+    $this->get(route('teams.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->has('teams.data', 2)
+            ->where('teams.data.0.current_incharge_assignment.rank', 'निरीक्षक')
+            ->where('teams.data.1.current_incharge_assignment.rank', 'निरीक्षक')
+        );
+
+    expect($rankQueries)->toBe(1);
 });
 
 test('team changelog tab returns audit payload only', function (): void {

@@ -32,4 +32,17 @@ class PreviewTeamMemberBackfillRequest extends FormRequest
             'reason' => ['nullable', 'string', 'max:1000', Rule::requiredIf(fn (): bool => filled($this->input('left_on')))],
         ];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        $message = __('Choose at least one athlete or paste rows.');
+
+        return [
+            'member_ids.required_without' => $message,
+            'paste.required_without' => $message,
+        ];
+    }
 }

@@ -1,94 +1,33 @@
-import { Head, usePage, setLayoutProps, useForm } from '@inertiajs/react';
-import {
-    index as tournamentsIndex,
-    store as storeTournament,
-} from '@/actions/App/Http/Controllers/TournamentController';
-import { Combobox } from '@/components/combobox';
-import { DatePicker } from '@/components/date-picker';
+import { Head, setLayoutProps } from '@inertiajs/react';
+import TournamentController from '@/actions/App/Http/Controllers/TournamentController';
 import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
-import { SportsMultiSelect } from '@/components/sports-multi-select';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import { FormActionBar } from '@/components/shared/form-action-bar';
+import { FormPage } from '@/components/shared/form-page';
+import { TournamentForm } from '@/components/tournaments/form/tournament-form';
+import type { TournamentFormOptions } from '@/components/tournaments/form/types';
+import {
+    TOURNAMENT_FORM_ID,
+    useTournamentForm,
+} from '@/components/tournaments/form/use-tournament-form';
 import { useTranslation } from '@/hooks/use-translation';
 
-type Session = { id: number; name: string };
-type Sport = { id: number; name: string };
-type Tier = { id: number; code: string; label: string };
-type GameLevel = {
-    id: number;
-    label: string;
-    description: string | null;
-};
-
-type FormData = {
-    name: string;
-    session_id: string;
-    tier_id: string;
-    game_level_id: string;
-    sport_ids: string[];
-    date_from: string;
-    date_to: string;
-    venue: string;
-    raw_date_text: string;
-};
-
-export default function TournamentsCreate({
-    sessions,
-    sports,
-    tiers,
-    gameLevels,
-}: {
-    sessions: Session[];
-    sports: Sport[];
-    tiers: Tier[];
-    gameLevels: GameLevel[];
-}) {
+export default function TournamentsCreate(options: TournamentFormOptions) {
     const { t } = useTranslation();
-    const { locale = 'en' } = usePage().props as { locale?: string };
+    const form = useTournamentForm();
 
     setLayoutProps({
         breadcrumbs: [
-            { title: t('Tournaments'), href: tournamentsIndex.url() },
+            { title: t('Tournaments'), href: TournamentController.index.url() },
             { title: t('New tournament') },
         ],
     });
 
-    const { data, setData, post, errors, processing } = useForm<FormData>({
-        name: '',
-        session_id: '',
-        tier_id: '',
-        game_level_id: '',
-        sport_ids: [],
-        date_from: '',
-        date_to: '',
-        venue: '',
-        raw_date_text: '',
-    });
-
-    const selectedSportCount = data.sport_ids.length;
-    const selectedSports = data.sport_ids
-        .map((id) => sports.find((sport) => String(sport.id) === id))
-        .filter((sport): sport is Sport => Boolean(sport));
-    const hasMinimumRequired = Boolean(
-        data.name.trim() &&
-        data.session_id &&
-        data.tier_id &&
-        selectedSportCount > 0,
-    );
-
-    function handleSubmit(e: React.FormEvent) {
-        e.preventDefault();
-        post(storeTournament.url());
-    }
-
     return (
         <>
             <Head title={t('New tournament')} />
+            <h1 className="sr-only">{t('New tournament')}</h1>
 
-            <div className="space-y-6">
+            <FormPage>
                 <Heading
                     variant="small"
                     title={t('New tournament')}
@@ -96,245 +35,18 @@ export default function TournamentsCreate({
                         'Create tournament details and add all sports that will have events.',
                     )}
                 />
-
-                <form onSubmit={handleSubmit} className="max-w-2xl space-y-6">
-                    <div className="space-y-5 rounded-xl border bg-card p-6">
-                        <div className="space-y-1">
-                            <h2 className="text-sm font-medium">
-                                {t('Tournament details')}
-                            </h2>
-                            <p className="text-xs text-muted-foreground">
-                                {t(
-                                    'Set the core identity of the tournament first.',
-                                )}
-                            </p>
-                        </div>
-
-                        {/* Name */}
-                        <div className="grid gap-2">
-                            <Label htmlFor="name">
-                                {t('Name')}{' '}
-                                <span className="text-destructive">*</span>
-                            </Label>
-                            <Input
-                                id="name"
-                                value={data.name}
-                                onChange={(e) =>
-                                    setData('name', e.target.value)
-                                }
-                                maxLength={255}
-                                required
-                            />
-                            <InputError message={errors.name} />
-                        </div>
-
-                        <div className="grid gap-5 sm:grid-cols-2">
-                            {/* Session */}
-                            <div className="grid gap-2">
-                                <Label htmlFor="session_id">
-                                    {t('Session')}{' '}
-                                    <span className="text-destructive">*</span>
-                                </Label>
-                                <Combobox
-                                    id="session_id"
-                                    value={data.session_id}
-                                    onValueChange={(v) =>
-                                        setData('session_id', v)
-                                    }
-                                    items={sessions.map((s) => ({
-                                        value: String(s.id),
-                                        label: s.name,
-                                    }))}
-                                    placeholder={t('Select session')}
-                                    searchPlaceholder={t('Search sessions…')}
-                                />
-                                <InputError message={errors.session_id} />
-                            </div>
-
-                            {/* Tier */}
-                            <div className="grid gap-2">
-                                <Label htmlFor="tier_id">
-                                    {t('Tier')}{' '}
-                                    <span className="text-destructive">*</span>
-                                </Label>
-                                <Combobox
-                                    id="tier_id"
-                                    value={data.tier_id}
-                                    onValueChange={(v) => setData('tier_id', v)}
-                                    items={tiers.map((tier) => ({
-                                        value: String(tier.id),
-                                        label: tier.label,
-                                    }))}
-                                    placeholder={t('Select tier')}
-                                    searchPlaceholder={t('Search tiers…')}
-                                />
-                                <InputError message={errors.tier_id} />
-                            </div>
-
-                            {/* Game level */}
-                            <div className="grid gap-2">
-                                <Label htmlFor="game_level_id">
-                                    {t('Game level')}
-                                </Label>
-                                <Combobox
-                                    id="game_level_id"
-                                    value={data.game_level_id}
-                                    onValueChange={(v) =>
-                                        setData('game_level_id', v)
-                                    }
-                                    items={gameLevels.map((level) => ({
-                                        value: String(level.id),
-                                        label: level.label,
-                                        description:
-                                            level.description ?? undefined,
-                                    }))}
-                                    placeholder={t('Select game level')}
-                                    searchPlaceholder={t('Search game levels…')}
-                                />
-                                <p className="text-xs text-muted-foreground">
-                                    {t(
-                                        'Pick the game level of this tournament. The points players earn for Gold, Silver, Bronze or Participation come from the points version in force on its start date. Without one, no points are given until you choose it.',
-                                    )}
-                                </p>
-                                <InputError message={errors.game_level_id} />
-                            </div>
-
-                            {/* Venue */}
-                            <div className="grid gap-2">
-                                <Label htmlFor="venue">{t('Venue')}</Label>
-                                <Input
-                                    id="venue"
-                                    value={data.venue}
-                                    onChange={(e) =>
-                                        setData('venue', e.target.value)
-                                    }
-                                    maxLength={255}
-                                />
-                                <InputError message={errors.venue} />
-                            </div>
-                        </div>
-
-                        <div className="space-y-1 border-t pt-2">
-                            <h2 className="text-sm font-medium">
-                                {t('Event sports')}
-                            </h2>
-                            <p className="text-xs text-muted-foreground">
-                                {t(
-                                    'Select all sports covered by this tournament. You can add individual events for any of them.',
-                                )}
-                            </p>
-                        </div>
-
-                        <div className="grid gap-2">
-                            <div className="grid gap-2">
-                                <Label htmlFor="sport_ids">
-                                    {t('Sports')}{' '}
-                                    <span className="text-destructive">*</span>
-                                </Label>
-                                <p className="text-xs text-muted-foreground">
-                                    {selectedSportCount === 0
-                                        ? t(
-                                              'Pick at least one sport for this tournament.',
-                                          )
-                                        : `${selectedSportCount} ${selectedSportCount === 1 ? t('sport') : t('sports')} ${t('selected')}.`}
-                                </p>
-                                {selectedSports.length > 0 ? (
-                                    <div className="grid gap-2 sm:grid-cols-2">
-                                        <p className="text-xs font-medium text-muted-foreground">
-                                            {t('Selected sports')}
-                                        </p>
-                                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                                            {selectedSports.map((sport) => (
-                                                <p
-                                                    key={sport.id}
-                                                    className="rounded-md border bg-muted px-2 py-1.5 text-sm"
-                                                >
-                                                    {sport.name}
-                                                </p>
-                                            ))}
-                                        </div>
-                                    </div>
-                                ) : null}
-                                <SportsMultiSelect
-                                    id="sport_ids"
-                                    value={data.sport_ids}
-                                    onValueChange={(value) =>
-                                        setData('sport_ids', value)
-                                    }
-                                    sports={sports}
-                                    locale={locale}
-                                    placeholder={t('Select sports')}
-                                />
-                                <InputError message={errors.sport_ids} />
-                            </div>
-                        </div>
-
-                        <div className="space-y-1 border-t pt-2">
-                            <h2 className="text-sm font-medium">
-                                {t('Venue and timing')}
-                            </h2>
-                            <p className="text-xs text-muted-foreground">
-                                {t(
-                                    'Optional details help with planning and reporting.',
-                                )}
-                            </p>
-                        </div>
-
-                        <div className="grid gap-5 sm:grid-cols-2">
-                            <div className="grid gap-2">
-                                <Label htmlFor="date_from">
-                                    {t('Date from')}
-                                </Label>
-                                <DatePicker
-                                    id="date_from"
-                                    value={data.date_from}
-                                    onChange={(v) => setData('date_from', v)}
-                                />
-                                <InputError message={errors.date_from} />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="date_to">{t('Date to')}</Label>
-                                <DatePicker
-                                    id="date_to"
-                                    value={data.date_to}
-                                    onChange={(v) => setData('date_to', v)}
-                                />
-                                <InputError message={errors.date_to} />
-                            </div>
-                        </div>
-
-                        {/* Raw date text */}
-                        <div className="grid gap-2">
-                            <Label htmlFor="raw_date_text">
-                                {t('Raw date text')}
-                            </Label>
-                            <Textarea
-                                id="raw_date_text"
-                                value={data.raw_date_text}
-                                onChange={(e) =>
-                                    setData('raw_date_text', e.target.value)
-                                }
-                                maxLength={500}
-                                rows={2}
-                            />
-                            <InputError message={errors.raw_date_text} />
-                        </div>
-                    </div>
-
-                    <div className="flex gap-3">
-                        <Button
-                            type="submit"
-                            disabled={processing || !hasMinimumRequired}
-                        >
-                            {processing ? t('Saving…') : t('Create tournament')}
-                        </Button>
-                        <Button variant="outline" type="button" asChild>
-                            <a href={tournamentsIndex.url()}>{t('Cancel')}</a>
-                        </Button>
-                    </div>
-                </form>
-            </div>
+                <TournamentForm form={form} options={options} />
+                <FormActionBar
+                    formId={TOURNAMENT_FORM_ID}
+                    title={form.data.name || t('New tournament')}
+                    note={t(
+                        'Events can be added from the tournament page after saving.',
+                    )}
+                    submitLabel={t('Create tournament')}
+                    isSaving={form.processing}
+                    cancelUrl={TournamentController.index.url()}
+                />
+            </FormPage>
         </>
     );
 }

@@ -249,7 +249,7 @@ See [phases/P02-members.md](phases/P02-members.md) for the full breakdown.
 
 ## Phase 5M — Participation & Member Media
 
-> Parallel sprint with P2B. Polymorphic `media_files` table attaches photos to `Participation` and `Achievement`. All member media traces back to a participation or achievement — no free-floating galleries. Storage paths are deterministically structured: `org_{id}/tournaments/{tid}/events/{eid}/members/{mid}/` so every file is unique by player × event × tournament.
+> Parallel sprint with P2B. Polymorphic `media_files` table attaches photos to `Participation` and `Achievement`. Photos belong to a participation, or directly to a member with a required tag (P5M-T06). Files are private: `members/{member_code}/{uuid}.{ext}` on the `local` disk, shown and downloaded only through `MediaFileController`, which logs every download.
 
 ### PR 1 — Schema + Model `feat/p5m-t01-schema`
 - [ ] **P5M-T01** Migration `media_files` (org-scoped, polymorphic `mediable_type/id`, `disk`, `path` unique, `original_name`, `mime_type`, `size_bytes`, `caption_hi`, `uploaded_by` FK) + `MediaFile` model + `HasMedia` trait (added to `Participation` and `Achievement`) + `MediaFileFactory` + RBAC permissions `media:upload` + `media:delete` in `config/rbac.php` (assigned to `admin` + `data_entry`)
@@ -262,6 +262,10 @@ See [phases/P02-members.md](phases/P02-members.md) for the full breakdown.
 
 ### PR 4 — Frontend: Member Media tab `feat/p5m-t04-member-media-tab`
 - [ ] **P5M-T04** New **"मीडिया"** tab in `Members/Show.tsx` — lazy-loaded via `useHttp`; accordion grouped by tournament → event; thumbnail grid per event; lightbox on click; download + delete actions; animated skeleton empty-state while loading — all strings via `t()`
+
+### Member media library `feat/member-media-library`
+- [~] **P5M-T06** Upload photos straight to a member with a required tag; private storage for all member photos; select and download several photos as a ZIP; uploads, downloads and deletions in the member change log; gallery modal. After deploying, run `php artisan media:move-to-private` once (try `--dry-run` first) to move older photos off the public disk
+- [~] **P5M-T07** Small WebP thumbnails (640 px) for grids and lists, made on upload or on first view
 
 ---
 
@@ -374,8 +378,8 @@ This is the largest single phase — broken into 6 logical sub-sprints.
 - [x] **P7-T08** Service: NewJoinersReport
 - [x] **P7-T09** Service: AchievementHistoryReport
 - [x] **P7-T10** `ReportController` Inertia (`Index`, `Show`)
-- [x] **P7-T11** `ExportReportJob` (XLSX via `maatwebsite/excel`)
-- [ ] **P7-T12** `ExportReportJob` (PDF via DomPDF with Noto Sans Devanagari embedded)
+- [x] **P7-T11** Report export (XLSX via `maatwebsite/excel`), downloaded directly; see the update in ADR 0002
+- [ ] **P7-T12** Report export (PDF via DomPDF with Noto Sans Devanagari embedded)
 - [ ] **P7-T13** API mirror: `GET /api/v1/reports/{key}`
 - [ ] **P7-T14** `Pages/Reports/Index.tsx` gallery + `Pages/Reports/Show.tsx` (filter + table + Recharts + export buttons)
 - [ ] **P7-T15** Pest Feature: numbers match SQL-counted ground truth
@@ -395,6 +399,48 @@ This is the largest single phase — broken into 6 logical sub-sprints.
 
 ---
 
+### Phase 7R — Reports Suite
+
+See [phases/P07R-reports-suite.md](phases/P07R-reports-suite.md) for the details of each task.
+
+**R1 — Shared base and strength**
+- [x] **P7R-T01** Shared columns, print and Excel for the reports, and the Strength Report
+
+**R2 — Athletes and teams**
+- [x] **P7R-T02** Team Roster with one row per player
+- [x] **P7R-T03** Joining and Exit Log
+- [x] **P7R-T04** Team Staffing
+- [x] **P7R-T05** Missing Details
+- [x] **P7R-T06** Age and Service
+- [x] **P7R-T07** Team Movements
+
+**R3 — Medals and performance**
+- [x] **P7R-T08** Medals reports: columns, Hindi PDF and Excel, one Medal Tally
+- [x] **P7R-T09** Medals by Member and Achievement History
+- [x] **P7R-T10** Player Performance Ranking: columns, print and Excel
+- [x] **P7R-T11** Participation Report
+- [x] **P7R-T12** Promotions and Rewards
+
+**R4 — External coaching and calendar**
+- [x] **P7R-T13** External Attendance Summary
+- [x] **P7R-T14** External Performance Trend
+- [x] **P7R-T15** Sports Calendar Status
+
+**R5 — Reports page and charts**
+- [x] **P7R-T16** Reports page with groups and descriptions
+- [x] **P7R-T17** Graphs for the Strength Report, Medal Tally and External Attendance Summary
+- [x] **P7R-T18** Final check of all reports
+
+### External coaching of one athlete
+
+The tab "External coaching" on the page of an athlete, for athletes with years of records. The numbers follow the External Attendance Summary: corrected statuses count, rejected records do not.
+
+- [x] **Data:** index on athlete and date, day counting shared with the report (`AttendanceDays`), `MemberExternalCoaching` with the days per month and in total. Attendance and performance need their own permissions. The print loads only the assignments.
+- [x] **Layout:** the totals, filters by training and year, and three views with counts (attendance, performance, assignments) that load only their own rows. Attendance has a table of months and below it the days of the chosen month; performance updates come in pages of 25. No limit of 50 records any more.
+- [x] **Links:** "Open in attendance list" with the athlete shown as a filter, and a link from each day to its review, whose "Back" returns to the athlete.
+
+---
+
 ## Phase 8 — Search Backend Upgrade (Meilisearch)
 
 - [ ] **P8-T01** Configure Scout + Meili driver; env wiring
@@ -411,7 +457,7 @@ This is the largest single phase — broken into 6 logical sub-sprints.
 
 ## Phase 9 — Bilingual UI Polish + Localization Coverage
 
-- [ ] **P9-T01** Audit all JSX → extract literals to `resources/lang/{hi,en}.json`
+- [ ] **P9-T01** Audit all JSX → extract literals to `resources/lang/areas/<area>/{hi,en}.json`
 - [ ] **P9-T02** `resources/lang/hi/validation.php` + `lang/en/validation.php`
 - [ ] **P9-T03** Add ESLint rule: fail on JSX text literals
 - [ ] **P9-T04** Sidebar / menu / page titles bilingual

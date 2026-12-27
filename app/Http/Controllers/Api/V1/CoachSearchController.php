@@ -63,13 +63,13 @@ class CoachSearchController extends Controller
         $results = Coach::where('organization_id', $orgId)
             ->when($sportId !== null, fn ($query) => $query->whereHas('sports', fn ($sportQuery) => $sportQuery->where('sports.id', $sportId)))
             ->where(function ($query) use ($q): void {
-                $query->where('full_name', 'LIKE', '%'.$q.'%')
-                    ->orWhere('display_name', 'LIKE', '%'.$q.'%')
-                    ->orWhere('pno', 'LIKE', '%'.$q.'%')
-                    ->orWhere('mobile', 'LIKE', '%'.$q.'%')
-                    ->orWhere('email', 'LIKE', '%'.$q.'%')
-                    ->orWhere('coach_status', 'LIKE', '%'.$q.'%')
-                    ->orWhereHas('aliases', fn ($aliasQuery) => $aliasQuery->where('alias', 'LIKE', '%'.$q.'%'));
+                $query->whereLike('full_name', '%'.$q.'%')
+                    ->orWhereLike('display_name', '%'.$q.'%')
+                    ->orWhereLike('pno', '%'.$q.'%')
+                    ->orWhereLike('mobile', '%'.$q.'%')
+                    ->orWhereLike('email', '%'.$q.'%')
+                    ->orWhereLike('coach_status', '%'.$q.'%')
+                    ->orWhereHas('aliases', fn ($aliasQuery) => $aliasQuery->whereLike('alias', '%'.$q.'%'));
             })
             ->with('member:id,member_code')
             ->with([

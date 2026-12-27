@@ -27,10 +27,11 @@ class MemberAchievementsController extends Controller
         $toDate = isset($data['to_date']) ? Carbon::parse($data['to_date'])->endOfDay() : null;
 
         if ($fromDate !== null && $toDate !== null && $fromDate->diffInDays($toDate) > 365) {
-            abort(422, 'Date range must not exceed 365 days.');
+            abort(422, __('Date range must not exceed 365 days.'));
         }
 
         $achievements = Achievement::forMember($member)
+            ->inExistingTournament()
             ->when($fromDate !== null, fn ($query) => $query->whereHas('participation.event.tournament', fn ($tournament) => $tournament->whereDate('date_from', '>=', $fromDate)))
             ->when($toDate !== null, fn ($query) => $query->whereHas('participation.event.tournament', fn ($tournament) => $tournament->whereDate('date_from', '<=', $toDate)))
             ->with([

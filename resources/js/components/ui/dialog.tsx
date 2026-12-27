@@ -2,6 +2,8 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { XIcon } from "lucide-react"
 import * as React from "react"
 
+import { Button } from "@/components/ui/button"
+import { useTranslation } from "@/hooks/use-translation"
 import { cn } from "@/lib/utils"
 
 function Dialog({
@@ -26,6 +28,24 @@ function DialogClose({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Close>) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
+}
+
+/** The round close button in the corner of every dialog and side sheet. The titles leave room for it (`pr-*`). */
+function DialogCloseButton() {
+  const { t } = useTranslation()
+
+  return (
+    <DialogClose asChild>
+      <Button
+        variant="outline"
+        size="icon"
+        className="absolute top-3 right-3 size-8 rounded-full"
+      >
+        <XIcon />
+        <span className="sr-only">{t('Close')}</span>
+      </Button>
+    </DialogClose>
+  )
 }
 
 function DialogOverlay({
@@ -61,10 +81,7 @@ function DialogContent({
         {...props}
       >
         {children}
-        <DialogPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4">
-          <XIcon />
-          <span className="sr-only">Close</span>
-        </DialogPrimitive.Close>
+        <DialogCloseButton />
       </DialogPrimitive.Content>
     </DialogPortal>
   )
@@ -100,7 +117,7 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-lg leading-none font-semibold", className)}
+      className={cn("pr-5 text-lg leading-none font-semibold", className)}
       {...props}
     />
   )
@@ -122,6 +139,7 @@ function DialogDescription({
 export {
   Dialog,
   DialogClose,
+  DialogCloseButton,
   DialogContent,
   DialogDescription,
   DialogFooter,

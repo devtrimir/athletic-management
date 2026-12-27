@@ -110,9 +110,7 @@ class ExternalTrainingAttendance extends Model
      */
     protected function finalAttendanceStatus(): Attribute
     {
-        return Attribute::get(fn (): string => $this->review_status === 'corrected' && $this->corrected_attendance_status !== null
-            ? $this->corrected_attendance_status
-            : $this->attendance_status);
+        return Attribute::get(fn (): string => $this->corrected_attendance_status ?? $this->attendance_status);
     }
 
     /**
@@ -175,22 +173,26 @@ class ExternalTrainingAttendance extends Model
         return $this->belongsTo(ExternalCoachingAssignment::class, 'external_coaching_assignment_id');
     }
 
-    /** @return BelongsTo<Member, $this> */
+    /**
+     * A record keeps its athlete, coach and venue when they are archived later.
+     *
+     * @return BelongsTo<Member, $this>
+     */
     public function member(): BelongsTo
     {
-        return $this->belongsTo(Member::class);
+        return $this->belongsTo(Member::class)->withTrashed();
     }
 
     /** @return BelongsTo<ExternalCoach, $this> */
     public function externalCoach(): BelongsTo
     {
-        return $this->belongsTo(ExternalCoach::class);
+        return $this->belongsTo(ExternalCoach::class)->withTrashed();
     }
 
     /** @return BelongsTo<TrainingVenue, $this> */
     public function trainingVenue(): BelongsTo
     {
-        return $this->belongsTo(TrainingVenue::class);
+        return $this->belongsTo(TrainingVenue::class)->withTrashed();
     }
 
     /** @return BelongsTo<User, $this> */

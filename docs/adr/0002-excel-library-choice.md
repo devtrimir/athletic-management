@@ -60,3 +60,11 @@ handles large files without loading the entire workbook into memory.
 - **Direct PhpSpreadsheet (no wrapper)** — Rejected: `maatwebsite/excel` wraps
   PhpSpreadsheet with Laravel conventions (queued exports, chunk reading, resource exports,
   test helpers). No benefit in bypassing the abstraction.
+
+## Update 2026-12-26
+
+The general report export (`ReportController::export`) no longer uses a queued job. No page ever
+offered the finished file, and the report data was already loaded in the request. Measured with
+7 columns: 5,000 rows take 0.8 s and 83 MB, 20,000 rows take 3.1 s and 168 MB, of 512 MB allowed.
+`ExportReportJob` was removed. The medals report keeps its background export
+(`GenerateMedalsReportExportJob`), which shows its progress and offers the file.

@@ -15,22 +15,24 @@ use App\Models\CoachPromotionEvidence;
 use App\Models\CoachSpecialAchievement;
 use App\Models\Member;
 use App\Models\Rank;
-use App\Models\Scopes\BelongsToOrganization;
 use App\Models\Sport;
-use App\Models\TeamMember;
 use App\Models\TournamentTier;
 use App\Services\AuditLogBuilder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 class CoachProfileData
 {
     public function __construct(
         private readonly AuditLogBuilder $auditLogBuilder,
+        private readonly CoachedAchievements $coachedAchievements,
     ) {}
 
     /** @return array<string, mixed> */
     public function overview(Coach $coach): array
     {
+        $coach->loadMissing('sports');
+
         return [
             ...$this->shell($coach),
             'activeTab' => 'overview',
@@ -200,7 +202,11 @@ class CoachProfileData
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * Only coaching data: what the coach won as an athlete is printed from the athlete page.
+     *
+     * @return array<string, mixed>
+     */
     public function print(Coach $coach): array
     {
         $coach->loadMissing([
@@ -237,7 +243,6 @@ class CoachProfileData
             'statusHistory' => CoachStatusHistoryResource::collection($coach->statusHistory)->resolve(),
             'coachAchievements' => $achievementsPayload,
             'specialAchievements' => $this->specialAchievementsPayload($coach),
-            'playingAchievements' => $this->playingAchievementsPayload($coach),
             'ranks' => Rank::active()->ordered()->get(['code', 'name', 'short_name', 'rank_order']),
         ];
     }
@@ -283,96 +288,18 @@ class CoachProfileData
     /** @return array<string, mixed> */
     private function achievementsPayload(Coach $coach): array
     {
-        $assignments = CoachAssignment::query()
-            ->where('coach_id', $coach->id)
-            ->with('team:id,organization_id,name')
-            ->get()
-            ->filter(fn (CoachAssignment $assignment): bool => $assignment->team?->organization_id === $coach->organization_id)
-            ->values();
-
-        if ($assignments->isEmpty()) {
-            return $this->emptyAchievementsPayload();
-        }
-
-        $assignmentPairs = $assignments
-            ->map(fn (CoachAssignment $assignment): string => $this->teamSessionKey($assignment->team_id, $assignment->session_id))
-            ->unique()
-            ->values();
-
-        $teamIds = $assignments->pluck('team_id')->unique()->values();
-        $sessionIds = $assignments->pluck('session_id')->unique()->values();
-
-        $membershipKeys = TeamMember::query()
-            ->whereIn('team_id', $teamIds)
-            ->whereIn('session_id', $sessionIds)
-            ->get(['team_id', 'member_id', 'session_id'])
-            ->map(fn (TeamMember $teamMember): string => $this->memberTeamSessionKey(
-                $teamMember->member_id,
-                $teamMember->team_id,
-                $teamMember->session_id,
-            ))
-            ->flip();
-
-        if ($coach->member_id !== null) {
-            foreach ($assignments as $assignment) {
-                $membershipKeys->put(
-                    $this->memberTeamSessionKey($coach->member_id, $assignment->team_id, $assignment->session_id),
-                    true,
-                );
-            }
-        }
-
-        $assignmentsByPair = $assignments->groupBy(
-            fn (CoachAssignment $assignment): string => $this->teamSessionKey($assignment->team_id, $assignment->session_id)
-        );
-
-        $achievements = Achievement::query()
-            ->whereHas('participation', function ($query) use ($assignmentPairs, $coach): void {
-                $query
-                    ->whereHas('team', fn ($teamQuery) => $teamQuery->where('organization_id', $coach->organization_id))
-                    ->where(function ($pairQuery) use ($assignmentPairs): void {
-                        foreach ($assignmentPairs as $pair) {
-                            [$teamId, $sessionId] = explode(':', $pair);
-
-                            $pairQuery->orWhere(function ($query) use ($teamId, $sessionId): void {
-                                $query
-                                    ->where('team_id', (int) $teamId)
-                                    ->where('session_id', (int) $sessionId);
-                            });
-                        }
-                    });
-            })
-            ->with([
-                'participation.member:id,full_name,pno',
-                'participation.member.coach:id,member_id',
-                'participation.session:id,name,is_current',
-                'participation.team:id,name',
-                'participation.event:id,tournament_id,sport_id,name,gender_class,discipline,weight_category,event_type',
-                'participation.event.sport:id,name',
-                'participation.event.tournament:id,name,tier_id,date_from,date_to,venue,session_id,sport_id',
-                'participation.event.tournament.sport:id,name',
-                'participation.event.tournament.tier:id,code,weight,label_en,label_hi',
-                'benefits',
-            ])
-            ->orderByDesc('id')
-            ->get()
-            ->filter(function (Achievement $achievement) use ($assignmentsByPair, $membershipKeys): bool {
-                $participation = $achievement->participation;
-
-                if ($participation->team_id === null) {
-                    return false;
-                }
-
-                if ($participation->member_id !== null
-                    && ! $membershipKeys->has($this->memberTeamSessionKey($participation->member_id, $participation->team_id, $participation->session_id))) {
-                    return false;
-                }
-
-                $assignments = $assignmentsByPair->get($this->teamSessionKey($participation->team_id, $participation->session_id), collect());
-
-                return $assignments->contains(fn (CoachAssignment $assignment): bool => $this->achievementFallsWithinAssignment($achievement, $assignment));
-            })
-            ->values();
+        $achievements = $this->coachedAchievements->ofCoaches(new EloquentCollection([$coach]), [
+            'participation.member:id,full_name,pno',
+            'participation.member.coach:id,member_id',
+            'participation.session:id,name,is_current',
+            'participation.team:id,name',
+            'participation.event:id,tournament_id,sport_id,name,gender_class,discipline,weight_category,event_type',
+            'participation.event.sport:id,name',
+            'participation.event.tournament:id,name,tier_id,date_from,date_to,venue,session_id,sport_id',
+            'participation.event.tournament.sport:id,name',
+            'participation.event.tournament.tier:id,code,weight,label_en,label_hi',
+            'benefits',
+        ])[$coach->id];
 
         if ($achievements->isEmpty()) {
             return $this->emptyAchievementsPayload();
@@ -386,26 +313,7 @@ class CoachProfileData
                 ? $this->rewardTournamentEvidenceKey($evidence->session_id, $evidence->tournament_id, (int) $evidence->team_id)
                 : $this->rewardEvidenceKey($evidence->session_id, $evidence->tournament_id, (int) $evidence->event_id, (int) $evidence->team_id));
 
-        $summary = ['GOLD' => 0, 'SILVER' => 0, 'BRONZE' => 0, 'MERIT' => 0];
-
-        $countableAchievements = $achievements->filter(
-            fn (Achievement $achievement): bool => $this->countsForCoachMedalSummary($achievement)
-        );
-
-        $uniqueTeamMedals = $countableAchievements->unique(function (Achievement $achievement): string {
-            $participation = $achievement->participation;
-            if ($participation->event?->event_type === 'team') {
-                return $participation->event_id.':'.$participation->team_id.':'.$participation->session_id.':'.$achievement->medal_type;
-            }
-
-            return (string) $achievement->id;
-        });
-
-        foreach ($uniqueTeamMedals as $achievement) {
-            if (array_key_exists($achievement->medal_type, $summary)) {
-                $summary[$achievement->medal_type]++;
-            }
-        }
+        $countableAchievements = $this->coachedAchievements->countable($achievements);
 
         $seenRewardIds = collect();
 
@@ -448,7 +356,7 @@ class CoachProfileData
 
         return [
             'summary' => [
-                ...$summary,
+                ...$this->coachedAchievements->medalCounts($achievements),
                 'total_events' => $countableAchievements
                     ->map(fn (Achievement $achievement): string => $achievement->participation->event_id.':'.$achievement->participation->team_id.':'.$achievement->participation->session_id)
                     ->unique()
@@ -503,9 +411,9 @@ class CoachProfileData
 
     /**
      * Playing-career achievements from when the coach was a player. When the
-     * coach is linked to a member record the section is read-only and derived
-     * from that member's real tournament achievements; otherwise it falls
-     * back to the standalone free-form (legacy) records.
+     * coach has a member record, archived or not, the section is read-only and
+     * derived from that member's real tournament achievements; otherwise it
+     * falls back to the standalone free-form (legacy) records.
      *
      * @return array<string, mixed>
      */
@@ -517,13 +425,10 @@ class CoachProfileData
             ->orderBy('name')
             ->get();
 
-        $member = $coach->member;
-        if ($member === null && $coach->member_id !== null) {
-            $member = Member::withoutGlobalScope(BelongsToOrganization::class)->find($coach->member_id);
-        }
+        $ownAthletes = $coach->ownAthletes();
 
-        if ($member !== null) {
-            return $this->memberPlayingAchievementsPayload($coach, $member, $sports);
+        if ($ownAthletes->isNotEmpty()) {
+            return $this->memberPlayingAchievementsPayload($coach, $ownAthletes, $sports);
         }
 
         $records = $coach->playingAchievements()
@@ -577,12 +482,15 @@ class CoachProfileData
     }
 
     /**
+     * @param  EloquentCollection<int, Member>  $ownAthletes
      * @param  Collection<int, Sport>  $sports
      * @return array<string, mixed>
      */
-    private function memberPlayingAchievementsPayload(Coach $coach, Member $member, Collection $sports): array
+    private function memberPlayingAchievementsPayload(Coach $coach, EloquentCollection $ownAthletes, Collection $sports): array
     {
-        $achievements = Achievement::forMember($member)
+        $member = $ownAthletes->first();
+        $achievements = Achievement::wonByAthletes($ownAthletes)
+            ->inExistingTournament()
             ->with([
                 'participation.session:id,name',
                 'participation.event:id,tournament_id,name,event_type',
@@ -675,6 +583,7 @@ class CoachProfileData
                 'id' => $member->id,
                 'member_code' => $member->member_code,
                 'full_name' => $member->full_name,
+                'is_archived' => $member->trashed(),
             ],
             'records' => $records,
             'pre_recruitment_records' => $preRecruitmentRecords,
@@ -808,7 +717,6 @@ class CoachProfileData
         $participation = $first->participation;
         $event = $participation->event;
         $tournament = $event->tournament;
-        $medalCounts = ['GOLD' => 0, 'SILVER' => 0, 'BRONZE' => 0, 'MERIT' => 0];
         $rewardKey = $this->rewardEvidenceKey(
             $participation->session_id,
             $tournament->id,
@@ -820,21 +728,6 @@ class CoachProfileData
             $tournament->id,
             (int) $participation->team_id,
         );
-
-        $uniqueAchievements = $achievements->unique(function (Achievement $achievement): string {
-            $participation = $achievement->participation;
-            if ($participation->event?->event_type === 'team') {
-                return $participation->event_id.':'.$participation->team_id.':'.$participation->session_id.':'.$achievement->medal_type;
-            }
-
-            return (string) $achievement->id;
-        });
-
-        foreach ($uniqueAchievements as $achievement) {
-            if ($this->countsForCoachMedalSummary($achievement) && array_key_exists($achievement->medal_type, $medalCounts)) {
-                $medalCounts[$achievement->medal_type]++;
-            }
-        }
 
         return [
             'id' => $this->teamSessionKey($participation->team_id, $participation->session_id).':'.$event->id,
@@ -875,7 +768,7 @@ class CoachProfileData
                     'name' => $event->sport->name,
                 ] : null,
             ],
-            'medal_counts' => $medalCounts,
+            'medal_counts' => $this->coachedAchievements->medalCounts($achievements),
             'rewards' => $this->coachRewardEvidencePayload($rewardEvidenceByKey->get($rewardKey, collect())->merge($rewardEvidenceByKey->get($rewardTournamentKey, collect()))),
             'promotions' => $this->coachPromotionUsagePayload($rewardEvidenceByKey->get($rewardKey, collect())->merge($rewardEvidenceByKey->get($rewardTournamentKey, collect()))),
             'players' => $achievements
@@ -952,30 +845,6 @@ class CoachProfileData
             ->all();
     }
 
-    private function countsForCoachMedalSummary(Achievement $achievement): bool
-    {
-        return ($achievement->participation->event->tournament->tier?->code ?? 'OTHER') !== 'OTHER';
-    }
-
-    private function achievementFallsWithinAssignment(Achievement $achievement, CoachAssignment $assignment): bool
-    {
-        $tournamentDate = $achievement->participation->event->tournament->date_from;
-
-        if ($tournamentDate === null) {
-            return true;
-        }
-
-        if ($assignment->assigned_at !== null && $tournamentDate->lt($assignment->assigned_at->toDateString())) {
-            return false;
-        }
-
-        if ($assignment->removed_at !== null && $tournamentDate->gt($assignment->removed_at->toDateString())) {
-            return false;
-        }
-
-        return true;
-    }
-
     /** @param  Collection<int, mixed>  $benefits */
     private function achievementBenefitsPayload(Collection $benefits): array
     {
@@ -994,11 +863,6 @@ class CoachProfileData
     private function teamSessionKey(int $teamId, int $sessionId): string
     {
         return $teamId.':'.$sessionId;
-    }
-
-    private function memberTeamSessionKey(int $memberId, int $teamId, int $sessionId): string
-    {
-        return $memberId.':'.$teamId.':'.$sessionId;
     }
 
     private function rewardEvidenceKey(int $sessionId, int $tournamentId, int $eventId, int $teamId): string
@@ -1068,6 +932,27 @@ class CoachProfileData
     }
 
     /**
+     * Evidence without an event stands for all events of the team at the tournament.
+     *
+     * @param  array<string, mixed>  $index  Made by evidenceMedalCountsIndex().
+     * @return array{medal_counts: array<string, int>, players: array<int, array<string, mixed>>}
+     */
+    private function evidenceMedals(array $index, object $evidence): array
+    {
+        [$sessionId, $tournamentId, $teamId] = [(int) $evidence->session_id, (int) $evidence->tournament_id, (int) $evidence->team_id];
+
+        if ($evidence->event_id === null) {
+            $key = $this->rewardTournamentEvidenceKey($sessionId, $tournamentId, $teamId);
+
+            return ['medal_counts' => $index['tournament'][$key] ?? [], 'players' => $index['tournamentPlayers'][$key] ?? []];
+        }
+
+        $key = $this->rewardEvidenceKey($sessionId, $tournamentId, (int) $evidence->event_id, $teamId);
+
+        return ['medal_counts' => $index['event'][$key] ?? [], 'players' => $index['eventPlayers'][$key] ?? []];
+    }
+
+    /**
      * @param  array<string, mixed>  $coachData
      * @param  array<int, array<string, mixed>>  $achievementGroups
      * @return array<string, mixed>
@@ -1086,19 +971,7 @@ class CoachProfileData
         $coachData['coach']['promotions'] = collect($coachData['coach']['promotions'])
             ->map(function (array $promotion) use ($index): array {
                 $promotion['evidences'] = collect($promotion['evidences'])
-                    ->map(function (array $evidence) use ($index): array {
-                        if ($evidence['event_id'] !== null) {
-                            $key = $this->rewardEvidenceKey((int) $evidence['session_id'], (int) $evidence['tournament_id'], (int) $evidence['event_id'], (int) $evidence['team_id']);
-                            $evidence['medal_counts'] = $index['event'][$key] ?? [];
-                            $evidence['players'] = $index['eventPlayers'][$key] ?? [];
-                        } else {
-                            $key = $this->rewardTournamentEvidenceKey((int) $evidence['session_id'], (int) $evidence['tournament_id'], (int) $evidence['team_id']);
-                            $evidence['medal_counts'] = $index['tournament'][$key] ?? [];
-                            $evidence['players'] = $index['tournamentPlayers'][$key] ?? [];
-                        }
-
-                        return $evidence;
-                    })
+                    ->map(fn (array $evidence): array => [...$evidence, ...$this->evidenceMedals($index, (object) $evidence)])
                     ->values()
                     ->all();
 

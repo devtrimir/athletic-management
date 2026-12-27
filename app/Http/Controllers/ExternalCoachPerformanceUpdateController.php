@@ -7,9 +7,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ExternalCoachPerformanceUpdates\ReviewExternalCoachPerformanceUpdateRequest;
 use App\Models\ExternalCoachPerformanceUpdate;
 use App\Models\Sport;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -17,7 +19,7 @@ use Inertia\Response;
 class ExternalCoachPerformanceUpdateController extends Controller
 {
     /** @var array<int, string> */
-    private const array REVIEW_STATUSES = ['pending', 'accepted', 'rejected', 'needs_correction', 'locked'];
+    private const array REVIEW_STATUSES = ['pending', 'accepted', 'rejected', 'corrected', 'locked'];
 
     public function index(Request $request): Response
     {
@@ -56,7 +58,7 @@ class ExternalCoachPerformanceUpdateController extends Controller
         ]);
     }
 
-    public function show(ExternalCoachPerformanceUpdate $performanceUpdate): Response
+    public function show(Request $request, ExternalCoachPerformanceUpdate $performanceUpdate): Response
     {
         Gate::authorize('view', $performanceUpdate);
 
@@ -70,7 +72,8 @@ class ExternalCoachPerformanceUpdateController extends Controller
 
         return Inertia::render('external-coach-performance-updates/show', [
             'update' => $performanceUpdate,
-            'reviewActions' => ['accept', 'reject', 'needs_correction', 'lock'],
+            'reviewActions' => $this->allowedReviewActions($request->user(), $performanceUpdate),
+            'performanceLevels' => ExternalCoachPerformanceUpdate::LEVELS,
         ]);
     }
 
@@ -81,20 +84,35 @@ class ExternalCoachPerformanceUpdateController extends Controller
         $payload = $request->validated();
 
         $performanceUpdate->update([
+            // The remarks and the corrected fields. A field that was not sent keeps its value.
+            ...Arr::except($payload, 'action'),
             'review_status' => match ($payload['action']) {
                 'accept' => 'accepted',
                 'reject' => 'rejected',
-                'needs_correction' => 'needs_correction',
+                'correct' => 'corrected',
                 'lock' => 'locked',
             },
             'reviewed_by' => $request->user()->id,
             'reviewed_at' => now(),
-            'review_remarks' => $payload['review_remarks'] ?? null,
         ]);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Performance review saved.')]);
 
         return to_route('external-coach-performance-updates.show', $performanceUpdate);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function allowedReviewActions(User $user, ExternalCoachPerformanceUpdate $performanceUpdate): array
+    {
+        if ($user->cannot('update', $performanceUpdate)) {
+            return [];
+        }
+
+        return $user->can('correct', $performanceUpdate)
+            ? ['accept', 'reject', 'correct', 'lock']
+            : ['accept', 'reject', 'lock'];
     }
 
     /**
@@ -136,9 +154,9 @@ class ExternalCoachPerformanceUpdateController extends Controller
                 function ($query) use ($memberQuery): void {
                     $query->whereHas('member', function ($memberQueryBuilder) use ($memberQuery): void {
                         $memberQueryBuilder
-                            ->where('full_name', 'like', "%{$memberQuery}%")
-                            ->orWhere('member_code', 'like', "%{$memberQuery}%")
-                            ->orWhere('pno', 'like', "%{$memberQuery}%");
+                            ->whereLike('full_name', "%{$memberQuery}%")
+                            ->orWhereLike('member_code', "%{$memberQuery}%")
+                            ->orWhereLike('pno', "%{$memberQuery}%");
                     });
                 },
             )
@@ -147,9 +165,9 @@ class ExternalCoachPerformanceUpdateController extends Controller
                 function ($query) use ($coachQuery): void {
                     $query->whereHas('externalCoach', function ($coachQueryBuilder) use ($coachQuery): void {
                         $coachQueryBuilder
-                            ->where('name', 'like', "%{$coachQuery}%")
-                            ->orWhere('phone', 'like', "%{$coachQuery}%")
-                            ->orWhere('email', 'like', "%{$coachQuery}%");
+                            ->whereLike('name', "%{$coachQuery}%")
+                            ->orWhereLike('phone', "%{$coachQuery}%")
+                            ->orWhereLike('email', "%{$coachQuery}%");
                     });
                 },
             )
@@ -185,6 +203,8 @@ class ExternalCoachPerformanceUpdateController extends Controller
                 'reviewed_by' => $update->reviewer?->name,
                 'training_summary' => $update->training_summary,
                 'improvement_notes' => $update->improvement_notes,
+                'injury_or_fitness_notes' => $update->injury_or_fitness_notes,
+                'next_focus' => $update->next_focus,
             ]);
 
         return Inertia::render('external-coach-performance-updates/print', [

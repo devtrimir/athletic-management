@@ -4,31 +4,23 @@ declare(strict_types=1);
 
 namespace App\Services\Reports;
 
+use App\Models\Achievement;
+use App\Support\GenderLabel;
+use App\Support\RankLabels;
 use App\Support\Reports\MedalMemberScope;
 use App\Support\Reports\MedalsFilters;
+use App\Support\Reports\Participations;
+use App\Support\Reports\ReportColumn;
+use App\Support\Reports\ReportTable;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-class MedalsDetailReport
+/** Medal Details: one row per athlete and medal, with a heading per tier. */
+class MedalsDetailReport implements Report
 {
-    /**
-     * Return paginated flat medal rows with full context for the detail view.
-     *
-     * @param  array{
-     *     year_from: int|null,
-     *     year_to: int|null,
-     *     sport_id: int|null,
-     *     unit_id: int|null,
-     *     tier_id: int|null,
-     *     medal_type: string|null,
-     *     gender: string|null,
-     *     member_name: string|null,
-     *     pno: string|null,
-     *     tournament_id: int|null,
-     *     event_name: string|null,
-     * } $filters
-     */
+    public function __construct(private readonly RankLabels $ranks) {}
+
     /**
      * Return medal counts grouped by type for the same filter set.
      *
@@ -39,22 +31,12 @@ class MedalsDetailReport
     {
         $counts = ['GOLD' => 0, 'SILVER' => 0, 'BRONZE' => 0, 'MERIT' => 0];
 
-        $benefitSub = DB::table('achievement_benefits')
-            ->where('benefitable_type', 'App\\Models\\Achievement')
-            ->select([
-                'benefitable_id',
-                'benefit_type',
-                'benefit_date',
-                'order_reference',
-            ]);
-
         $query = DB::table('achievements as a')
             ->join('participations as p', 'p.id', '=', 'a.participation_id')
             ->leftJoin('members as m', 'm.id', '=', 'p.member_id')
             ->join('events as e', 'e.id', '=', 'p.event_id')
             ->join('tournaments as t', 't.id', '=', 'e.tournament_id')
             ->leftJoin('tournament_tiers as tt', 'tt.id', '=', 't.tier_id')
-            ->leftJoinSub($benefitSub, 'ab', 'ab.benefitable_id', '=', 'a.id')
             ->select([
                 'a.id as achievement_id',
                 'a.medal_type',
@@ -84,9 +66,7 @@ class MedalsDetailReport
 
         foreach ($liveRows
             ->filter(fn (object $row): bool => MedalMemberScope::rowMatches($row, $lineupMembers, $filters))
-            ->unique(fn (object $row): string => $row->event_type === 'team'
-                ? 'team:'.$row->event_id.':'.$row->medal_type
-                : 'achievement:'.$row->achievement_id) as $row) {
+            ->unique(Participations::medalKey(...)) as $row) {
             if (isset($counts[$row->medal_type])) {
                 $counts[$row->medal_type]++;
             }
@@ -95,32 +75,88 @@ class MedalsDetailReport
         return $counts;
     }
 
-    public function run(int $orgId, array $filters, int $perPage = 25): LengthAwarePaginator
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return Collection<int, covariant array<string, mixed>>
+     */
+    public function run(int $orgId, array $filters): Collection
     {
-        $benefitSub = DB::table('achievement_benefits')
-            ->where('benefitable_type', 'App\\Models\\Achievement')
-            ->select([
-                'benefitable_id',
-                'benefit_type',
-                'promoted_from_rank',
-                'promoted_to_rank',
-                'cash_amount',
-                'benefit_date',
-                'order_reference',
-                DB::raw('remarks as benefit_remarks'),
-            ]);
+        return $this->withBenefits($this->medals($orgId, $filters));
+    }
 
+    /**
+     * One page of the medals. Each row has its details for the dialog and, as
+     * `cells`, the texts of the table.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return LengthAwarePaginator<int, covariant array<string, mixed>>
+     */
+    public function paginate(int $orgId, array $filters, int $perPage): LengthAwarePaginator
+    {
+        $medals = $this->medals($orgId, $filters);
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $rows = $this->withBenefits($medals->forPage($page, $perPage)->values());
+        $table = ReportTable::fromRows($this, $filters, $rows);
+
+        return new LengthAwarePaginator(
+            $rows->map(fn (array $row, int $index): array => [...$row, 'cells' => $table->rows[$index]['cells']]),
+            $medals->count(),
+            $perPage,
+            $page,
+            ['path' => LengthAwarePaginator::resolveCurrentPath()],
+        );
+    }
+
+    /** @return list<ReportColumn> */
+    public function columns(array $filters): array
+    {
+        $athlete = __('Athlete');
+        $event = __('Event');
+        $tournament = __('Tournament');
+
+        return [
+            new ReportColumn('medal', __('Medal'), 'medal_type', type: ReportColumn::MEDAL, sharedBy: 'medal', format: ReportColumn::codeName(...)),
+            new ReportColumn('position', __('Position'), hiddenByDefault: true, sharedBy: 'entry'),
+            new ReportColumn('member', $athlete, 'member.full_name', group: $athlete, required: true),
+            new ReportColumn('pno', __('PNO'), 'member.pno', group: $athlete),
+            new ReportColumn('rank', __('Rank'), 'member.rank', group: $athlete, format: $this->ranks->label(...)),
+            new ReportColumn('posting', __('Posting'), 'member.posting', group: $athlete),
+            new ReportColumn('member_code', __('Member Code'), 'member.member_code', group: $athlete, hiddenByDefault: true),
+            new ReportColumn('gender', __('Gender'), 'member.gender', group: $athlete, hiddenByDefault: true, format: GenderLabel::for(...)),
+            new ReportColumn('sport', __('Sport'), 'sport.name', group: $event, sharedBy: 'sport'),
+            new ReportColumn('event', $event, 'event.label', group: $event, sharedBy: 'entry'),
+            new ReportColumn('weight_category', __('Weight category'), 'event.weight_category', group: $event, sharedBy: 'entry'),
+            new ReportColumn('discipline', __('Discipline'), 'event.discipline', group: $event, hiddenByDefault: true, sharedBy: 'entry'),
+            new ReportColumn('gender_class', __('Gender class'), 'event.gender_class', group: $event, hiddenByDefault: true, sharedBy: 'entry', format: GenderLabel::forEvent(...)),
+            new ReportColumn('tournament', $tournament, 'tournament.name', group: $tournament, sharedBy: 'tournament'),
+            new ReportColumn('dates', __('Dates'), 'tournament.dates', group: $tournament, sharedBy: 'tournament'),
+            new ReportColumn('venue', __('Venue'), 'tournament.venue', group: $tournament, hiddenByDefault: true, sharedBy: 'tournament'),
+            // The tier is the heading of the rows already, but helps to sort an Excel file.
+            new ReportColumn('tournament_tier', __('Tier'), 'section', group: $tournament, hiddenByDefault: true, sharedBy: 'tournament'),
+            new ReportColumn('session', __('Session'), 'session_name', group: $tournament, sharedBy: 'session'),
+            new ReportColumn('remarks', __('Remarks'), hiddenByDefault: true),
+        ];
+    }
+
+    /**
+     * Every medal that matches the filters, in the order of the report.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return Collection<int, covariant array<string, mixed>>
+     */
+    private function medals(int $orgId, array $filters): Collection
+    {
         $query = DB::table('achievements as a')
             ->join('participations as p', 'p.id', '=', 'a.participation_id')
             ->leftJoin('members as m', 'm.id', '=', 'p.member_id')
             ->leftJoin('units as u', 'u.id', '=', 'm.current_unit_id')
+            ->leftJoin('districts as d', 'd.id', '=', 'm.posting_district_id')
             ->leftJoin('teams as team', 'team.id', '=', 'p.team_id')
             ->join('events as e', 'e.id', '=', 'p.event_id')
             ->leftJoin('sports as s', 's.id', '=', 'e.sport_id')
             ->join('tournaments as t', 't.id', '=', 'e.tournament_id')
             ->leftJoin('tournament_tiers as tt', 'tt.id', '=', 't.tier_id')
             ->leftJoin('sport_sessions as ss', 'ss.id', '=', 't.session_id')
-            ->leftJoinSub($benefitSub, 'ab', 'ab.benefitable_id', '=', 'a.id')
             ->select([
                 'a.id as achievement_id',
                 'a.medal_type',
@@ -139,7 +175,6 @@ class MedalsDetailReport
                 'm.current_status',
                 'm.current_unit_id',
                 'm.posting_district_id',
-                'u.name as unit_name',
                 'team.name as team_name',
                 't.id as tournament_id',
                 't.name as tournament_name',
@@ -160,14 +195,8 @@ class MedalsDetailReport
                 'e.discipline',
                 'e.weight_category',
                 'e.gender_class',
-                'ab.benefit_type',
-                'ab.promoted_from_rank',
-                'ab.promoted_to_rank',
-                'ab.cash_amount',
-                'ab.benefit_date',
-                'ab.order_reference',
-                'ab.benefit_remarks',
             ])
+            ->selectRaw('COALESCE(u.name, d.name) as posting')
             ->where('t.organization_id', $orgId)
             ->whereNull('t.deleted_at')
             ->where(fn ($query) => $query->whereNull('p.member_id')->orWhereNull('m.deleted_at'));
@@ -197,7 +226,9 @@ class MedalsDetailReport
                 ['sort_group', 'asc'],
                 ['sort_name', 'asc'],
             ])
-            ->values()
+            ->values();
+
+        return $this->withNumbers($rows)
             ->map(function (array $row): array {
                 unset(
                     $row['sort_tier_weight'],
@@ -211,18 +242,51 @@ class MedalsDetailReport
 
                 return $row;
             });
-
-        $page = LengthAwarePaginator::resolveCurrentPage();
-
-        return new LengthAwarePaginator(
-            $rows->forPage($page, $perPage)->values(),
-            $rows->count(),
-            $perPage,
-            $page,
-            ['path' => LengthAwarePaginator::resolveCurrentPath()],
-        );
     }
 
+    /**
+     * Numbers the medals. The players of a team share one medal, so they have
+     * the same number. Also adds the tier as heading, and what the rows must
+     * have in common to share a cell in the print.
+     *
+     * @param  Collection<int, covariant array<string, mixed>>  $rows
+     * @return Collection<int, covariant array<string, mixed>>
+     */
+    private function withNumbers(Collection $rows): Collection
+    {
+        $number = 0;
+        $previousMedal = null;
+
+        return $rows->map(function (array $row) use (&$number, &$previousMedal): array {
+            if ($row['sort_group'] !== $previousMedal) {
+                $number++;
+                $previousMedal = $row['sort_group'];
+            }
+
+            $tier = $row['tournament']['tier_label'] ?? __('Other');
+            $session = "{$tier}:{$row['session_name']}";
+            $medal = "{$session}:{$row['medal_type']}";
+            $tournament = "{$medal}:{$row['tournament']['id']}";
+
+            return [
+                ...$row,
+                'number' => $number,
+                'section' => $tier,
+                'shared' => [
+                    'entry' => $number,
+                    // The medal of a team stands alone; equal medals of other athletes share a cell.
+                    'medal' => $row['event']['event_type'] === 'team' ? $number : $medal,
+                    'session' => $session,
+                    'tournament' => $tournament,
+                    'sport' => "{$tournament}:{$row['sport']['id']}",
+                ],
+            ];
+        });
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
     private function mapRow(object $row, string $locale): array
     {
         $tierLabel = $locale === 'en'
@@ -232,7 +296,7 @@ class MedalsDetailReport
         return [
             'id' => (int) $row->achievement_id,
             'sort_tier_weight' => (int) ($row->tier_weight ?? 0),
-            'sort_tier_label' => $tierLabel ?? 'Other',
+            'sort_tier_label' => $tierLabel ?? __('Other'),
             'sort_medal' => $this->medalSort($row->medal_type),
             'sort_session_start_year' => (int) ($row->session_start_year ?? 0),
             'sort_date' => $row->date_from !== null ? substr((string) $row->date_from, 0, 10) : '',
@@ -255,7 +319,7 @@ class MedalsDetailReport
                 'current_status' => $row->current_status,
                 'current_unit_id' => $row->current_unit_id,
                 'posting_district_id' => $row->posting_district_id,
-                'unit_name' => $row->unit_name,
+                'posting' => $row->posting,
                 'team_name' => $row->team_name,
             ],
             'tournament' => [
@@ -264,6 +328,7 @@ class MedalsDetailReport
                 'venue' => $row->venue,
                 'date_from' => $row->date_from !== null ? substr((string) $row->date_from, 0, 10) : null,
                 'date_to' => $row->date_to !== null ? substr((string) $row->date_to, 0, 10) : null,
+                'dates' => ReportColumn::dateRangeText($row->date_from, $row->date_to ?? $row->date_from),
                 'tier_code' => $row->tier_code,
                 'tier_label' => $tierLabel,
             ],
@@ -275,20 +340,54 @@ class MedalsDetailReport
             'event' => [
                 'id' => $row->event_id,
                 'name' => $row->event_name,
+                'label' => $row->event_type === 'team' ? $row->event_name.' ('.__('Team').')' : $row->event_name,
                 'event_type' => $row->event_type,
                 'discipline' => $row->discipline,
                 'weight_category' => $row->weight_category,
                 'gender_class' => $row->gender_class,
             ],
-            'benefit' => $row->benefit_type !== null ? [
-                'benefit_type' => $row->benefit_type,
-                'promoted_from_rank' => $row->promoted_from_rank,
-                'promoted_to_rank' => $row->promoted_to_rank,
-                'cash_amount' => $row->cash_amount,
-                'benefit_date' => $row->benefit_date !== null ? substr((string) $row->benefit_date, 0, 10) : null,
-                'order_reference' => $row->order_reference,
-                'remarks' => $row->benefit_remarks,
-            ] : null,
+        ];
+    }
+
+    /**
+     * Adds the benefits of each medal. They are not joined to the medals, because
+     * a medal with several benefits would then be listed once per benefit.
+     *
+     * @param  Collection<int, covariant array<string, mixed>>  $rows
+     * @return Collection<int, non-empty-array<string, mixed>>
+     */
+    private function withBenefits(Collection $rows): Collection
+    {
+        $benefits = DB::table('achievement_benefits')
+            ->where('benefitable_type', (new Achievement)->getMorphClass())
+            ->whereIn('benefitable_id', $rows->pluck('id')->unique())
+            ->orderBy('benefit_date')
+            ->orderBy('id')
+            ->get()
+            ->groupBy('benefitable_id');
+
+        return $rows->map(fn (array $row): array => [
+            ...$row,
+            'benefits' => $benefits->get($row['id'], collect())
+                ->map($this->mapBenefit(...))
+                ->all(),
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function mapBenefit(object $benefit): array
+    {
+        return [
+            'id' => $benefit->id,
+            'benefit_type' => $benefit->benefit_type,
+            'promoted_from_rank' => $benefit->promoted_from_rank,
+            'promoted_to_rank' => $benefit->promoted_to_rank,
+            'cash_amount' => $benefit->cash_amount,
+            'benefit_date' => $benefit->benefit_date !== null ? substr((string) $benefit->benefit_date, 0, 10) : null,
+            'order_reference' => $benefit->order_reference,
+            'remarks' => $benefit->remarks,
         ];
     }
 
@@ -310,7 +409,7 @@ class MedalsDetailReport
                 $copy->current_status = $member->current_status;
                 $copy->current_unit_id = $member->current_unit_id;
                 $copy->posting_district_id = $member->posting_district_id;
-                $copy->unit_name = $member->unit_name;
+                $copy->posting = $member->posting;
 
                 return $copy;
             })

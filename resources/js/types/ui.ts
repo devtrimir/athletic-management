@@ -22,3 +22,6 @@ export type AuthLayoutProps = {
     description?: string;
     defaultBackground?: AuthBackgroundPreset;
 };
+
+/** Saved sidebar size. The two rail values differ in where the next click leads. */
+export type SidebarState = 'expanded' | 'rail' | 'hidden' | 'rail-opening';

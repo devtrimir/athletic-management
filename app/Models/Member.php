@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Concerns\Auditable;
+use App\Concerns\HasMedia;
 use App\Concerns\Tenanted;
 use App\Observers\AuditObserver;
 use App\Support\Members\PlayerCategory;
@@ -103,7 +104,7 @@ use Illuminate\Support\Carbon;
 class Member extends Model
 {
     /** @use HasFactory<MemberFactory> */
-    use Auditable, HasFactory, SoftDeletes, Tenanted;
+    use Auditable, HasFactory, HasMedia, SoftDeletes, Tenanted;
 
     /** @var list<string> */
     public const STATUSES = [

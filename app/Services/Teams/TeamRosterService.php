@@ -161,6 +161,46 @@ class TeamRosterService
     }
 
     /**
+     * Changes the role and dates of a membership, and keeps its movements in
+     * step, because the Team Movements report reads the dates from there. Who is
+     * still in the team leaves it through removeMembers().
+     *
+     * @param  array{role: string, joined_on?: string|null, left_on?: string|null}  $data
+     */
+    public function updateMembership(Team $team, TeamMember $teamMember, array $data, int $userId): void
+    {
+        DB::transaction(function () use ($team, $teamMember, $data, $userId): void {
+            $teamMember->update($data);
+
+            if ($teamMember->wasChanged('joined_on')) {
+                $this->correctMovementDate($team, $teamMember, ['ADDED', 'CARRIED_FORWARD'], $teamMember->joined_on?->toDateString(), $userId);
+            }
+
+            if ($teamMember->wasChanged('left_on')) {
+                $this->correctMovementDate($team, $teamMember, ['REMOVED'], $teamMember->left_on?->toDateString(), $userId);
+            }
+        });
+    }
+
+    /**
+     * Makes sure that a player with a result for the team is in its roster. Who
+     * is already in it stays unchanged, such as a captain. The joining date is
+     * not known, so the movement gets the date of the result.
+     */
+    public function ensurePlayer(Team $team, int $memberId, int $sessionId, ?string $resultDate, int $userId): void
+    {
+        $teamMember = TeamMember::firstOrCreate([
+            'team_id' => $team->id,
+            'member_id' => $memberId,
+            'session_id' => $sessionId,
+        ], ['role' => 'PLAYER']);
+
+        if ($teamMember->wasRecentlyCreated) {
+            $this->recordMovementOfRow($team, $teamMember, 'ADDED', $resultDate, $userId, source: 'achievements');
+        }
+    }
+
+    /**
      * Ensure every member has the team's sport in their playable sports.
      *
      * @param  list<int>  $memberIds
@@ -717,6 +757,50 @@ class TeamRosterService
         }
 
         return true;
+    }
+
+    /**
+     * Sets the date of the latest of these movements, or records the first
+     * action if there is none. A cleared date says nothing about the movement.
+     *
+     * @param  non-empty-list<string>  $actions
+     */
+    private function correctMovementDate(Team $team, TeamMember $teamMember, array $actions, ?string $date, int $userId): void
+    {
+        if ($date === null) {
+            return;
+        }
+
+        $movement = TeamMemberMovement::query()
+            ->where('team_id', $team->id)
+            ->where('member_id', $teamMember->member_id)
+            ->where('session_id', $teamMember->session_id)
+            ->whereIn('action', $actions)
+            ->latest('id')
+            ->first();
+
+        if ($movement === null) {
+            $this->recordMovementOfRow($team, $teamMember, $actions[0], $date, $userId);
+
+            return;
+        }
+
+        $movement->update(['effective_on' => $date]);
+    }
+
+    private function recordMovementOfRow(Team $team, TeamMember $teamMember, string $action, ?string $date, int $userId, string $source = 'manual'): void
+    {
+        $this->recordMovement(
+            team: $team,
+            teamMember: $teamMember,
+            memberId: $teamMember->member_id,
+            sessionId: $teamMember->session_id,
+            action: $action,
+            role: $teamMember->role,
+            effectiveOn: $date,
+            userId: $userId,
+            source: $source,
+        );
     }
 
     /**

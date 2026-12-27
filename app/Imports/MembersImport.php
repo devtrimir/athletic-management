@@ -390,7 +390,7 @@ class MembersImport implements ToCollection, WithMultipleSheets
             $parsed = $this->parseDate($get($dateKey));
 
             if ($parsed === false) {
-                $errors[] = __(':column must be a valid date (DD.MM.YYYY).', ['column' => $dateKey === 'joining_date' ? 'Joining date' : 'Team since']);
+                $errors[] = __(':column must be a valid date (DD.MM.YYYY).', ['column' => $dateKey === 'joining_date' ? __('Joining date') : __('Team since')]);
             } else {
                 $payload[$dateKey] = $parsed;
             }
@@ -585,7 +585,8 @@ class MembersImport implements ToCollection, WithMultipleSheets
             try {
                 $date = Carbon::createFromFormat($format, $value);
 
-                if ($date !== false) {
+                // A year before 1900 is a short one, such as 09.06.21, read as the year 21.
+                if ($date && $date->year >= 1900) {
                     return $date->toDateString();
                 }
             } catch (\Exception) {

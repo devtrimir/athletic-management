@@ -5,6 +5,7 @@ import { CoachPicker } from '@/components/coach-picker';
 import type { CoachOption } from '@/components/coach-picker';
 import { DatePicker } from '@/components/date-picker';
 import InputError from '@/components/input-error';
+import { COACH_ROLES } from '@/components/teams/team-roles';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -22,6 +23,7 @@ import {
 } from '@/components/ui/select';
 import { useTranslation } from '@/hooks/use-translation';
 import { coachRoleLabel } from '@/lib/coach';
+import { todayIsoDate } from '@/lib/dates';
 
 type Team = {
     id: number;
@@ -34,13 +36,9 @@ interface Props {
     team: Team;
 }
 
-const COACH_ROLES = ['HEAD', 'ASSISTANT'] as const;
-
 export function AddCoachDialog({ open, onOpenChange, team }: Props) {
     const { t } = useTranslation();
     const [pickedCoach, setPickedCoach] = useState<CoachOption | null>(null);
-    const today = new Date();
-    const maxAssignmentDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
     const { data, setData, post, errors, processing, reset } = useForm({
         coach_id: '',
@@ -128,7 +126,7 @@ export function AddCoachDialog({ open, onOpenChange, team }: Props) {
                                 onChange={(value) =>
                                     setData('assigned_at', value)
                                 }
-                                maxDate={maxAssignmentDate}
+                                maxDate={todayIsoDate()}
                             />
                             <InputError message={errors.assigned_at} />
                         </div>

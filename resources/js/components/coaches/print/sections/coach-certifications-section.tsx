@@ -1,5 +1,5 @@
+import { PrintSection } from '@/components/print/profile/print-section';
 import { formatDate, hasAnyValue } from '../helpers';
-import { Section } from '../shared';
 import type { CoachCertification } from '../types';
 
 export function CoachCertificationsSection({
@@ -19,7 +19,7 @@ export function CoachCertificationsSection({
     const showCertExpiredAt = hasAnyValue(certifications, (c) => c.expired_at);
 
     return (
-        <Section title={t('Certifications')}>
+        <PrintSection title={t('Certifications')}>
             <div className="overflow-hidden rounded-md border print:rounded-sm">
                 <table className="w-full border-collapse text-xs">
                     <thead className="bg-muted/40 text-left text-xs tracking-wide text-muted-foreground uppercase print:text-[9px]">
@@ -83,6 +83,6 @@ export function CoachCertificationsSection({
                     </tbody>
                 </table>
             </div>
-        </Section>
+        </PrintSection>
     );
 }

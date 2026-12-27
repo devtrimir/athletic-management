@@ -12,6 +12,9 @@ use Illuminate\Validation\Rule;
 
 class StoreExternalCoachRequest extends FormRequest
 {
+    /** Shared by the form and the photo buttons of the profile page. */
+    public const PHOTO_RULES = ['image', 'mimes:jpeg,png,webp', 'max:2048'];
+
     public function authorize(): bool
     {
         return true;
@@ -59,7 +62,7 @@ class StoreExternalCoachRequest extends FormRequest
         $orgId = (int) auth()->user()?->organization_id;
 
         return [
-            'photo' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:2048'],
+            'photo' => ['nullable', ...self::PHOTO_RULES],
             'remove_photo' => ['nullable', 'boolean'],
             'sport_ids' => ['nullable', 'array'],
             'sport_ids.*' => ['integer', Rule::exists('sports', 'id')->where('organization_id', $orgId)],
@@ -68,7 +71,8 @@ class StoreExternalCoachRequest extends FormRequest
             'documents' => ['nullable', 'array', 'max:10'],
             'documents.*.type' => ['required', Rule::in(ExternalCoachDocument::TYPES)],
             'documents.*.file' => [
-                'required', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:20480',
+                // 17 MB, because the photo and all documents share the 20 MB the server takes for one form.
+                'required', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:17408',
                 // A "combined" document is every proof merged into one PDF.
                 function (string $attribute, mixed $value, Closure $fail): void {
                     $type = request()->input(str_replace('.file', '.type', $attribute));

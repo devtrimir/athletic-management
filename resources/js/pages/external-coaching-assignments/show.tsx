@@ -7,11 +7,17 @@ import {
 } from '@/actions/App/Http/Controllers/ExternalCoachingAssignmentController';
 import Heading from '@/components/heading';
 import { ConfidentialDocumentPreview } from '@/components/shared/confidential-document-preview';
+import { LabelledValue } from '@/components/shared/labelled-value';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDateRange, formatTimeRange } from '@/lib/dates';
-import { attendanceModeLabel, translateValue } from '@/lib/external-coaching';
+import {
+    attendanceModeLabel,
+    sortedTrainingDays,
+} from '@/lib/external-coaching';
+import { translateValue } from '@/lib/translate-value';
+import { fileSizeLabel } from '@/lib/utils';
 
 type Assignment = {
     id: number;
@@ -31,6 +37,8 @@ type Assignment = {
         download_url: string;
     } | null;
     status: string;
+    cancellation_reason: string | null;
+    completion_remarks: string | null;
     remarks: string | null;
     member?: { full_name: string; pno: string | null } | null;
     external_coach?: {
@@ -56,6 +64,11 @@ export default function ExternalCoachingAssignmentsShow({
         ' - ',
         '',
     );
+    const notes: [string, string | null][] = [
+        ['Cancellation reason', assignment.cancellation_reason],
+        ['Completion remarks', assignment.completion_remarks],
+        ['Remarks', assignment.remarks],
+    ];
 
     return (
         <>
@@ -81,7 +94,7 @@ export default function ExternalCoachingAssignmentsShow({
 
                 <div className="overflow-hidden rounded-xl border bg-card">
                     <div className="grid gap-5 p-6 sm:grid-cols-2 lg:grid-cols-3">
-                        <Detail
+                        <LabelledValue
                             label={t('Status')}
                             value={
                                 <Badge>
@@ -89,34 +102,34 @@ export default function ExternalCoachingAssignmentsShow({
                                 </Badge>
                             }
                         />
-                        <Detail
+                        <LabelledValue
                             label={t('Member PNO')}
                             value={assignment.member?.pno || t('Not set')}
                         />
-                        <Detail
+                        <LabelledValue
                             label={t('Coach')}
                             value={
                                 assignment.external_coach?.name || t('Not set')
                             }
                         />
-                        <Detail
+                        <LabelledValue
                             label={t('Venue')}
                             value={
                                 assignment.training_venue?.name || t('Not set')
                             }
                         />
-                        <Detail
+                        <LabelledValue
                             label={t('Sport')}
                             value={assignment.sport?.name || t('Not set')}
                         />
-                        <Detail
+                        <LabelledValue
                             label={t('Attendance mode')}
                             value={attendanceModeLabel(
                                 assignment.attendance_mode,
                                 t,
                             )}
                         />
-                        <Detail
+                        <LabelledValue
                             label={t('Training time')}
                             value={formatTimeRange(
                                 assignment.training_start_time,
@@ -125,17 +138,15 @@ export default function ExternalCoachingAssignmentsShow({
                                 t('Not set'),
                             )}
                         />
-                        <Detail
+                        <LabelledValue
                             label={t('Training days')}
                             value={
-                                assignment.training_days?.length
-                                    ? assignment.training_days
-                                          .map((day) => t(day))
-                                          .join(', ')
-                                    : t('Not set')
+                                sortedTrainingDays(assignment.training_days)
+                                    .map((day) => translateValue(day, t))
+                                    .join(', ') || t('Not set')
                             }
                         />
-                        <Detail
+                        <LabelledValue
                             label={t('Permission reference')}
                             value={
                                 assignment.permission_reference_number ||
@@ -200,39 +211,19 @@ export default function ExternalCoachingAssignmentsShow({
                             </div>
                         </div>
                     ) : null}
-                    {assignment.remarks ? (
-                        <div className="border-t p-6">
-                            <Detail
-                                label={t('Remarks')}
-                                value={assignment.remarks}
-                            />
-                        </div>
-                    ) : null}
+                    {notes.map(
+                        ([label, note]) =>
+                            note && (
+                                <div key={label} className="border-t p-6">
+                                    <LabelledValue
+                                        label={t(label)}
+                                        value={note}
+                                    />
+                                </div>
+                            ),
+                    )}
                 </div>
             </div>
         </>
     );
-}
-
-function Detail({ label, value }: { label: string; value: React.ReactNode }) {
-    return (
-        <div className="space-y-1">
-            <div className="text-xs font-medium text-muted-foreground">
-                {label}
-            </div>
-            <div className="text-sm">{value}</div>
-        </div>
-    );
-}
-
-function fileSizeLabel(value: number | null): string | null {
-    if (!value) {
-        return null;
-    }
-
-    if (value < 1024 * 1024) {
-        return `${Math.max(1, Math.round(value / 1024))} KB`;
-    }
-
-    return `${(value / 1024 / 1024).toFixed(1)} MB`;
 }

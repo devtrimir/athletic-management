@@ -6,13 +6,16 @@ namespace App\Services\Members;
 
 use App\Models\Achievement;
 use App\Models\Coach;
+use App\Models\MediaFile;
 use App\Models\Member;
 use App\Models\MemberPromotion;
 use App\Models\Participation;
 use App\Models\TeamMember;
 use App\Models\TeamMemberMovement;
 use App\Models\User;
+use App\Services\MediaStorageService;
 use App\Services\PromotionSyncService;
+use App\Support\RankLabels;
 use App\Support\Teams\TeamSessionStatusManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -21,6 +24,8 @@ class MemberDeletionService
 {
     public function __construct(
         private readonly TeamSessionStatusManager $teamSessionStatusManager,
+        private readonly MediaStorageService $mediaStorage,
+        private readonly RankLabels $ranks,
     ) {}
 
     /**
@@ -81,11 +86,11 @@ class MemberDeletionService
                         $q->whereNull('end_date')->orWhere('end_date', '>=', now()->toDateString());
                     });
             })
-            ->with(['externalCoach:id,full_name', 'sport:id,name'])
+            ->with(['externalCoach:id,name', 'sport:id,name'])
             ->get()
             ->map(fn ($assignment): array => [
                 'id' => (int) $assignment->id,
-                'coach_name' => $assignment->externalCoach?->full_name,
+                'coach_name' => $assignment->externalCoach?->name,
                 'sport_name' => $assignment->sport?->name,
             ])
             ->values()
@@ -275,7 +280,7 @@ class MemberDeletionService
                     'id' => $deletedMember->id,
                     'full_name' => $deletedMember->full_name,
                     'pno' => $deletedMember->pno,
-                    'rank' => $deletedMember->rank,
+                    'rank' => $this->ranks->label($deletedMember->rank),
                     'member_code' => $deletedMember->member_code,
                     'deleted_at' => $deletedMember->deleted_at?->format('Y-m-d'),
                     'can_purge' => ! $impact['has_connections'],
@@ -355,6 +360,7 @@ class MemberDeletionService
             ]);
         }
 
+        $member->media->each(fn (MediaFile $photo) => $this->mediaStorage->delete($photo));
         $member->forceDelete();
     }
 }

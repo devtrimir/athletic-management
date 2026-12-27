@@ -38,10 +38,10 @@ class StoreAchievementBenefitRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'benefitable_type.in' => 'Cash reward can only be added for an event that has a recorded achievement.',
-            'cash_amount.numeric' => 'Enter the cash amount using digits only, without commas or currency symbols.',
-            'cash_amount.min' => 'The cash amount must be zero or more.',
-            'cash_amount.max' => 'The cash amount may not be greater than 99999999.99.',
+            'benefitable_type.in' => __('Cash reward can only be added for an event that has a recorded achievement.'),
+            'cash_amount.numeric' => __('Enter the cash amount using digits only, without commas or currency symbols.'),
+            'cash_amount.min' => __('The cash amount must be zero or more.'),
+            'cash_amount.max' => __('The cash amount may not be greater than 99999999.99.'),
         ];
     }
 }

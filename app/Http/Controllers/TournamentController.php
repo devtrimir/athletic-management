@@ -172,7 +172,9 @@ class TournamentController extends Controller
 
         $hasSportSelection = $request->has('sport_ids') || $request->has('sport_id');
         if ($hasSportSelection) {
-            $data['sport_id'] = $sportIds[0] ?? null;
+            $data['sport_id'] = in_array($tournament->sport_id, $sportIds, true)
+                ? $tournament->sport_id
+                : ($sportIds[0] ?? null);
         }
 
         $data = Arr::except($data, ['sport_ids']);

@@ -2,15 +2,8 @@ import { Link } from '@inertiajs/react';
 import { IdCard } from 'lucide-react';
 import CoachController from '@/actions/App/Http/Controllers/CoachController';
 import { CoachAvatar } from '@/components/coaches/coach-avatar';
-import type { Coach } from '@/components/coaches/coach-listing-types';
-import {
-    IconText,
-    listingCellClass,
-    listingHeadCellClass,
-    listingTableClass,
-    stickyLeftBodyCellClass,
-    stickyLeftHeadCellClass,
-} from '@/components/data-table/table-primitives';
+import type { Coach } from '@/components/coaches/list/types';
+import { IconText } from '@/components/data-table/table-primitives';
 import PlayerCoachBadge from '@/components/player-coach-badge';
 import {
     Popover,
@@ -24,46 +17,6 @@ export {
     SelectionRowCheckbox,
     IconText,
 } from '@/components/data-table/table-primitives';
-
-export const coachTableClass = `${listingTableClass} min-w-[1140px]`;
-
-export const coachHeadCellClass = listingHeadCellClass;
-
-export const coachCellClass = listingCellClass;
-
-export const teamGroupEndClass = 'border-b-border';
-
-/** Widths (px) for the leading select / S.No / Coach columns, shared by both listing tables. */
-export const LEADING_COL_WIDTH = {
-    select: 36,
-    sno: 44,
-    coach: 240,
-} as const;
-
-/** Left offsets (px) for the sticky select / S.No / Coach columns, derived from their widths. */
-export const STICKY_LEFT = {
-    select: 0,
-    sno: LEADING_COL_WIDTH.select,
-    coach: LEADING_COL_WIDTH.select + LEADING_COL_WIDTH.sno,
-} as const;
-
-/** Select + S.No columns — always the first two, in both tables. */
-export function LeadingColgroup() {
-    return (
-        <>
-            <col className="w-9" />
-            <col className="w-11" />
-        </>
-    );
-}
-
-/** The Coach identity column's own width, placed wherever it falls in a table's column order. */
-export function CoachColgroupCol() {
-    return <col className="w-60" />;
-}
-
-export const stickyHeadCellClass = stickyLeftHeadCellClass;
-export const stickyBodyCellClass = stickyLeftBodyCellClass;
 
 export function CoachIdentity({
     id,
@@ -162,7 +115,7 @@ export function CoachSportsCell({ coach }: { coach: Coach }) {
                     type="button"
                     className="inline-flex max-w-full items-center gap-1.5 rounded-md px-1 py-0.5 text-left hover:bg-accent"
                 >
-                    <span className="truncate">{primary.name}</span>
+                    <span className="min-w-0 break-words">{primary.name}</span>
                     {sports.length > 1 && (
                         <span className="shrink-0 rounded-md border px-1.5 py-0 text-[10px] text-muted-foreground">
                             +{sports.length - 1}

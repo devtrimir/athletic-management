@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Reports;
 
+use App\Models\Achievement;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -81,6 +82,8 @@ class MedalsFilters
             'benefit_date_from' => ['nullable', 'date'],
             'benefit_date_to' => ['nullable', 'date'],
             'order_reference' => ['nullable', 'string', 'max:100'],
+            'columns' => ['nullable', 'array'],
+            'columns.*' => ['string'],
         ];
     }
 
@@ -125,6 +128,7 @@ class MedalsFilters
             'benefit_date_from' => self::stringOrNull($request, 'benefit_date_from'),
             'benefit_date_to' => self::stringOrNull($request, 'benefit_date_to'),
             'order_reference' => self::stringOrNull($request, 'order_reference'),
+            'group_by' => $request->input('group_by') === 'team' ? 'team' : 'tier',
         ];
     }
 
@@ -135,7 +139,7 @@ class MedalsFilters
     {
         $filters = self::withLegacyKeys($filters);
 
-        return $query
+        return self::whereHasBenefit($query, $filters)
             ->when($filters['year_from'] ?? null, fn (Builder $query, int $year): Builder => $query->whereYear('t.date_from', '>=', $year))
             ->when($filters['year_to'] ?? null, fn (Builder $query, int $year): Builder => $query->whereYear('t.date_from', '<=', $year))
             ->when($filters['date_from'] ?? null, fn (Builder $query, string $date): Builder => $query->whereDate('t.date_from', '>=', $date))
@@ -152,10 +156,10 @@ class MedalsFilters
             ->when($filters['statuses'] ?? [], fn (Builder $query, array $values): Builder => $query->whereIn('m.current_status', $values))
             ->when($filters['member_name'] ?? null, fn (Builder $query, string $value): Builder => $query->where(
                 fn (Builder $query): Builder => $query
-                    ->where('m.full_name', 'like', "%{$value}%")
-                    ->orWhere('m.pno', 'like', "%{$value}%")
+                    ->whereLike('m.full_name', "%{$value}%")
+                    ->orWhereLike('m.pno', "%{$value}%")
             ))
-            ->when($filters['pno'] ?? null, fn (Builder $query, string $value): Builder => $query->where('m.pno', 'like', "%{$value}%"))
+            ->when($filters['pno'] ?? null, fn (Builder $query, string $value): Builder => $query->whereLike('m.pno', "%{$value}%"))
             ->when($filters['team_ids'] ?? [], fn (Builder $query, array $ids): Builder => $query->where(function (Builder $query) use ($ids): void {
                 $query
                     ->whereIn('p.team_id', $ids)
@@ -169,9 +173,9 @@ class MedalsFilters
                     }));
             }))
             ->when($filters['tournament_ids'] ?? [], fn (Builder $query, array $ids): Builder => $query->whereIn('t.id', $ids))
-            ->when($filters['tournament_name'] ?? null, fn (Builder $query, string $value): Builder => $query->where('t.name', 'like', "%{$value}%"))
-            ->when($filters['venue'] ?? null, fn (Builder $query, string $value): Builder => $query->where('t.venue', 'like', "%{$value}%"))
-            ->when($filters['event_name'] ?? null, fn (Builder $query, string $value): Builder => $query->where('e.name', 'like', "%{$value}%"))
+            ->when($filters['tournament_name'] ?? null, fn (Builder $query, string $value): Builder => $query->whereLike('t.name', "%{$value}%"))
+            ->when($filters['venue'] ?? null, fn (Builder $query, string $value): Builder => $query->whereLike('t.venue', "%{$value}%"))
+            ->when($filters['event_name'] ?? null, fn (Builder $query, string $value): Builder => $query->whereLike('e.name', "%{$value}%"))
             ->when($filters['event_types'] ?? [], fn (Builder $query, array $values): Builder => $query->whereIn('e.event_type', $values))
             ->when($filters['event_ids'] ?? [], fn (Builder $query, array $ids): Builder => $query->whereIn('e.id', $ids))
             ->when($filters['disciplines'] ?? [], fn (Builder $query, array $values): Builder => $query->whereIn('e.discipline', $values))
@@ -183,18 +187,43 @@ class MedalsFilters
             ->when($filters['position_to'] ?? null, fn (Builder $query, int $position): Builder => $query->where('a.position', '<=', $position))
             ->when(($filters['has_remarks'] ?? null) !== null, fn (Builder $query): Builder => $filters['has_remarks']
                 ? $query->whereNotNull('a.remarks')->where('a.remarks', '<>', '')
-                : $query->where(fn (Builder $query): Builder => $query->whereNull('a.remarks')->orWhere('a.remarks', '')))
-            ->when($filters['benefit_types'] ?? [], fn (Builder $query, array $values): Builder => $query->whereIn('ab.benefit_type', $values))
-            ->when($filters['benefit_date_from'] ?? null, fn (Builder $query, string $date): Builder => $query->whereDate('ab.benefit_date', '>=', $date))
-            ->when($filters['benefit_date_to'] ?? null, fn (Builder $query, string $date): Builder => $query->whereDate('ab.benefit_date', '<=', $date))
-            ->when($filters['order_reference'] ?? null, fn (Builder $query, string $value): Builder => $query->where('ab.order_reference', 'like', "%{$value}%"));
+                : $query->where(fn (Builder $query): Builder => $query->whereNull('a.remarks')->orWhere('a.remarks', '')));
     }
 
     /**
+     * Keeps the medals that have one benefit matching all benefit filters.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    private static function whereHasBenefit(Builder $query, array $filters): Builder
+    {
+        $benefitFilters = array_filter(Arr::only($filters, [
+            'benefit_types', 'benefit_date_from', 'benefit_date_to', 'order_reference',
+        ]));
+
+        if ($benefitFilters === []) {
+            return $query;
+        }
+
+        return $query->whereExists(fn (Builder $query): Builder => $query
+            ->selectRaw('1')
+            ->from('achievement_benefits as ab')
+            ->whereColumn('ab.benefitable_id', 'a.id')
+            ->where('ab.benefitable_type', (new Achievement)->getMorphClass())
+            ->when($benefitFilters['benefit_types'] ?? [], fn (Builder $query, array $values): Builder => $query->whereIn('ab.benefit_type', $values))
+            ->when($benefitFilters['benefit_date_from'] ?? null, fn (Builder $query, string $date): Builder => $query->whereDate('ab.benefit_date', '>=', $date))
+            ->when($benefitFilters['benefit_date_to'] ?? null, fn (Builder $query, string $date): Builder => $query->whereDate('ab.benefit_date', '<=', $date))
+            ->when($benefitFilters['order_reference'] ?? null, fn (Builder $query, string $value): Builder => $query->whereLike('ab.order_reference', "%{$value}%")));
+    }
+
+    /**
+     * Turns the older single keys, such as `sport_id`, and a posting, such as
+     * `unit:5`, into the lists that the queries use.
+     *
      * @param  array<string, mixed>  $filters
      * @return array<string, mixed>
      */
-    private static function withLegacyKeys(array $filters): array
+    public static function withLegacyKeys(array $filters): array
     {
         foreach ([
             'sport_ids' => 'sport_id',
@@ -213,6 +242,11 @@ class MedalsFilters
             }
         }
 
+        if (($filters['posting'] ?? null) !== null) {
+            [$type, $id] = explode(':', $filters['posting']);
+            $filters["{$type}_ids"] = [(int) $id];
+        }
+
         return $filters;
     }
 
@@ -228,10 +262,10 @@ class MedalsFilters
      */
     private static function ids(Request $request, string $key, ?string $legacyKey = null): array
     {
-        return array_values(array_unique(array_map(
-            intval(...),
-            self::values($request, $key, $legacyKey),
-        )));
+        $ids = array_map(intval(...), self::values($request, $key, $legacyKey));
+
+        // No record has the id 0, so 0 means "no filter".
+        return array_values(array_unique(array_filter($ids)));
     }
 
     /**

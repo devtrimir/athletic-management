@@ -29,6 +29,7 @@ test('show returns member resource in Inertia props', function (): void {
                 ->has('member_code')
                 ->has('pno')
                 ->has('full_name')
+                ->has('full_name_normalized')
                 ->has('father_name')
                 ->has('rank')
                 ->has('gender')

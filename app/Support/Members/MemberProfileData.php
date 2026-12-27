@@ -11,10 +11,6 @@ use App\Models\Achievement;
 use App\Models\Coach;
 use App\Models\District;
 use App\Models\Event;
-use App\Models\ExternalCoachingAssignment;
-use App\Models\ExternalCoachPerformanceUpdate;
-use App\Models\ExternalTrainingAttendance;
-use App\Models\MediaFile;
 use App\Models\Member;
 use App\Models\MemberPromotion;
 use App\Models\MemberSpecialAchievement;
@@ -38,6 +34,8 @@ class MemberProfileData
     public function __construct(
         private readonly AuditLogBuilder $auditLogBuilder,
         private readonly MemberPerformanceService $memberPerformance,
+        private readonly MemberMediaLibrary $mediaLibrary,
+        private readonly MemberExternalCoaching $externalCoaching,
     ) {}
 
     /** @return array<string, mixed> */
@@ -83,13 +81,16 @@ class MemberProfileData
         ];
     }
 
-    /** @return array<string, mixed> */
-    public function externalCoaching(Member $member): array
+    /**
+     * @param  array<string, mixed>  $choices  The view, the filters and the month.
+     * @return array<string, mixed>
+     */
+    public function externalCoaching(Member $member, array $choices): array
     {
         return [
             ...$this->shell($member),
             'activeTab' => 'external-coaching',
-            'externalCoaching' => $this->externalCoachingPayload($member),
+            'externalCoaching' => $this->externalCoaching->forMember($member, $choices),
         ];
     }
 
@@ -132,7 +133,7 @@ class MemberProfileData
         return [
             ...$this->shell($member),
             'activeTab' => 'media',
-            'media' => $this->mediaPayload($member),
+            'media' => $this->mediaLibrary->forMember($member),
         ];
     }
 
@@ -160,7 +161,7 @@ class MemberProfileData
             'memberTeams' => $this->teamsPayload($member),
             'achievements' => $this->achievementsPayload($member)['achievements'],
             'specialAchievements' => $this->specialAchievementsPayload($member),
-            'externalCoaching' => $this->externalCoachingPayload($member),
+            'externalCoaching' => ['assignments' => $this->externalCoaching->assignments($member)],
             'promotions' => $this->promotionsPayload($member),
             'auditLog' => $this->auditLogBuilder->forMember($member),
             'ranks' => Rank::active()->ordered()->get(['code', 'name', 'short_name', 'rank_order']),
@@ -321,78 +322,10 @@ class MemberProfileData
     }
 
     /** @return array<string, mixed> */
-    private function externalCoachingPayload(Member $member): array
-    {
-        return [
-            'assignments' => ExternalCoachingAssignment::query()
-                ->with(['externalCoach:id,name,email,phone', 'trainingVenue:id,name', 'sport:id,name'])
-                ->where('member_id', $member->id)
-                ->latest('start_date')
-                ->get()
-                ->map(fn (ExternalCoachingAssignment $assignment): array => [
-                    'id' => $assignment->id,
-                    'start_date' => $assignment->start_date?->toDateString(),
-                    'end_date' => $assignment->end_date?->toDateString(),
-                    'status' => $assignment->status,
-                    'attendance_mode' => $assignment->attendance_mode,
-                    'external_coach' => $assignment->externalCoach ? [
-                        'id' => $assignment->externalCoach->id,
-                        'name' => $assignment->externalCoach->name,
-                    ] : null,
-                    'training_venue' => $assignment->trainingVenue ? [
-                        'id' => $assignment->trainingVenue->id,
-                        'name' => $assignment->trainingVenue->name,
-                    ] : null,
-                    'sport' => $assignment->sport ? [
-                        'id' => $assignment->sport->id,
-                        'name' => $assignment->sport->name,
-                    ] : null,
-                ])
-                ->all(),
-            'attendances' => ExternalTrainingAttendance::query()
-                ->with(['externalCoach:id,name', 'trainingVenue:id,name', 'assignment:id,sport_id', 'assignment.sport:id,name'])
-                ->where('member_id', $member->id)
-                ->latest('attendance_date')
-                ->limit(50)
-                ->get()
-                ->map(fn (ExternalTrainingAttendance $attendance): array => [
-                    'id' => $attendance->id,
-                    'attendance_date' => $attendance->attendance_date?->toDateString(),
-                    'attendance_status' => $attendance->attendance_status,
-                    'final_attendance_status' => $attendance->final_attendance_status,
-                    'geo_status' => $attendance->geo_status,
-                    'review_status' => $attendance->review_status,
-                    'distance_from_venue_meters' => $attendance->distance_from_venue_meters,
-                    'flag_reason' => $attendance->flag_reason,
-                    'external_coach' => $attendance->externalCoach ? ['name' => $attendance->externalCoach->name] : null,
-                    'training_venue' => $attendance->trainingVenue ? ['name' => $attendance->trainingVenue->name] : null,
-                    'sport' => $attendance->assignment?->sport ? ['name' => $attendance->assignment->sport->name] : null,
-                ])
-                ->all(),
-            'performanceUpdates' => ExternalCoachPerformanceUpdate::query()
-                ->with(['externalCoach:id,name', 'sport:id,name'])
-                ->where('member_id', $member->id)
-                ->latest('update_date')
-                ->limit(50)
-                ->get()
-                ->map(fn (ExternalCoachPerformanceUpdate $update): array => [
-                    'id' => $update->id,
-                    'update_date' => $update->update_date?->toDateString(),
-                    'performance_level' => $update->performance_level,
-                    'performance_score' => $update->performance_score,
-                    'training_summary' => $update->training_summary,
-                    'review_status' => $update->review_status,
-                    'external_coach' => $update->externalCoach ? ['name' => $update->externalCoach->name] : null,
-                    'sport' => $update->sport ? ['name' => $update->sport->name] : null,
-                ])
-                ->all(),
-        ];
-    }
-
-    /** @return array<string, mixed> */
     private function achievementsPayload(Member $member): array
     {
         $achievements = Achievement::forMember($member)
+            ->inExistingTournament()
             ->with([
                 'participation.session:id,name',
                 'participation.event:id,tournament_id,name,event_type,gender_class',
@@ -489,6 +422,7 @@ class MemberProfileData
     private function participationsPayload(Member $member): array
     {
         return Participation::forMember($member)
+            ->inExistingTournament()
             ->with([
                 'session:id,name,is_current',
                 'team:id,name',
@@ -771,105 +705,5 @@ class MemberProfileData
             'achievement', Achievement::class => 'achievement',
             default => null,
         };
-    }
-
-    /**
-     * All participation IDs that belong to this member, either directly or
-     * through a team-event lineup.
-     *
-     * @return Collection<int, int>
-     */
-    private function memberParticipationIds(Member $member): Collection
-    {
-        return Participation::forMember($member)->pluck('id');
-    }
-
-    /** @return array<string, mixed> */
-    private function mediaPayload(Member $member): array
-    {
-        $mediaFiles = MediaFile::with(['uploader:id,name', 'mediable'])
-            ->where('organization_id', $member->organization_id)
-            ->where('mediable_type', Participation::class)
-            ->whereIn('mediable_id', $this->memberParticipationIds($member))
-            ->orderByDesc('created_at')
-            ->get();
-
-        $participationIds = $mediaFiles
-            ->where('mediable_type', Participation::class)
-            ->pluck('mediable_id')
-            ->unique();
-
-        $participations = Participation::whereIn('id', $participationIds)
-            ->with([
-                'event:id,tournament_id,sport_id,name',
-                'event.tournament:id,name,date_from,tier_id',
-                'event.tournament.tier:id,code,label_hi',
-                'event.sport:id,name',
-                'achievement:participation_id,medal_type',
-            ])
-            ->get()
-            ->keyBy('id');
-
-        $tournaments = $mediaFiles
-            ->groupBy(fn (MediaFile $file): int => $participations->get($file->mediable_id)?->event?->tournament_id ?? 0)
-            ->map(function (Collection $files, int|string $tournamentId) use ($participations): array {
-                $sampleParticipation = $participations
-                    ->filter(fn (Participation $participation): bool => $participation->event->tournament_id === (int) $tournamentId)
-                    ->first();
-
-                $tournament = $sampleParticipation?->event?->tournament;
-
-                $events = $files
-                    ->groupBy(fn (MediaFile $file): int => $participations->get($file->mediable_id)?->event_id ?? 0)
-                    ->map(function (Collection $eventFiles, int|string $eventId) use ($participations): array {
-                        $sampleParticipation = $participations
-                            ->filter(fn (Participation $participation): bool => $participation->event_id === (int) $eventId)
-                            ->first();
-                        $event = $sampleParticipation?->event;
-
-                        return [
-                            'event' => $event ? [
-                                'id' => $event->id,
-                                'name' => $event->name,
-                                'sport' => $event->sport ? ['id' => $event->sport->id, 'name' => $event->sport->name] : null,
-                            ] : null,
-                            'media' => $eventFiles->values()->map(fn (MediaFile $file): array => [
-                                'id' => $file->id,
-                                'url' => $file->url(),
-                                'original_name' => $file->original_name,
-                                'mime_type' => $file->mime_type,
-                                'size_bytes' => $file->size_bytes,
-                                'caption' => $file->caption,
-                                'uploaded_by' => $file->uploader ? [
-                                    'id' => $file->uploader->id,
-                                    'name' => $file->uploader->name,
-                                ] : null,
-                                'created_at' => $file->created_at?->toISOString(),
-                                'mediable_id' => $file->mediable_id,
-                            ])->all(),
-                            'count' => $eventFiles->count(),
-                        ];
-                    })
-                    ->values()
-                    ->all();
-
-                return [
-                    'tournament' => $tournament ? [
-                        'id' => $tournament->id,
-                        'name' => $tournament->name,
-                        'date_from' => $tournament->date_from?->toDateString(),
-                        'tier' => $tournament->tier ? ['code' => $tournament->tier->code, 'label_hi' => $tournament->tier->label_hi] : null,
-                    ] : null,
-                    'events' => $events,
-                    'total' => $files->count(),
-                ];
-            })
-            ->values()
-            ->all();
-
-        return [
-            'data' => $tournaments,
-            'total' => $mediaFiles->count(),
-        ];
     }
 }

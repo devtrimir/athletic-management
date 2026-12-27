@@ -123,4 +123,17 @@ class Participation extends Model
 
         return $query->where("{$table}.member_id", $memberId);
     }
+
+    /**
+     * Leave out participations whose tournament was deleted. Deleting a tournament keeps its
+     * events and participations, so event->tournament is null for them. Reports and points
+     * leave them out too.
+     *
+     * @param  Builder<Participation>  $query
+     * @return Builder<Participation>
+     */
+    public function scopeInExistingTournament(Builder $query): Builder
+    {
+        return $query->whereHas('event.tournament');
+    }
 }

@@ -1,45 +1,51 @@
-import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
+import { Head, setLayoutProps } from '@inertiajs/react';
 import InchargeController from '@/actions/App/Http/Controllers/InchargeController';
 import Heading from '@/components/heading';
-import { Button } from '@/components/ui/button';
+import { InchargeForm } from '@/components/incharges/form/incharge-form';
+import type { InchargeCreateProps } from '@/components/incharges/form/types';
+import {
+    INCHARGE_FORM_ID,
+    useInchargeForm,
+} from '@/components/incharges/form/use-incharge-form';
+import { FormActionBar } from '@/components/shared/form-action-bar';
+import { FormPage } from '@/components/shared/form-page';
 import { useTranslation } from '@/hooks/use-translation';
-import { InchargeForm } from './form';
-import type { MasterOption } from './form';
 
-export default function InchargesCreate({
-    ranks,
-}: {
-    ranks: MasterOption[];
-}) {
+export default function InchargesCreate({ ranks }: InchargeCreateProps) {
     const { t } = useTranslation();
+    const inchargeForm = useInchargeForm(ranks);
+    const { data, processing } = inchargeForm.form;
+
+    setLayoutProps({
+        breadcrumbs: [
+            { title: t('Team Prabhari'), href: InchargeController.index.url() },
+            { title: t('Add team prabhari') },
+        ],
+    });
 
     return (
         <>
             <Head title={t('Add team prabhari')} />
-            <div className="space-y-6">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <Heading
-                        title={t('Add team prabhari')}
-                        description={t(
-                            'Create a compact team prabhari profile.',
-                        )}
-                    />
-                    <Button asChild variant="outline">
-                        <Link href={InchargeController.index.url()}>
-                            <ArrowLeft className="size-4" />
-                            {t('Back')}
-                        </Link>
-                    </Button>
-                </div>
-                <InchargeForm ranks={ranks} />
-            </div>
+            <h1 className="sr-only">{t('Add team prabhari')}</h1>
+
+            <FormPage>
+                <Heading
+                    variant="small"
+                    title={t('Add team prabhari')}
+                    description={t('Create a compact team prabhari profile.')}
+                />
+                <InchargeForm inchargeForm={inchargeForm} />
+                <FormActionBar
+                    formId={INCHARGE_FORM_ID}
+                    title={data.full_name || t('Add team prabhari')}
+                    note={t(
+                        'Achievements can be added from the profile after saving.',
+                    )}
+                    submitLabel={t('Save')}
+                    isSaving={processing}
+                    cancelUrl={InchargeController.index.url()}
+                />
+            </FormPage>
         </>
     );
 }
-
-InchargesCreate.layout = {
-    breadcrumbs: [
-        { title: 'Team Prabhari', href: InchargeController.index.url() },
-    ],
-};

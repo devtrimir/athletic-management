@@ -69,7 +69,7 @@ export function RemoveMemberSportDialog({
                         </DialogHeader>
 
                         <div className="space-y-3 py-2 text-left">
-                            <p className="text-sm text-muted-foreground leading-relaxed">
+                            <p className="text-sm leading-relaxed text-muted-foreground">
                                 {entityType === 'coach'
                                     ? t(
                                           'This coach is currently assigned to one or more active teams playing :sport. Coaches must have this sport specialization to remain eligible for these teams.',
@@ -86,7 +86,7 @@ export function RemoveMemberSportDialog({
                             </p>
 
                             <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
-                                <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                                <div className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                                     {t('Connected Active Teams')}
                                 </div>
                                 <div className="divide-y rounded-md border bg-background text-sm">
@@ -174,7 +174,7 @@ export function RemoveMemberSportDialog({
                         </DialogHeader>
 
                         <div className="space-y-3 py-2 text-left">
-                            <p className="text-sm text-muted-foreground leading-relaxed">
+                            <p className="text-sm leading-relaxed text-muted-foreground">
                                 {entityType === 'coach'
                                     ? t(
                                           'Are you sure you want to remove :sport from this coach’s sport specializations?',

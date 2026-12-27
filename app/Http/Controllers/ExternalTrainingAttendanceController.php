@@ -11,9 +11,11 @@ use App\Models\ExternalTrainingAttendance;
 use App\Models\Member;
 use App\Models\Sport;
 use App\Models\TrainingVenue;
+use App\Support\ExternalCoaching\AttendanceLabels;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -125,13 +127,11 @@ class ExternalTrainingAttendanceController extends Controller
                 'attendance_status' => $filters['attendanceStatus'],
                 'geo_status' => $filters['geoStatus'],
                 'review_status' => $filters['reviewStatus'],
-                'flagged_only' => $filters['flaggedOnly'] ? '1' : '0',
-                'outside_radius_only' => $filters['outsideRadiusOnly'] ? '1' : '0',
-                'missing_location_only' => $filters['missingLocationOnly'] ? '1' : '0',
-                'low_accuracy_only' => $filters['lowAccuracyOnly'] ? '1' : '0',
+                ...$this->queueFilters($filters),
                 'ids' => $filters['ids'],
             ],
-            'members' => Member::query()->orderBy('full_name')->get(['id', 'member_code', 'pno', 'full_name']),
+            // The name of the athlete whose page opened the list.
+            'filteredMember' => $filters['memberId'] === null ? null : Member::withTrashed()->find($filters['memberId'], ['id', 'full_name'])?->only(['id', 'full_name']),
             'externalCoaches' => ExternalCoach::query()->orderBy('name')->get(['id', 'name']),
             'trainingVenues' => TrainingVenue::query()->orderBy('name')->get(['id', 'name']),
             'sports' => Sport::query()->orderBy('name')->get(['id', 'name']),
@@ -147,6 +147,7 @@ class ExternalTrainingAttendanceController extends Controller
         Gate::authorize('viewAny', ExternalTrainingAttendance::class);
 
         $filters = $this->attendanceFilters($request);
+        $columns = $this->exportColumns($request);
         $rows = $this->attendanceQuery($filters)
             ->latest('attendance_date')
             ->latest('id')
@@ -154,23 +155,12 @@ class ExternalTrainingAttendanceController extends Controller
             ->get()
             ->map(fn (ExternalTrainingAttendance $attendance): array => [
                 'id' => $attendance->id,
-                'date' => $attendance->attendance_date?->toDateString(),
-                'member' => $attendance->member?->full_name,
-                'pno' => $attendance->member?->pno,
-                'external_coach' => $attendance->externalCoach?->name,
-                'venue' => $attendance->trainingVenue?->name,
-                'sport' => $attendance->assignment?->sport?->name,
-                'attendance_status' => $attendance->attendance_status,
-                'corrected_status' => $attendance->review_status === 'corrected' ? $attendance->corrected_attendance_status : null,
-                'geo_status' => $attendance->geo_status,
-                'review_status' => $attendance->review_status,
-                'distance_meters' => $attendance->distance_from_venue_meters,
-                'reviewed_by' => $attendance->reviewer?->name,
-                'coach_remarks' => $attendance->coach_remarks,
+                ...Arr::only($this->exportRow($attendance), $columns),
             ]);
 
         return Inertia::render('external-training-attendances/print', [
             'attendances' => $rows,
+            'columns' => $columns,
             'filters' => [
                 'q' => $filters['query'],
                 'date_from' => $filters['dateFrom'],
@@ -178,6 +168,8 @@ class ExternalTrainingAttendanceController extends Controller
                 'attendance_status' => $filters['attendanceStatus'],
                 'geo_status' => $filters['geoStatus'],
                 'review_status' => $filters['reviewStatus'],
+                ...$this->queueFilters($filters),
+                ...$this->filterNames($filters),
                 'selected' => count($filters['ids']),
             ],
             'printedAt' => now()->timezone('Asia/Kolkata')->format('d M Y, h:i A').' IST',
@@ -195,73 +187,84 @@ class ExternalTrainingAttendanceController extends Controller
             ->latest('id')
             ->limit(5000)
             ->get()
-            ->map(fn (ExternalTrainingAttendance $attendance): array => [
-                'record_id' => $attendance->id,
-                'assignment_id' => $attendance->external_coaching_assignment_id,
-                'date' => $attendance->attendance_date?->format('d M Y'),
-                'submitted_at' => $attendance->submitted_at?->format('d M Y, h:i A'),
-                'member' => $attendance->member?->full_name,
-                'pno' => $attendance->member?->pno,
-                'member_code' => $attendance->member?->member_code,
-                'external_coach' => $attendance->externalCoach?->name,
-                'coach_phone' => $attendance->externalCoach?->phone,
-                'coach_email' => $attendance->externalCoach?->email,
-                'venue' => $attendance->trainingVenue?->name,
-                'venue_snapshot' => $attendance->venue_name_snapshot,
-                'sport' => $attendance->assignment?->sport?->name,
-                'assignment_status' => $attendance->assignment?->status,
-                'assignment_start_date' => $attendance->assignment?->start_date?->format('d M Y'),
-                'assignment_end_date' => $attendance->assignment?->end_date?->format('d M Y'),
-                'training_start_time' => $attendance->assignment?->training_start_time,
-                'training_end_time' => $attendance->assignment?->training_end_time,
-                'attendance_mode' => $attendance->assignment?->attendance_mode,
-                'attendance_status' => $attendance->attendance_status,
-                'corrected_attendance_status' => $attendance->corrected_attendance_status,
-                'geo_status' => $attendance->geo_status,
-                'review_status' => $attendance->review_status,
-                'flag_reason' => $attendance->flag_reason,
-                'coach_remarks' => $attendance->coach_remarks,
-                'review_remarks' => $attendance->review_remarks,
-                'distance_meters' => $attendance->distance_from_venue_meters,
-                'submitted_latitude' => $attendance->submitted_latitude,
-                'submitted_longitude' => $attendance->submitted_longitude,
-                'submitted_gps_accuracy_m' => $attendance->submitted_gps_accuracy,
-                'venue_latitude_snapshot' => $attendance->venue_latitude_snapshot,
-                'venue_longitude_snapshot' => $attendance->venue_longitude_snapshot,
-                'allowed_radius_meters' => $attendance->allowed_radius_meters_snapshot,
-                'photo_file_name' => $attendance->submitted_photo_original_name,
-                'photo_source' => $attendance->submitted_photo_source,
-                'photo_mime_type' => $attendance->submitted_photo_mime_type,
-                'photo_size_bytes' => $attendance->submitted_photo_size_bytes,
-                'photo_dimensions' => $attendance->submitted_photo_width !== null && $attendance->submitted_photo_height !== null
-                    ? "{$attendance->submitted_photo_width} x {$attendance->submitted_photo_height}"
-                    : null,
-                'photo_uploaded_at' => $attendance->submitted_photo_uploaded_at?->format('d M Y, h:i A'),
-                'check_in_at' => $attendance->check_in_at?->format('d M Y, h:i A'),
-                'check_in_latitude' => $attendance->check_in_latitude,
-                'check_in_longitude' => $attendance->check_in_longitude,
-                'check_in_gps_accuracy_m' => $attendance->check_in_gps_accuracy,
-                'check_in_distance_meters' => $attendance->check_in_distance_from_venue_meters,
-                'check_in_geo_status' => $attendance->check_in_geo_status,
-                'check_out_at' => $attendance->check_out_at?->format('d M Y, h:i A'),
-                'check_out_latitude' => $attendance->check_out_latitude,
-                'check_out_longitude' => $attendance->check_out_longitude,
-                'check_out_gps_accuracy_m' => $attendance->check_out_gps_accuracy,
-                'check_out_distance_meters' => $attendance->check_out_distance_from_venue_meters,
-                'check_out_geo_status' => $attendance->check_out_geo_status,
-                'duration_minutes' => $attendance->duration_minutes,
-                'reviewed_by' => $attendance->reviewer?->name,
-                'reviewed_at' => $attendance->reviewed_at?->format('d M Y, h:i A'),
-                'submitted_source' => $attendance->submitted_source,
-                'ip_address' => $attendance->ip_address,
-                'browser_timezone' => $attendance->browser_timezone,
-            ])
-            ->map(fn (array $row): array => array_intersect_key($row, array_flip($columns)));
+            ->map(fn (ExternalTrainingAttendance $attendance): array => $this->exportRow($attendance))
+            ->map(fn (array $row): array => array_map(fn (string $column): mixed => $row[$column], $columns));
 
         return Excel::download(
-            new ReportExport($rows, array_map(fn (string $column): string => self::EXPORT_COLUMNS[$column], $columns), 'External Training Attendance'),
+            new ReportExport($rows, array_map(fn (string $column): string => __(self::EXPORT_COLUMNS[$column]), $columns), 'External Training Attendance'),
             'external-training-attendances-'.now()->format('Y-m-d').'.xlsx',
         );
+    }
+
+    /**
+     * The values of one record under the keys of EXPORT_COLUMNS, for the Excel file and the print.
+     * Codes such as the statuses are already readable texts.
+     *
+     * @return array<string, mixed>
+     */
+    private function exportRow(ExternalTrainingAttendance $attendance): array
+    {
+        return [
+            'record_id' => $attendance->id,
+            'assignment_id' => $attendance->external_coaching_assignment_id,
+            'date' => $attendance->attendance_date?->format('d M Y'),
+            'submitted_at' => $attendance->submitted_at?->format('d M Y, h:i A'),
+            'member' => $attendance->member?->full_name,
+            'pno' => $attendance->member?->pno,
+            'member_code' => $attendance->member?->member_code,
+            'external_coach' => $attendance->externalCoach?->name,
+            'coach_phone' => $attendance->externalCoach?->phone,
+            'coach_email' => $attendance->externalCoach?->email,
+            'venue' => $attendance->trainingVenue?->name,
+            'venue_snapshot' => $attendance->venue_name_snapshot,
+            'sport' => $attendance->assignment?->sport?->name,
+            'assignment_status' => AttendanceLabels::code($attendance->assignment?->status),
+            'assignment_start_date' => $attendance->assignment?->start_date?->format('d M Y'),
+            'assignment_end_date' => $attendance->assignment?->end_date?->format('d M Y'),
+            'training_start_time' => $attendance->assignment?->training_start_time,
+            'training_end_time' => $attendance->assignment?->training_end_time,
+            'attendance_mode' => AttendanceLabels::code($attendance->assignment?->attendance_mode),
+            'attendance_status' => AttendanceLabels::code($attendance->attendance_status),
+            'corrected_attendance_status' => AttendanceLabels::code($attendance->corrected_attendance_status),
+            'geo_status' => AttendanceLabels::code($attendance->geo_status),
+            'review_status' => AttendanceLabels::reviewStatus($attendance->review_status),
+            'flag_reason' => AttendanceLabels::flagReason($attendance->flag_reason),
+            'coach_remarks' => $attendance->coach_remarks,
+            'review_remarks' => $attendance->review_remarks,
+            'distance_meters' => $attendance->distance_from_venue_meters,
+            'submitted_latitude' => $attendance->submitted_latitude,
+            'submitted_longitude' => $attendance->submitted_longitude,
+            'submitted_gps_accuracy_m' => $attendance->submitted_gps_accuracy,
+            'venue_latitude_snapshot' => $attendance->venue_latitude_snapshot,
+            'venue_longitude_snapshot' => $attendance->venue_longitude_snapshot,
+            'allowed_radius_meters' => $attendance->allowed_radius_meters_snapshot,
+            'photo_file_name' => $attendance->submitted_photo_original_name,
+            'photo_source' => AttendanceLabels::code($attendance->submitted_photo_source),
+            'photo_mime_type' => $attendance->submitted_photo_mime_type,
+            'photo_size_bytes' => $attendance->submitted_photo_size_bytes,
+            'photo_dimensions' => $attendance->submitted_photo_width !== null && $attendance->submitted_photo_height !== null
+                ? "{$attendance->submitted_photo_width} x {$attendance->submitted_photo_height}"
+                : null,
+            'photo_uploaded_at' => $attendance->submitted_photo_uploaded_at?->format('d M Y, h:i A'),
+            'check_in_at' => $attendance->check_in_at?->format('d M Y, h:i A'),
+            'check_in_latitude' => $attendance->check_in_latitude,
+            'check_in_longitude' => $attendance->check_in_longitude,
+            'check_in_gps_accuracy_m' => $attendance->check_in_gps_accuracy,
+            'check_in_distance_meters' => $attendance->check_in_distance_from_venue_meters,
+            'check_in_geo_status' => AttendanceLabels::code($attendance->check_in_geo_status),
+            'check_out_at' => $attendance->check_out_at?->format('d M Y, h:i A'),
+            'check_out_latitude' => $attendance->check_out_latitude,
+            'check_out_longitude' => $attendance->check_out_longitude,
+            'check_out_gps_accuracy_m' => $attendance->check_out_gps_accuracy,
+            'check_out_distance_meters' => $attendance->check_out_distance_from_venue_meters,
+            'check_out_geo_status' => AttendanceLabels::code($attendance->check_out_geo_status),
+            'duration_minutes' => $attendance->duration_minutes,
+            'reviewed_by' => $attendance->reviewer?->name,
+            'reviewed_at' => $attendance->reviewed_at?->format('d M Y, h:i A'),
+            'submitted_source' => AttendanceLabels::code($attendance->submitted_source),
+            'ip_address' => $attendance->ip_address,
+            'browser_timezone' => $attendance->browser_timezone,
+        ];
     }
 
     public function show(Request $request, ExternalTrainingAttendance $externalTrainingAttendance): Response
@@ -289,7 +292,8 @@ class ExternalTrainingAttendanceController extends Controller
             ...$this->reviewData($payload),
             'reviewed_by' => $request->user()->id,
             'reviewed_at' => now(),
-            'review_remarks' => $payload['review_remarks'] ?? null,
+            // Without the field, the earlier remarks stay; an emptied field removes them.
+            ...Arr::only($payload, ['review_remarks']),
         ]);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Attendance review saved.')]);
@@ -379,7 +383,7 @@ class ExternalTrainingAttendanceController extends Controller
                 'corrected_attendance_status' => $payload['attendance_status'],
             ],
             'manual_review' => ['review_status' => 'pending', 'geo_status' => 'manual_review_required', 'corrected_attendance_status' => null],
-            'lock' => ['review_status' => 'locked', 'corrected_attendance_status' => null],
+            'lock' => ['review_status' => 'locked'],
         };
     }
 
@@ -492,6 +496,38 @@ class ExternalTrainingAttendanceController extends Controller
     }
 
     /**
+     * The filters behind the review queues of the list.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<string, '1'|null>
+     */
+    private function queueFilters(array $filters): array
+    {
+        return [
+            'flagged_only' => $filters['flaggedOnly'] ? '1' : null,
+            'outside_radius_only' => $filters['outsideRadiusOnly'] ? '1' : null,
+            'missing_location_only' => $filters['missingLocationOnly'] ? '1' : null,
+            'low_accuracy_only' => $filters['lowAccuracyOnly'] ? '1' : null,
+        ];
+    }
+
+    /**
+     * Who and what the list is limited to, by name: the chosen record, or else the searched text.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<string, ?string>
+     */
+    private function filterNames(array $filters): array
+    {
+        return [
+            'member' => Member::withTrashed()->whereKey($filters['memberId'])->value('full_name') ?? $filters['memberQuery'],
+            'external_coach' => ExternalCoach::withTrashed()->whereKey($filters['coachId'])->value('name') ?? $filters['coachQuery'],
+            'training_venue' => TrainingVenue::withTrashed()->whereKey($filters['venueId'])->value('name') ?? $filters['venueQuery'],
+            'sport' => Sport::query()->whereKey($filters['sportId'])->value('name') ?? $filters['sportQuery'],
+        ];
+    }
+
+    /**
      * @param  array<string, mixed>  $filters
      * @return Builder<ExternalTrainingAttendance>
      */
@@ -511,53 +547,53 @@ class ExternalTrainingAttendanceController extends Controller
             ->when($filters['query'] !== null, function (Builder $query) use ($filters): void {
                 $query->where(function (Builder $searchQuery) use ($filters): void {
                     $searchQuery
-                        ->where('flag_reason', 'like', "%{$filters['query']}%")
-                        ->orWhere('coach_remarks', 'like', "%{$filters['query']}%")
-                        ->orWhere('venue_name_snapshot', 'like', "%{$filters['query']}%")
+                        ->whereLike('flag_reason', "%{$filters['query']}%")
+                        ->orWhereLike('coach_remarks', "%{$filters['query']}%")
+                        ->orWhereLike('venue_name_snapshot', "%{$filters['query']}%")
                         ->orWhereHas('member', function (Builder $memberQueryBuilder) use ($filters): void {
                             $memberQueryBuilder
-                                ->where('full_name', 'like', "%{$filters['query']}%")
-                                ->orWhere('member_code', 'like', "%{$filters['query']}%")
-                                ->orWhere('pno', 'like', "%{$filters['query']}%");
+                                ->whereLike('full_name', "%{$filters['query']}%")
+                                ->orWhereLike('member_code', "%{$filters['query']}%")
+                                ->orWhereLike('pno', "%{$filters['query']}%");
                         })
                         ->orWhereHas('externalCoach', function (Builder $coachQueryBuilder) use ($filters): void {
                             $coachQueryBuilder
-                                ->where('name', 'like', "%{$filters['query']}%")
-                                ->orWhere('phone', 'like', "%{$filters['query']}%")
-                                ->orWhere('email', 'like', "%{$filters['query']}%");
+                                ->whereLike('name', "%{$filters['query']}%")
+                                ->orWhereLike('phone', "%{$filters['query']}%")
+                                ->orWhereLike('email', "%{$filters['query']}%");
                         })
                         ->orWhereHas('trainingVenue', function (Builder $venueQueryBuilder) use ($filters): void {
-                            $venueQueryBuilder->where('name', 'like', "%{$filters['query']}%");
+                            $venueQueryBuilder->whereLike('name', "%{$filters['query']}%");
                         })
                         ->orWhereHas('assignment.sport', function (Builder $sportQueryBuilder) use ($filters): void {
-                            $sportQueryBuilder->where('name', 'like', "%{$filters['query']}%");
+                            $sportQueryBuilder->whereLike('name', "%{$filters['query']}%");
                         });
                 });
             })
             ->when($filters['memberQuery'] !== null, function (Builder $query) use ($filters): void {
                 $query->whereHas('member', function (Builder $memberQueryBuilder) use ($filters): void {
                     $memberQueryBuilder
-                        ->where('full_name', 'like', "%{$filters['memberQuery']}%")
-                        ->orWhere('member_code', 'like', "%{$filters['memberQuery']}%")
-                        ->orWhere('pno', 'like', "%{$filters['memberQuery']}%");
+                        ->whereLike('full_name', "%{$filters['memberQuery']}%")
+                        ->orWhereLike('member_code', "%{$filters['memberQuery']}%")
+                        ->orWhereLike('pno', "%{$filters['memberQuery']}%");
                 });
             })
             ->when($filters['coachQuery'] !== null, function (Builder $query) use ($filters): void {
                 $query->whereHas('externalCoach', function (Builder $coachQueryBuilder) use ($filters): void {
                     $coachQueryBuilder
-                        ->where('name', 'like', "%{$filters['coachQuery']}%")
-                        ->orWhere('phone', 'like', "%{$filters['coachQuery']}%")
-                        ->orWhere('email', 'like', "%{$filters['coachQuery']}%");
+                        ->whereLike('name', "%{$filters['coachQuery']}%")
+                        ->orWhereLike('phone', "%{$filters['coachQuery']}%")
+                        ->orWhereLike('email', "%{$filters['coachQuery']}%");
                 });
             })
             ->when($filters['venueQuery'] !== null, function (Builder $query) use ($filters): void {
                 $query->whereHas('trainingVenue', function (Builder $venueQueryBuilder) use ($filters): void {
-                    $venueQueryBuilder->where('name', 'like', "%{$filters['venueQuery']}%");
+                    $venueQueryBuilder->whereLike('name', "%{$filters['venueQuery']}%");
                 });
             })
             ->when($filters['sportQuery'] !== null, function (Builder $query) use ($filters): void {
                 $query->whereHas('assignment.sport', function (Builder $sportQueryBuilder) use ($filters): void {
-                    $sportQueryBuilder->where('name', 'like', "%{$filters['sportQuery']}%");
+                    $sportQueryBuilder->whereLike('name', "%{$filters['sportQuery']}%");
                 });
             })
             ->when($filters['memberId'] !== null, fn (Builder $query) => $query->where('member_id', $filters['memberId']))
@@ -742,12 +778,5 @@ class ExternalTrainingAttendanceController extends Controller
             ->unique()
             ->values()
             ->all();
-    }
-
-    private function perPage(Request $request): int
-    {
-        $perPage = $request->integer('per_page', 25);
-
-        return in_array($perPage, [10, 25, 50, 100], true) ? $perPage : 25;
     }
 }

@@ -255,10 +255,12 @@ class InchargeProfileData
     /** @return array<int, array<string, mixed>> */
     private function specialAchievementsPayload(Incharge $incharge): array
     {
-        $records = $incharge->specialAchievements()
+        $achievements = $incharge->specialAchievements()
             ->orderByDesc('awarded_on')
             ->orderByDesc('id')
-            ->get()
+            ->get();
+
+        $records = $achievements
             ->map(fn (InchargeSpecialAchievement $record): array => [
                 'id' => $record->id,
                 'achievement_type' => $record->achievement_type,
@@ -285,6 +287,9 @@ class InchargeProfileData
             'records' => $records,
             'summary' => [
                 'total' => count($records),
+                'commendation_discs' => $achievements
+                    ->where('achievement_type', 'COMMENDATION_DISC')
+                    ->count(),
             ],
         ];
     }

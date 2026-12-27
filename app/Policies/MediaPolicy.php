@@ -14,6 +14,11 @@ class MediaPolicy
         return $user->can('media.upload');
     }
 
+    public function view(User $user, MediaFile $mediaFile): bool
+    {
+        return $user->can('members.view');
+    }
+
     public function delete(User $user, MediaFile $mediaFile): bool
     {
         return $user->can('media.delete');

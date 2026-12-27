@@ -38,6 +38,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[ObservedBy([AuditObserver::class])]
 class ExternalCoachPerformanceUpdate extends Model
 {
+    public const LEVELS = ['improving', 'stable', 'needs_attention', 'excellent'];
+
     /** @use HasFactory<ExternalCoachPerformanceUpdateFactory> */
     use Auditable, HasFactory, SoftDeletes, Tenanted;
 
@@ -66,16 +68,20 @@ class ExternalCoachPerformanceUpdate extends Model
         return $this->belongsTo(ExternalCoachingAssignment::class, 'external_coaching_assignment_id');
     }
 
-    /** @return BelongsTo<Member, $this> */
+    /**
+     * An update keeps its athlete and coach when they are archived later.
+     *
+     * @return BelongsTo<Member, $this>
+     */
     public function member(): BelongsTo
     {
-        return $this->belongsTo(Member::class);
+        return $this->belongsTo(Member::class)->withTrashed();
     }
 
     /** @return BelongsTo<ExternalCoach, $this> */
     public function externalCoach(): BelongsTo
     {
-        return $this->belongsTo(ExternalCoach::class);
+        return $this->belongsTo(ExternalCoach::class)->withTrashed();
     }
 
     /** @return BelongsTo<Sport, $this> */

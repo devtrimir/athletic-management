@@ -1,45 +1,53 @@
-import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
+import { Head, setLayoutProps } from '@inertiajs/react';
 import InchargeController from '@/actions/App/Http/Controllers/InchargeController';
 import Heading from '@/components/heading';
-import { Button } from '@/components/ui/button';
+import { InchargeForm } from '@/components/incharges/form/incharge-form';
+import type { InchargeEditProps } from '@/components/incharges/form/types';
+import {
+    INCHARGE_FORM_ID,
+    useInchargeForm,
+} from '@/components/incharges/form/use-incharge-form';
+import { FormActionBar } from '@/components/shared/form-action-bar';
+import { FormPage } from '@/components/shared/form-page';
 import { useTranslation } from '@/hooks/use-translation';
-import { InchargeForm } from './form';
-import type { InchargeFormRecord, MasterOption } from './form';
 
-export default function InchargesEdit({
-    incharge,
-    ranks,
-}: {
-    incharge: InchargeFormRecord & { id: number };
-    ranks: MasterOption[];
-}) {
+export default function InchargesEdit({ incharge, ranks }: InchargeEditProps) {
     const { t } = useTranslation();
+    const inchargeForm = useInchargeForm(ranks, incharge);
+    const { data, processing } = inchargeForm.form;
+    const profileUrl = InchargeController.show.url(incharge.id);
+
+    setLayoutProps({
+        breadcrumbs: [
+            { title: t('Team Prabhari'), href: InchargeController.index.url() },
+            { title: incharge.full_name, href: profileUrl },
+            { title: t('Edit team prabhari') },
+        ],
+    });
 
     return (
         <>
             <Head title={t('Edit team prabhari')} />
-            <div className="space-y-6">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <Heading
-                        title={t('Edit team prabhari')}
-                        description={t('Update this team prabhari profile.')}
-                    />
-                    <Button asChild variant="outline">
-                        <Link href={InchargeController.show.url(incharge.id)}>
-                            <ArrowLeft className="size-4" />
-                            {t('Back')}
-                        </Link>
-                    </Button>
-                </div>
-                <InchargeForm incharge={incharge} ranks={ranks} />
-            </div>
+            <h1 className="sr-only">{t('Edit team prabhari')}</h1>
+
+            <FormPage>
+                <Heading
+                    variant="small"
+                    title={t('Edit team prabhari')}
+                    description={t('Update this team prabhari profile.')}
+                />
+                <InchargeForm inchargeForm={inchargeForm} />
+                <FormActionBar
+                    formId={INCHARGE_FORM_ID}
+                    title={data.full_name || incharge.full_name}
+                    note={t(
+                        'Changes also appear on the teams of this prabhari.',
+                    )}
+                    submitLabel={t('Save')}
+                    isSaving={processing}
+                    cancelUrl={profileUrl}
+                />
+            </FormPage>
         </>
     );
 }
-
-InchargesEdit.layout = {
-    breadcrumbs: [
-        { title: 'Team Prabhari', href: InchargeController.index.url() },
-    ],
-};

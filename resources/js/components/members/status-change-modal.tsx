@@ -2,6 +2,7 @@ import { useForm } from '@inertiajs/react';
 import { store as storeStatus } from '@/actions/App/Http/Controllers/MemberStatusController';
 import { DatePicker } from '@/components/date-picker';
 import InputError from '@/components/input-error';
+import { statusLabel } from '@/components/members/show/helpers';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -36,21 +37,9 @@ const MEMBER_STATUS_OPTIONS = [
     'DOPING_DISQUALIFIED',
 ] as const;
 
-function humanizeCode(value: string): string {
-    return value
-        .replace(/[_-]+/g, ' ')
-        .toLowerCase()
-        .replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
-
 export function StatusChangeModal({ member, open, onOpenChange }: Props) {
     const { t } = useTranslation();
     const form = useForm({ status: '', effective_on: '', reason: '' });
-    const statusLabel = (status: (typeof MEMBER_STATUS_OPTIONS)[number]) => {
-        const translated = t(status);
-
-        return translated === status ? humanizeCode(status) : translated;
-    };
 
     function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
@@ -84,7 +73,7 @@ export function StatusChangeModal({ member, open, onOpenChange }: Props) {
                             <SelectContent>
                                 {MEMBER_STATUS_OPTIONS.map((s) => (
                                     <SelectItem key={s} value={s}>
-                                        {statusLabel(s)}
+                                        {statusLabel(s, t)}
                                     </SelectItem>
                                 ))}
                             </SelectContent>

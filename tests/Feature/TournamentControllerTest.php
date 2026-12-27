@@ -347,6 +347,25 @@ test('show returns tournament resource in Inertia props', function () {
         );
 });
 
+test('show counts the events of each sport', function () {
+    $user = tournamentUser('tournaments.view');
+    $tournament = makeTournament($user);
+    [$athletics, $boxing] = Sport::factory()->count(2)->create(['organization_id' => $user->organization_id]);
+    Event::factory()->count(2)->create(['tournament_id' => $tournament->id, 'sport_id' => $athletics->id]);
+    Event::factory()->create(['tournament_id' => $tournament->id, 'sport_id' => $boxing->id]);
+
+    $this->actingAs($user)
+        ->get(route('tournaments.show', $tournament))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->where(
+            'eventSummary.sports',
+            fn ($sports) => collect($sports)->pluck('events_count', 'id')->all() === [
+                $athletics->id => 2,
+                $boxing->id => 1,
+            ],
+        ));
+});
+
 test('show is 404 for tournament belonging to another org', function () {
     $user = tournamentUser('tournaments.view');
     $other = Organization::factory()->create();
@@ -419,6 +438,25 @@ test('update patches tournament and redirects to show', function () {
         'id' => $tournament->id,
         'name' => 'अद्यतन नाम',
     ]);
+});
+
+test('update keeps the main sport while it is still selected', function (): void {
+    $user = tournamentUser('tournaments.update');
+    $tournament = makeTournament($user);
+    [$main, $other] = Sport::factory()->count(2)->create(['organization_id' => $user->organization_id]);
+    $tournament->update(['sport_id' => $main->id]);
+
+    $this->actingAs($user)
+        ->patch(route('tournaments.update', $tournament), ['sport_ids' => [$other->id, $main->id]])
+        ->assertSessionHasNoErrors();
+
+    expect($tournament->refresh()->sport_id)->toBe($main->id);
+
+    $this->actingAs($user)
+        ->patch(route('tournaments.update', $tournament), ['sport_ids' => [$other->id]])
+        ->assertSessionHasNoErrors();
+
+    expect($tournament->refresh()->sport_id)->toBe($other->id);
 });
 
 // ---------------------------------------------------------------------------

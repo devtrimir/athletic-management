@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\ExternalCoachingAssignments\StoreExternalCoachingAssignmentRequest;
-use App\Http\Requests\ExternalCoachingAssignments\UpdateExternalCoachingAssignmentRequest;
+use App\Http\Requests\ExternalCoachingAssignments\SaveExternalCoachingAssignmentRequest;
 use App\Models\ExternalCoach;
 use App\Models\ExternalCoachingAssignment;
 use App\Models\Sport;
 use App\Models\TrainingVenue;
 use Carbon\Carbon;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,6 +36,13 @@ class ExternalCoachingAssignmentController extends Controller
         'cancelled',
         'rejected',
         'expired',
+    ];
+
+    private const array NO_PERMISSION_DOCUMENT = [
+        'permission_document_path' => null,
+        'permission_document_original_name' => null,
+        'permission_document_mime_type' => null,
+        'permission_document_size_bytes' => null,
     ];
 
     public function index(Request $request): Response
@@ -66,7 +73,7 @@ class ExternalCoachingAssignmentController extends Controller
                 'start_date_to' => $startDateTo,
             ],
             'statuses' => $this->assignmentStatuses((int) $request->user()->organization_id),
-            'sports' => Sport::query()->where('organization_id', (int) $request->user()->organization_id)->where('is_active', true)->orderBy('name')->get(['id', 'name']),
+            'sports' => Sport::query()->where('organization_id', (int) $request->user()->organization_id)->orderBy('name')->get(['id', 'name']),
         ]);
     }
 
@@ -77,11 +84,11 @@ class ExternalCoachingAssignmentController extends Controller
         return Inertia::render('external-coaching-assignments/create', $this->formOptions((int) $request->user()->organization_id));
     }
 
-    public function store(StoreExternalCoachingAssignmentRequest $request): RedirectResponse
+    public function store(SaveExternalCoachingAssignmentRequest $request): RedirectResponse
     {
         Gate::authorize('create', ExternalCoachingAssignment::class);
 
-        $payload = $request->safe()->except('permission_document');
+        $payload = $request->safe()->except(['permission_document', 'remove_permission_document']);
         $approvalData = $this->approvalData($payload['status'], $request->user()->id);
 
         $assignment = ExternalCoachingAssignment::create([
@@ -113,19 +120,23 @@ class ExternalCoachingAssignmentController extends Controller
 
         return Inertia::render('external-coaching-assignments/edit', [
             'assignment' => $this->assignmentPayload($externalCoachingAssignment),
-            ...$this->formOptions((int) $request->user()->organization_id),
+            ...$this->formOptions((int) $request->user()->organization_id, $externalCoachingAssignment),
         ]);
     }
 
     public function update(
-        UpdateExternalCoachingAssignmentRequest $request,
+        SaveExternalCoachingAssignmentRequest $request,
         ExternalCoachingAssignment $externalCoachingAssignment,
     ): RedirectResponse {
         Gate::authorize('update', $externalCoachingAssignment);
 
         $oldDocumentPath = $externalCoachingAssignment->permission_document_path;
         $documentData = $this->storePermissionDocument($request, (int) $request->user()->organization_id);
-        $payload = $request->safe()->except('permission_document');
+        $payload = $request->safe()->except(['permission_document', 'remove_permission_document']);
+
+        if ($documentData === [] && $request->boolean('remove_permission_document')) {
+            $documentData = self::NO_PERMISSION_DOCUMENT;
+        }
 
         $externalCoachingAssignment->update([
             ...$payload,
@@ -223,15 +234,15 @@ class ExternalCoachingAssignmentController extends Controller
             ->when($memberQuery !== null, function ($query) use ($memberQuery): void {
                 $query->whereHas('member', function ($memberQueryBuilder) use ($memberQuery): void {
                     $memberQueryBuilder
-                        ->where('full_name', 'like', "%{$memberQuery}%")
-                        ->orWhere('pno', 'like', "%{$memberQuery}%");
+                        ->whereLike('full_name', "%{$memberQuery}%")
+                        ->orWhereLike('pno', "%{$memberQuery}%");
                 });
             })
             ->when($coachQuery !== null, function ($query) use ($coachQuery): void {
                 $query->whereHas('externalCoach', function ($coachQueryBuilder) use ($coachQuery): void {
                     $coachQueryBuilder
-                        ->where('name', 'like', "%{$coachQuery}%")
-                        ->orWhere('phone', 'like', "%{$coachQuery}%");
+                        ->whereLike('name', "%{$coachQuery}%")
+                        ->orWhereLike('phone', "%{$coachQuery}%");
                 });
             })
             ->when(
@@ -289,15 +300,21 @@ class ExternalCoachingAssignmentController extends Controller
         ]);
     }
 
-    private function formOptions(int $organizationId): array
+    private function formOptions(int $organizationId, ?ExternalCoachingAssignment $assignment = null): array
     {
         return [
-            'externalCoaches' => ExternalCoach::query()->where('organization_id', $organizationId)->where('status', 'active')->orderBy('name')->get(['id', 'name', 'email', 'phone']),
-            'trainingVenues' => TrainingVenue::query()->where('organization_id', $organizationId)->where('status', 'active')->orderBy('name')->get(['id', 'name']),
-            'sports' => Sport::query()->where('organization_id', $organizationId)->where('is_active', true)->orderBy('name')->get(['id', 'name']),
+            'externalCoaches' => ExternalCoach::query()->where('organization_id', $organizationId)->where($this->activeOrCurrent('status', 'active', $assignment?->external_coach_id))->orderBy('name')->get(['id', 'name', 'email', 'phone', 'status']),
+            'trainingVenues' => TrainingVenue::query()->where('organization_id', $organizationId)->where($this->activeOrCurrent('status', 'active', $assignment?->training_venue_id))->orderBy('name')->get(['id', 'name', 'status']),
+            'sports' => Sport::query()->where('organization_id', $organizationId)->where($this->activeOrCurrent('is_active', true, $assignment?->sport_id))->orderBy('name')->get(['id', 'name', 'is_active']),
             'statuses' => $this->assignmentStatuses($organizationId),
             'attendanceModes' => ['single_mark', 'check_in_check_out'],
         ];
+    }
+
+    /** Offers active records, and the current one of the assignment, so that the form can show and keep it. */
+    private function activeOrCurrent(string $column, string|bool $activeValue, ?int $currentId): Closure
+    {
+        return fn (Builder $query): Builder => $query->where($column, $activeValue)->orWhere('id', $currentId);
     }
 
     /**
@@ -397,7 +414,7 @@ class ExternalCoachingAssignmentController extends Controller
      * @return array<string, mixed>
      */
     private function storePermissionDocument(
-        StoreExternalCoachingAssignmentRequest|UpdateExternalCoachingAssignmentRequest $request,
+        SaveExternalCoachingAssignmentRequest $request,
         int $organizationId,
     ): array {
         $file = $request->file('permission_document');

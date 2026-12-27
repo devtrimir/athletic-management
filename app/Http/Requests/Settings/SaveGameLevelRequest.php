@@ -24,7 +24,7 @@ class SaveGameLevelRequest extends FormRequest
         return [
             'name_en' => ['required', 'string', 'max:255'],
             'name_hi' => ['required', 'string', 'max:255'],
-            'sort_order' => ['required', 'integer', 'min:0', 'max:65535'],
+            'sort_order' => ['required', 'integer', 'min:0', 'max:32767'],
             'is_active' => ['boolean'],
         ];
     }

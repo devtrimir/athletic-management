@@ -27,7 +27,7 @@ class AchievementBenefitFactory extends Factory
         return [
             'organization_id' => $achievement->participation?->member?->organization_id
                 ?? Organization::factory(),
-            'benefitable_type' => Achievement::class,
+            'benefitable_type' => $achievement->getMorphClass(),
             'benefitable_id' => $achievement->id,
             'benefit_type' => $benefitType,
             'promoted_from_rank' => in_array($benefitType, ['PROMOTION', 'OUT_OF_TURN_PROMOTION'], true)

@@ -141,3 +141,19 @@ test('org isolation — other org members not returned', function (): void {
 
     expect($result)->toHaveCount(1);
 });
+
+test('a session and a date range narrow the list together', function (): void {
+    $org = njOrg();
+    $session = SportSession::factory()->create(['organization_id' => $org->id, 'start_year' => 2026, 'end_year' => 2027]);
+    njMember($org, joiningDate: '2025-06-01'); // in the range, before the session
+    $inBoth = njMember($org, joiningDate: '2026-06-01');
+    njMember($org, joiningDate: '2027-06-01'); // in the session, after the range
+
+    $result = app(NewJoinersReport::class)->run($org->id, [
+        'session_id' => $session->id,
+        'from_date' => '2025-01-01',
+        'to_date' => '2026-12-31',
+    ]);
+
+    expect($result->pluck('member.id')->all())->toBe([$inBoth->id]);
+});

@@ -102,7 +102,6 @@ class DashboardController extends Controller
         if ($canViewTeams) {
             $selectedSessionId = $selectedSession?->id;
             if ($selectedSession === null) {
-                $selectedTeamQuery = Team::query();
                 $teamTotal = 0;
                 $teamActive = 0;
             } else {
@@ -127,7 +126,6 @@ class DashboardController extends Controller
                 'total' => (int) $teamTotal,
                 'active' => (int) $teamActive,
                 'inactive' => (int) max(0, $teamTotal - $teamActive),
-                'current_session' => (clone $selectedTeamQuery)->count(),
             ];
         }
 
@@ -151,13 +149,13 @@ class DashboardController extends Controller
 
             $stats['tournaments'] = [
                 'total' => $selectedTournamentQuery->count(),
-                'current_session' => $selectedTournamentQuery->count(),
             ];
 
             $stats['medals'] = [
                 'gold' => $medalCounts['GOLD'] ?? 0,
                 'silver' => $medalCounts['SILVER'] ?? 0,
                 'bronze' => $medalCounts['BRONZE'] ?? 0,
+                'merit' => $medalCounts['MERIT'] ?? 0,
                 'total' => array_sum($medalCounts),
             ];
         }

@@ -10,6 +10,7 @@ use App\Models\ExternalCoach;
 use App\Models\ExternalCoachingAssignment;
 use App\Models\ExternalCoachPerformanceUpdate;
 use App\Models\Scopes\BelongsToOrganization;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -30,6 +31,10 @@ class ExternalCoachPerformanceUpdateController extends Controller
             ->where('organization_id', $coach->organization_id)
             ->where('external_coach_id', $coach->id)
             ->where('status', 'active')
+            // Only one update per athlete and day is accepted, so the form leaves these athletes out.
+            ->whereDoesntHave('performanceUpdates', fn (Builder $query) => $query
+                ->withoutGlobalScope(BelongsToOrganization::class)
+                ->whereDate('update_date', today()))
             ->latest('id')
             ->get(['id', 'organization_id', 'member_id', 'sport_id', 'start_date', 'end_date', 'status']);
         $selectedAssignmentId = (string) $request->integer('assignment');
@@ -39,15 +44,14 @@ class ExternalCoachPerformanceUpdateController extends Controller
             ->where('organization_id', $coach->organization_id)
             ->where('external_coach_id', $coach->id)
             ->latest('update_date')
-            ->latest('id')
-            ->limit(50)
-            ->get();
+            ->latest('id');
 
         return Inertia::render('external-coach/performance/index', [
             'assignments' => $assignments,
             'selectedAssignmentId' => $assignments->contains('id', (int) $selectedAssignmentId) ? $selectedAssignmentId : null,
-            'updates' => $updates,
-            'performanceLevels' => ['improving', 'stable', 'needs_attention', 'excellent'],
+            'updatesTotal' => $updates->count(),
+            'updates' => $updates->limit(50)->get(),
+            'performanceLevels' => ExternalCoachPerformanceUpdate::LEVELS,
         ]);
     }
 

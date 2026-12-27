@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import { useEffect } from 'react';
+import { useTranslation } from '@/hooks/use-translation';
 
 interface ProfilePhotoLightboxProps {
     src: string;
@@ -14,6 +15,8 @@ export function ProfilePhotoLightbox({
     open,
     onClose,
 }: ProfilePhotoLightboxProps) {
+    const { t } = useTranslation();
+
     useEffect(() => {
         if (!open) {
             return;
@@ -46,7 +49,7 @@ export function ProfilePhotoLightbox({
                 type="button"
                 className="absolute top-4 right-4 rounded-full bg-white/10 p-2 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
                 onClick={onClose}
-                aria-label="Close"
+                aria-label={t('Close')}
             >
                 <X className="size-5" />
             </button>

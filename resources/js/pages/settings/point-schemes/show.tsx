@@ -1,6 +1,10 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { useRef } from 'react';
 import PointSchemeController from '@/actions/App/Http/Controllers/Settings/PointSchemeController';
+import {
+    SerialCell,
+    SerialHead,
+} from '@/components/data-table/table-primitives';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -157,6 +161,7 @@ export default function Show({
                                 <Table>
                                     <TableHeader>
                                         <TableRow className="bg-muted/50 hover:bg-muted/50">
+                                            <SerialHead />
                                             <TableHead>
                                                 {t('Game level')}
                                             </TableHead>
@@ -171,8 +176,11 @@ export default function Show({
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
-                                        {levels.map((level) => (
+                                        {levels.map((level, index) => (
                                             <TableRow key={level.id}>
+                                                <SerialCell
+                                                    number={index + 1}
+                                                />
                                                 <TableCell>
                                                     <div className="font-medium">
                                                         {level.name_en}

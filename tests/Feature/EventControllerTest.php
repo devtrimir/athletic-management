@@ -233,6 +233,35 @@ test('store creates multiple official events from sport master variants', functi
     ]);
 });
 
+test('official events added together each get their own type and participants', function (): void {
+    $user = eventUser('tournaments.update');
+    $tournament = makeTournamentForUser($user);
+    $relay = makeSportEventVariantForUser($user, 'A');
+    $relay->update(['is_team_based' => true, 'min_participants' => 4]);
+    $sprint = makeSportEventVariantForUser($user, 'B');
+    $sprint->update(['min_participants' => 1]);
+
+    $this->actingAs($user)
+        ->post(route('tournaments.events.store', $tournament), [
+            'event_mode' => 'official',
+            'sport_event_variant_ids' => [$relay->id, $sprint->id],
+            'event_type' => '',
+            'participants_required' => '',
+        ])
+        ->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('events', [
+        'sport_event_variant_id' => $relay->id,
+        'event_type' => 'team',
+        'participants_required' => 4,
+    ]);
+    $this->assertDatabaseHas('events', [
+        'sport_event_variant_id' => $sprint->id,
+        'event_type' => 'individual',
+        'participants_required' => 1,
+    ]);
+});
+
 test('store rejects official event variant already added to tournament', function () {
     $user = eventUser('tournaments.update');
     $tournament = makeTournamentForUser($user);
@@ -688,9 +717,8 @@ test('show deferred participant candidates exclude existing team lineup members'
     [$availableMember] = makeEventRosterMember($tournament, $event);
 
     Participation::factory()->forEvent($event)->create([
-        'member_id' => null,
+        'member_id' => $existingMember->id,
         'team_id' => $existingTeam->id,
-        'lineup_member_ids' => [$existingMember->id],
     ]);
 
     $version = file_exists(public_path('build/manifest.json'))

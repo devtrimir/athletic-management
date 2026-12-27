@@ -9,35 +9,18 @@ use App\Models\Member;
 use App\Models\MemberPromotion;
 use App\Models\Organization;
 use App\Models\Participation;
-use App\Models\Permission;
 use App\Models\Rank;
-use App\Models\Role;
 use App\Models\Tournament;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
-function promotionUser(): User
+function memberPromotionUser(): User
 {
-    $org = Organization::factory()->create();
-    $user = User::factory()->create(['organization_id' => $org->id]);
-    $role = Role::factory()->create(['organization_id' => $org->id]);
-    DB::table('user_role')->insert(['user_id' => $user->id, 'role_id' => $role->id, 'organization_id' => $org->id]);
-
-    foreach (['members.view', 'members.manageBenefits', 'media.upload'] as $code) {
-        $permission = Permission::firstOrCreate(
-            ['code' => $code],
-            ['group' => explode('.', $code)[0], 'name_hi' => $code, 'name_en' => $code],
-        );
-
-        DB::table('role_permission')->insert(['role_id' => $role->id, 'permission_id' => $permission->id]);
-    }
-
-    return $user;
+    return rcUser('members.view', 'members.manageBenefits', 'media.upload');
 }
 
 function promotionFixtures(Member $member): array
@@ -78,7 +61,7 @@ function promotionRanks(Organization $organization): array
 }
 
 test('member show exposes promotions tab data', function () {
-    $user = promotionUser();
+    $user = memberPromotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     promotionRanks($member->organization);
     [$participation, $achievement] = promotionFixtures($member);
@@ -114,7 +97,7 @@ test('member show exposes promotions tab data', function () {
 });
 
 test('member preview promotion rows include event evidence details', function () {
-    $user = promotionUser();
+    $user = memberPromotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     promotionRanks($member->organization);
 
@@ -190,7 +173,7 @@ test('member preview promotion rows include event evidence details', function ()
 });
 
 test('member promotion records evidence and appears in database', function () {
-    $user = promotionUser();
+    $user = memberPromotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     [$fromRank, $toRank] = promotionRanks($member->organization);
     $member->update(['rank' => $fromRank->code]);
@@ -225,7 +208,7 @@ test('member promotion records evidence and appears in database', function () {
 });
 
 test('member promotion rejects legacy achievement evidence', function () {
-    $user = promotionUser();
+    $user = memberPromotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     [$fromRank, $toRank] = promotionRanks($member->organization);
     $member->update(['rank' => $fromRank->code]);
@@ -244,10 +227,10 @@ test('member promotion rejects legacy achievement evidence', function () {
 });
 
 test('cash reward only record does not change member rank or promotion date', function () {
-    $user = promotionUser();
+    $user = memberPromotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     [$fromRank] = promotionRanks($member->organization);
-    $member->update(['rank' => $fromRank->code, 'promotion_date' => null]);
+    $member->update(['rank' => $fromRank->code, 'initial_rank' => 'HEAD_CONSTABLE', 'promotion_date' => null]);
     [$participation, $achievement] = promotionFixtures($member);
 
     $response = $this->actingAs($user)->post(route('members.promotions.store', $member), [
@@ -278,8 +261,33 @@ test('cash reward only record does not change member rank or promotion date', fu
     expect($promotion?->evidences()->count())->toBe(2);
 });
 
+test('removing a cash reward does not change the rank or promotion date', function () {
+    $user = memberPromotionUser();
+    $member = Member::factory()->create([
+        'organization_id' => $user->organization_id,
+        'initial_rank' => 'CONSTABLE',
+        'rank' => 'HEAD_CONSTABLE',
+        'promotion_date' => '2024-01-15',
+    ]);
+    $reward = MemberPromotion::factory()->create([
+        'organization_id' => $user->organization_id,
+        'member_id' => $member->id,
+        'promotion_date' => null,
+        'from_rank' => 'HEAD_CONSTABLE',
+        'to_rank' => 'HEAD_CONSTABLE',
+        'cash_reward_amount' => '5000.00',
+    ]);
+
+    $this->actingAs($user)
+        ->delete(route('members.promotions.destroy', [$member, $reward]))
+        ->assertRedirect(route('members.promotions', $member));
+
+    expect($member->refresh()->rank)->toBe('HEAD_CONSTABLE')
+        ->and($member->promotion_date?->toDateString())->toBe('2024-01-15');
+});
+
 test('member promotion created from coach page redirects back to coach', function () {
-    $user = promotionUser();
+    $user = memberPromotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     [, $toRank] = promotionRanks($member->organization);
     [$participation] = promotionFixtures($member);
@@ -298,7 +306,7 @@ test('member promotion created from coach page redirects back to coach', functio
 });
 
 test('member promotion requires promotion date and target rank', function () {
-    $user = promotionUser();
+    $user = memberPromotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     [$participation] = promotionFixtures($member);
 
@@ -312,7 +320,7 @@ test('member promotion requires promotion date and target rank', function () {
 });
 
 test('cash reward requires amount, date, and reference', function () {
-    $user = promotionUser();
+    $user = memberPromotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     [$participation] = promotionFixtures($member);
 
@@ -327,7 +335,7 @@ test('cash reward requires amount, date, and reference', function () {
 });
 
 test('member promotion updates cash reward fields', function () {
-    $user = promotionUser();
+    $user = memberPromotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     [$fromRank, $toRank] = promotionRanks($member->organization);
     $member->update(['rank' => $fromRank->code]);
@@ -381,7 +389,7 @@ test('member promotion updates cash reward fields', function () {
 });
 
 test('cash reward validation explains when selected event has no achievement', function () {
-    $user = promotionUser();
+    $user = memberPromotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     $tournament = Tournament::factory()->forOrganization($member->organization)->create();
     $event = Event::factory()->forTournament($tournament)->create();
@@ -395,12 +403,12 @@ test('cash reward validation explains when selected event has no achievement', f
     ]);
 
     $response->assertInvalid([
-        'benefitable_type' => 'Cash reward can only be added for an event that has a recorded achievement.',
+        'benefitable_type' => __('Cash reward can only be added for an event that has a recorded achievement.'),
     ]);
 });
 
 test('achievement benefit rejects legacy achievement source from coach page', function () {
-    $user = promotionUser();
+    $user = memberPromotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     [$participation] = promotionFixtures($member);
 
@@ -420,8 +428,8 @@ test('achievement benefit rejects legacy achievement source from coach page', fu
 test('member promotion accepts an uploaded document and stores it privately', function () {
     Storage::fake('local');
 
-    $user = promotionUser();
-    $viewer = promotionUser();
+    $user = memberPromotionUser();
+    $viewer = memberPromotionUser();
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     [$fromRank, $toRank] = promotionRanks($member->organization);
     $member->update(['rank' => $fromRank->code]);
@@ -476,3 +484,175 @@ test('member promotion accepts an uploaded document and stores it privately', fu
         ->get(route('members.promotions.document', [$member, $promotion]))
         ->assertNotFound();
 });
+
+/**
+ * A form with a file is sent as multipart, so the browser sends every number as text.
+ *
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function promotionUpload(array $overrides = []): array
+{
+    return [
+        'promotion_date' => '2026-09-01',
+        'from_rank' => 'CONSTABLE',
+        'to_rank' => 'HEAD_CONSTABLE',
+        'document' => UploadedFile::fake()->create('order.pdf', 200, 'application/pdf'),
+        ...$overrides,
+    ];
+}
+
+/** @return array{User, Member, Achievement} */
+function promotionUploadSetup(): array
+{
+    Storage::fake('local');
+
+    $user = memberPromotionUser();
+    $member = Member::factory()->create(['organization_id' => $user->organization_id]);
+    [$fromRank] = promotionRanks($member->organization);
+    $member->update(['rank' => $fromRank->code]);
+    [, $achievement] = promotionFixtures($member);
+
+    return [$user, $member, $achievement];
+}
+
+test('member promotion with a document is saved when the browser sends ids as text', function () {
+    [$user, $member, $achievement] = promotionUploadSetup();
+    $evidences = [['type' => 'achievement', 'id' => (string) $achievement->id]];
+
+    $this->actingAs($user)
+        ->post(route('members.promotions.store', $member), promotionUpload(['evidences' => $evidences]))
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('members.promotions', $member));
+
+    $promotion = MemberPromotion::where('member_id', $member->id)->sole();
+    $firstPath = $promotion->document_path;
+
+    $this->actingAs($user)
+        ->patch(route('members.promotions.update', [$member, $promotion]), promotionUpload(['evidences' => $evidences]))
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('members.promotions', $member));
+
+    expect($promotion->refresh()->evidences)->toHaveCount(1)
+        ->and($promotion->document_path)->not->toBe($firstPath);
+    Storage::disk('local')->assertMissing($firstPath);
+    Storage::disk('local')->assertExists($promotion->document_path);
+});
+
+test('evidence of another athlete is refused on the form and nothing is saved', function () {
+    [$user, $member] = promotionUploadSetup();
+    $otherMember = Member::factory()->create(['organization_id' => $user->organization_id]);
+    [, $otherAchievement] = promotionFixtures($otherMember);
+
+    $this->actingAs($user)
+        ->post(route('members.promotions.store', $member), promotionUpload([
+            'evidences' => [['type' => 'achievement', 'id' => (string) $otherAchievement->id]],
+        ]))
+        ->assertInvalid(['evidences' => __('Invalid promotion evidence.')]);
+
+    expect(MemberPromotion::count())->toBe(0)
+        ->and(Storage::disk('local')->allFiles())->toBe([]);
+});
+
+test('an update with refused evidence keeps the saved evidence and document', function () {
+    [$user, $member, $achievement] = promotionUploadSetup();
+    $this->actingAs($user)->post(route('members.promotions.store', $member), promotionUpload([
+        'evidences' => [['type' => 'achievement', 'id' => $achievement->id]],
+    ]));
+    $promotion = MemberPromotion::sole();
+
+    $this->actingAs($user)
+        ->patch(route('members.promotions.update', [$member, $promotion]), promotionUpload([
+            'evidences' => [['type' => 'achievement', 'id' => '999999']],
+        ]))
+        ->assertInvalid(['evidences']);
+
+    expect($promotion->refresh()->evidences)->toHaveCount(1);
+    Storage::disk('local')->assertExists($promotion->document_path);
+});
+
+test('the same evidence sent twice is saved once', function () {
+    [$user, $member, $achievement] = promotionUploadSetup();
+    $evidence = ['type' => 'achievement', 'id' => (string) $achievement->id];
+
+    $this->actingAs($user)
+        ->post(route('members.promotions.store', $member), promotionUpload(['evidences' => [$evidence, $evidence]]))
+        ->assertSessionHasNoErrors()
+        ->assertRedirect();
+
+    expect(MemberPromotion::sole()->evidences)->toHaveCount(1);
+});
+
+test('member promotion refuses a wrong document with a Hindi message', function (UploadedFile $file) {
+    [$user, $member, $achievement] = promotionUploadSetup();
+    $user->update(['locale' => 'hi']);
+
+    $this->actingAs($user)
+        ->post(route('members.promotions.store', $member), promotionUpload([
+            'document' => $file,
+            'evidences' => [['type' => 'achievement', 'id' => (string) $achievement->id]],
+        ]))
+        ->assertInvalid(['document' => 'दस्तावेज़']);
+
+    expect(MemberPromotion::count())->toBe(0);
+})->with([
+    'too large' => fn () => UploadedFile::fake()->create('order.pdf', 5121, 'application/pdf'),
+    'wrong type' => fn () => UploadedFile::fake()->create('order.exe', 10, 'application/x-msdownload'),
+]);
+
+test('a failed save leaves no document behind', function () {
+    [$user, $member, $achievement] = promotionUploadSetup();
+    MemberPromotion::created(fn () => throw new RuntimeException('Database is gone'));
+
+    $this->actingAs($user)
+        ->post(route('members.promotions.store', $member), promotionUpload([
+            'evidences' => [['type' => 'achievement', 'id' => (string) $achievement->id]],
+        ]))
+        ->assertServerError();
+
+    expect(MemberPromotion::count())->toBe(0)
+        ->and(Storage::disk('local')->allFiles())->toBe([]);
+});
+
+test('editing one half of a promotion with a reward keeps the other half', function (array $sent, array $changed) {
+    $user = memberPromotionUser();
+    $member = Member::factory()->create(['organization_id' => $user->organization_id]);
+    promotionRanks($member->organization);
+    $saved = [
+        'promotion_date' => '2026-01-10',
+        'from_rank' => 'CONSTABLE',
+        'to_rank' => 'HEAD_CONSTABLE',
+        'reason' => 'Gold medal',
+        'cash_reward_amount' => '1000.00',
+        'cash_reward_date' => '2026-01-20',
+        'cash_reward_reference' => 'OLD-REF',
+    ];
+    $promotion = MemberPromotion::factory()->create([
+        'organization_id' => $user->organization_id,
+        'member_id' => $member->id,
+        ...$saved,
+    ]);
+
+    // The dialog leaves out the fields of the half that is not shown.
+    $this->actingAs($user)
+        ->patch(route('members.promotions.update', [$member, $promotion]), [...$sent, 'cash_reward_only' => false])
+        ->assertSessionHasNoErrors();
+
+    $promotion->refresh();
+
+    expect([
+        ...$promotion->only(['from_rank', 'to_rank', 'reason', 'cash_reward_amount', 'cash_reward_reference']),
+        'promotion_date' => $promotion->promotion_date?->toDateString(),
+        'cash_reward_date' => $promotion->cash_reward_date?->toDateString(),
+    ])->toEqual([...$saved, ...$changed])
+        ->and($promotion->record_type)->toBe('promotion_reward');
+})->with([
+    'reward' => [
+        ['cash_reward_amount' => '7500', 'cash_reward_date' => '2026-02-20', 'cash_reward_reference' => 'NEW-REF', 'cash_reward_remarks' => null],
+        ['cash_reward_amount' => '7500.00', 'cash_reward_date' => '2026-02-20', 'cash_reward_reference' => 'NEW-REF'],
+    ],
+    'promotion' => [
+        ['promotion_date' => '2026-02-10', 'from_rank' => 'CONSTABLE', 'to_rank' => 'HEAD_CONSTABLE', 'reason' => 'Changed', 'remarks' => null],
+        ['promotion_date' => '2026-02-10', 'reason' => 'Changed'],
+    ],
+]);

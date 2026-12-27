@@ -26,7 +26,7 @@ class UpdateDesignationRequest extends FormRequest
             'code' => ['required', 'string', 'max:50', 'unique:designations,code,'.(string) $this->route('designation')?->id],
             'name' => ['required', 'string', 'max:255'],
             'short_name' => ['nullable', 'string', 'max:100'],
-            'designation_order' => ['required', 'integer', 'min:1'],
+            'designation_order' => ['required', 'integer', 'min:1', 'max:32767'],
             'mapped_rank_code' => ['nullable', 'string', 'max:50', 'exists:ranks,code'],
             'designation_type' => ['nullable', 'string', 'max:100'],
             'is_active' => ['boolean'],

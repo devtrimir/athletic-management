@@ -15,7 +15,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * @property int $id
@@ -28,11 +27,12 @@ use Illuminate\Support\Facades\Storage;
  * @property string $mime_type
  * @property int $size_bytes
  * @property string|null $caption
+ * @property string|null $tag Set on photos uploaded straight to a member
  * @property int $uploaded_by
  * @property Carbon $created_at
  * @property Carbon $updated_at
- * @property-read Participation|Achievement $mediable
- * @property-read User $uploader
+ * @property-read Participation|Achievement|Member $mediable
+ * @property-read User|null $uploader
  */
 #[Fillable([
     'organization_id',
@@ -44,6 +44,7 @@ use Illuminate\Support\Facades\Storage;
     'mime_type',
     'size_bytes',
     'caption',
+    'tag',
     'uploaded_by',
 ])]
 #[ObservedBy([AuditObserver::class])]
@@ -64,11 +65,40 @@ class MediaFile extends Model
         return $this->belongsTo(User::class, 'uploaded_by');
     }
 
-    /**
-     * Absolute public URL to the stored file.
-     */
+    /** Address that shows the photo inside the application. The file itself is private. */
     public function url(): string
     {
-        return Storage::disk($this->disk)->url($this->path);
+        return route('media.show', $this);
+    }
+
+    /** The participation the photo was uploaded from, or null when it belongs to the member directly. */
+    public function participation(): ?Participation
+    {
+        return $this->mediable instanceof Participation ? $this->mediable : null;
+    }
+
+    /** The tag given by the uploader, or the event and tournament the photo came from. */
+    public function displayTag(): ?string
+    {
+        $event = $this->participation()?->event;
+
+        return $this->tag
+            ?? collect([$event?->name, $event?->tournament?->name])->filter()->join(' · ')
+            ?: null;
+    }
+
+    /**
+     * What a download entry in the audit log says about the photo.
+     *
+     * @return array{original_name: string, tag: string|null, mediable_type: string, mediable_id: int}
+     */
+    public function auditSummary(): array
+    {
+        return [
+            'original_name' => $this->original_name,
+            'tag' => $this->displayTag(),
+            'mediable_type' => $this->mediable_type,
+            'mediable_id' => $this->mediable_id,
+        ];
     }
 }

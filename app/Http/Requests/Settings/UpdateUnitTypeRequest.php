@@ -34,7 +34,7 @@ class UpdateUnitTypeRequest extends FormRequest
             ],
             'name' => ['required', 'string', 'max:100'],
             'name_en' => ['nullable', 'string', 'max:100'],
-            'sort_order' => ['required', 'integer', 'min:0'],
+            'sort_order' => ['required', 'integer', 'min:0', 'max:32767'],
             'is_active' => ['required', 'boolean'],
         ];
     }

@@ -123,6 +123,68 @@ test('external coach performance page only lists their assigned athletes and upd
             ->etc());
 });
 
+test('the performance form leaves out athletes whose update was already sent today', function (): void {
+    $fixture = performanceUpdateFixture();
+    $waiting = ExternalCoachingAssignment::factory()->create([
+        ...$fixture['assignment']->only(['organization_id', 'external_coach_id', 'training_venue_id', 'sport_id', 'start_date', 'end_date', 'status']),
+        'member_id' => Member::factory()->create(['organization_id' => $fixture['organization']->id])->id,
+    ]);
+
+    foreach ([[$fixture['assignment'], today()], [$waiting, today()->subDay()]] as [$assignment, $date]) {
+        ExternalCoachPerformanceUpdate::factory()->create([
+            ...$assignment->only(['organization_id', 'member_id', 'external_coach_id', 'sport_id']),
+            'external_coaching_assignment_id' => $assignment->id,
+            'update_date' => $date,
+        ]);
+    }
+
+    $this->actingAs($fixture['coach'], 'external_coach')
+        ->get(route('external-coach.performance.index', ['assignment' => $fixture['assignment']->id]))
+        ->assertInertia(fn ($page) => $page
+            ->has('assignments', 1)
+            ->where('assignments.0.id', $waiting->id)
+            ->where('selectedAssignmentId', null)
+            ->has('updates', 2)
+            ->etc());
+});
+
+test('the coach sees the remarks, the later notes and the number of all updates', function (): void {
+    $fixture = performanceUpdateFixture();
+    $ids = [
+        'organization_id' => $fixture['organization']->id,
+        'external_coaching_assignment_id' => $fixture['assignment']->id,
+        'member_id' => $fixture['member']->id,
+        'external_coach_id' => $fixture['coach']->id,
+        'sport_id' => $fixture['sport']->id,
+    ];
+    ExternalCoachPerformanceUpdate::factory()->count(50)
+        ->sequence(fn ($sequence) => ['update_date' => today()->subDays($sequence->index + 1)])
+        ->create($ids);
+    ExternalCoachPerformanceUpdate::factory()->create([
+        ...$ids,
+        'update_date' => today(),
+        'injury_or_fitness_notes' => 'Sore knee.',
+        'next_focus' => 'Starts.',
+        'review_status' => 'needs_correction',
+        'review_remarks' => 'Add the distance.',
+    ]);
+
+    $this->actingAs($fixture['coach'], 'external_coach')
+        ->get(route('external-coach.performance.index'))
+        ->assertInertia(fn ($page) => $page
+            ->has('updates', 50)
+            ->where('updatesTotal', 51)
+            ->where('updates.0.review_remarks', 'Add the distance.')
+            ->etc());
+
+    $this->actingAs($fixture['coach'], 'external_coach')
+        ->get(route('external-coach.athletes.performance', $fixture['member']))
+        ->assertInertia(fn ($page) => $page
+            ->where('performanceUpdates.0.injury_or_fitness_notes', 'Sore knee.')
+            ->where('performanceUpdates.0.next_focus', 'Starts.')
+            ->etc());
+});
+
 test('external coach cannot submit performance for another coach assignment or invalid dates', function (): void {
     $fixture = performanceUpdateFixture();
     $otherCoach = ExternalCoach::factory()->create([
@@ -236,8 +298,42 @@ test('admin cannot review another organization performance update', function ():
     expect($update->refresh()->review_status)->toBe('pending');
 });
 
+test('updates keep the names of an archived athlete and coach', function (): void {
+    $admin = rcUser('external-coach-performance-updates.view');
+    $organization = ['organization_id' => $admin->organization_id];
+    $member = Member::factory()->create($organization);
+    $coach = ExternalCoach::factory()->create($organization);
+    $venue = TrainingVenue::factory()->create($organization);
+    $people = [
+        ...$organization,
+        'member_id' => $member->id,
+        'external_coach_id' => $coach->id,
+        'sport_id' => Sport::factory()->create($organization)->id,
+    ];
+    $assignment = ExternalCoachingAssignment::factory()->create([...$people, 'training_venue_id' => $venue->id]);
+    $update = ExternalCoachPerformanceUpdate::factory()->create([...$people, 'external_coaching_assignment_id' => $assignment->id]);
+    $member->delete();
+    $coach->delete();
+
+    $this->actingAs($admin)
+        ->get(route('external-coach-performance-updates.index', ['filter' => ['member_query' => $member->full_name]]))
+        ->assertInertia(fn ($page) => $page
+            ->where('updates.data.0.member.full_name', $member->full_name)
+            ->where('updates.data.0.external_coach.name', $coach->name));
+
+    $this->get(route('external-coach-performance-updates.show', $update))
+        ->assertInertia(fn ($page) => $page
+            ->where('update.member.full_name', $member->full_name)
+            ->where('update.external_coach.name', $coach->name));
+
+    $this->get(route('external-coach-performance-updates.print'))
+        ->assertInertia(fn ($page) => $page
+            ->where('updates.0.member', $member->full_name)
+            ->where('updates.0.external_coach', $coach->name));
+});
+
 test('member profile external coaching tab shows assignments attendance and performance updates', function (): void {
-    $admin = rcUser('members.view');
+    $admin = rcUser('members.view', 'external-training-attendances.view', 'external-coach-performance-updates.view');
     $member = Member::factory()->create(['organization_id' => $admin->organization_id]);
     $coach = ExternalCoach::factory()->create(['organization_id' => $admin->organization_id]);
     $venue = TrainingVenue::factory()->create(['organization_id' => $admin->organization_id]);
@@ -271,9 +367,8 @@ test('member profile external coaching tab shows assignments attendance and perf
         ->assertInertia(fn ($page) => $page
             ->component('members/show')
             ->where('activeTab', 'external-coaching')
-            ->has('externalCoaching.assignments', 1)
-            ->has('externalCoaching.attendances', 1)
-            ->has('externalCoaching.performanceUpdates', 1));
+            ->where('externalCoaching.counts', ['attendance' => 1, 'performance' => 1, 'assignments' => 1])
+            ->has('externalCoaching.days', 1));
 });
 
 test('example', function () {

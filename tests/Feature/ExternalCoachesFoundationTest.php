@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\AuditLog;
+use App\Models\District;
 use App\Models\ExternalCoach;
 use App\Models\ExternalCoachDocument;
 use App\Models\ExternalCoachingAssignment;
@@ -11,6 +12,7 @@ use App\Models\ExternalCoachStatusHistory;
 use App\Models\ExternalTrainingAttendance;
 use App\Models\Member;
 use App\Models\Organization;
+use App\Models\Rank;
 use App\Models\Sport;
 use App\Models\TrainingVenue;
 use App\Models\User;
@@ -204,7 +206,8 @@ test('external coach dashboard paginates large assigned athlete lists', function
         ->assertInertia(fn (Assert $page) => $page
             ->has('assignments.data', 1)
             ->where('assignments.data.0.member.pno', 'PNO-12')
-            ->where('summary.active_assignments', 1)
+            // The numbers at the top are for all athletes, not only for the ones found.
+            ->where('summary.active_assignments', 12)
             ->where('filters.pno', 'PNO-12')
             ->etc());
 });
@@ -497,6 +500,23 @@ test('suspending or blacklisting an external coach requires a reason', function 
         ->assertSessionHasErrors(['status_reason']);
 });
 
+test('a suspended coach can be edited without a new reason, but a new suspension needs one', function () {
+    $user = rcUser('external-coaches.view', 'external-coaches.update', 'external-coaches.manage-status');
+    $coach = ExternalCoach::factory()->create(['organization_id' => $user->organization_id, 'status' => 'suspended']);
+    $save = fn (array $changes) => $this->actingAs($user)->put(route('external-coaches.update', $coach), [
+        'name' => $coach->name,
+        'email' => $coach->email,
+        'status' => 'suspended',
+        ...$changes,
+    ]);
+
+    $save(['city' => 'Lucknow'])->assertSessionHasNoErrors();
+    expect($coach->refresh()->city)->toBe('Lucknow')
+        ->and($coach->statusHistory()->count())->toBe(0);
+
+    $save(['status' => 'blacklisted'])->assertSessionHasErrors(['status_reason']);
+});
+
 test('external coach route binding does not expose other organization records', function () {
     $user = rcUser('external-coaches.view');
     $otherOrg = Organization::factory()->create();
@@ -699,11 +719,77 @@ test('external coach assignments page filters by activity and player search', fu
         ->get(route('external-coaches.assignments', $coach))
         ->assertInertia(fn (Assert $page) => $page
             ->where('activeAssignmentsCount', 1)
-            ->where('activeAssignmentMemberIds', [$running->id]));
+            ->where('assignments.data.0.is_active_now', false)
+            ->where('assignments.data.1.is_active_now', true)
+            ->missing('allAssignments'));
 
     $this->actingAs($user)
         ->get(route('external-coaches.player-assignments', [$coach, $running, 'month' => now()->format('Y-m')]))
         ->assertOk();
+});
+
+test('a finished assignment is not active now, even while the player has another training that runs today', function () {
+    $user = rcUser('external-coaches.view');
+    $coach = ExternalCoach::factory()->create(['organization_id' => $user->organization_id]);
+    $player = Member::factory()->create(['organization_id' => $user->organization_id]);
+    $dates = ['start_date' => now()->subWeek()->toDateString(), 'end_date' => now()->addWeek()->toDateString()];
+    [$finished, $running] = collect(['completed', 'active'])->map(fn (string $status) => ExternalCoachingAssignment::factory()->create([
+        'organization_id' => $user->organization_id,
+        'external_coach_id' => $coach->id,
+        'member_id' => $player->id,
+        'status' => $status,
+        ...$dates,
+    ]));
+
+    $ids = fn (string $active) => collect(
+        $this->actingAs($user)
+            ->get(route('external-coaches.assignments', [$coach, 'active' => $active]))
+            ->viewData('page')['props']['assignments']['data'],
+    )->pluck('id')->all();
+
+    expect($ids('active'))->toBe([$running->id])
+        ->and($ids('inactive'))->toBe([$finished->id]);
+});
+
+test('the print and the csv file of the assignments get all pages', function () {
+    $user = rcUser('external-coaches.view');
+    $coach = ExternalCoach::factory()->create(['organization_id' => $user->organization_id]);
+    ExternalCoachingAssignment::factory()->count(12)->create([
+        'organization_id' => $user->organization_id,
+        'external_coach_id' => $coach->id,
+        'member_id' => Member::factory()->create(['organization_id' => $user->organization_id])->id,
+        'sport_id' => Sport::factory()->create(['organization_id' => $user->organization_id])->id,
+        'training_venue_id' => TrainingVenue::factory()->create(['organization_id' => $user->organization_id])->id,
+        'status' => 'active',
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('external-coaches.assignments', [$coach, 'per_page' => 10]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('assignments.data', 10)
+            ->reloadOnly('allAssignments', fn (Assert $reload) => $reload
+                ->has('allAssignments', 12)
+                ->has('allAssignments.0.is_active_now')));
+});
+
+test('the assignments show the name of the rank, not its code', function () {
+    $user = rcUser('external-coaches.view');
+    $org = $user->organization_id;
+    $rank = Rank::query()->updateOrCreate(['code' => 'HEAD_CONSTABLE_PAC'], ['name' => 'मुख्य आरक्षी पीएसी', 'short_name' => 'HC PAC', 'rank_order' => 90, 'is_active' => true]);
+    $coach = ExternalCoach::factory()->create(['organization_id' => $org]);
+    $player = Member::factory()->create(['organization_id' => $org, 'rank' => $rank->code]);
+    ExternalCoachingAssignment::factory()->create(['organization_id' => $org, 'external_coach_id' => $coach->id, 'member_id' => $player->id]);
+
+    $this->actingAs($user)
+        ->get(route('external-coaches.assignments', $coach))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('assignments.data.0.member.rank', $rank->name)
+            // The print and the CSV file.
+            ->reloadOnly('allAssignments', fn (Assert $reload) => $reload->where('allAssignments.0.member.rank', $rank->name)));
+
+    $this->actingAs($user)
+        ->get(route('external-coaches.player-assignments', [$coach, $player]))
+        ->assertInertia(fn (Assert $page) => $page->where('member.rank', $rank->name));
 });
 
 test('a combined document must be a pdf', function () {
@@ -736,6 +822,120 @@ test('external coach edit and show pages expose the document mime type for the v
     }
 });
 
+test('external coach overview includes all details and the newest status first', function () {
+    $user = rcUser('external-coaches.view');
+    $district = District::factory()->create();
+    $details = [
+        'gender' => 'F',
+        'date_of_birth' => '1990-04-15',
+        'address' => 'Civil Lines, Lucknow',
+        'emergency_contact' => '9876543210',
+        'certification_details' => 'Level 2 Coaching Certificate',
+    ];
+    $coach = ExternalCoach::factory()->create([
+        ...$details,
+        'organization_id' => $user->organization_id,
+        'district_id' => $district->id,
+    ]);
+    foreach (['pending_invite' => '2026-01-01', 'active' => '2026-02-01'] as $status => $recordedAt) {
+        ExternalCoachStatusHistory::factory()->create([
+            'external_coach_id' => $coach->id,
+            'status' => $status,
+            'recorded_at' => $recordedAt,
+        ]);
+    }
+
+    $this->actingAs($user)->get(route('external-coaches.show', $coach))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('externalCoach', fn (Assert $coachData) => $coachData
+                ->whereAll($details)
+                ->where('district.name', $district->name)
+                ->where('status_history.0.status', 'active')
+                ->where('status_history.1.status', 'pending_invite')
+                ->etc()));
+});
+
+test('external coach edit form saves the personal details', function () {
+    $user = rcUser('external-coaches.view', 'external-coaches.update');
+    $district = District::factory()->create();
+    $coach = ExternalCoach::factory()->create(['organization_id' => $user->organization_id]);
+    $details = [
+        'gender' => 'M',
+        'date_of_birth' => '1985-12-31',
+        'address' => 'Civil Lines, Lucknow',
+        'district_id' => $district->id,
+        'emergency_contact' => '9876543210',
+        'certification_details' => 'NIS Diploma',
+    ];
+
+    $this->actingAs($user)
+        ->put(route('external-coaches.update', $coach), [
+            ...$coach->only(['name', 'email', 'status']),
+            ...$details,
+        ])
+        ->assertSessionHasNoErrors();
+
+    $this->actingAs($user)->get(route('external-coaches.edit', $coach))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('districts.0.id', $district->id)
+            ->has('externalCoach', fn (Assert $coachData) => $coachData->whereAll($details)->etc()));
+});
+
+test('external coach photo can be uploaded, replaced and removed on the profile', function () {
+    Storage::fake('public');
+    $user = rcUser('external-coaches.view', 'external-coaches.update');
+    $coach = ExternalCoach::factory()->create(['organization_id' => $user->organization_id]);
+    $upload = fn (UploadedFile $photo) => $this->actingAs($user)
+        ->from(route('external-coaches.assignments', $coach))
+        ->post(route('external-coaches.photo.store', $coach), ['photo' => $photo]);
+
+    $upload(UploadedFile::fake()->image('first.jpg'))
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('external-coaches.assignments', $coach));
+    $firstPath = $coach->refresh()->photo_path;
+    Storage::disk('public')->assertExists($firstPath);
+
+    $upload(UploadedFile::fake()->create('notes.pdf', 10, 'application/pdf'))->assertSessionHasErrors('photo');
+    expect($coach->refresh()->photo_path)->toBe($firstPath);
+
+    $upload(UploadedFile::fake()->image('second.jpg'))->assertSessionHasNoErrors();
+    $secondPath = $coach->refresh()->photo_path;
+    Storage::disk('public')->assertMissing($firstPath);
+    Storage::disk('public')->assertExists($secondPath);
+
+    $this->actingAs($user)->delete(route('external-coaches.photo.destroy', $coach))->assertRedirect();
+    expect($coach->refresh()->photo_path)->toBeNull();
+    Storage::disk('public')->assertMissing($secondPath);
+});
+
+test('external coach photo needs the update permission and the same organization', function () {
+    Storage::fake('public');
+    $viewer = rcUser('external-coaches.view');
+    $coach = ExternalCoach::factory()->create(['organization_id' => $viewer->organization_id]);
+    $photo = ['photo' => UploadedFile::fake()->image('me.jpg')];
+
+    $this->actingAs($viewer)->post(route('external-coaches.photo.store', $coach), $photo)->assertForbidden();
+    $this->actingAs($viewer)->delete(route('external-coaches.photo.destroy', $coach))->assertForbidden();
+
+    $foreignCoach = ExternalCoach::factory()->create(['organization_id' => Organization::factory()->create()->id]);
+    $editor = rcUser('external-coaches.view', 'external-coaches.update');
+    $this->actingAs($editor)->post(route('external-coaches.photo.store', $foreignCoach), $photo)->assertNotFound();
+});
+
+test('external coach assignments page includes the photo and status of the profile header', function () {
+    $user = rcUser('external-coaches.view');
+    $coach = ExternalCoach::factory()->create([
+        'organization_id' => $user->organization_id,
+        'photo_path' => 'external-coach-photos/1/x.jpg',
+        'status' => 'suspended',
+    ]);
+
+    $this->actingAs($user)->get(route('external-coaches.assignments', $coach))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('externalCoach.photo_path', 'external-coach-photos/1/x.jpg')
+            ->where('externalCoach.status', 'suspended'));
+});
+
 test('external coaching dates serialize as plain dates so IST does not shift the day', function () {
     $assignment = ExternalCoachingAssignment::factory()->create([
         'start_date' => '2026-11-01',
@@ -757,6 +957,23 @@ test('external coaches index includes each coach sports and photo path', functio
             ->where('externalCoaches.data.0.sports.0.name', 'Archery')
             ->where('externalCoaches.data.0.training_venues.0.name', 'Main Ground')
             ->where('externalCoaches.data.0.photo_path', 'external-coach-photos/1/x.jpg'));
+});
+
+test('the csv file of the external coaches gets all pages that match the filters', function () {
+    $user = rcUser('external-coaches.view');
+    $organization = ['organization_id' => $user->organization_id];
+    ExternalCoach::factory()->count(12)->create([...$organization, 'status' => 'active']);
+    ExternalCoach::factory()->create([...$organization, 'status' => 'inactive']);
+    ExternalCoach::factory()->create(['status' => 'active']);
+
+    $this->actingAs($user)
+        ->get(route('external-coaches.index', ['per_page' => 10, 'filter' => ['status' => 'active']]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('externalCoaches.data', 10)
+            ->missing('allExternalCoaches')
+            ->reloadOnly('allExternalCoaches', fn (Assert $reload) => $reload
+                ->has('allExternalCoaches', 12)
+                ->hasAll('allExternalCoaches.0.sports', 'allExternalCoaches.0.training_venues', 'allExternalCoaches.0.active_coached_players_count')));
 });
 
 test('external coach print page honors permission, filters and selected ids', function () {
@@ -859,4 +1076,18 @@ test('the month picker only offers months the athlete trains in, in one payload'
             ->get(route('external-coach.athletes.attendance', ['member' => $member, 'month' => $case['month']]))
             ->assertInertia(fn (Assert $page) => $page->where('attendanceFilters.month', $case['expect'])->etc());
     }
+});
+
+test('a document over 17 MB is refused, because all files share the upload limit of the form', function () {
+    $user = rcUser('external-coaches.view', 'external-coaches.create');
+
+    $this->actingAs($user)
+        ->post(route('external-coaches.store'), [
+            'name' => 'C',
+            'email' => 'large.document@example.test',
+            'password' => 'password',
+            'status' => 'active',
+            'documents' => [['type' => 'combined', 'file' => UploadedFile::fake()->create('all.pdf', 17409, 'application/pdf')]],
+        ])
+        ->assertSessionHasErrors('documents.0.file');
 });

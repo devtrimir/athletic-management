@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Controllers\Controller;
 use App\Http\Requests\ReportFilterRequest;
 use App\Models\Rank;
 use App\Models\User;
 use App\Services\Reports\AchievementHistoryReport;
 use Illuminate\Http\JsonResponse;
 
-class AchievementHistoryController
+class AchievementHistoryController extends Controller
 {
     public function __construct(private readonly AchievementHistoryReport $report) {}
 
@@ -20,10 +21,10 @@ class AchievementHistoryController
         $user = $request->user();
 
         $filters = $request->filters();
-        $data = $this->report->run($user->organization_id, $filters);
+        $achievements = $this->report->paginate($user->organization_id, $filters, $this->perPage($request));
 
         return response()->json([
-            'data' => $data,
+            ...$achievements->toArray(),
             'filters' => $filters,
             'ranks' => Rank::active()->ordered()->get([
                 'code', 'name', 'short_name', 'rank_order',

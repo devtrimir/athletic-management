@@ -1,5 +1,5 @@
+import { PrintSection } from '@/components/print/profile/print-section';
 import { formatDate, hasAnyValue, humanize } from '../helpers';
-import { Section } from '../shared';
 import type { SpecialAchievementsData } from '../types';
 
 export function CoachSpecialAchievementsSection({
@@ -37,7 +37,7 @@ export function CoachSpecialAchievementsSection({
     );
 
     return (
-        <Section title={t('Special achievements')}>
+        <PrintSection title={t('Special achievements')}>
             <div className="overflow-hidden rounded-md border print:rounded-sm">
                 <table className="w-full border-collapse text-xs">
                     <thead className="bg-muted/40 text-left text-xs tracking-wide text-muted-foreground uppercase print:text-[9px]">
@@ -117,6 +117,6 @@ export function CoachSpecialAchievementsSection({
                     </tbody>
                 </table>
             </div>
-        </Section>
+        </PrintSection>
     );
 }

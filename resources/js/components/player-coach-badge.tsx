@@ -36,7 +36,11 @@ export function PlayerCoachBadge({
             <span>{label}</span>
             {variant === 'chip' && (memberName || pno) && (
                 <span className="font-normal text-muted-foreground">
-                    ({[memberName, pno ? `${t('PNO')}: ${pno}` : null].filter(Boolean).join(' · ')})
+                    (
+                    {[memberName, pno ? `${t('PNO')}: ${pno}` : null]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    )
                 </span>
             )}
             {showLink && memberId && variant === 'chip' && (
@@ -49,7 +53,9 @@ export function PlayerCoachBadge({
         'inline-flex items-center gap-1.5 font-medium transition-colors',
         'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100',
         'dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/50',
-        variant === 'compact' ? 'px-1.5 py-0.2 text-[10px]' : 'px-2 py-0.5 text-xs',
+        variant === 'compact'
+            ? 'py-0.2 px-1.5 text-[10px]'
+            : 'px-2 py-0.5 text-xs',
         className,
     );
 
@@ -59,7 +65,7 @@ export function PlayerCoachBadge({
                 href={MemberController.show.url(memberId)}
                 onClick={(e) => e.stopPropagation()}
                 title={t('View athlete profile')}
-                className="inline-flex focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 rounded-md"
+                className="inline-flex rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
             >
                 <Badge variant="outline" className={baseClasses}>
                     {badgeContent}

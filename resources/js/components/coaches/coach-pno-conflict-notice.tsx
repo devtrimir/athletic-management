@@ -86,8 +86,12 @@ export function CoachPnoConflictNotice({
                 checkPno.url({
                     query: {
                         pno: trimmed,
-                        ...(ignoreCoachId ? { ignore_coach_id: ignoreCoachId } : {}),
-                        ...(ignoreMemberId ? { ignore_member_id: ignoreMemberId } : {}),
+                        ...(ignoreCoachId
+                            ? { ignore_coach_id: ignoreCoachId }
+                            : {}),
+                        ...(ignoreMemberId
+                            ? { ignore_member_id: ignoreMemberId }
+                            : {}),
                     },
                 }),
                 {
@@ -156,8 +160,13 @@ export function CoachPnoConflictNotice({
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                     <div className="space-y-1 text-xs">
                         <p className="font-semibold">
-                            {t('This PNO is currently in use by an active :role (:name).')
-                                .replace(':role', conflict.entity ?? t('person'))
+                            {t(
+                                'This PNO is currently in use by an active :role (:name).',
+                            )
+                                .replace(
+                                    ':role',
+                                    conflict.entity ?? t('person'),
+                                )
                                 .replace(':name', conflict.name ?? '')}
                         </p>
                     </div>
@@ -187,19 +196,31 @@ export function CoachPnoConflictNotice({
                                 </h4>
                             </div>
                             <p className="mt-1 text-xs text-amber-900/90 dark:text-amber-200/90">
-                                <span className="font-medium">{c.full_name}</span>
-                                {c.deleted_at && ` • ${t('Archived on')} ${c.deleted_at}`}
+                                <span className="font-medium">
+                                    {c.full_name}
+                                </span>
+                                {c.deleted_at &&
+                                    ` • ${t('Archived on')} ${c.deleted_at}`}
                             </p>
                             <div className="mt-2 flex flex-wrap gap-3 text-xs text-amber-800 dark:text-amber-300">
-                                <span>{t('Sports')}: {c.summary?.sports_count ?? 0}</span>
+                                <span>
+                                    {t('Sports')}:{' '}
+                                    {c.summary?.sports_count ?? 0}
+                                </span>
                                 <span>•</span>
-                                <span>{t('Promotions')}: {c.summary?.promotions_count ?? 0}</span>
+                                <span>
+                                    {t('Promotions')}:{' '}
+                                    {c.summary?.promotions_count ?? 0}
+                                </span>
                                 <span>•</span>
-                                <span>{t('Active assignments')}: {c.summary?.active_assignments_count ?? 0}</span>
+                                <span>
+                                    {t('Active assignments')}:{' '}
+                                    {c.summary?.active_assignments_count ?? 0}
+                                </span>
                             </div>
                         </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 pt-1 sm:pt-0 sm:shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 pt-1 sm:shrink-0 sm:pt-0">
                         <AlertDialog>
                             <AlertDialogTrigger asChild>
                                 <Button
@@ -219,7 +240,10 @@ export function CoachPnoConflictNotice({
                             <AlertDialogContent>
                                 <AlertDialogHeader>
                                     <AlertDialogTitle>
-                                        {t('Restore :name?').replace(':name', c.full_name)}
+                                        {t('Restore :name?').replace(
+                                            ':name',
+                                            c.full_name,
+                                        )}
                                     </AlertDialogTitle>
                                     <AlertDialogDescription>
                                         {t(
@@ -228,7 +252,9 @@ export function CoachPnoConflictNotice({
                                     </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
-                                    <AlertDialogCancel>{t('Cancel')}</AlertDialogCancel>
+                                    <AlertDialogCancel>
+                                        {t('Cancel')}
+                                    </AlertDialogCancel>
                                     <AlertDialogAction
                                         className="bg-amber-700 text-white hover:bg-amber-800 dark:bg-amber-600 dark:hover:bg-amber-500"
                                         onClick={() => handleRestore(c.id)}
@@ -263,8 +289,12 @@ export function CoachPnoConflictNotice({
                                     </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
-                                    <AlertDialogCancel>{t('Cancel')}</AlertDialogCancel>
-                                    <AlertDialogAction onClick={() => setDismissedId(c.id)}>
+                                    <AlertDialogCancel>
+                                        {t('Cancel')}
+                                    </AlertDialogCancel>
+                                    <AlertDialogAction
+                                        onClick={() => setDismissedId(c.id)}
+                                    >
                                         {t('Yes, Proceed as New Coach')}
                                     </AlertDialogAction>
                                 </AlertDialogFooter>

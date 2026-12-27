@@ -90,6 +90,8 @@ class AthleteController extends Controller
                 'performance_score',
                 'training_summary',
                 'improvement_notes',
+                'injury_or_fitness_notes',
+                'next_focus',
                 'review_status',
                 'review_remarks',
             ]);
@@ -150,7 +152,9 @@ class AthleteController extends Controller
                 'training_end_time',
                 'attendance_mode',
                 'status',
-            ]);
+            ])
+            ->sortByDesc(fn (ExternalCoachingAssignment $assignment): int => $this->displayPriority($assignment))
+            ->values();
 
         return [
             'coach' => $coach,
@@ -158,6 +162,19 @@ class AthleteController extends Controller
             'assignmentIds' => $assignmentIds,
             'assignments' => $assignments,
         ];
+    }
+
+    /**
+     * The page shows the first assignment and opens the forms for it, so the one
+     * that accepts records today has to come before planned and finished ones.
+     */
+    private function displayPriority(ExternalCoachingAssignment $assignment): int
+    {
+        if ($assignment->status !== 'active') {
+            return 0;
+        }
+
+        return $assignment->isCurrentlyActive() ? 2 : 1;
     }
 
     /**

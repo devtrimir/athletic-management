@@ -25,7 +25,7 @@ class TeamListingService
     /**
      * @return array{teams: LengthAwarePaginator, defaultSessionId: int|null, selectedSessionId: int|null, filters: array<string, mixed>}
      */
-    public function forRequest(Request $request, int $orgId): array
+    public function forRequest(Request $request, int $orgId, int $perPage): array
     {
         $defaultSessionId = SportSession::where('organization_id', $orgId)
             ->where('is_current', true)
@@ -65,7 +65,7 @@ class TeamListingService
                     fn (Builder $query): Builder => $query->where('is_active', true),
                 )
             )
-            ->paginate(25);
+            ->paginate($perPage);
 
         $sessionStatuses = $this->teamSessionStatusManager->statusesForTeams($teams->getCollection(), $selectedSessionId);
 

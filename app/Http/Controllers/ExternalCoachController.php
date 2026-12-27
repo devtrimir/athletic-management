@@ -7,11 +7,14 @@ namespace App\Http\Controllers;
 use App\Actions\ExternalCoaches\SaveExternalCoach;
 use App\Http\Requests\ExternalCoaches\StoreExternalCoachRequest;
 use App\Http\Requests\ExternalCoaches\UpdateExternalCoachRequest;
+use App\Models\District;
 use App\Models\ExternalCoach;
+use App\Models\ExternalCoachingAssignment;
 use App\Models\ExternalTrainingAttendance;
 use App\Models\Member;
 use App\Models\Sport;
 use App\Models\TrainingVenue;
+use App\Support\RankLabels;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,27 +31,26 @@ class ExternalCoachController extends Controller
 
         $orgId = (int) $request->user()->organization_id;
         ['status' => $statusFilter, 'q' => $search, 'sport_id' => $sportId, 'training_venue_id' => $venueId] = $this->listingFilters($request);
-        $perPage = min(max((int) $request->query('per_page', 25), 10), 100);
+        $perPage = $this->perPage($request);
 
-        $externalCoaches = ExternalCoach::query()
+        $coachesQuery = ExternalCoach::query()
             ->where('organization_id', $orgId)
             ->filter($statusFilter, $search, $sportId, $venueId)
             ->with(['sports:id,name', 'trainingVenues:id,name'])
             ->withActivePlayersCount()
-            ->latest('id')
-            ->paginate($perPage)
-            ->withQueryString();
+            ->latest('id');
 
         return Inertia::render('external-coaches/index', [
-            'externalCoaches' => $externalCoaches,
+            'externalCoaches' => (clone $coachesQuery)->paginate($perPage)->withQueryString(),
+            // Loaded only for the CSV file, which contains all pages.
+            'allExternalCoaches' => Inertia::optional(fn () => $coachesQuery->get()),
             'filters' => [
                 'q' => $search,
                 'status' => $statusFilter,
                 'sport_id' => $sportId === null ? null : (string) $sportId,
                 'training_venue_id' => $venueId === null ? null : (string) $venueId,
             ],
-            'statuses' => $this->statuses(),
-            ...$this->formOptions(),
+            ...$this->filterOptions(),
             'perPage' => $perPage,
         ]);
     }
@@ -92,10 +94,7 @@ class ExternalCoachController extends Controller
     {
         Gate::authorize('create', ExternalCoach::class);
 
-        return Inertia::render('external-coaches/create', [
-            'statuses' => $this->statuses(),
-            ...$this->formOptions(),
-        ]);
+        return Inertia::render('external-coaches/create', $this->formOptions());
     }
 
     /**
@@ -143,7 +142,7 @@ class ExternalCoachController extends Controller
 
         $externalCoach->load([
             'district:id,name',
-            'statusHistory.recordedBy:id,name',
+            'statusHistory' => fn ($query) => $query->with('recordedBy:id,name')->latest('recorded_at')->latest('id'),
             'sports:id,name',
             'trainingVenues:id,name',
             'documents:id,external_coach_id,type,original_name,mime_type,size_bytes',
@@ -158,7 +157,7 @@ class ExternalCoachController extends Controller
         ]);
     }
 
-    public function assignments(Request $request, ExternalCoach $externalCoach): Response
+    public function assignments(Request $request, ExternalCoach $externalCoach, RankLabels $ranks): Response
     {
         Gate::authorize('view', $externalCoach);
         $validated = $request->validate([
@@ -175,19 +174,13 @@ class ExternalCoachController extends Controller
         $active = (string) ($validated['active'] ?? 'all');
         $perPage = (int) ($validated['per_page'] ?? 25);
 
-        $activeMemberIds = $externalCoach->externalCoachingAssignments()
-            ->currentlyActive()
-            ->pluck('member_id')
-            ->unique()
-            ->values();
-
         $assignmentsQuery = $externalCoach->externalCoachingAssignments()
             ->with([
                 'member:id,full_name,pno,mobile,current_status,rank',
                 'sport:id,name',
                 'trainingVenue:id,name',
             ])
-            ->filterListing($status, $active, $search, $activeMemberIds)
+            ->filterListing($status, $active, $search)
             ->select([
                 'id',
                 'member_id',
@@ -206,13 +199,22 @@ class ExternalCoachController extends Controller
             ])
             ->orderByDesc('id');
 
-        $assignments = $assignmentsQuery->paginate($perPage)->withQueryString();
+        $forPage = function (ExternalCoachingAssignment $assignment) use ($ranks): ExternalCoachingAssignment {
+            $assignment->member?->setAttribute('rank', $ranks->label($assignment->member->rank));
+
+            return $assignment->setAttribute('is_active_now', $assignment->isCurrentlyActive());
+        };
+        $assignments = (clone $assignmentsQuery)->paginate($perPage)->withQueryString()->through($forPage);
 
         return Inertia::render('external-coaches/assignments', [
-            'externalCoach' => $externalCoach->only(['id', 'name', 'email', 'phone']),
+            'externalCoach' => $externalCoach->only(['id', 'name', 'email', 'phone', 'photo_path', 'status']),
             'assignments' => $assignments,
-            'activeAssignmentMemberIds' => $activeMemberIds,
-            'activeAssignmentsCount' => $activeMemberIds->count(),
+            // Loaded only for the print and the CSV file, which contain all pages.
+            'allAssignments' => Inertia::optional(fn () => $assignmentsQuery->get()->map($forPage)),
+            'activeAssignmentsCount' => $externalCoach->externalCoachingAssignments()
+                ->currentlyActive()
+                ->distinct()
+                ->count('member_id'),
             'filters' => [
                 'search' => $search,
                 'status' => $status,
@@ -228,7 +230,7 @@ class ExternalCoachController extends Controller
         ]);
     }
 
-    public function playerAssignments(Request $request, ExternalCoach $externalCoach, Member $member): Response
+    public function playerAssignments(Request $request, ExternalCoach $externalCoach, Member $member, RankLabels $ranks): Response
     {
         Gate::authorize('view', $externalCoach);
 
@@ -287,7 +289,10 @@ class ExternalCoachController extends Controller
 
         return Inertia::render('external-coaches/player-assignments', [
             'externalCoach' => $externalCoach->only(['id', 'name', 'email', 'phone']),
-            'member' => $member->only(['id', 'full_name', 'pno', 'mobile', 'current_status', 'rank']),
+            'member' => [
+                ...$member->only(['id', 'full_name', 'pno', 'mobile', 'current_status']),
+                'rank' => $ranks->label($member->rank),
+            ],
             'assignments' => $assignments,
             'attendances' => $attendances,
             'attendanceFilters' => [
@@ -323,7 +328,6 @@ class ExternalCoachController extends Controller
                 'sport_ids' => $externalCoach->sports()->pluck('sports.id')->map(fn ($id): string => (string) $id)->all(),
                 'training_venue_ids' => $externalCoach->trainingVenues()->pluck('training_venues.id')->map(fn ($id): string => (string) $id)->all(),
             ],
-            'statuses' => $this->statuses(),
             ...$this->formOptions(),
         ]);
     }
@@ -355,23 +359,27 @@ class ExternalCoachController extends Controller
     }
 
     /**
-     * @return array{sports: Collection<int, Sport>, trainingVenues: Collection<int, TrainingVenue>}
+     * @return array{statuses: list<string>, sports: Collection<int, Sport>, trainingVenues: Collection<int, TrainingVenue>, districts: Collection<int, District>}
      */
     private function formOptions(): array
     {
-        $orgId = (int) auth()->user()->organization_id;
-
         return [
-            'sports' => Sport::query()->where('organization_id', $orgId)->orderBy('name')->get(['id', 'name']),
-            'trainingVenues' => TrainingVenue::query()->where('organization_id', $orgId)->orderBy('name')->get(['id', 'name']),
+            ...$this->filterOptions(),
+            'districts' => District::query()->orderBy('name')->get(['id', 'name']),
         ];
     }
 
     /**
-     * @return list<string>
+     * @return array{statuses: list<string>, sports: Collection<int, Sport>, trainingVenues: Collection<int, TrainingVenue>}
      */
-    private function statuses(): array
+    private function filterOptions(): array
     {
-        return ['pending_invite', 'active', 'inactive', 'suspended', 'blacklisted'];
+        $orgId = (int) auth()->user()->organization_id;
+
+        return [
+            'statuses' => ['pending_invite', 'active', 'inactive', 'suspended', 'blacklisted'],
+            'sports' => Sport::query()->where('organization_id', $orgId)->orderBy('name')->get(['id', 'name']),
+            'trainingVenues' => TrainingVenue::query()->where('organization_id', $orgId)->orderBy('name')->get(['id', 'name']),
+        ];
     }
 }

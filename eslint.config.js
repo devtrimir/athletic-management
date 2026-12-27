@@ -24,6 +24,8 @@ const paddingAroundControl = [
     ]),
 ];
 
+const MAX_FILE_LINES = 350;
+
 /** @type {import('eslint').Linter.Config[]} */
 export default [
     js.configs.recommended,
@@ -95,7 +97,11 @@ export default [
             '@stylistic': stylistic,
         },
         rules: {
-            '@stylistic/brace-style': ['error', '1tbs', { allowSingleLine: false }],
+            '@stylistic/brace-style': [
+                'error',
+                '1tbs',
+                { allowSingleLine: false },
+            ],
             '@stylistic/padding-line-between-statements': [
                 'error',
                 ...paddingAroundControl,
@@ -123,7 +129,24 @@ export default [
         },
         rules: {
             curly: ['error', 'all'],
-            '@stylistic/brace-style': ['error', '1tbs', { allowSingleLine: false }],
+            '@stylistic/brace-style': [
+                'error',
+                '1tbs',
+                { allowSingleLine: false },
+            ],
+        },
+    },
+    {
+        // Server files such as the PM2 configuration run in Node, not in the browser.
+        files: ['*.cjs'],
+        languageOptions: {
+            globals: globals.node,
+        },
+    },
+    {
+        files: ['resources/js/**/*.{ts,tsx}'],
+        rules: {
+            'max-lines': ['error', { max: MAX_FILE_LINES }],
         },
     },
 ];

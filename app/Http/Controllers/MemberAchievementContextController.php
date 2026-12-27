@@ -9,8 +9,8 @@ use App\Models\Achievement;
 use App\Models\Member;
 use App\Models\Participation;
 use App\Models\Team;
-use App\Models\TeamMember;
 use App\Services\Members\TournamentEventContextResolver;
+use App\Services\Teams\TeamRosterService;
 use App\Support\Participations\ParticipationTeamResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +23,7 @@ class MemberAchievementContextController extends Controller
     public function __construct(
         private readonly TournamentEventContextResolver $resolver,
         private readonly ParticipationTeamResolver $participationTeamResolver,
+        private readonly TeamRosterService $roster,
     ) {}
 
     public function store(StoreMemberAchievementFromContextRequest $request, Member $member): RedirectResponse
@@ -39,12 +40,15 @@ class MemberAchievementContextController extends Controller
             $position = ['GOLD' => 1, 'SILVER' => 2, 'BRONZE' => 3][$medalType];
         }
 
+        $userId = (int) $request->user()->id;
+
         $storeResult = DB::transaction(function () use (
             $validated,
             $member,
             $createContextIfMissing,
             $position,
-            $medalType
+            $medalType,
+            $userId
         ): array {
             $eventType = (string) ($validated['event_type'] ?? 'individual');
             $teamId = (int) ($validated['team_id'] ?? 0);
@@ -119,24 +123,14 @@ class MemberAchievementContextController extends Controller
                 ],
             );
 
-            if ($teamIdForEnrollment > 0) {
-                $teamMember = TeamMember::query()
-                    ->firstOrNew([
-                        'team_id' => $teamIdForEnrollment,
-                        'member_id' => $member->id,
-                        'session_id' => $sessionId,
-                    ]);
-
-                if ($teamMember->role !== 'PLAYER') {
-                    $teamMember->role = 'PLAYER';
-                }
-
-                if ($teamMember->exists === false) {
-                    $teamMember->joined_on = null;
-                    $teamMember->left_on = null;
-                }
-
-                $teamMember->save();
+            if ($team !== null) {
+                $this->roster->ensurePlayer(
+                    team: $team,
+                    memberId: $member->id,
+                    sessionId: $sessionId,
+                    resultDate: $event->tournament->date_from?->toDateString(),
+                    userId: $userId,
+                );
             }
 
             if (! empty($medalType)) {
@@ -165,6 +159,11 @@ class MemberAchievementContextController extends Controller
             ];
         });
 
+        $isContextCreated = $storeResult['created_context']['tournament_created'] || $storeResult['created_context']['event_created'];
+        $savedMessage = $isContextCreated
+            ? __('Achievement context auto-created and recorded.')
+            : __('Achievement saved.');
+
         $autoMappedMessage = '';
         if ($storeResult['team_auto_resolved'] && $storeResult['team'] !== null) {
             $autoMappedMessage = ' '.__(
@@ -175,11 +174,7 @@ class MemberAchievementContextController extends Controller
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => __(
-                $storeResult['created_context']['tournament_created'] || $storeResult['created_context']['event_created']
-                    ? 'Achievement context auto-created and recorded.'.$autoMappedMessage
-                    : 'Achievement saved.'.$autoMappedMessage,
-            ),
+            'message' => $savedMessage.$autoMappedMessage,
         ]);
 
         return to_route('members.events', $member);

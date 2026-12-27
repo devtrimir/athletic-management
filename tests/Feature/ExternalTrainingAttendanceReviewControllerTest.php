@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Exports\ReportExport;
 use App\Models\AuditLog;
 use App\Models\ExternalCoach;
 use App\Models\ExternalCoachingAssignment;
@@ -11,6 +12,7 @@ use App\Models\Organization;
 use App\Models\Sport;
 use App\Models\TrainingVenue;
 use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
 
 function reviewAttendanceFixture(array $attendanceOverrides = []): array
 {
@@ -107,6 +109,57 @@ test('admin can filter external training attendances with one search box', funct
             ->where('attendances.data.0.member.full_name', 'Searchable Athlete'));
 });
 
+test('the list opened from the page of an athlete has only their records and shows their name', function (): void {
+    $fixture = reviewAttendanceFixture();
+    $other = Member::factory()->create(['organization_id' => $fixture['user']->organization_id]);
+    ExternalTrainingAttendance::factory()->create([
+        'organization_id' => $fixture['user']->organization_id,
+        'external_coaching_assignment_id' => $fixture['assignment']->id,
+        'member_id' => $other->id,
+        'external_coach_id' => $fixture['coach']->id,
+        'training_venue_id' => $fixture['venue']->id,
+    ]);
+
+    $this->actingAs($fixture['user'])
+        ->get(route('external-training-attendances.index', ['filter' => ['member_id' => $fixture['member']->id]]))
+        ->assertInertia(fn ($page) => $page
+            ->where('attendances.total', 1)
+            ->where('filters.member_id', (string) $fixture['member']->id)
+            ->where('filteredMember', ['id' => $fixture['member']->id, 'full_name' => $fixture['member']->full_name]));
+
+    $this->get(route('external-training-attendances.index'))
+        ->assertInertia(fn ($page) => $page->where('attendances.total', 2)->where('filteredMember', null));
+});
+
+test('the name of an athlete of another organization is not shown', function (): void {
+    $fixture = reviewAttendanceFixture();
+    $foreign = Member::factory()->create(['organization_id' => Organization::factory()->create()->id]);
+
+    $this->actingAs($fixture['user'])
+        ->get(route('external-training-attendances.index', ['filter' => ['member_id' => $foreign->id]]))
+        ->assertInertia(fn ($page) => $page->where('attendances.total', 0)->where('filteredMember', null));
+});
+
+test('records keep the names of an archived athlete, coach and venue', function (): void {
+    $fixture = reviewAttendanceFixture();
+    $fixture['member']->delete();
+    $fixture['coach']->delete();
+    $fixture['venue']->delete();
+
+    $this->actingAs($fixture['user'])
+        ->get(route('external-training-attendances.index', ['filter' => ['member_id' => $fixture['member']->id]]))
+        ->assertInertia(fn ($page) => $page
+            ->where('filteredMember.full_name', $fixture['member']->full_name)
+            ->where('attendances.data.0.member.id', $fixture['member']->id)
+            ->where('attendances.data.0.external_coach.id', $fixture['coach']->id)
+            ->where('attendances.data.0.training_venue.name', $fixture['venue']->name));
+
+    $this->get(route('external-training-attendances.show', $fixture['attendance']))
+        ->assertInertia(fn ($page) => $page
+            ->where('attendance.member.full_name', $fixture['member']->full_name)
+            ->where('attendance.external_coach.name', $fixture['coach']->name));
+});
+
 test('admin can change external training attendance rows per page', function (): void {
     $fixture = reviewAttendanceFixture();
 
@@ -150,6 +203,7 @@ test('admin can narrow external training attendances by coach and review queue',
             ->component('external-training-attendances/index')
             ->where('filters.external_coach_id', (string) $fixture['coach']->id)
             ->where('filters.flagged_only', '1')
+            ->where('filters.low_accuracy_only', null)
             ->where('attendances.total', 1)
             ->where('attendances.data.0.external_coach.name', $fixture['coach']->name));
 });
@@ -183,6 +237,64 @@ test('admin can export filtered external training attendance records', function 
         ->assertOk()
         ->assertHeader('content-disposition', 'attachment; filename=external-training-attendances-'.now()->format('Y-m-d').'.xlsx');
 });
+
+test('exported values stay under their own heading in the order the columns were chosen', function (): void {
+    Storage::fake('local');
+    Excel::fake();
+    $fixture = reviewAttendanceFixture();
+    $fixture['user']->update(['locale' => 'en']);
+
+    $this->actingAs($fixture['user'])
+        ->get(route('external-training-attendances.export', [
+            'columns' => ['record_id', 'venue', 'external_coach', 'coach_phone', 'member'],
+        ]))
+        ->assertOk();
+
+    Excel::assertDownloaded(
+        'external-training-attendances-'.now()->format('Y-m-d').'.xlsx',
+        function (ReportExport $export) use ($fixture): bool {
+            expect(array_combine($export->headings(), $export->collection()->first()))->toBe([
+                'Record ID' => $fixture['attendance']->id,
+                'Venue' => $fixture['venue']->name,
+                'External Coach' => $fixture['coach']->name,
+                'Coach Phone' => $fixture['coach']->phone,
+                'Member' => $fixture['member']->full_name,
+            ]);
+
+            return true;
+        },
+    );
+});
+
+test('the excel file and the print show the statuses as readable texts', function (string $locale, array $expected): void {
+    Storage::fake('local');
+    Excel::fake();
+    $fixture = reviewAttendanceFixture([
+        'attendance_status' => 'not_marked',
+        'corrected_attendance_status' => null,
+        'geo_status' => 'outside_radius',
+        'review_status' => 'pending',
+        'flag_reason' => 'coach_not_submitted_attendance',
+        'submitted_source' => 'auto_scheduler',
+    ]);
+    $fixture['user']->update(['locale' => $locale]);
+    $columns = ['attendance_status', 'corrected_attendance_status', 'geo_status', 'review_status', 'flag_reason', 'submitted_source'];
+
+    $this->actingAs($fixture['user'])
+        ->get(route('external-training-attendances.export', ['columns' => $columns]))
+        ->assertOk();
+
+    Excel::assertDownloaded(
+        'external-training-attendances-'.now()->format('Y-m-d').'.xlsx',
+        fn (ReportExport $export): bool => $export->collection()->first() === $expected,
+    );
+
+    $this->get(route('external-training-attendances.print', ['columns' => $columns]))
+        ->assertInertia(fn ($page) => $page->where('attendances.0', ['id' => $fixture['attendance']->id, ...array_combine($columns, $expected)]));
+})->with([
+    'English' => ['en', ['Not marked', null, 'Outside venue radius', 'Pending review', 'Coach did not submit attendance for the day', 'Auto scheduler']],
+    'Hindi' => ['hi', ['चिन्हित नहीं', null, 'स्थल सीमा से बाहर', 'समीक्षा लंबित', 'कोच ने इस दिन की उपस्थिति जमा नहीं की।', 'स्वचालित प्रणाली']],
+]);
 
 test('admin can view attendance detail and private proof photo', function (): void {
     Storage::fake('local');

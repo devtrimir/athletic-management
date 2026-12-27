@@ -1,5 +1,5 @@
+import { PrintSection } from '@/components/print/profile/print-section';
 import { formatDate, hasAnyValue, humanize } from '../helpers';
-import { Section } from '../shared';
 import type { CoachStatusHistory } from '../types';
 
 export function CoachStatusSection({
@@ -20,7 +20,7 @@ export function CoachStatusSection({
     );
 
     return (
-        <Section title={t('Status history')}>
+        <PrintSection title={t('Status history')}>
             <div className="overflow-hidden rounded-md border print:rounded-sm">
                 <table className="w-full border-collapse text-xs">
                     <thead className="bg-muted/40 text-left text-xs tracking-wide text-muted-foreground uppercase print:text-[9px]">
@@ -66,6 +66,6 @@ export function CoachStatusSection({
                     </tbody>
                 </table>
             </div>
-        </Section>
+        </PrintSection>
     );
 }

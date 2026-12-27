@@ -38,7 +38,7 @@ class TournamentSearchController extends Controller
             ->when($sessionIds !== [], fn ($query) => $query->whereIn('session_id', $sessionIds))
             ->when($yearFrom !== null, fn ($query) => $query->whereYear('date_from', '>=', $yearFrom))
             ->when($yearTo !== null, fn ($query) => $query->whereYear('date_from', '<=', $yearTo))
-            ->when($search !== '', fn ($query) => $query->where('name', 'like', "%{$search}%"))
+            ->when($search !== '', fn ($query) => $query->whereLike('name', "%{$search}%"))
             ->orderByDesc('date_from')
             ->orderBy('name')
             ->limit(25)

@@ -1,26 +1,32 @@
-import { Link, usePage } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
 import {
     BriefcaseIcon,
-    Building,
     Building2,
     CalendarDays,
+    ChevronsUp,
+    GraduationCap,
+    Landmark,
     Layers,
     LocateIcon,
-    Tags,
+    Lock,
     Medal,
     Monitor,
     Shield,
-    ShieldIcon,
+    Star,
+    Tags,
     Trophy,
     User,
     Users,
 } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import Heading from '@/components/heading';
+import { SectionMenuHeader } from '@/components/section-menu-header';
+import { SideMenuGroup } from '@/components/side-menu-group';
 import { Separator } from '@/components/ui/separator';
-import { useCurrentUrl } from '@/hooks/use-current-url';
+import { SETTINGS_BACK_URL_KEY } from '@/hooks/use-page-section';
+import { useSectionMenuRail } from '@/hooks/use-section-menu-rail';
 import { useTranslation } from '@/hooks/use-translation';
-import { cn, toUrl } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
 import { index as designationsIndex } from '@/routes/designations';
 import { index as districtsIndex } from '@/routes/districts';
@@ -40,26 +46,9 @@ import { index as unitsIndex } from '@/routes/units';
 import { index as usersIndex } from '@/routes/users';
 import type { Auth, NavItem } from '@/types';
 
-function NavLink({ item, isActive }: { item: NavItem; isActive: boolean }) {
-    return (
-        <Link
-            href={item.href}
-            className={cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                isActive
-                    ? 'bg-muted text-foreground'
-                    : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
-            )}
-        >
-            {item.icon && <item.icon className="h-4 w-4 shrink-0" />}
-            {item.title}
-        </Link>
-    );
-}
-
 export default function SettingsLayout({ children }: PropsWithChildren) {
-    const { isCurrentOrParentUrl } = useCurrentUrl();
     const { t } = useTranslation();
+    const { isRail } = useSectionMenuRail();
     const { auth } = usePage().props as { auth: Auth };
     const permissions = new Set(auth.permissions);
     const canManageReferenceData = permissions.has('reference_data.manage');
@@ -67,12 +56,12 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
 
     const accountNavItems: NavItem[] = [
         { title: t('Profile'), href: edit(), icon: User },
-        { title: t('Security'), href: editSecurity(), icon: Shield },
+        { title: t('Security'), href: editSecurity(), icon: Lock },
         { title: t('Appearance'), href: editAppearance(), icon: Monitor },
     ];
 
     const referenceDataNavItems: NavItem[] = [
-        { title: t('Organisation'), href: editOrganisation(), icon: Building },
+        { title: t('Organisation'), href: editOrganisation(), icon: Landmark },
         { title: t('Sessions'), href: sessionsIndex(), icon: CalendarDays },
         { title: t('Sports'), href: sportsIndex(), icon: Trophy },
         { title: t('Units'), href: unitsIndex(), icon: Building2 },
@@ -82,7 +71,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
             icon: Tags,
         },
         { title: t('Districts'), href: districtsIndex(), icon: LocateIcon },
-        { title: t('Ranks'), href: ranksIndex(), icon: ShieldIcon },
+        { title: t('Ranks'), href: ranksIndex(), icon: ChevronsUp },
         {
             title: t('Designations'),
             href: designationsIndex(),
@@ -98,8 +87,12 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
             href: gameLevelsIndex(),
             icon: Layers,
         },
-        { title: t('Points versions'), href: pointSchemesIndex(), icon: Medal },
-        { title: t('NIS Masters'), href: nisMastersIndex(), icon: Medal },
+        { title: t('Points versions'), href: pointSchemesIndex(), icon: Star },
+        {
+            title: t('NIS Masters'),
+            href: nisMastersIndex(),
+            icon: GraduationCap,
+        },
     ];
 
     const adminNavItems: NavItem[] = [
@@ -108,67 +101,56 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
     ];
 
     return (
-        <div className="px-4 py-6">
+        <div className="flex flex-1 flex-col py-6">
             <Heading
                 title={t('Settings')}
                 description={t('Manage your profile and account settings')}
             />
 
-            <div className="flex flex-col lg:flex-row lg:gap-10">
-                <aside className="w-full shrink-0 lg:w-52">
+            <div className="flex flex-1 flex-col lg:flex-row lg:gap-4">
+                <aside
+                    className={cn(
+                        'w-full shrink-0 lg:sticky lg:top-6 lg:flex lg:max-h-[calc(100svh-12rem)] lg:flex-col lg:self-start',
+                        isRail ? 'lg:w-9' : 'lg:w-44',
+                    )}
+                >
+                    <SectionMenuHeader
+                        title={t('Settings')}
+                        backStorageKey={SETTINGS_BACK_URL_KEY}
+                    />
                     <nav
-                        className="flex flex-col gap-0.5"
+                        className={cn(
+                            'relative mt-3 flex flex-col gap-0.5 lg:min-h-0 lg:overflow-y-auto',
+                            isRail && 'lg:[scrollbar-width:none]',
+                        )}
                         aria-label={t('Settings')}
                     >
-                        <p className="px-3 pb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                            {t('Account')}
-                        </p>
-                        {accountNavItems.map((item) => (
-                            <NavLink
-                                key={toUrl(item.href)}
-                                item={item}
-                                isActive={isCurrentOrParentUrl(item.href)}
-                            />
-                        ))}
+                        <SideMenuGroup
+                            title={t('Account')}
+                            items={accountNavItems}
+                        />
                         {canManageReferenceData && (
-                            <>
-                                <p className="mt-4 px-3 pb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                                    {t('Reference Data')}
-                                </p>
-                                {referenceDataNavItems.map((item) => (
-                                    <NavLink
-                                        key={toUrl(item.href)}
-                                        item={item}
-                                        isActive={isCurrentOrParentUrl(
-                                            item.href,
-                                        )}
-                                    />
-                                ))}
-                            </>
+                            <SideMenuGroup
+                                title={t('Reference Data')}
+                                items={referenceDataNavItems}
+                            />
                         )}
                         {canManageUsers && (
-                            <>
-                                <p className="mt-4 px-3 pb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                                    {t('Administration')}
-                                </p>
-                                {adminNavItems.map((item) => (
-                                    <NavLink
-                                        key={toUrl(item.href)}
-                                        item={item}
-                                        isActive={isCurrentOrParentUrl(
-                                            item.href,
-                                        )}
-                                    />
-                                ))}
-                            </>
+                            <SideMenuGroup
+                                title={t('Administration')}
+                                items={adminNavItems}
+                            />
                         )}
                     </nav>
                 </aside>
 
                 <Separator className="my-6 lg:hidden" />
 
-                <div className="min-w-0 flex-1">
-                    <section className="space-y-10">{children}</section>
+                {/* A page with a save bar fills the height, so that the bar stays at the bottom. */}
+                <div className="flex min-w-0 flex-1 flex-col">
+                    <section className="space-y-10 has-data-[slot=form-action-bar]:flex has-data-[slot=form-action-bar]:flex-1 has-data-[slot=form-action-bar]:flex-col">
+                        {children}
+                    </section>
                 </div>
             </div>
         </div>

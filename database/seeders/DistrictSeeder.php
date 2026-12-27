@@ -23,11 +23,11 @@ class DistrictSeeder extends Seeder
                 continue;
             }
 
-            [$name, $code] = $line;
+            [$name, $nameEn, $code] = $line;
 
             $rows[] = [
                 'name' => $name,
-                'name_en' => $name,
+                'name_en' => $nameEn,
                 'state' => 'Uttar Pradesh',
                 'code' => $code,
             ];

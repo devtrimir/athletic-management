@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 
 export type PaginationLink = {
@@ -20,13 +21,31 @@ export type PaginatedListing = {
 type ListingPaginationProps = {
     paginator: PaginatedListing;
     itemLabel?: string;
-    rowsPerPage?: {
-        value: number;
-        options: number[];
-        onChange: (value: number) => void;
-    };
+    /** Current page size; shows the "Rows" buttons when given. */
+    rowsPerPage?: number;
+    /** For lists fetched as JSON: handle changes instead of re-visiting. */
+    onPageChange?: (page: number) => void;
+    onRowsPerPageChange?: (value: number) => void;
     className?: string;
 };
+
+/** Matches the sizes accepted by `Controller::perPage()`. */
+const ROWS_PER_PAGE_OPTIONS = [10, 25, 50, 100];
+
+/** Re-visits the current page with a new size, keeping its filters and sort. */
+function changeRowsPerPage(value: number): void {
+    const { pathname, search } = window.location;
+    const params = new URLSearchParams(search);
+
+    params.set('per_page', String(value));
+    params.delete('page');
+
+    router.get(
+        `${pathname}?${params.toString()}`,
+        {},
+        { preserveState: true, replace: true },
+    );
+}
 
 function cleanPaginationLabel(label: string): string {
     return label
@@ -38,19 +57,35 @@ function cleanPaginationLabel(label: string): string {
 
 export function ListingPagination({
     paginator,
-    itemLabel = 'records',
+    itemLabel,
     rowsPerPage,
+    onPageChange,
+    onRowsPerPageChange = changeRowsPerPage,
     className,
 }: ListingPaginationProps) {
+    const { t } = useTranslation();
     const hasMultiplePages = (paginator.last_page ?? 1) > 1;
-    const showControls = hasMultiplePages || rowsPerPage !== undefined;
-    const summary =
-        paginator.from !== null
-            ? `Showing ${paginator.from}-${paginator.to ?? paginator.from} of ${paginator.total} ${itemLabel}`
-            : `Showing 0 of ${paginator.total} ${itemLabel}`;
+    const shown =
+        paginator.from === null
+            ? '0'
+            : `${paginator.from}-${paginator.to ?? paginator.from}`;
+    const summary = t('Showing :shown of :total :items')
+        .replace(':shown', shown)
+        .replace(':total', String(paginator.total))
+        .replace(':items', itemLabel ?? t('records'));
 
-    if (!showControls) {
-        return null;
+    function openPage(url: string | null) {
+        if (!url) {
+            return;
+        }
+
+        if (onPageChange) {
+            onPageChange(Number(new URL(url).searchParams.get('page') ?? 1));
+
+            return;
+        }
+
+        router.get(url, {}, { preserveState: true });
     }
 
     return (
@@ -65,19 +100,19 @@ export function ListingPagination({
 
                 {rowsPerPage && (
                     <div className="flex items-center gap-2 text-xs">
-                        <span>Rows</span>
+                        <span>{t('Rows')}</span>
                         <div className="flex items-center gap-1">
-                            {rowsPerPage.options.map((option) => (
+                            {ROWS_PER_PAGE_OPTIONS.map((option) => (
                                 <button
                                     key={option}
                                     type="button"
                                     className={cn(
                                         'inline-flex h-7 min-w-7 items-center justify-center rounded-md border px-2 text-xs font-medium transition-colors',
-                                        option === rowsPerPage.value
+                                        option === rowsPerPage
                                             ? 'border-primary bg-primary text-primary-foreground'
                                             : 'border-input bg-background hover:bg-accent hover:text-accent-foreground',
                                     )}
-                                    onClick={() => rowsPerPage.onChange(option)}
+                                    onClick={() => onRowsPerPageChange(option)}
                                 >
                                     {option}
                                 </button>
@@ -89,7 +124,7 @@ export function ListingPagination({
 
             {hasMultiplePages && (
                 <nav
-                    aria-label="Pagination"
+                    aria-label={t('Pagination')}
                     className="flex max-w-full items-center gap-1 overflow-x-auto pb-1 sm:pb-0"
                 >
                     {paginator.links.map((link, index) => (
@@ -99,15 +134,7 @@ export function ListingPagination({
                             size="sm"
                             className="h-8 min-w-8 shrink-0 px-2"
                             disabled={!link.url}
-                            onClick={() => {
-                                if (link.url) {
-                                    router.get(
-                                        link.url,
-                                        {},
-                                        { preserveState: true },
-                                    );
-                                }
-                            }}
+                            onClick={() => openPage(link.url)}
                         >
                             {cleanPaginationLabel(link.label)}
                         </Button>

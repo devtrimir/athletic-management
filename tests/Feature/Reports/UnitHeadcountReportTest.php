@@ -126,3 +126,12 @@ test('does not leak across organisations', function (): void {
 
     expect($result)->toBeEmpty();
 });
+
+test('unit_ids filter keeps every chosen unit', function (): void {
+    $org = Organization::factory()->create();
+    $units = Unit::factory()->count(3)->create(['organization_id' => $org->id]);
+
+    $result = app(UnitHeadcountReport::class)->run($org->id, ['unit_ids' => [$units[0]->id, $units[1]->id]]);
+
+    expect($result)->toHaveCount(2);
+});

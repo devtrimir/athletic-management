@@ -21,9 +21,9 @@ class UpdateParticipantRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'position' => ['nullable', 'integer', 'min:1'],
+            'position' => ['nullable', 'integer', 'min:1', 'max:9999'],
             'medal_type' => ['nullable', Rule::in(['GOLD', 'SILVER', 'BRONZE', 'MERIT'])],
-            'medal_position' => ['nullable', 'integer', 'min:1'],
+            'medal_position' => ['nullable', 'integer', 'min:1', 'max:9999'],
             'remarks' => ['nullable', 'string', 'max:500'],
         ];
     }

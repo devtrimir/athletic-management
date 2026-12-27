@@ -80,6 +80,59 @@
     --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
     --animate-apple-rise: apple-rise 900ms var(--ease-apple) both;
 
+    /* Showing and hiding table columns, see use-column-transition.ts. */
+    --animate-column-in:
+        column-open 220ms ease-out, column-cell-in 750ms ease-out backwards;
+    --animate-column-out:
+        column-close 220ms ease-out forwards,
+        column-cell-out 150ms ease-out forwards;
+
+    /* The text must not wrap in a narrow column, or the rows would grow and shrink. */
+    @keyframes column-open {
+        from {
+            min-width: 0;
+            max-width: 0;
+            padding-inline: 0;
+            white-space: nowrap;
+        }
+
+        99% {
+            white-space: nowrap;
+        }
+    }
+
+    @keyframes column-close {
+        from {
+            white-space: nowrap;
+        }
+
+        to {
+            min-width: 0;
+            max-width: 0;
+            padding-inline: 0;
+            white-space: nowrap;
+        }
+    }
+
+    /* The tint shows where the new column is, then fades. */
+    @keyframes column-cell-in {
+        from {
+            opacity: 0;
+            background-color: var(--table-hover);
+        }
+
+        35% {
+            opacity: 1;
+            background-color: var(--table-hover);
+        }
+    }
+
+    @keyframes column-cell-out {
+        to {
+            opacity: 0;
+        }
+    }
+
     @keyframes apple-rise {
         from {
             opacity: 0;
@@ -128,6 +181,8 @@
     --color-destructive-foreground: var(--destructive-foreground);
 
     --color-border: var(--border);
+    --color-table-border: var(--table-border);
+    --color-table-hover: var(--table-hover);
     --color-input: var(--input);
     --color-ring: var(--ring);
 
@@ -164,8 +219,10 @@
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
     --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
+    --border: oklch(0.87 0 0);
+    --table-border: oklch(0.85 0.012 264);
+    --table-hover: oklch(0.95 0.022 264);
+    --input: oklch(0.87 0 0);
     --ring: oklch(0.67 0.16 65);
     --chart-1: oklch(0.646 0.222 41.116);
     --chart-2: oklch(0.6 0.118 184.704);
@@ -200,8 +257,10 @@
     --accent-foreground: oklch(0.985 0 0);
     --destructive: oklch(0.396 0.141 25.723);
     --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
+    --border: oklch(0.34 0 0);
+    --table-border: oklch(0.37 0.012 264);
+    --table-hover: oklch(0.25 0.035 264);
+    --input: oklch(0.34 0 0);
     --ring: oklch(0.72 0.16 65);
     --chart-1: oklch(0.488 0.243 264.376);
     --chart-2: oklch(0.696 0.17 162.48);
@@ -309,13 +368,6 @@
     #quick-view-print-target * {
         print-color-adjust: exact;
         -webkit-print-color-adjust: exact;
-    }
-
-    /* Keep section borders visible */
-    #quick-view-print-target [data-section] {
-        border-bottom: 1px solid #ddd;
-        margin-bottom: 0.5rem;
-        padding-bottom: 0.5rem;
     }
 
     /* Hide action buttons */

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Reports;
 
+use App\Support\Reports\MedalsFilters;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -19,12 +20,13 @@ class PlayerLevelSummaryReport
      * Rows are ordered by canonical level progression:
      * ZONAL → NATIONAL → INTERNATIONAL → AIPSC.
      *
-     * @param  array{session_id?: int|null, sport_id?: int|null, unit_id?: int|null, tier_id?: int|null}  $filters
+     * @param  array<string, mixed>  $filters  Keys of MedalsFilters, as lists or as the older single keys.
      * @return Collection<int, array{player_level: string, total: int}>
      */
     public function run(int $orgId, array $filters): Collection
     {
-        $unitId = $filters['unit_id'] ?? null;
+        $filters = MedalsFilters::withLegacyKeys($filters);
+        $unitIds = $filters['unit_ids'] ?? [];
 
         $rows = DB::table('members')
             ->select([
@@ -34,7 +36,7 @@ class PlayerLevelSummaryReport
             ->where('organization_id', $orgId)
             ->where('current_status', 'ACTIVE')
             ->whereNull('deleted_at')
-            ->when($unitId, fn ($q) => $q->where('current_unit_id', $unitId))
+            ->when($unitIds, fn ($q) => $q->whereIn('current_unit_id', $unitIds))
             ->groupBy('player_level')
             ->get();
 

@@ -26,6 +26,7 @@ use App\Http\Controllers\ExternalCoachController;
 use App\Http\Controllers\ExternalCoachDocumentController;
 use App\Http\Controllers\ExternalCoachingAssignmentController;
 use App\Http\Controllers\ExternalCoachPerformanceUpdateController as AdminExternalCoachPerformanceUpdateController;
+use App\Http\Controllers\ExternalCoachPhotoController;
 use App\Http\Controllers\ExternalTrainingAttendanceController as AdminExternalTrainingAttendanceController;
 use App\Http\Controllers\InchargeAchievementController;
 use App\Http\Controllers\InchargeController;
@@ -41,6 +42,7 @@ use App\Http\Controllers\MemberAliasController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\MemberExportController;
 use App\Http\Controllers\MemberImportController;
+use App\Http\Controllers\MemberMediaController;
 use App\Http\Controllers\MemberPhotoController;
 use App\Http\Controllers\MemberProfileTabController;
 use App\Http\Controllers\MemberPromotionController;
@@ -107,6 +109,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('external-coaches/{externalCoach}/members/{member}/assignments', [ExternalCoachController::class, 'playerAssignments'])->name('external-coaches.player-assignments');
     Route::get('external-coaches/{externalCoach}/documents/{document}', [ExternalCoachDocumentController::class, 'show'])->name('external-coaches.documents.show');
     Route::delete('external-coaches/{externalCoach}/documents/{document}', [ExternalCoachDocumentController::class, 'destroy'])->name('external-coaches.documents.destroy');
+    Route::post('external-coaches/{externalCoach}/photo', [ExternalCoachPhotoController::class, 'store'])->name('external-coaches.photo.store');
+    Route::delete('external-coaches/{externalCoach}/photo', [ExternalCoachPhotoController::class, 'destroy'])->name('external-coaches.photo.destroy');
     Route::get('external-coaches/print', [ExternalCoachController::class, 'print'])->name('external-coaches.print');
     Route::resource('external-coaches', ExternalCoachController::class);
     Route::get('training-venues/print', [TrainingVenueController::class, 'print'])->name('training-venues.print');
@@ -174,6 +178,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('coaches/{coach}/export', [CoachExportController::class, 'show'])->name('coaches.export.show');
     Route::post('coaches/{coach}/status', [CoachStatusController::class, 'store'])->name('coaches.status.store');
     Route::post('coaches/{coach}/sports', [CoachSportController::class, 'store'])->name('coaches.sports.store');
+    Route::patch('coaches/{coach}/sports/{coachSport}', [CoachSportController::class, 'update'])->name('coaches.sports.update');
     Route::delete('coaches/{coach}/sports/{coachSport}', [CoachSportController::class, 'destroy'])->name('coaches.sports.destroy');
     Route::post('coaches/{coach}/certifications', [CoachCertificationController::class, 'store'])->name('coaches.certifications.store');
     Route::delete('coaches/{coach}/certifications/{certification}', [CoachCertificationController::class, 'destroy'])->name('coaches.certifications.destroy');
@@ -228,8 +233,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('reports/medals/exports', [MedalsReportExportController::class, 'store'])->name('reports.medals.exports.store');
     Route::get('reports/medals/exports/{export}', [MedalsReportExportController::class, 'show'])->name('reports.medals.exports.show');
     Route::get('reports/medals/exports/{export}/download', [MedalsReportExportController::class, 'download'])->name('reports.medals.exports.download');
+    // The page of the medals report replaced this one; old bookmarks still work.
+    Route::redirect('reports/medal-tally', '/reports/medals');
+    // The Strength Report replaced these two.
+    Route::redirect('reports/unit-headcount', '/reports/strength');
+    Route::redirect('reports/player-level-summary', '/reports/strength');
+    // The Joining and Exit Log replaced these two.
+    Route::redirect('reports/new-joiners', '/reports/joining-exit-log?group_by=joined');
+    Route::redirect('reports/resignation-dismissal-log', '/reports/joining-exit-log?group_by=left');
+    Route::get('reports/strength/athletes', [ReportController::class, 'strengthAthletes'])->name('reports.strength.athletes');
     Route::get('reports/{key}/members/{member}/performance', [ReportController::class, 'memberPerformanceDetail'])->name('reports.member-performance-detail');
     Route::get('reports/{key}/drilldown', [ReportController::class, 'playerPerformanceDrilldown'])->name('reports.player-performance-drilldown');
+    Route::get('reports/{key}/print', [ReportController::class, 'print'])->name('reports.print');
     Route::get('reports/{key}/export', [ReportController::class, 'export'])->name('reports.export');
     Route::get('reports/{key}', [ReportController::class, 'show'])->name('reports.show');
     Route::post('tournaments/{tournament}/events', [EventController::class, 'store'])
@@ -284,7 +299,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('achievement-benefits/{benefit}', [AchievementBenefitController::class, 'destroy'])->name('achievement-benefits.destroy');
     Route::get('participations/{participation}/media', [MediaFileController::class, 'index'])->name('participations.media.index');
     Route::post('participations/{participation}/media', [MediaFileController::class, 'store'])->name('participations.media.store');
-    Route::delete('participations/{participation}/media/{mediaFile}', [MediaFileController::class, 'destroy'])->name('participations.media.destroy');
+    Route::post('members/{member}/media', [MemberMediaController::class, 'store'])->name('members.media.store');
+    Route::get('members/{member}/media/download', [MemberMediaController::class, 'download'])->withTrashed()->name('members.media.download');
+    Route::get('media/{mediaFile}', [MediaFileController::class, 'show'])->name('media.show');
+    Route::get('media/{mediaFile}/thumbnail', [MediaFileController::class, 'thumbnail'])->name('media.thumbnail');
+    Route::get('media/{mediaFile}/download', [MediaFileController::class, 'download'])->name('media.download');
+    Route::delete('media/{mediaFile}', [MediaFileController::class, 'destroy'])->name('media.destroy');
 });
 
 require __DIR__.'/settings.php';

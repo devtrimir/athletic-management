@@ -3,12 +3,14 @@ import { Monitor, Moon, Sun } from 'lucide-react';
 import type { HTMLAttributes } from 'react';
 import type { Appearance } from '@/hooks/use-appearance';
 import { useAppearance } from '@/hooks/use-appearance';
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 
 export default function AppearanceToggleTab({
     className = '',
     ...props
 }: HTMLAttributes<HTMLDivElement>) {
+    const { t } = useTranslation();
     const { appearance, updateAppearance } = useAppearance();
 
     const tabs: { value: Appearance; icon: LucideIcon; label: string }[] = [
@@ -38,7 +40,7 @@ export default function AppearanceToggleTab({
                 >
                     <Icon className="h-4 w-4 sm:-ml-1" />
                     <span className="ml-1.5 hidden text-sm sm:inline">
-                        {label}
+                        {t(label)}
                     </span>
                 </button>
             ))}

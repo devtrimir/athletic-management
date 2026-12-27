@@ -4,57 +4,24 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Models\Achievement;
-use App\Models\Participation;
+use App\Models\Member;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Str;
 
 /**
- * Builds deterministic, globally unique storage paths for media files.
+ * Builds storage paths for member photos: members/{member_code}/{uuid}.{ext}
  *
- * Path structure per mediable type:
- *  - Participation → org_{org_id}/tournaments/{tid}/events/{eid}/members/{mid}/
- *  - Achievement   → same path as its participation (1-to-1 relationship)
- *
- * The filename within the directory is always a UUID + extension, so two uploads
- * for the same participation never collide.
+ * The file name is a UUID, so uploads never overwrite each other.
  */
 class MediaPathService
 {
-    /**
-     * Generate the full storage path for an uploaded file given its polymorphic owner.
-     */
-    public function buildPath(Participation|Achievement $mediable, UploadedFile $file): string
+    public function buildPath(Member $member, UploadedFile $file): string
     {
-        $dir = $this->buildDirectory($mediable);
-        $uuid = (string) str()->uuid();
-        $ext = $file->guessExtension() ?? 'jpg';
-
-        return "{$dir}/{$uuid}.{$ext}";
+        return $this->pathFor($member, $file->guessExtension() ?? 'jpg');
     }
 
-    /**
-     * Resolve the directory segment for a mediable instance.
-     */
-    public function buildDirectory(Participation|Achievement $mediable): string
+    public function pathFor(Member $member, string $extension): string
     {
-        if ($mediable instanceof Achievement) {
-            $mediable = $mediable->participation()->with('event.tournament', 'member')->firstOrFail();
-        } else {
-            $mediable->loadMissing('event.tournament', 'member');
-        }
-
-        $tournamentId = $mediable->event->tournament_id;
-        $eventId = $mediable->event_id;
-
-        if ($mediable->member_id !== null) {
-            $orgId = $mediable->member()->withoutGlobalScopes()->value('organization_id')
-                ?? $mediable->event->tournament()->withoutGlobalScopes()->value('organization_id');
-
-            return "org_{$orgId}/tournaments/{$tournamentId}/events/{$eventId}/members/{$mediable->member_id}";
-        }
-
-        $orgId = $mediable->event->tournament()->withoutGlobalScopes()->value('organization_id');
-
-        return "org_{$orgId}/tournaments/{$tournamentId}/events/{$eventId}/teams/{$mediable->team_id}";
+        return "members/{$member->member_code}/".Str::uuid().".{$extension}";
     }
 }

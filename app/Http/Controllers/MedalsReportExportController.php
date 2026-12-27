@@ -39,7 +39,7 @@ class MedalsReportExportController extends Controller
             'options' => [
                 'sections' => array_values(array_unique($validated['sections'])),
                 'orientation' => $validated['orientation'] ?? 'landscape',
-                'group_by' => $validated['group_by'] ?? 'tier',
+                'columns' => array_values($validated['columns'] ?? []),
             ],
         ]);
 

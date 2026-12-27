@@ -16,6 +16,7 @@ use App\Models\Sport;
 use App\Models\SportSession;
 use App\Models\Team;
 use App\Models\TeamMember;
+use App\Models\TeamMemberMovement;
 use App\Models\Tournament;
 use App\Models\TournamentTier;
 use App\Models\User;
@@ -478,3 +479,47 @@ it('scores nothing when no game level is chosen, and rejects another organisatio
     $this->actingAs($user)->post(route('members.achievements.resolve-and-store', $setup['member']), achievementContextPayload(array_merge($base, ['game_level_id' => (string) $foreign->id])))
         ->assertSessionHasErrors('game_level_id');
 });
+
+it('records the joining when a result adds the player to the team, but only once', function (): void {
+    $user = achievementContextUser('members.manageBenefits');
+    $setup = achievementContextTournamentSetup($user);
+    TeamMember::where('member_id', $setup['member']->id)->delete();
+    $save = fn (string $eventName) => $this->actingAs($user)
+        ->post(route('members.achievements.resolve-and-store', $setup['member']), achievementContextPayload([
+            'tournament_id' => (string) $setup['tournament']->id,
+            'sport_id' => (string) $setup['sport']->id,
+            'event_sport_id' => (string) $setup['sport']->id,
+            'team_id' => '0',
+            'event_name' => $eventName,
+        ]))
+        ->assertSessionHasNoErrors();
+
+    $save('100m dash');
+    $save('200m dash');
+
+    $movement = TeamMemberMovement::sole();
+
+    expect($movement->action)->toBe('ADDED')
+        ->and($movement->team_id)->toBe($setup['team']->id)
+        ->and($movement->member_id)->toBe($setup['member']->id)
+        ->and($movement->effective_on?->toDateString())->toBe($setup['tournament']->date_from->toDateString())
+        ->and($movement->created_by)->toBe($user->id);
+});
+
+it('keeps the role in the team when a result is recorded', function (string $role): void {
+    $user = achievementContextUser('members.manageBenefits');
+    $setup = achievementContextTournamentSetup($user);
+    $teamMember = TeamMember::where('member_id', $setup['member']->id)->sole();
+    $teamMember->update(['role' => $role]);
+
+    $this->actingAs($user)
+        ->post(route('members.achievements.resolve-and-store', $setup['member']), achievementContextPayload([
+            'tournament_id' => (string) $setup['tournament']->id,
+            'sport_id' => (string) $setup['sport']->id,
+            'event_sport_id' => (string) $setup['sport']->id,
+        ]))
+        ->assertSessionHasNoErrors();
+
+    expect(Participation::withoutGlobalScopes()->sole()->team_id)->toBe($setup['team']->id)
+        ->and($teamMember->refresh()->role)->toBe($role);
+})->with(['CAPTAIN', 'RESERVE']);

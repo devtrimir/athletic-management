@@ -1,14 +1,5 @@
 import { UserRound } from 'lucide-react';
-import {
-    listingCellClass,
-    listingHeadCellClass,
-    listingTableClass,
-    stickyLeftBodyCellClass,
-    stickyLeftHeadCellClass,
-    stickyRightBodyCellClass,
-    stickyRightHeadCellClass,
-} from '@/components/data-table/table-primitives';
-import type { Member } from '@/components/members/member-listing-types';
+import type { Member } from '@/components/members/list/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -18,44 +9,6 @@ import {
 } from '@/components/ui/popover';
 import { useTranslation } from '@/hooks/use-translation';
 import { playerCategoryLabel } from '@/lib/player-category';
-
-export const memberTableClass = `${listingTableClass} min-w-[1300px]`;
-export const memberHeadCellClass = listingHeadCellClass;
-export const memberCellClass = listingCellClass;
-export const memberStickyLeftHeadClass = stickyLeftHeadCellClass;
-export const memberStickyLeftBodyClass = stickyLeftBodyCellClass;
-export const memberStickyRightHeadClass = stickyRightHeadCellClass;
-export const memberStickyRightBodyClass = stickyRightBodyCellClass;
-
-/** Widths (px) for the leading select / Sr.no / Photo / Name columns. */
-export const LEADING_COL_WIDTH = {
-    select: 36,
-    sno: 44,
-    photo: 44,
-    name: 220,
-} as const;
-
-/** Left offsets (px) for the sticky leading columns, derived from their widths. */
-export const STICKY_LEFT = {
-    select: 0,
-    sno: LEADING_COL_WIDTH.select,
-    photo: LEADING_COL_WIDTH.select + LEADING_COL_WIDTH.sno,
-    name:
-        LEADING_COL_WIDTH.select +
-        LEADING_COL_WIDTH.sno +
-        LEADING_COL_WIDTH.photo,
-} as const;
-
-export function LeadingColgroup() {
-    return (
-        <>
-            <col className="w-9" />
-            <col className="w-11" />
-            <col className="w-11" />
-            <col className="w-[220px]" />
-        </>
-    );
-}
 
 export const CATEGORY_BADGE_CLASS: Record<string, string> = {
     GD: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300',
@@ -71,22 +24,6 @@ export const LEVEL_BADGE_CLASS: Record<string, string> = {
     INTERNATIONAL:
         'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300',
 };
-
-export function genderLabel(
-    value: string | null | undefined,
-    t: (key: string) => string,
-): string {
-    switch (value) {
-        case 'M':
-            return t('Male');
-        case 'F':
-            return t('Female');
-        case 'O':
-            return t('Other gender');
-        default:
-            return value ?? '';
-    }
-}
 
 export function postingLocation(member: Member): string | null {
     return member.current_unit?.name ?? member.posting_district?.name ?? null;
@@ -129,7 +66,7 @@ export function MemberIdentity({
                     {rankLabel}
                 </span>
             )}
-            <span className="min-w-0 truncate font-medium">{name}</span>
+            <span className="min-w-0 font-medium break-words">{name}</span>
         </div>
     );
 }
@@ -163,7 +100,7 @@ export function SportCell({ member }: { member: Member }) {
                     className="inline-flex max-w-full items-center gap-1.5 rounded-md px-1 py-0.5 text-left hover:bg-accent"
                     onClick={(e) => e.stopPropagation()}
                 >
-                    <span className="truncate">
+                    <span className="min-w-0 break-words">
                         {sportSummary(playableSports[0])}
                     </span>
                     {playableSports.length > 1 && (

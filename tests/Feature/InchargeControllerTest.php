@@ -6,6 +6,8 @@ use App\Models\AuditLog;
 use App\Models\Incharge;
 use App\Models\Organization;
 use App\Models\Rank;
+use App\Models\Sport;
+use App\Models\SportSession;
 use App\Models\Team;
 use App\Models\TeamInchargeAssignment;
 use Illuminate\Support\Facades\Schema;
@@ -130,6 +132,33 @@ test('incharge profile tab routes return focused payloads', function (): void {
         );
 });
 
+test('incharge change log offers the filter choices of the whole log', function (): void {
+    $user = rcUser('incharges.view');
+    $incharge = Incharge::factory()->forOrganization(Organization::findOrFail($user->organization_id))->create();
+    AuditLog::query()->delete();
+
+    foreach (['created' => '2024-05-01', 'updated' => '2026-05-01'] as $action => $day) {
+        $this->travelTo($day);
+        AuditLog::create([
+            'organization_id' => $user->organization_id,
+            'entity' => 'Incharge',
+            'entity_id' => $incharge->id,
+            'action' => $action,
+            'diff' => $action === 'updated' ? ['old' => ['rank' => 'A'], 'new' => ['rank' => 'B']] : ['rank' => 'A'],
+        ]);
+    }
+
+    $this->actingAs($user)
+        ->getJson(route('v1.incharges.audit-log.index', ['incharge' => $incharge, 'year' => '2026']))
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('meta.choices', [
+            'years' => ['2026', '2024'],
+            'actions' => ['updated', 'created'],
+            'subjects' => ['Incharge'],
+        ]);
+});
+
 test('incharge routes do not expose another organization records', function (): void {
     $user = rcUser('incharges.view');
     $otherOrg = Organization::factory()->create();
@@ -204,4 +233,35 @@ test('show provides rank master data so the profile can show the rank name', fun
             ->where('ranks.0.name', 'निरीक्षक')
             ->where('incharge.rank', $rank->code)
         );
+});
+
+test('index filters prabhari by rank, assignment and the teams they hold', function (): void {
+    $user = rcUser('incharges.view');
+    $organization = Organization::findOrFail($user->organization_id);
+    [$judo, $boxing] = Sport::factory()->count(2)->create();
+    [$current, $previous] = SportSession::factory()->count(2)->create(['organization_id' => $organization->id]);
+
+    $assigned = Incharge::factory()->create(['organization_id' => $organization->id, 'rank' => 'SI']);
+    $unassigned = Incharge::factory()->create(['organization_id' => $organization->id, 'rank' => 'INSPECTOR']);
+
+    foreach ([[$judo, $current], [$boxing, $previous]] as [$sport, $session]) {
+        $team = Team::factory()->forOrganization($organization)->create([
+            'sport_id' => $sport->id,
+            'session_id' => $session->id,
+        ]);
+        TeamInchargeAssignment::factory()->create(['team_id' => $team->id, 'incharge_id' => $assigned->id]);
+    }
+
+    $idsFor = fn (array $filter): array => collect(
+        $this->actingAs($user)
+            ->get(route('incharges.index', ['filter' => $filter]))
+            ->assertOk()
+            ->inertiaProps('incharges.data')
+    )->pluck('id')->all();
+
+    expect($idsFor(['rank' => 'INSPECTOR']))->toBe([$unassigned->id])
+        ->and($idsFor(['assignment' => 'assigned']))->toBe([$assigned->id])
+        ->and($idsFor(['assignment' => 'unassigned']))->toBe([$unassigned->id])
+        ->and($idsFor(['sport_id' => $judo->id, 'session_id' => $current->id]))->toBe([$assigned->id])
+        ->and($idsFor(['sport_id' => $judo->id, 'session_id' => $previous->id]))->toBe([]);
 });

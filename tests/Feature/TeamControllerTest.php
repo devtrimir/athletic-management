@@ -159,6 +159,12 @@ test('teams index roster counts follow selected session without duplicating team
         'organization_id' => $user->organization_id,
         'session_id' => $oldSession->id,
     ]);
+    TeamSessionStatus::create([
+        'organization_id' => $user->organization_id,
+        'team_id' => $team->id,
+        'session_id' => $currentSession->id,
+        'status' => TeamSessionStatus::STATUS_ACTIVE,
+    ]);
 
     TeamMember::factory()->count(2)->create([
         'team_id' => $team->id,
@@ -204,7 +210,7 @@ test('teams index roster counts follow selected session without duplicating team
         );
 });
 
-test('teams index marks only current session active teams as active for listing status', function (): void {
+test('teams index lists the active teams of the selected session, and the others with the inactive filter', function (): void {
     $user = teamIndexUser('teams.view');
     $currentSession = SportSession::factory()->create([
         'organization_id' => $user->organization_id,
@@ -215,13 +221,13 @@ test('teams index marks only current session active teams as active for listing 
         'is_current' => false,
     ]);
 
-    $currentTeam = Team::factory()->create([
+    Team::factory()->create([
         'organization_id' => $user->organization_id,
         'session_id' => $currentSession->id,
         'is_active' => true,
         'name' => 'Current Session Team',
     ]);
-    $oldTeam = Team::factory()->create([
+    Team::factory()->create([
         'organization_id' => $user->organization_id,
         'session_id' => $oldSession->id,
         'is_active' => true,
@@ -248,37 +254,25 @@ test('teams index marks only current session active teams as active for listing 
         'status' => TeamSessionStatus::STATUS_ACTIVE,
     ]);
 
-    $this->actingAs($user)
-        ->get(route('teams.index'))
-        ->assertOk()
-        ->assertInertia(fn ($page) => $page
-            ->where('selectedSessionId', $currentSession->id)
-            ->where('teams.data.0.id', $carriedForwardTeam->id)
-            ->where('teams.data.0.listing_is_active', true)
-            ->where('teams.data.0.session_status', TeamSessionStatus::STATUS_ACTIVE)
-            ->where('teams.data.1.id', $currentTeam->id)
-            ->where('teams.data.1.listing_is_active', true)
-            ->where('teams.data.1.session_status', TeamSessionStatus::STATUS_ACTIVE)
-            ->where('teams.data.2.id', $oldTeam->id)
-            ->where('teams.data.2.listing_is_active', false)
-            ->where('teams.data.2.session_status', TeamSessionStatus::STATUS_INACTIVE)
-        );
+    $listedStatuses = function (array $filter) use ($user): array {
+        $response = $this->actingAs($user)->get(route('teams.index', ['filter' => $filter]))->assertOk();
 
-    $this->actingAs($user)
-        ->get(route('teams.index', ['filter' => ['session_id' => $oldSession->id]]))
-        ->assertOk()
-        ->assertInertia(fn ($page) => $page
-            ->where('selectedSessionId', $oldSession->id)
-            ->where('teams.data.0.id', $carriedForwardTeam->id)
-            ->where('teams.data.0.listing_is_active', false)
-            ->where('teams.data.0.session_status', TeamSessionStatus::STATUS_CARRIED_FORWARD)
-            ->where('teams.data.1.id', $currentTeam->id)
-            ->where('teams.data.1.listing_is_active', false)
-            ->where('teams.data.1.session_status', TeamSessionStatus::STATUS_INACTIVE)
-            ->where('teams.data.2.id', $oldTeam->id)
-            ->where('teams.data.2.listing_is_active', true)
-            ->where('teams.data.2.session_status', TeamSessionStatus::STATUS_ACTIVE)
-        );
+        return collect($response->inertiaProps('teams.data'))
+            ->mapWithKeys(fn (array $team): array => [$team['name'] => [$team['session_status'], $team['listing_is_active']]])
+            ->all();
+    };
+
+    expect($listedStatuses([]))->toBe([
+        'Carried Forward Team' => [TeamSessionStatus::STATUS_ACTIVE, true],
+        'Current Session Team' => [TeamSessionStatus::STATUS_ACTIVE, true],
+    ])->and($listedStatuses(['is_active' => '0']))->toBe([
+        'Old Session Team' => [TeamSessionStatus::STATUS_INACTIVE, false],
+    ])->and($listedStatuses(['session_id' => $oldSession->id]))->toBe([
+        'Old Session Team' => [TeamSessionStatus::STATUS_ACTIVE, true],
+    ])->and($listedStatuses(['session_id' => $oldSession->id, 'is_active' => '0']))->toBe([
+        'Carried Forward Team' => [TeamSessionStatus::STATUS_CARRIED_FORWARD, false],
+        'Current Session Team' => [TeamSessionStatus::STATUS_INACTIVE, false],
+    ]);
 });
 
 test('teams cannot be deleted through the resource route', function (): void {

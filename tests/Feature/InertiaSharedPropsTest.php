@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Organization;
 use App\Models\User;
 
@@ -42,3 +43,22 @@ it('flash toast is populated from session when present', function (): void {
             ->where('flash.toast', $toastData)
         );
 });
+
+it('sends the translations again only for another language', function (string $loadedLocale, bool $isSent): void {
+    $this->user->update(['locale' => 'hi']);
+
+    $response = $this->actingAs($this->user)
+        ->withHeaders([
+            'X-Inertia' => 'true',
+            'X-Inertia-Version' => app(HandleInertiaRequests::class)->version(request()),
+            'X-Inertia-Except-Once-Props' => "translations-{$loadedLocale}",
+        ])
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertJsonPath('props.locale', 'hi');
+
+    expect(array_key_exists('translations', $response->json('props')))->toBe($isSent);
+})->with([
+    'same language' => ['hi', false],
+    'other language' => ['en', true],
+]);

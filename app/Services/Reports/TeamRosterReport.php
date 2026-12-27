@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Reports;
 
+use App\Support\Reports\MedalsFilters;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -15,7 +16,7 @@ class TeamRosterReport
      * Uses a LEFT JOIN on team_members so teams with zero members
      * still appear (with an empty members array).
      *
-     * @param  array{session_id: int|null, sport_id: int|null, unit_id: int|null, tier_id: int|null}  $filters
+     * @param  array<string, mixed>  $filters  Keys of MedalsFilters, as lists or as the older single keys.
      * @return Collection<int, array{
      *     team: array{id: int, name: string, in_charge: string|null, sport: array{id: int, name: string}, session: array{id: int, name: string}, unit: array{name: string}},
      *     members: list<array{member: array{id: int, member_code: string, full_name: string, rank: string|null, player_level: string|null}, role: string, joined_on: string|null, left_on: string|null}>
@@ -23,9 +24,10 @@ class TeamRosterReport
      */
     public function run(int $orgId, array $filters): Collection
     {
-        $sessionId = $filters['session_id'] ?? null;
-        $sportId = $filters['sport_id'] ?? null;
-        $unitId = $filters['unit_id'] ?? null;
+        $filters = MedalsFilters::withLegacyKeys($filters);
+        $sessionIds = $filters['session_ids'] ?? [];
+        $sportIds = $filters['sport_ids'] ?? [];
+        $unitIds = $filters['unit_ids'] ?? [];
 
         $rows = DB::table('teams as t')
             ->join('sports as sp', 'sp.id', '=', 't.sport_id')
@@ -56,9 +58,9 @@ class TeamRosterReport
             ])
             ->where('t.organization_id', $orgId)
             ->whereNull('t.deleted_at')
-            ->when($sessionId, fn ($q) => $q->where('t.session_id', $sessionId))
-            ->when($sportId, fn ($q) => $q->where('t.sport_id', $sportId))
-            ->when($unitId, fn ($q) => $q->where('t.unit_id', $unitId))
+            ->when($sessionIds, fn ($q) => $q->whereIn('t.session_id', $sessionIds))
+            ->when($sportIds, fn ($q) => $q->whereIn('t.sport_id', $sportIds))
+            ->when($unitIds, fn ($q) => $q->whereIn('t.unit_id', $unitIds))
             ->orderByDesc('ss.start_year')
             ->orderBy('t.name')
             ->orderByRaw("CASE tm.role WHEN 'CAPTAIN' THEN 0 WHEN 'PLAYER' THEN 1 ELSE 2 END")

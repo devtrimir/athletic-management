@@ -30,7 +30,7 @@ class TeamController extends Controller
         Gate::authorize('viewAny', Team::class);
 
         $orgId = (int) $request->user()->organization_id;
-        $listing = $teamListing->forRequest($request, $orgId);
+        $listing = $teamListing->forRequest($request, $orgId, $this->perPage($request));
 
         $sessions = SportSession::select(['id', 'name', 'is_current'])
             ->where('organization_id', $orgId)
@@ -52,6 +52,7 @@ class TeamController extends Controller
 
         return Inertia::render('teams/index', [
             'teams' => $listing['teams'],
+            'perPage' => $listing['teams']->perPage(),
             'filters' => $listing['filters'],
             'defaultSessionId' => $listing['defaultSessionId'],
             'selectedSessionId' => $listing['selectedSessionId'],

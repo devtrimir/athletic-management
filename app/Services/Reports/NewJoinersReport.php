@@ -12,9 +12,8 @@ class NewJoinersReport
     /**
      * Return members whose joining_date falls within the requested range.
      *
-     * Date range is resolved in this priority:
-     *  1. Explicit from_date / to_date filters
-     *  2. session_id → derives start_year-01-01 … end_year-12-31 from sport_sessions
+     * A session stands for the dates start_year-01-01 … end_year-12-31. With a
+     * date range as well, a member must have joined within both.
      *
      * @param  array{session_id?: int|null, sport_id?: int|null, unit_id?: int|null, tier_id?: int|null, from_date?: string|null, to_date?: string|null}  $filters
      * @return Collection<int, array{member: array{id: int, member_code: string, pno: string|null, full_name: string, rank: string|null, player_category: string}, unit: array{id: int, name: string, name: string}|null, joining_date: string}>
@@ -26,16 +25,16 @@ class NewJoinersReport
         $toDate = $filters['to_date'] ?? null;
         $sessionId = $filters['session_id'] ?? null;
 
-        // Derive date bounds from session when no explicit range given.
-        if ($sessionId !== null && $fromDate === null && $toDate === null) {
+        if ($sessionId !== null) {
             $session = DB::table('sport_sessions')
                 ->select(['start_year', 'end_year'])
                 ->where('id', $sessionId)
                 ->first();
 
             if ($session !== null) {
-                $fromDate = $session->start_year.'-01-01';
-                $toDate = $session->end_year.'-12-31';
+                $sessionEnd = $session->end_year.'-12-31';
+                $fromDate = max($fromDate, $session->start_year.'-01-01');
+                $toDate = min($toDate ?? $sessionEnd, $sessionEnd);
             }
         }
 

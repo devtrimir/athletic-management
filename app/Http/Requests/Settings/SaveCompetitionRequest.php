@@ -29,7 +29,7 @@ class SaveCompetitionRequest extends FormRequest
             'game_level_id' => ['required', 'integer', Rule::exists('game_levels', 'id')->where('organization_id', $orgId)],
             'name_en' => ['required', 'string', 'max:255', Rule::unique('competitions', 'name_en')->where('organization_id', $orgId)->ignore($competition instanceof Competition ? $competition->id : null)],
             'name_hi' => ['required', 'string', 'max:255'],
-            'sort_order' => ['required', 'integer', 'min:0', 'max:65535'],
+            'sort_order' => ['required', 'integer', 'min:0', 'max:32767'],
             'is_active' => ['boolean'],
         ];
     }

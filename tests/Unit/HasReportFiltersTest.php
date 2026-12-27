@@ -34,16 +34,18 @@ test('reportFilterRules returns rules for all four filter keys', function (): vo
     }
 });
 
-test('resolvedFilters returns nulls when no query params present', function (): void {
+test('resolvedFilters returns empty filters when no query params present', function (): void {
     $request = Request::create('/reports', 'GET');
 
     $filters = makeFilterHost()->filters($request);
 
-    expect($filters)->toBe([
-        'session_id' => null,
-        'sport_id' => null,
-        'unit_id' => null,
-        'tier_id' => null,
+    expect($filters)->toMatchArray([
+        'session_ids' => [],
+        'sport_ids' => [],
+        'unit_ids' => [],
+        'tier_ids' => [],
+        'year_from' => null,
+        'year_to' => null,
     ]);
 });
 
@@ -57,18 +59,18 @@ test('resolvedFilters returns correct integers when params present', function ()
 
     $filters = makeFilterHost()->filters($request);
 
-    expect($filters)->toBe([
-        'session_id' => 3,
-        'sport_id' => 7,
-        'unit_id' => 12,
-        'tier_id' => 2,
+    expect($filters)->toMatchArray([
+        'session_ids' => [3],
+        'sport_ids' => [7],
+        'unit_ids' => [12],
+        'tier_ids' => [2],
     ]);
 });
 
-test('resolvedFilters coerces zero to null', function (): void {
+test('resolvedFilters ignores zero', function (): void {
     $request = Request::create('/reports', 'GET', ['session_id' => '0']);
 
     $filters = makeFilterHost()->filters($request);
 
-    expect($filters['session_id'])->toBeNull();
+    expect($filters['session_ids'])->toBe([]);
 });

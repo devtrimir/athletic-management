@@ -121,3 +121,21 @@ test('coach photo can be uploaded and removed', function () {
     expect($coach->refresh()->photo_path)->toBeNull();
     Storage::disk('public')->assertMissing($path);
 });
+
+test('changing the photo on the edit page returns to the edit page', function (): void {
+    Storage::fake('public');
+
+    $user = coachProfileUser('coaches.view', 'coaches.uploadMedia', 'coaches.deleteMedia');
+    $coach = Coach::factory()->create(['organization_id' => $user->organization_id]);
+    $editPage = route('coaches.edit', $coach);
+
+    $this->actingAs($user)
+        ->from($editPage)
+        ->post(route('coaches.photo.store', $coach), ['photo' => UploadedFile::fake()->image('coach.jpg')])
+        ->assertRedirect($editPage);
+
+    $this->actingAs($user)
+        ->from($editPage)
+        ->delete(route('coaches.photo.destroy', $coach))
+        ->assertRedirect($editPage);
+});

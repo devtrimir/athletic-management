@@ -103,6 +103,22 @@ Every PR runs:
 
 CI must be **fully green** for merge.
 
+### Frontend file size
+
+No file in `resources/js` may be longer than **350 lines**. ESLint enforces this (`max-lines`). There are no exceptions: split a file before it gets longer. Generated files and `components/ui` are not checked.
+
+- A page file holds only the page component: layout and tab switching. Props types, constants, options and form state live in `components/<area>/<page>/`, not in the page.
+- Pages with the same form share it: one form component and one hook, as in `components/members/form/`.
+- Page forms use `FormGrid` (`components/shared/form-grid.tsx`) with `FormField`, inside a `FormPage` (`components/shared/form-page.tsx`), which centers the form and limits it to `max-w-5xl`. Save and Cancel go in a `FormActionBar`, the last item of the `FormPage`, with a short note about the form on its left. Short values (dates, numbers, ranks, lists) take one column; names and longer text get `wide`. Fields never stretch over the whole page.
+- Settings forms with one card use `SettingsForm` (`components/settings/settings-form.tsx`), which brings the card and the save bar. The form and its values are in one file, `components/settings/<area>/<name>-form.tsx`, shared by the new and edit pages.
+- Fields of a page form come from `components/shared/`: `TextField`, `LongTextField`, `SelectField`, `YesNoField` and `CheckboxField`.
+- Profile pages (athlete, coach, external coach, team prabhari) use `ProfileHeader`, `ProfilePhotoCard` and tabs. Their overview tab is a `DetailCard` with `DetailSection`s in this order: Identity, Contact, Service, Sports, Notes. It shows every stored detail; an empty one shows a dash (`DetailItem`) instead of being hidden.
+- Printed profiles (member, coach, in-charge) use `ProfilePrintSheet` and the section and table parts beside it in `components/print/profile/`.
+- Tabs, dialogs and tables get one file each in `components/<area>/<page>/`.
+- State and submit logic goes in a hook beside the component that uses it.
+- Columns of a TanStack table go in a hook (`useMemberColumns`), not a plain function: the React Compiler only keeps cell functions stable inside hooks and components, and a new cell function remounts its cells and closes open row dialogs.
+- Types and helpers go in `types.ts` and `helpers.ts` in the same folder, or in `lib/` when several areas use them.
+
 ## 5. Dependency management
 
 - **Lockfiles committed.** `composer.lock` and `package-lock.json` (project uses npm per the existing `package-lock.json`; do not switch to pnpm without an ADR even though `pnpm-workspace.yaml` exists from a prior attempt).
@@ -152,11 +168,10 @@ A task is DONE only when **all** of these are true. Copy this checklist into eve
 
 ## 8. Release & deploy
 
-- `main` deploys automatically to the **staging** environment on every merge (GitHub Actions → deploy job).
-- Production deploys are **tag-driven**: create an annotated tag `vMAJOR.MINOR.PATCH` from `main`; the `release` workflow ships it.
+- Merging into `main` deploys nothing by itself. Production is updated by running `./deploy.sh` on the server; see [DEPLOY_CHECKLIST.md](DEPLOY_CHECKLIST.md).
 - Versioning follows **SemVer** at the application level: bump MINOR per phase completion, PATCH for bugfixes, MAJOR only for schema-breaking releases.
 - Each tag has an auto-generated `CHANGELOG.md` entry from Conventional Commits (via `release-please` or `git-cliff`).
-- Zero-downtime: `php artisan migrate --force` runs **before** the new code is live; migrations must be backwards-compatible within a MINOR release (no destructive column drops in the same release — drop in MINOR `n+1`).
+- The site is in maintenance mode while `deploy.sh` runs. A new step that every release needs goes into that script, a check for a person into the checklist.
 
 ## 9. Security & secrets
 

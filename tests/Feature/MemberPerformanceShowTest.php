@@ -2,18 +2,12 @@
 
 declare(strict_types=1);
 
-use App\Models\Achievement;
-use App\Models\Event;
 use App\Models\Member;
 use App\Models\Organization;
-use App\Models\Participation;
-use App\Models\ParticipationAward;
+use App\Models\ParticipationScore;
 use App\Models\Permission;
 use App\Models\Role;
-use App\Models\Sport;
 use App\Models\SportSession;
-use App\Models\Tournament;
-use App\Models\TournamentTier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -59,68 +53,6 @@ function memberPerformanceHeaders(): array
     ];
 }
 
-/**
- * @param  array{
- *     sport?: Sport,
- *     tier?: TournamentTier,
- *     tier_code?: string,
- *     medal_type?: string,
- *     with_achievement?: bool,
- *     award_type?: string|null
- * }  $overrides
- */
-function memberPerformanceSeedParticipation(
-    Organization $org,
-    Member $member,
-    SportSession $session,
-    array $overrides = [],
-): Participation {
-    $sport = $overrides['sport']
-        ?? Sport::factory()->create(['organization_id' => $org->id]);
-    $tier = $overrides['tier']
-        ?? TournamentTier::firstOrCreate(
-            ['code' => $overrides['tier_code'] ?? 'NATIONAL'],
-            [
-                'label_hi' => $overrides['tier_code'] ?? 'NATIONAL',
-                'label_en' => $overrides['tier_code'] ?? 'NATIONAL',
-                'weight' => 80,
-            ],
-        );
-
-    $tournament = Tournament::factory()->create([
-        'organization_id' => $org->id,
-        'session_id' => $session->id,
-        'tier_id' => $tier->id,
-        'sport_id' => $sport->id,
-    ]);
-    $event = Event::factory()->create([
-        'tournament_id' => $tournament->id,
-        'sport_id' => $sport->id,
-    ]);
-    $participation = Participation::factory()->create([
-        'member_id' => $member->id,
-        'event_id' => $event->id,
-        'session_id' => $session->id,
-    ]);
-
-    if (($overrides['with_achievement'] ?? true) === true) {
-        Achievement::factory()->create([
-            'participation_id' => $participation->id,
-            'medal_type' => $overrides['medal_type'] ?? 'GOLD',
-        ]);
-    }
-
-    if (($overrides['award_type'] ?? null) !== null) {
-        ParticipationAward::factory()->forParticipation($participation)->create([
-            'organization_id' => $org->id,
-            'award_type' => $overrides['award_type'],
-            'title' => 'Best Player',
-        ]);
-    }
-
-    return $participation;
-}
-
 test('performance is absent from the initial member show response', function (): void {
     $user = memberPerformanceUser('members.view');
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
@@ -149,18 +81,22 @@ test('deferred performance returns summary session totals and ledger', function 
         'is_current' => true,
     ]);
 
-    memberPerformanceSeedParticipation($org, $member, $currentSession, [
+    pprSeedParticipation($org, [
+        'member' => $member,
+        'session' => $currentSession,
         'medal_type' => 'GOLD',
         'award_type' => 'BEST_PLAYER',
         'tier_code' => 'NATIONAL',
     ]);
-    memberPerformanceSeedParticipation($org, $member, $pastSession, [
+    pprSeedParticipation($org, [
+        'member' => $member,
+        'session' => $pastSession,
         'medal_type' => 'BRONZE',
         'tier_code' => 'STATE',
     ]);
 
     $response = $this->actingAs($user)
-        ->getJson(route('members.show', $member), memberPerformanceHeaders())
+        ->getJson(route('members.performance', $member), memberPerformanceHeaders())
         ->assertOk();
 
     $summary = $response->json('props.performance.summary');
@@ -193,11 +129,11 @@ test('deferred performance returns summary session totals and ledger', function 
 
     expect($sessions)->toHaveCount(2);
     expect($sessions[0]['session']['id'])->toBe($currentSession->id);
-    expect($sessions[0]['points'])->toBe(25);
+    expect($sessions[0]['points'])->toBe(60);
     expect($sessions[1]['session']['id'])->toBe($pastSession->id);
 
     expect($ledger)->toHaveCount(2);
-    expect($ledger[0]['scoring']['total_points'])->toBe(25);
+    expect($ledger[0]['scoring']['total_points'])->toBe(60);
     expect($ledger[0]['awards'][0]['title'])->toBe('Best Player');
     expect($ledger[1]['session']['id'])->toBe($pastSession->id);
 });
@@ -214,7 +150,7 @@ test('deferred performance returns empty scoring structures for a member without
     ]);
 
     $response = $this->actingAs($user)
-        ->getJson(route('members.show', $member), memberPerformanceHeaders())
+        ->getJson(route('members.performance', $member), memberPerformanceHeaders())
         ->assertOk();
 
     expect($response->json('props.performance.summary.overall_points'))->toBe(0);
@@ -223,4 +159,24 @@ test('deferred performance returns empty scoring structures for a member without
     expect($response->json('props.performance.summary.current_session_rank'))->toBeNull();
     expect($response->json('props.performance.sessions'))->toBeArray()->toBeEmpty();
     expect($response->json('props.performance.ledger'))->toBeArray()->toBeEmpty();
+});
+
+test('the ledger tells a missing game level from a result that is not scored yet', function (): void {
+    $user = memberPerformanceUser('members.view');
+    $org = Organization::findOrFail($user->organization_id);
+    $first = pprSeedParticipation($org);
+    $second = pprSeedParticipation($org, ['member' => $first['member']]);
+    $first['tournament']->update(['competition_id' => null, 'game_level_id' => null]);
+    ParticipationScore::where('participation_id', $second['participation']->id)->delete();
+
+    $ledger = $this->actingAs($user)
+        ->getJson(route('members.performance', $first['member']), memberPerformanceHeaders())
+        ->assertOk()
+        ->collect('props.performance.ledger')
+        ->keyBy('participation_id');
+
+    expect($ledger[$first['participation']->id])->toMatchArray(['scoring' => ['total_points' => 0, 'result' => null, 'game_level' => null, 'version' => null]])
+        ->and($ledger[$first['participation']->id]['tournament']['has_game_level'])->toBeFalse()
+        ->and($ledger[$second['participation']->id]['scoring']['game_level'])->toBeNull()
+        ->and($ledger[$second['participation']->id]['tournament']['has_game_level'])->toBeTrue();
 });

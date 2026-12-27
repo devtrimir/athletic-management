@@ -131,7 +131,7 @@ test('returns empty collection when no achievements exist', function (): void {
     $org = tallyOrg();
     $report = app(MedalTallyReport::class);
 
-    expect($report->run($org->id, noFilters()))->toBeEmpty();
+    expect($report->tiers($org->id, noFilters()))->toBeEmpty();
 });
 
 test('returns correct tier row with GOLD count', function (): void {
@@ -139,7 +139,7 @@ test('returns correct tier row with GOLD count', function (): void {
     tallySetup($org, 'NATIONAL', 'GOLD');
     $report = app(MedalTallyReport::class);
 
-    $rows = $report->run($org->id, noFilters());
+    $rows = $report->tiers($org->id, noFilters());
 
     expect($rows)->toHaveCount(1);
     expect($rows[0]['tier']['code'])->toBe('NATIONAL');
@@ -154,7 +154,7 @@ test('tier tally counts a team event medal once', function (): void {
     tallyTeamSetup($org, medalType: 'GOLD');
     $report = app(MedalTallyReport::class);
 
-    $rows = $report->run($org->id, noFilters());
+    $rows = $report->tiers($org->id, noFilters());
 
     expect($rows)->toHaveCount(1);
     expect($rows[0]['tier']['code'])->toBe('NATIONAL');
@@ -166,7 +166,7 @@ test('team tally groups team event medals by tier', function (): void {
     tallyTeamSetup($org, medalType: 'SILVER');
     $report = app(MedalTallyReport::class);
 
-    $rows = $report->runTeams($org->id, noFilters());
+    $rows = $report->tiers($org->id, ['group_by' => 'team']);
 
     expect($rows)->toHaveCount(1);
     expect($rows[0]['tier']['code'])->toBe('NATIONAL');
@@ -190,9 +190,9 @@ test('team tally ignores individual event medals that carry a resolved team id',
 
     $report = app(MedalTallyReport::class);
 
-    expect($report->runTeams($org->id, noFilters()))->toHaveCount(0);
+    expect($report->tiers($org->id, ['group_by' => 'team']))->toHaveCount(0);
 
-    $individualRows = $report->run($org->id, noFilters());
+    $individualRows = $report->tiers($org->id, noFilters());
     expect($individualRows)->toHaveCount(1);
     expect($individualRows[0]['GOLD'])->toBe(1);
 });
@@ -206,7 +206,7 @@ test('team tally athlete search matches lineup pno', function (): void {
     ]);
     $report = app(MedalTallyReport::class);
 
-    $rows = $report->runTeams($org->id, ['member_name' => '9001']);
+    $rows = $report->tiers($org->id, ['group_by' => 'team', 'member_name' => '9001']);
 
     expect($rows)->toHaveCount(1);
     expect($rows[0]['tier']['code'])->toBe('NATIONAL');
@@ -229,8 +229,8 @@ test('team tally counts duplicate lineup medals once per event medal type', func
     ]);
 
     $report = app(MedalTallyReport::class);
-    $rows = $report->runTeams($org->id, noFilters());
-    $tierRows = $report->run($org->id, noFilters());
+    $rows = $report->tiers($org->id, ['group_by' => 'team']);
+    $tierRows = $report->tiers($org->id, noFilters());
 
     expect($rows)->toHaveCount(1);
     expect($rows[0]['GOLD'])->toBe(1);
@@ -247,7 +247,7 @@ test('tier tally applies unit filter to team event lineup members', function ():
     $setup['members']->first()->update(['current_unit_id' => $unit->id]);
 
     $report = app(MedalTallyReport::class);
-    $rows = $report->run($org->id, ['unit_id' => $unit->id]);
+    $rows = $report->tiers($org->id, ['unit_id' => $unit->id]);
 
     expect($rows)->toHaveCount(1);
     expect($rows[0]['GOLD'])->toBe(1);
@@ -260,7 +260,7 @@ test('team event tally applies unit filter before tier counting', function (): v
     $setup['members']->first()->update(['current_unit_id' => $unit->id]);
 
     $report = app(MedalTallyReport::class);
-    $rows = $report->runTeams($org->id, ['unit_id' => $unit->id]);
+    $rows = $report->tiers($org->id, ['group_by' => 'team', 'unit_id' => $unit->id]);
 
     expect($rows)->toHaveCount(1);
     expect($rows[0]['tier']['code'])->toBe('NATIONAL');
@@ -290,7 +290,7 @@ test('session_id filter scopes to correct session', function (): void {
     Achievement::factory()->create(['participation_id' => $part->id, 'medal_type' => 'GOLD']);
 
     $report = app(MedalTallyReport::class);
-    $rows = $report->run($org->id, ['session_id' => $setup['session']->id, 'sport_id' => null, 'unit_id' => null, 'tier_id' => null]);
+    $rows = $report->tiers($org->id, ['session_id' => $setup['session']->id, 'sport_id' => null, 'unit_id' => null, 'tier_id' => null]);
 
     $codes = collect($rows)->pluck('tier.code')->all();
     expect($codes)->toContain('NATIONAL');
@@ -308,7 +308,7 @@ test('unit_id filter counts only achievements by members of that unit', function
     tallySetup($org, 'NATIONAL', 'SILVER', null);
 
     $report = app(MedalTallyReport::class);
-    $rows = $report->run($org->id, ['session_id' => null, 'sport_id' => null, 'unit_id' => $unit->id, 'tier_id' => null]);
+    $rows = $report->tiers($org->id, ['session_id' => null, 'sport_id' => null, 'unit_id' => $unit->id, 'tier_id' => null]);
 
     expect($rows)->toHaveCount(1);
     expect($rows[0]['GOLD'])->toBe(1);
@@ -322,7 +322,7 @@ test('excludes achievements from other organisations', function (): void {
 
     $report = app(MedalTallyReport::class);
 
-    expect($report->run($org->id, noFilters()))->toBeEmpty();
+    expect($report->tiers($org->id, noFilters()))->toBeEmpty();
 });
 
 test('tier_id filter scopes to correct tier', function (): void {
@@ -335,7 +335,18 @@ test('tier_id filter scopes to correct tier', function (): void {
     );
 
     $report = app(MedalTallyReport::class);
-    $rows = $report->run($org->id, ['session_id' => null, 'sport_id' => null, 'unit_id' => null, 'tier_id' => $state->id]);
+    $rows = $report->tiers($org->id, ['session_id' => null, 'sport_id' => null, 'unit_id' => null, 'tier_id' => $state->id]);
 
     expect($rows)->toBeEmpty();
+});
+
+test('the total row adds up the tiers without the medals that are only displayed', function (): void {
+    $org = tallyOrg();
+    tallySetup($org, 'NATIONAL', 'GOLD');
+    tallySetup($org, 'NATIONAL', 'SILVER');
+    tallySetup($org, 'OTHER', 'GOLD');
+
+    $total = app(MedalTallyReport::class)->run($org->id, [])->last();
+
+    expect($total)->toMatchArray(['is_total' => true, 'GOLD' => 1, 'SILVER' => 1, 'total' => 2, 'display_only' => 1]);
 });

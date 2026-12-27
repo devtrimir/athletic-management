@@ -114,6 +114,45 @@ it('keeps history read-only: nothing can be submitted against a finished assignm
     expect(ExternalTrainingAttendance::withoutGlobalScope(BelongsToOrganization::class)->count())->toBe(1);
 });
 
+it('tells how many past athletes there are when only the latest are listed', function (): void {
+    $f = historyFixture('completed', true);
+    ExternalCoachingAssignment::factory()->count(50)->create([
+        'organization_id' => $f['org']->id,
+        'external_coach_id' => $f['coach']->id,
+        'member_id' => $f['member']->id,
+        'sport_id' => $f['assignment']->sport_id,
+        'training_venue_id' => $f['assignment']->training_venue_id,
+        'status' => 'completed',
+        'coach_history_access' => true,
+    ]);
+
+    $this->actingAs($f['coach'], 'external_coach')
+        ->get(route('external-coach.dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('historyAssignments', 50)
+            ->where('historyTotal', 51)
+            ->etc());
+});
+
+it('leaves archived athletes out of the past athletes', function (): void {
+    $f = historyFixture('completed', true);
+    $archived = historyFixture('completed', true, $f['coach']);
+    $archived['member']->delete();
+
+    $this->actingAs($f['coach'], 'external_coach')
+        ->get(route('external-coach.dashboard'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('historyAssignments', 1)
+            ->where('historyAssignments.0.member.id', $f['member']->id)
+            ->where('historyTotal', 1)
+            ->etc());
+
+    $this->actingAs($f['coach'], 'external_coach')
+        ->get(route('external-coach.athletes.attendance', $archived['member']))
+        ->assertNotFound();
+});
+
 it('keeps another coach out of someone else\'s finished history', function (): void {
     $f = historyFixture('completed', true);
     $other = ExternalCoach::factory()->create(['organization_id' => $f['org']->id, 'status' => 'active']);
@@ -145,6 +184,26 @@ it('shows a returning player once, as active, not as history', function (): void
         ->assertInertia(fn (Assert $page) => $page->where('readOnly', false)->etc());
 
     expect($again->exists)->toBeTrue();
+});
+
+it('puts the training that is running today first, before planned and finished ones', function (): void {
+    $finished = historyFixture('completed', true);
+    $sameAthlete = [$finished['coach'], $finished['member']];
+    $running = historyFixture('active', false, ...$sameAthlete)['assignment'];
+    $running->update(['start_date' => now()->subMonths(6), 'end_date' => today()]);
+    $planned = historyFixture('active', false, ...$sameAthlete)['assignment'];
+    $planned->update(['start_date' => today()->addDay(), 'end_date' => now()->addMonths(2)]);
+
+    foreach (['attendance', 'performance'] as $tab) {
+        $this->actingAs($finished['coach'], 'external_coach')
+            ->get(route("external-coach.athletes.{$tab}", $finished['member']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('assignments', 3)
+                ->where('assignments.0.id', $running->id)
+                ->where('assignments.1.id', $planned->id)
+                ->where('assignments.2.id', $finished['assignment']->id)
+                ->etc());
+    }
 });
 
 it('lets only an admin switch the access on, and audits it', function (): void {

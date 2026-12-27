@@ -6,13 +6,15 @@ namespace App\Models;
 
 use App\Concerns\Auditable;
 use App\Concerns\Tenanted;
+use App\Models\Scopes\BelongsToOrganization;
 use App\Observers\AuditObserver;
 use App\Services\MemberCodeGenerator;
+use App\Services\Members\MemberDeletionService;
 use Database\Factories\CoachFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collections\Collection;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,7 +22,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection as SupportCollection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property int $id
@@ -112,6 +117,7 @@ class Coach extends Model
         return $this->belongsTo(NisMaster::class, 'nis_master_id');
     }
 
+    /** @return BelongsTo<TournamentTier, $this> */
     public function tierMaster(): BelongsTo
     {
         return $this->belongsTo(TournamentTier::class, 'tier_master_id');
@@ -194,10 +200,7 @@ class Coach extends Model
     /** @return HasMany<CoachAssignment, $this> */
     public function activeCurrentSessionAssignments(): HasMany
     {
-        return $this->currentAssignments()
-            ->whereHas('team', fn (Builder $query) => $query
-                ->where('is_active', true)
-                ->whereHas('session', fn (Builder $sessionQuery) => $sessionQuery->where('is_current', true)));
+        return $this->hasMany(CoachAssignment::class)->inActiveTeam();
     }
 
     /** @return HasOne<CoachAssignment, $this> */
@@ -251,32 +254,68 @@ class Coach extends Model
     }
 
     /**
+     * The athlete records of the coach's own person: the linked one and any with the same P.No.
+     * Archived ones count too, because archiving removes the link but not the medals won.
+     *
+     * @return Collection<int, Member> The linked one first, archived ones last.
+     */
+    public function ownAthletes(): Collection
+    {
+        if ($this->member_id === null && empty($this->pno)) {
+            return new Collection;
+        }
+
+        return Member::withoutGlobalScope(BelongsToOrganization::class)
+            ->withTrashed()
+            ->where('organization_id', $this->organization_id)
+            ->where(fn (Builder $query) => $query
+                ->where('id', $this->member_id)
+                ->when(! empty($this->pno), fn (Builder $query) => $query->orWhere('pno', $this->pno)))
+            ->orderByDesc('id')
+            ->get()
+            ->sortBy(fn (Member $member): array => [$member->trashed(), $member->id !== $this->member_id])
+            ->values();
+    }
+
+    /**
+     * The ids of `ownAthletes()` for many saved coaches in one query.
+     *
+     * @param  list<int>  $coachIds
+     * @return array<int, list<int>> By the id of the coach.
+     */
+    public static function ownAthleteIds(array $coachIds): array
+    {
+        return DB::table('coaches as c')
+            ->join('members as m', fn (JoinClause $join) => $join
+                ->on('m.organization_id', '=', 'c.organization_id')
+                ->where(fn (JoinClause $own) => $own
+                    ->on('m.id', '=', 'c.member_id')
+                    ->orOn(fn (JoinClause $pno) => $pno->on('m.pno', '=', 'c.pno')->where('c.pno', '<>', ''))))
+            ->whereIn('c.id', $coachIds)
+            ->get(['c.id as coach_id', 'm.id as member_id'])
+            ->groupBy('coach_id')
+            ->map(fn (SupportCollection $athletes): array => $athletes->pluck('member_id')->all())
+            ->all();
+    }
+
+    /**
      * Ensure the coach has a linked athlete (Member) profile.
-     * If unlinked, links to an existing member with the same PNO or creates a new member profile.
+     * Links the coach's own athlete record, and restores it when it was archived, so that one
+     * person never gets a second one. Only a coach without any gets a new profile.
      */
     public function ensureLinkedMember(): Member
     {
-        if ($this->member_id !== null && $this->member !== null) {
-            return $this->member;
-        }
+        $ownAthlete = $this->ownAthletes()->first();
 
-        if ($this->member_id !== null) {
-            $member = Member::find($this->member_id);
-            if ($member !== null) {
-                return $member;
+        if ($ownAthlete !== null) {
+            if ($ownAthlete->trashed()) {
+                app(MemberDeletionService::class)->restore($ownAthlete, auth()->user());
+                $this->refresh(); // Restoring links the coach again.
             }
-        }
 
-        if (! empty($this->pno)) {
-            $existingMember = Member::where('organization_id', $this->organization_id)
-                ->where('pno', $this->pno)
-                ->first();
+            $this->update(['member_id' => $ownAthlete->id]);
 
-            if ($existingMember !== null) {
-                $this->update(['member_id' => $existingMember->id]);
-
-                return $existingMember;
-            }
+            return $ownAthlete;
         }
 
         $generator = app(MemberCodeGenerator::class);

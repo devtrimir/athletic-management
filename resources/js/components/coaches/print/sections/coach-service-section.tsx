@@ -1,4 +1,5 @@
-import { DetailsTable, Section } from '../shared';
+import { DetailsTable } from '@/components/print/profile/details-table';
+import { PrintSection } from '@/components/print/profile/print-section';
 import type { Coach } from '../types';
 
 export function CoachServiceSection({
@@ -9,35 +10,36 @@ export function CoachServiceSection({
     t: (key: string) => string;
 }) {
     return (
-        <Section title={t('Service and contact')}>
+        <PrintSection title={t('Service and contact')}>
             <DetailsTable
+                bordered
                 rows={[
                     {
-                        label: t('Mobile'),
+                        label: 'Mobile',
                         value: coach.mobile,
                     },
                     {
-                        label: t('Email'),
+                        label: 'Email',
                         value: coach.email,
                     },
                     {
-                        label: t('Unit'),
+                        label: 'Unit',
                         value: coach.unit?.name,
                     },
                     {
-                        label: t('District'),
+                        label: 'District',
                         value: coach.district?.name,
                     },
                     {
-                        label: t('Address'),
+                        label: 'Address',
                         value: coach.address,
                     },
                     {
-                        label: t('Bio'),
+                        label: 'Bio',
                         value: coach.bio,
                     },
                 ]}
             />
-        </Section>
+        </PrintSection>
     );
 }

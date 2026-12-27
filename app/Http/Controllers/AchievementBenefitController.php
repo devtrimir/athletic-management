@@ -24,7 +24,7 @@ class AchievementBenefitController extends Controller
         /** @var class-string<Model>|null $modelClass */
         $modelClass = Relation::getMorphedModel($data['benefitable_type']);
 
-        abort_if($modelClass === null, 422, 'Unknown benefitable type.');
+        abort_if($modelClass === null, 422, __('Unknown benefitable type.'));
 
         $parent = $modelClass::findOrFail($data['benefitable_id']);
 
@@ -104,6 +104,6 @@ class AchievementBenefitController extends Controller
             return $parent->participation->member;
         }
 
-        abort(422, 'Cannot resolve member from benefitable type.');
+        abort(422, __('Cannot resolve member from benefitable type.'));
     }
 }

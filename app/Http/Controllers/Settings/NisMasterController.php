@@ -9,6 +9,7 @@ use App\Models\NisMaster;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -31,10 +32,10 @@ class NisMasterController extends Controller
 
         NisMaster::create($request->validate([
             'kind' => ['required', 'string', 'max:50'],
-            'code' => ['required', 'string', 'max:100'],
+            'code' => ['required', 'string', 'max:100', Rule::unique('nis_masters', 'code')->where('kind', $request->input('kind'))],
             'name' => ['required', 'string', 'max:255'],
             'short_name' => ['nullable', 'string', 'max:100'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:32767'],
             'is_active' => ['nullable', 'boolean'],
         ]));
 

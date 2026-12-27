@@ -38,7 +38,7 @@ test('unauthenticated POST to teams.coaches.store redirects to login', function 
 });
 
 test('user without teams.update gets 403 on add coach', function (): void {
-    $user = teamUser('teams.view');
+    $user = rcUser('teams.view');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $coach = coachForTeam($team);
@@ -58,7 +58,7 @@ test('user without teams.update gets 403 on add coach', function (): void {
 // ---------------------------------------------------------------------------
 
 test('add coach inserts assignment and redirects to teams.show', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $coach = coachForTeam($team);
@@ -82,7 +82,7 @@ test('add coach inserts assignment and redirects to teams.show', function (): vo
 });
 
 test('add coach derives session from team when session is not submitted', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $coach = coachForTeam($team);
@@ -106,7 +106,7 @@ test('add coach derives session from team when session is not submitted', functi
 });
 
 test('add coach rejects coaches without the team sport specialization', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $coach = Coach::factory()->create(['organization_id' => $org->id]);
@@ -126,7 +126,7 @@ test('add coach rejects coaches without the team sport specialization', function
 });
 
 test('add coach requires an assignment date that is not in the future', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $coach = coachForTeam($team);
@@ -145,7 +145,7 @@ test('add coach requires an assignment date that is not in the future', function
 // ---------------------------------------------------------------------------
 
 test('adding a coach with the same role twice returns a session error', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $coach = coachForTeam($team);
@@ -168,7 +168,7 @@ test('adding a coach with the same role twice returns a session error', function
 });
 
 test('duplicate-add does not create a second coach_assignments row', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $coach = coachForTeam($team);
@@ -192,7 +192,7 @@ test('duplicate-add does not create a second coach_assignments row', function ()
 });
 
 test('same coach can switch role in the same session and keeps previous row as historical', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $coach = coachForTeam($team);
@@ -237,7 +237,7 @@ test('same coach can switch role in the same session and keeps previous row as h
 // ---------------------------------------------------------------------------
 
 test('remove coach marks current assignment historical and redirects to teams.show', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $coach = coachForTeam($team);
@@ -261,7 +261,7 @@ test('remove coach marks current assignment historical and redirects to teams.sh
 });
 
 test('removing the last current coach marks the team session inactive when no active members remain', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $coach = coachForTeam($team);
@@ -290,7 +290,7 @@ test('removing the last current coach marks the team session inactive when no ac
 // ---------------------------------------------------------------------------
 
 test('adding a coach assigned to another team for same session keeps both assignments current', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $otherTeam = teamWithOrg($org);
@@ -329,7 +329,7 @@ test('adding a coach assigned to another team for same session keeps both assign
 });
 
 test('adding a coach to another team for the same session keeps previous row active', function (): void {
-    $user = teamUser('teams.update');
+    $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
     $team = teamWithOrg($org);
     $otherTeam = teamWithOrg($org);

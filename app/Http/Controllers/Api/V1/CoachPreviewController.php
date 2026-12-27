@@ -79,10 +79,12 @@ class CoachPreviewController extends Controller
             ])
             ->values();
 
-        $member = $coach->member()->select(['id', 'member_code', 'full_name'])->first();
+        $ownAthletes = $coach->ownAthletes();
+        $member = $ownAthletes->first();
 
         if ($member !== null) {
-            $playingAchievements = Achievement::forMember($member)
+            $playingAchievements = Achievement::wonByAthletes($ownAthletes)
+                ->inExistingTournament()
                 ->with([
                     'participation.session:id,name',
                     'participation.event:id,tournament_id,name,event_type',
@@ -157,6 +159,7 @@ class CoachPreviewController extends Controller
                 'id' => $member->id,
                 'member_code' => $member->member_code,
                 'full_name' => $member->full_name,
+                'is_archived' => $member->trashed(),
             ] : null,
             'assignment_history' => $assignments,
         ]);

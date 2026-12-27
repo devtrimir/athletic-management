@@ -1,20 +1,10 @@
-import { Head, Link, setLayoutProps } from '@inertiajs/react';
-import * as ReportController from '@/actions/App/Http/Controllers/ReportController';
+import { Head, setLayoutProps } from '@inertiajs/react';
 import Heading from '@/components/heading';
-import {
-    Card,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { ReportGroupCard } from '@/components/reports/report-group-card';
+import { REPORT_GROUPS } from '@/components/reports/report-groups';
 import { useTranslation } from '@/hooks/use-translation';
 
-type ReportMeta = {
-    key: string;
-    name: string;
-};
-
-export default function ReportsIndex({ reports }: { reports: ReportMeta[] }) {
+export default function ReportsIndex() {
     const { t } = useTranslation();
 
     setLayoutProps({
@@ -25,29 +15,22 @@ export default function ReportsIndex({ reports }: { reports: ReportMeta[] }) {
         <>
             <Head title={t('Reports')} />
 
-            <div className="px-4 py-6">
+            <div className="mx-auto w-full max-w-5xl space-y-4">
                 <Heading
+                    variant="small"
                     title={t('Reports')}
                     description={t('Select a report to view')}
                 />
 
-                <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {reports.map((report) => (
-                        <Link
-                            key={report.key}
-                            href={ReportController.show(report.key).url}
+                {/* Columns, not a grid: the groups differ in length and would leave gaps in a grid. */}
+                <div className="gap-4 lg:columns-2">
+                    {REPORT_GROUPS.map((group) => (
+                        <div
+                            key={group.title}
+                            className="break-inside-avoid pb-4"
                         >
-                            <Card className="cursor-pointer transition-colors hover:bg-muted/50">
-                                <CardHeader>
-                                    <CardTitle className="text-base">
-                                        {report.name}
-                                    </CardTitle>
-                                    <CardDescription>
-                                        {report.name}
-                                    </CardDescription>
-                                </CardHeader>
-                            </Card>
-                        </Link>
+                            <ReportGroupCard group={group} />
+                        </div>
                     ))}
                 </div>
             </div>

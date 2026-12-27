@@ -6,6 +6,7 @@ namespace App\Http\Requests\Members;
 
 use App\Models\Member;
 use App\Models\Rank;
+use App\Rules\MemberPromotionEvidences;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -134,6 +135,12 @@ class UpdateMemberPromotionRequest extends FormRequest
                 );
             }
         });
+    }
+
+    /** @return array<int, callable> */
+    public function after(): array
+    {
+        return [new MemberPromotionEvidences($this->route('member'))];
     }
 
     private function rankOrder(string $code): ?int

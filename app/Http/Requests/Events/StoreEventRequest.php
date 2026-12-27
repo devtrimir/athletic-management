@@ -44,7 +44,7 @@ class StoreEventRequest extends FormRequest
             'sport_id' => [Rule::requiredIf($isProvisional), 'nullable', 'integer', Rule::exists('sports', 'id')->where('organization_id', $orgId)],
             'name' => [Rule::requiredIf($isProvisional), 'nullable', 'string', 'max:255'],
             'event_type' => [Rule::requiredIf($isProvisional), 'nullable', Rule::in(['individual', 'team'])],
-            'participants_required' => ['nullable', 'integer', 'min:1'],
+            'participants_required' => ['nullable', 'integer', 'min:1', 'max:9999'],
             'discipline' => ['nullable', 'string', 'max:255'],
             'weight_category' => ['nullable', 'string', 'max:100'],
             'gender_class' => [Rule::requiredIf($isProvisional), 'nullable', Rule::in(['M', 'F', 'MIXED', 'OPEN'])],

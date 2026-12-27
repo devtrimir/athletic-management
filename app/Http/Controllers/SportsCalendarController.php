@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\SportsCalendars\StoreSportsCalendarRequest;
-use App\Http\Requests\SportsCalendars\UpdateSportsCalendarRequest;
+use App\Http\Requests\SportsCalendars\SaveSportsCalendarRequest;
 use App\Models\SportsCalendar;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -70,7 +69,7 @@ class SportsCalendarController extends Controller
         ]);
     }
 
-    public function store(StoreSportsCalendarRequest $request): RedirectResponse
+    public function store(SaveSportsCalendarRequest $request): RedirectResponse
     {
         Gate::authorize('create', SportsCalendar::class);
         $isReportArrived = $request->boolean('report_arrived');
@@ -102,7 +101,7 @@ class SportsCalendarController extends Controller
     }
 
     public function update(
-        UpdateSportsCalendarRequest $request,
+        SaveSportsCalendarRequest $request,
         SportsCalendar $sportsCalendar,
     ): RedirectResponse {
         Gate::authorize('update', $sportsCalendar);
@@ -172,7 +171,7 @@ class SportsCalendarController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function reportPdfPayload(StoreSportsCalendarRequest|UpdateSportsCalendarRequest $request, int $organizationId): array
+    private function reportPdfPayload(SaveSportsCalendarRequest $request, int $organizationId): array
     {
         $file = $request->file('report_pdf');
 
