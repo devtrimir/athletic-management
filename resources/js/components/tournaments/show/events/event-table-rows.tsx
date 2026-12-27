@@ -100,7 +100,7 @@ export function EventTableRows({
                 {isFirst && (
                     <TableCell
                         rowSpan={rowSpan}
-                        className="sticky right-0 z-10 w-0 bg-card px-1.5 py-1 text-center align-middle"
+                        className="sticky right-0 z-10 w-0 bg-card text-center"
                     >
                         <EventActions
                             eventUrl={eventUrl}
@@ -116,12 +116,7 @@ export function EventTableRows({
 }
 
 function Cell({ className, ...props }: ComponentProps<typeof TableCell>) {
-    return (
-        <TableCell
-            className={cn('px-2 py-1.5 text-center align-middle', className)}
-            {...props}
-        />
-    );
+    return <TableCell className={cn('text-center', className)} {...props} />;
 }
 
 function EventBadge({

@@ -77,7 +77,7 @@ export function AchievementTierTable({
                     )}
                 </span>
             </div>
-            <Table className="text-xs [&_td]:px-2 [&_td]:py-1.5 [&_th]:px-2 [&_th]:py-1.5">
+            <Table>
                 <TableHeader>
                     <TableRow>
                         <TableHead>{t('S.No.')}</TableHead>
