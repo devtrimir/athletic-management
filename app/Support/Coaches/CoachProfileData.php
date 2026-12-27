@@ -202,7 +202,11 @@ class CoachProfileData
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * Only coaching data: what the coach won as an athlete is printed from the athlete page.
+     *
+     * @return array<string, mixed>
+     */
     public function print(Coach $coach): array
     {
         $coach->loadMissing([
@@ -239,7 +243,6 @@ class CoachProfileData
             'statusHistory' => CoachStatusHistoryResource::collection($coach->statusHistory)->resolve(),
             'coachAchievements' => $achievementsPayload,
             'specialAchievements' => $this->specialAchievementsPayload($coach),
-            'playingAchievements' => $this->playingAchievementsPayload($coach),
             'ranks' => Rank::active()->ordered()->get(['code', 'name', 'short_name', 'rank_order']),
         ];
     }

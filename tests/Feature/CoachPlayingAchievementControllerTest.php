@@ -384,7 +384,7 @@ test('achievements tab exposes playing achievements separate from coached achiev
         );
 });
 
-test('coach print preview includes special achievements and playing achievements payloads', function (): void {
+test('coach print preview includes special achievements but no playing achievements', function (): void {
     $user = coachPlayingAchievementUser('coaches.view');
     $coach = Coach::factory()->create(['organization_id' => $user->organization_id]);
 
@@ -407,11 +407,7 @@ test('coach print preview includes special achievements and playing achievements
             ->component('coaches/print-preview')
             ->has('specialAchievements.records', 1)
             ->where('specialAchievements.records.0.title', 'Commendation Disc')
-            ->where('playingAchievements.source', 'legacy')
-            ->where('playingAchievements.linked_member', null)
-            ->has('playingAchievements.records', 1)
-            ->where('playingAchievements.records.0.title', 'National Police Games')
-            ->where('playingAchievements.records.0.medal_type', 'GOLD')
+            ->missing('playingAchievements')
             ->has('coachAchievements.summary')
         );
 });
@@ -544,7 +540,7 @@ test('prior pre-recruitment records are exposed alongside tournament medals for 
     expect(CoachPlayingAchievement::where('coach_id', $coach->id)->count())->toBe(1);
 });
 
-test('linked coach print preview renders the member-derived playing achievements', function (): void {
+test('linked coach print preview leaves the medals won as an athlete to the athlete page', function (): void {
     $user = coachPlayingAchievementUser('coaches.view');
     $member = Member::factory()->create(['organization_id' => $user->organization_id]);
     $coach = Coach::factory()->create([
@@ -559,12 +555,7 @@ test('linked coach print preview renders the member-derived playing achievements
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('coaches/print-preview')
-            ->where('playingAchievements.source', 'member')
-            ->where('playingAchievements.linked_member.id', $member->id)
-            ->has('playingAchievements.records', 1)
-            ->where('playingAchievements.records.0.event_kind', 'individual')
-            ->where('playingAchievements.records.0.tournament.name', 'All India Police Sports Meet')
-            ->where('playingAchievements.records.0.event.name', '100m Sprint')
-            ->has('coachAchievements.summary')
+            ->missing('playingAchievements')
+            ->has('coachAchievements.groups', 0)
         );
 });

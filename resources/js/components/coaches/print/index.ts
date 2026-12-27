@@ -8,7 +8,6 @@ export * from './sections/coach-sports-section';
 export * from './sections/coach-assignments-section';
 export * from './sections/coach-achievements-section';
 export * from './sections/coach-special-achievements-section';
-export * from './sections/coach-playing-achievements-section';
 export * from './sections/coach-certifications-section';
 export * from './sections/coach-promotions-section';
 export * from './sections/coach-status-section';
