@@ -10,8 +10,6 @@ const TALLY_CHART: ReportChartDefinition = {
         label: medal,
         color: MEDAL_COLORS[medal],
     })),
-    choose: 'first',
-    chosenLabel: 'Highest tiers',
 };
 
 /** The counted medals of each tier. Display-only medals are left out, as in the total. */

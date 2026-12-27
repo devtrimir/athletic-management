@@ -135,7 +135,7 @@ export function CountBarChart({
     );
 }
 
-const STACKED_ROW_HEIGHT = 22;
+const STACKED_ROW_HEIGHT = 28;
 const STACKED_AXIS_HEIGHT = 24;
 
 /** A longer name would leave no room for the bars. The tooltip shows it in full. */
@@ -173,11 +173,13 @@ export function StackedBarChart({
                 data={rows}
                 layout="vertical"
                 stackOffset={asShare ? 'expand' : 'none'}
-                barSize={14}
+                barSize={18}
                 margin={{ top: 0, right: 16, bottom: 0, left: 0 }}
             >
                 <XAxis
                     type="number"
+                    // Above the bars, so it is in view when a long chart is scrolled.
+                    orientation="top"
                     allowDecimals={asShare}
                     domain={asShare ? [0, 1] : undefined}
                     height={STACKED_AXIS_HEIGHT}
