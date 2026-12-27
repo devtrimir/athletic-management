@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { useSyncExternalStore } from 'react';
+import { readCookie, saveCookie } from '@/lib/cookies';
 import type { ListingColumns } from './table-columns';
 
 /** Whether a column is shown, by column id. */
@@ -9,7 +10,6 @@ export type ColumnVisibility = Record<string, boolean>;
 type ChangedColumns = Record<string, string[]>;
 
 const COOKIE_NAME = 'table_columns';
-const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 /** The browser does not report changes of a cookie, so this file does. */
 const CHANGE_EVENT = 'table-columns-change';
@@ -18,15 +18,6 @@ function subscribe(onChange: () => void) {
     window.addEventListener(CHANGE_EVENT, onChange);
 
     return () => window.removeEventListener(CHANGE_EVENT, onChange);
-}
-
-function readCookie(): string | null {
-    const prefix = `${COOKIE_NAME}=`;
-    const cookie = document.cookie
-        .split('; ')
-        .find((entry) => entry.startsWith(prefix));
-
-    return cookie ? decodeURIComponent(cookie.slice(prefix.length)) : null;
 }
 
 /** A value that cannot be read is ignored, so the tables fall back to their defaults. */
@@ -39,9 +30,7 @@ function parseChanges(value: string | null): ChangedColumns {
 }
 
 function saveChanges(changes: ChangedColumns) {
-    const value = encodeURIComponent(JSON.stringify(changes));
-
-    document.cookie = `${COOKIE_NAME}=${value}; path=/; max-age=${COOKIE_MAX_AGE}; SameSite=Lax`;
+    saveCookie(COOKIE_NAME, JSON.stringify(changes));
     window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
@@ -56,7 +45,7 @@ export function useColumnVisibility(
     const { tableColumns } = usePage().props;
     const saved = useSyncExternalStore(
         subscribe,
-        readCookie,
+        () => readCookie(COOKIE_NAME),
         () => tableColumns,
     );
     const changes = parseChanges(saved);

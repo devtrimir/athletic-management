@@ -40,3 +40,16 @@ test('sidebar opens in the size saved in the cookie', function (string $cookie, 
     'hidden, saved before the icon rail' => ['false', 'hidden'],
     'unknown value' => ['x', 'expanded'],
 ]);
+
+test('side menus of the sections open in the size saved in the cookie', function (string $cookie, bool $isRail): void {
+    $user = User::factory()->create(['organization_id' => Organization::factory()]);
+
+    $this->actingAs($user)
+        ->withUnencryptedCookie('section_menu', $cookie)
+        ->get('/settings/profile')
+        ->assertInertia(fn ($page) => $page->where('isSectionMenuRail', $isRail));
+})->with([
+    'icons only' => ['rail', true],
+    'full' => ['full', false],
+    'unknown value' => ['x', false],
+]);

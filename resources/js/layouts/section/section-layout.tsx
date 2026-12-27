@@ -1,9 +1,10 @@
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { SectionBackButton } from '@/components/section-back-button';
+import { SectionMenuHeader } from '@/components/section-menu-header';
 import { Button } from '@/components/ui/button';
 import { SECTION_BACK_URL_KEY } from '@/hooks/use-page-section';
+import { useSectionMenuRail } from '@/hooks/use-section-menu-rail';
 import { cn } from '@/lib/utils';
 
 /**
@@ -21,12 +22,20 @@ export function SectionLayout({
     children: ReactNode;
 }) {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const { isRail } = useSectionMenuRail();
 
     return (
         <div className="flex flex-1 flex-col gap-4 lg:flex-row">
-            <aside className="shrink-0 lg:sticky lg:top-6 lg:flex lg:max-h-[calc(100svh-3rem)] lg:w-44 lg:flex-col lg:self-start print:hidden">
-                <div className="flex gap-2 lg:mb-3">
-                    <SectionBackButton storageKey={SECTION_BACK_URL_KEY} />
+            <aside
+                className={cn(
+                    'shrink-0 lg:sticky lg:top-6 lg:flex lg:max-h-[calc(100svh-3rem)] lg:flex-col lg:self-start print:hidden',
+                    isRail ? 'lg:w-9' : 'lg:w-44',
+                )}
+            >
+                <SectionMenuHeader
+                    title={title}
+                    backStorageKey={SECTION_BACK_URL_KEY}
+                >
                     <Button
                         type="button"
                         variant="outline"
@@ -40,10 +49,11 @@ export function SectionLayout({
                             className={cn(isMenuOpen && 'rotate-180')}
                         />
                     </Button>
-                </div>
+                </SectionMenuHeader>
                 <nav
                     className={cn(
-                        'flex flex-col gap-0.5 max-lg:mt-3 lg:min-h-0 lg:overflow-y-auto',
+                        'relative mt-3 flex flex-col gap-0.5 lg:min-h-0 lg:overflow-y-auto',
+                        isRail && 'lg:[scrollbar-width:none]',
                         !isMenuOpen && 'max-lg:hidden',
                     )}
                     aria-label={title}

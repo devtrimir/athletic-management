@@ -17,11 +17,13 @@ import {
 } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import Heading from '@/components/heading';
-import { SectionBackButton } from '@/components/section-back-button';
+import { SectionMenuHeader } from '@/components/section-menu-header';
 import { SideMenuGroup } from '@/components/side-menu-group';
 import { Separator } from '@/components/ui/separator';
 import { SETTINGS_BACK_URL_KEY } from '@/hooks/use-page-section';
+import { useSectionMenuRail } from '@/hooks/use-section-menu-rail';
 import { useTranslation } from '@/hooks/use-translation';
+import { cn } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
 import { index as designationsIndex } from '@/routes/designations';
 import { index as districtsIndex } from '@/routes/districts';
@@ -43,6 +45,7 @@ import type { Auth, NavItem } from '@/types';
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { t } = useTranslation();
+    const { isRail } = useSectionMenuRail();
     const { auth } = usePage().props as { auth: Auth };
     const permissions = new Set(auth.permissions);
     const canManageReferenceData = permissions.has('reference_data.manage');
@@ -98,12 +101,21 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
             />
 
             <div className="flex flex-1 flex-col lg:flex-row lg:gap-4">
-                <aside className="w-full shrink-0 lg:sticky lg:top-6 lg:flex lg:max-h-[calc(100svh-12rem)] lg:w-44 lg:flex-col lg:self-start">
-                    <div className="mb-3 flex">
-                        <SectionBackButton storageKey={SETTINGS_BACK_URL_KEY} />
-                    </div>
+                <aside
+                    className={cn(
+                        'w-full shrink-0 lg:sticky lg:top-6 lg:flex lg:max-h-[calc(100svh-12rem)] lg:flex-col lg:self-start',
+                        isRail ? 'lg:w-9' : 'lg:w-44',
+                    )}
+                >
+                    <SectionMenuHeader
+                        title={t('Settings')}
+                        backStorageKey={SETTINGS_BACK_URL_KEY}
+                    />
                     <nav
-                        className="flex flex-col gap-0.5 lg:min-h-0 lg:overflow-y-auto"
+                        className={cn(
+                            'relative mt-3 flex flex-col gap-0.5 lg:min-h-0 lg:overflow-y-auto',
+                            isRail && 'lg:[scrollbar-width:none]',
+                        )}
                         aria-label={t('Settings')}
                     >
                         <SideMenuGroup
