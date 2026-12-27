@@ -273,6 +273,40 @@ test('admin cannot review another organization performance update', function ():
     expect($update->refresh()->review_status)->toBe('pending');
 });
 
+test('updates keep the names of an archived athlete and coach', function (): void {
+    $admin = rcUser('external-coach-performance-updates.view');
+    $organization = ['organization_id' => $admin->organization_id];
+    $member = Member::factory()->create($organization);
+    $coach = ExternalCoach::factory()->create($organization);
+    $venue = TrainingVenue::factory()->create($organization);
+    $people = [
+        ...$organization,
+        'member_id' => $member->id,
+        'external_coach_id' => $coach->id,
+        'sport_id' => Sport::factory()->create($organization)->id,
+    ];
+    $assignment = ExternalCoachingAssignment::factory()->create([...$people, 'training_venue_id' => $venue->id]);
+    $update = ExternalCoachPerformanceUpdate::factory()->create([...$people, 'external_coaching_assignment_id' => $assignment->id]);
+    $member->delete();
+    $coach->delete();
+
+    $this->actingAs($admin)
+        ->get(route('external-coach-performance-updates.index', ['filter' => ['member_query' => $member->full_name]]))
+        ->assertInertia(fn ($page) => $page
+            ->where('updates.data.0.member.full_name', $member->full_name)
+            ->where('updates.data.0.external_coach.name', $coach->name));
+
+    $this->get(route('external-coach-performance-updates.show', $update))
+        ->assertInertia(fn ($page) => $page
+            ->where('update.member.full_name', $member->full_name)
+            ->where('update.external_coach.name', $coach->name));
+
+    $this->get(route('external-coach-performance-updates.print'))
+        ->assertInertia(fn ($page) => $page
+            ->where('updates.0.member', $member->full_name)
+            ->where('updates.0.external_coach', $coach->name));
+});
+
 test('member profile external coaching tab shows assignments attendance and performance updates', function (): void {
     $admin = rcUser('members.view', 'external-training-attendances.view', 'external-coach-performance-updates.view');
     $member = Member::factory()->create(['organization_id' => $admin->organization_id]);

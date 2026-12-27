@@ -183,7 +183,8 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Performance updates print: the notes on injuries or fitness and the next focus are missing.
 - [ ] External coach list: the CSV file contains only the current page, without a note.
 - [ ] Attendance review list: the Excel file shows statuses as codes, and the line with the filters on the print names only some of them.
-- [ ] Performance updates list: a record of an archived athlete or a deleted external coach has no name to show, so the page would fail. Attendance records are fixed with `withTrashed()` on the relations of `ExternalTrainingAttendance`; `ExternalCoachPerformanceUpdate` needs the same. No such record exists yet (December 2026).
+- [x] Performance updates list: a record of an archived athlete or a deleted external coach has no name to show, so the page would fail. Fixed: the update keeps both names, in the list, the review page and the print, like attendance records.
+- [ ] Coach portal, dashboard: "Past athletes" fails for an archived athlete whose history the coach may still see, because `ExternalCoachingAssignment` has no athlete to show for it. First decide whether the coach may still see an archived athlete.
 - [x] All print pages with `PrintSheet`: in dark mode the letterhead and title are dark on dark on the screen. Paper is not affected. Fixed: the sheet is always white.
 - [x] The text and buttons below every list ("Showing 1-25 of 60 …", "Rows", "Previous", "Next") are always in English (`components/listing-pagination.tsx`). Fixed: they follow the chosen language.
 - [x] Form fields stretched over the whole page. Done with `FormGrid` for all page forms of this list: members, coaches, in-charges, tournaments, external coaches, external coaching assignments, sports calendars and training venues.
