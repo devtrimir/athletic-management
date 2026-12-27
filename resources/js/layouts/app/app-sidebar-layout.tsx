@@ -3,7 +3,7 @@ import { AppShell } from '@/components/app-shell';
 import { AppSidebar } from '@/components/app-sidebar';
 import { SidebarButton } from '@/components/sidebar-button';
 import { useSidebar } from '@/components/ui/sidebar';
-import { useIsSettingsPage } from '@/hooks/use-is-settings-page';
+import { usePageSection } from '@/hooks/use-page-section';
 import { useSidebarSteps } from '@/hooks/use-sidebar-steps';
 import { cn } from '@/lib/utils';
 import type { AppLayoutProps } from '@/types';
@@ -31,7 +31,7 @@ function ShowSidebarButton({
 }
 
 export default function AppSidebarLayout({ children }: AppLayoutProps) {
-    const isSettingsPage = useIsSettingsPage();
+    const hasSideMenu = usePageSection() !== null;
     const { view, action, goToNext } = useSidebarSteps();
     const isHidden = view === 'hidden';
 
@@ -46,9 +46,9 @@ export default function AppSidebarLayout({ children }: AppLayoutProps) {
                 variant="sidebar"
                 className={cn(
                     'min-w-0 px-3 py-6 md:px-4',
-                    // The default overflow-x-hidden stops the Settings menu and the form bar from sticking.
+                    // The default overflow-x-hidden stops the side menu of a section and the form bar from sticking.
                     'has-data-[slot=form-action-bar]:overflow-x-clip',
-                    isSettingsPage && 'overflow-x-clip',
+                    hasSideMenu && 'overflow-x-clip',
                 )}
             >
                 <ShowSidebarButton isHidden={isHidden} action={action} />

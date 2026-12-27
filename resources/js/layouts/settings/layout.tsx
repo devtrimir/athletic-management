@@ -1,4 +1,4 @@
-import { Link, router, usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import {
     ArrowLeft,
     BriefcaseIcon,
@@ -18,12 +18,11 @@ import {
 } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import Heading from '@/components/heading';
+import { SideMenuGroup } from '@/components/side-menu-group';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { useCurrentUrl } from '@/hooks/use-current-url';
-import { SETTINGS_BACK_URL_KEY } from '@/hooks/use-is-settings-page';
+import { SETTINGS_BACK_URL_KEY } from '@/hooks/use-page-section';
 import { useTranslation } from '@/hooks/use-translation';
-import { cn, toUrl } from '@/lib/utils';
 import { dashboard } from '@/routes';
 import { edit as editAppearance } from '@/routes/appearance';
 import { index as designationsIndex } from '@/routes/designations';
@@ -43,43 +42,6 @@ import { index as unitTypesIndex } from '@/routes/unit-types';
 import { index as unitsIndex } from '@/routes/units';
 import { index as usersIndex } from '@/routes/users';
 import type { Auth, NavItem } from '@/types';
-
-function NavLink({ item, isActive }: { item: NavItem; isActive: boolean }) {
-    return (
-        <Link
-            href={item.href}
-            className={cn(
-                'flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium transition-colors',
-                isActive
-                    ? 'bg-muted text-foreground'
-                    : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
-            )}
-        >
-            {item.icon && <item.icon className="h-4 w-4 shrink-0" />}
-            {item.title}
-        </Link>
-    );
-}
-
-/** One titled group of links, with a line above every group but the first. */
-function NavSection({ title, items }: { title: string; items: NavItem[] }) {
-    const { isCurrentOrParentUrl } = useCurrentUrl();
-
-    return (
-        <div className="flex flex-col gap-0.5 not-first:mt-3 not-first:border-t not-first:border-foreground/15 not-first:pt-3">
-            <p className="px-2 pb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                {title}
-            </p>
-            {items.map((item) => (
-                <NavLink
-                    key={toUrl(item.href)}
-                    item={item}
-                    isActive={isCurrentOrParentUrl(item.href)}
-                />
-            ))}
-        </div>
-    );
-}
 
 /** Leaves Settings for the page the user came from, however many Settings tabs they opened since. */
 function leaveSettings() {
@@ -161,18 +123,18 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                         className="flex flex-col gap-0.5 lg:min-h-0 lg:overflow-y-auto"
                         aria-label={t('Settings')}
                     >
-                        <NavSection
+                        <SideMenuGroup
                             title={t('Account')}
                             items={accountNavItems}
                         />
                         {canManageReferenceData && (
-                            <NavSection
+                            <SideMenuGroup
                                 title={t('Reference Data')}
                                 items={referenceDataNavItems}
                             />
                         )}
                         {canManageUsers && (
-                            <NavSection
+                            <SideMenuGroup
                                 title={t('Administration')}
                                 items={adminNavItems}
                             />
