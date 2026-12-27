@@ -31,14 +31,14 @@ test('the print does not name a unit of another organisation', function (): void
     $otherUnit = Unit::factory()->create();
 
     $this->actingAs(rcUser('reports.view'))
-        ->get(route('reports.print', ['key' => 'medal-tally', 'unit_id' => $otherUnit->id]))
+        ->get(route('reports.print', ['key' => 'medals-by-member', 'unit_id' => $otherUnit->id]))
         ->assertInertia(fn ($page) => $page->where('filterLines', []));
 });
 
 test('every report can be printed', function (string $key): void {
     $this->actingAs(rcUser('reports.view'))->get(route('reports.print', $key))->assertOk();
 })->with([
-    'medal-tally', 'medals-by-member', 'strength', 'missing-details', 'team-roster', 'team-staffing', 'team-movements', 'joining-exit-log', 'age-service',
+    'medals-by-member', 'strength', 'missing-details', 'team-roster', 'team-staffing', 'team-movements', 'joining-exit-log', 'age-service',
     'player-performance-ranking', 'achievement-history',
 ]);
 

@@ -17,14 +17,11 @@ class MedalsPivotController extends Controller
     {
         $orgId = (int) $request->user()->organization_id;
         $filters = $request->filters();
-        $groupBy = $request->string('group_by')->toString();
 
         return response()->json([
-            'data' => $groupBy === 'team'
-                ? $this->report->runTeams($orgId, $filters)
-                : $this->report->run($orgId, $filters),
+            'data' => $this->report->tiers($orgId, $filters),
             'filters' => $filters,
-            'group_by' => $groupBy === 'team' ? 'team' : 'tier',
+            'group_by' => $filters['group_by'],
         ]);
     }
 }

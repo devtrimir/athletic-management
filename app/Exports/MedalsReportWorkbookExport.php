@@ -8,10 +8,10 @@ use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
 class MedalsReportWorkbookExport implements WithMultipleSheets
 {
-    /** @param array<int, MedalsReportExport> $sheets */
+    /** @param array<int, ReportExport> $sheets */
     public function __construct(private readonly array $sheets) {}
 
-    /** @return array<int, MedalsReportExport> */
+    /** @return array<int, ReportExport> */
     public function sheets(): array
     {
         return $this->sheets;

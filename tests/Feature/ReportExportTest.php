@@ -6,7 +6,7 @@ use App\Exports\ReportExport;
 use App\Models\Member;
 use App\Models\MemberStatusHistory;
 use App\Models\Unit;
-use App\Services\Reports\MedalTallyReport;
+use App\Services\Reports\MedalsByMemberReport;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -17,7 +17,7 @@ uses(RefreshDatabase::class);
 // ---------------------------------------------------------------------------
 
 test('unauthenticated user cannot access export endpoint', function (): void {
-    $this->get(route('reports.export', ['key' => 'medal-tally', 'format' => 'xlsx']))
+    $this->get(route('reports.export', ['key' => 'medals-by-member', 'format' => 'xlsx']))
         ->assertRedirectToRoute('login');
 });
 
@@ -25,7 +25,7 @@ test('user without reports.view gets 403 on export', function (): void {
     $user = rcUser();
 
     $this->actingAs($user)
-        ->get(route('reports.export', ['key' => 'medal-tally', 'format' => 'xlsx']))
+        ->get(route('reports.export', ['key' => 'medals-by-member', 'format' => 'xlsx']))
         ->assertForbidden();
 });
 
@@ -45,7 +45,7 @@ test('missing format returns 422', function (): void {
     $user = rcUser('reports.view');
 
     $this->actingAs($user)
-        ->getJson(route('reports.export', ['key' => 'medal-tally']))
+        ->getJson(route('reports.export', ['key' => 'medals-by-member']))
         ->assertUnprocessable();
 });
 
@@ -53,7 +53,7 @@ test('invalid format returns 422', function (): void {
     $user = rcUser('reports.view');
 
     $this->actingAs($user)
-        ->getJson(route('reports.export', ['key' => 'medal-tally', 'format' => 'csv']))
+        ->getJson(route('reports.export', ['key' => 'medals-by-member', 'format' => 'csv']))
         ->assertUnprocessable();
 });
 
@@ -65,24 +65,24 @@ test('valid xlsx export streams file inline for small dataset', function (): voi
     $user = rcUser('reports.view');
 
     $response = $this->actingAs($user)
-        ->get(route('reports.export', ['key' => 'medal-tally', 'format' => 'xlsx']));
+        ->get(route('reports.export', ['key' => 'medals-by-member', 'format' => 'xlsx']));
 
     $response->assertOk();
     expect($response->headers->get('Content-Type'))
         ->toContain('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     expect($response->headers->get('Content-Disposition'))
-        ->toContain('medal-tally-'.now()->format('Y-m-d').'.xlsx');
+        ->toContain('medals-by-member-'.now()->format('Y-m-d').'.xlsx');
 });
 
 test('a large report is downloaded like a small one', function (): void {
-    $this->partialMock(MedalTallyReport::class)
+    $this->partialMock(MedalsByMemberReport::class)
         ->shouldReceive('run')
-        ->andReturn(collect(range(1, 501))->map(fn (int $rank): array => ['tier' => ['label' => "Tier {$rank}"], 'GOLD' => 1]));
+        ->andReturn(collect(range(1, 501))->map(fn (int $number): array => ['member' => ['full_name' => "Athlete {$number}"], 'GOLD' => 1]));
 
     $this->actingAs(rcUser('reports.view'))
-        ->get(route('reports.export', ['key' => 'medal-tally', 'format' => 'xlsx']))
+        ->get(route('reports.export', ['key' => 'medals-by-member', 'format' => 'xlsx']))
         ->assertOk()
-        ->assertDownload('medal-tally-'.now()->format('Y-m-d').'.xlsx');
+        ->assertDownload('medals-by-member-'.now()->format('Y-m-d').'.xlsx');
 });
 
 test('exit log export honours applied filters', function (): void {

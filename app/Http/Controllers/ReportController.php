@@ -45,7 +45,8 @@ class ReportController extends Controller
 {
     /** @var array<string, array{name_hi: string, name_en: string, class: class-string<Report>}> */
     private const REPORTS = [
-        'medal-tally' => ['name_hi' => 'पदक तालिका',           'name_en' => 'Medal Tally', 'class' => MedalTallyReport::class],
+        // Has its own page and address: `ReportsMedalsController`. It is here for the list of reports.
+        'medals' => ['name_hi' => 'पदक तालिका',           'name_en' => 'Medal Tally', 'class' => MedalTallyReport::class],
         'medals-by-member' => ['name_hi' => 'सदस्य द्वारा पदक',     'name_en' => 'Medals by Member', 'class' => MedalsByMemberReport::class],
         'strength' => ['name_hi' => 'संख्यात्मक रिपोर्ट',       'name_en' => 'Strength Report', 'class' => StrengthReport::class],
         'missing-details' => ['name_hi' => 'अपूर्ण विवरण',           'name_en' => 'Missing Details', 'class' => MissingDetailsReport::class],
@@ -143,7 +144,7 @@ class ReportController extends Controller
             'table' => $table->forPage(),
             'chosenColumns' => array_column($table->chosenColumns($this->chosenColumnKeys($request)), 'key'),
             'filterLines' => FilterSummary::lines($orgId, $filters),
-            'printedAt' => $this->printedAt(),
+            'printedAt' => FilterSummary::printedAt(),
         ]);
     }
 
@@ -164,7 +165,7 @@ class ReportController extends Controller
             $table,
             $table->chosenColumns($this->chosenColumnKeys($request)),
             $this->reportMeta($key)['name'],
-            [...FilterSummary::lines($orgId, $filters), __('Printed').': '.$this->printedAt()],
+            [...FilterSummary::lines($orgId, $filters), __('Printed').': '.FilterSummary::printedAt()],
         ), $filename);
     }
 
@@ -405,11 +406,6 @@ class ReportController extends Controller
             'columns' => ['nullable', 'array'],
             'columns.*' => ['string'],
         ])['columns'] ?? [];
-    }
-
-    private function printedAt(): string
-    {
-        return now()->timezone('Asia/Kolkata')->format('d M Y, h:i A').' IST';
     }
 
     /** @return array{key: string, name: string, name_hi: string, name_en: string} */

@@ -17,6 +17,7 @@ use App\Models\TournamentTier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 uses(RefreshDatabase::class);
 
@@ -486,14 +487,18 @@ test('team medal tally export returns tier rows scoped to team events', function
     $setup['event']->update(['event_type' => 'team']);
     $setup['participation']->update(['team_id' => $team->id]);
 
-    $response = $this->actingAs($user)
-        ->get(route('reports.medals.export', ['group_by' => 'team']))
-        ->assertOk();
+    // A medal of a single athlete, which is not in the team tally.
+    medalsSetup($user, 'NATIONAL', 'GOLD');
 
-    $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
-    expect($response->streamedContent())
-        ->toContain('Position,Tier')
-        ->toContain('NATIONAL')
-        ->toContain('Gold,Silver,Bronze,Merit')
-        ->toContain(',0,1,0,0,1,0');
+    $file = $this->actingAs($user)
+        ->get(route('reports.medals.export', ['group_by' => 'team']))
+        ->assertOk()
+        ->baseResponse
+        ->getFile();
+    $rows = IOFactory::load($file->getPathname())->getActiveSheet()->rangeToArray('A3:H6');
+
+    expect($rows[0][0])->toStartWith('Grouping: Team events')
+        ->and($rows[1])->toBe(['S. No.', 'Tier', 'Gold', 'Silver', 'Bronze', 'Merit', 'Calculated', 'Display only'])
+        ->and($rows[2])->toEqual([1, 'NATIONAL', 0, 1, 0, 0, 1, 0])
+        ->and($rows[3])->toEqual([null, 'Total', 0, 1, 0, 0, 1, 0]);
 });

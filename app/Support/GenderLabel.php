@@ -18,4 +18,16 @@ class GenderLabel
             default => $code ?? '',
         };
     }
+
+    /** Who an event is for: men, women, both together or anyone. */
+    public static function forEvent(string $genderClass): string
+    {
+        return match ($genderClass) {
+            'M' => __('Men'),
+            'F' => __('Women'),
+            'MIXED' => __('Mixed'),
+            'OPEN' => __('Open'),
+            default => $genderClass,
+        };
+    }
 }

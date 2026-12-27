@@ -1,12 +1,11 @@
 import { Head } from '@inertiajs/react';
-import type { ReactNode } from 'react';
 import ReportsMedalsController from '@/actions/App/Http/Controllers/ReportsMedalsController';
 import { PrintSheet } from '@/components/print/print-sheet';
-import { DetailsSection } from '@/components/reports/medals/print/details-section';
+import { CheckboxGroup } from '@/components/reports/medals/print/checkbox-group';
 import { ExportPanel } from '@/components/reports/medals/print/export-panel';
 import { reportFilterParams } from '@/components/reports/medals/print/print-address';
 import { medalsPrintStyles } from '@/components/reports/medals/print/print-styles';
-import { TallySection } from '@/components/reports/medals/print/tally-section';
+import { SectionTable } from '@/components/reports/medals/print/section-table';
 import type {
     MedalsPrintProps,
     ReportSection,
@@ -39,27 +38,30 @@ export default function MedalsPrint({
     groupBy,
     pageMode,
     printSections,
-    tallyRows,
-    detailRows,
-    reportMeta,
-    ranks,
+    tables,
+    chosenColumns,
+    filterLines,
+    printedAt,
 }: MedalsPrintProps) {
     const { t } = useTranslation();
-    const { sections, toggleSection, orientation, changeOrientation } =
-        usePrintSettings({ tab, printSections, pageMode });
+    const {
+        sections,
+        toggleSection,
+        columns,
+        toggleColumn,
+        orientation,
+        changeOrientation,
+    } = usePrintSettings({ tab, printSections, pageMode, chosenColumns });
     // Kept here, so an export goes on while the panel is hidden.
     const reportExport = useReportExport();
-    const title = t(reportMeta.title);
-    const contents: Record<ReportSection, ReactNode> = {
-        tally: <TallySection rows={tallyRows} />,
-        detail: <DetailsSection rows={detailRows} ranks={ranks} />,
-    };
     const shownSections = SECTION_OPTIONS.filter(({ section }) =>
         sections.includes(section),
     );
-    const rowCount =
-        (sections.includes('tally') ? tallyRows.length : 0) +
-        (sections.includes('detail') ? detailRows.length : 0);
+    const title = shownSections.map(({ label }) => t(label)).join(' · ');
+    const rowCount = sections.reduce(
+        (count, section) => count + tables[section].rows.length,
+        0,
+    );
     const isTooLong = rowCount > MAX_BROWSER_PRINT_ROWS;
 
     return (
@@ -67,33 +69,40 @@ export default function MedalsPrint({
             <Head title={title} />
             <PrintSheet
                 title={title}
-                printedAt={reportMeta.printedAt}
-                info={[
-                    tab === 'tally'
-                        ? `${t('Grouping')}: ${t(groupBy)}`
-                        : `${t('Source')}: ${t('Medal Details')}`,
-                ]}
+                printedAt={printedAt}
+                info={filterLines}
                 orientation={orientation}
                 onOrientationChange={changeOrientation}
                 onBack={() => backToReport(tab)}
                 printDisabled={isTooLong}
                 controls={
                     <>
-                        <div className="print-control-card">
-                            <span className="print-label">
-                                {t('Sections')}:
-                            </span>
-                            {SECTION_OPTIONS.map(({ section, label }) => (
-                                <label key={section} className="print-option">
-                                    <input
-                                        type="checkbox"
-                                        checked={sections.includes(section)}
-                                        onChange={() => toggleSection(section)}
-                                    />
-                                    <span>{t(label)}</span>
-                                </label>
-                            ))}
-                        </div>
+                        <CheckboxGroup
+                            title={t('Sections')}
+                            options={SECTION_OPTIONS.map(
+                                ({ section, label }) => ({
+                                    key: section,
+                                    label: t(label),
+                                }),
+                            )}
+                            checkedKeys={sections}
+                            onToggle={toggleSection}
+                        />
+                        {shownSections.map(({ section, label }) => (
+                            <CheckboxGroup
+                                key={section}
+                                title={
+                                    shownSections.length > 1
+                                        ? `${t('Columns')} – ${t(label)}`
+                                        : t('Columns')
+                                }
+                                options={tables[section].columns.filter(
+                                    ({ required }) => !required,
+                                )}
+                                checkedKeys={columns}
+                                onToggle={toggleColumn}
+                            />
+                        ))}
                         {isTooLong && (
                             <ExportPanel
                                 state={reportExport}
@@ -101,6 +110,7 @@ export default function MedalsPrint({
                                 orientation={orientation}
                                 groupBy={groupBy}
                                 sections={sections}
+                                columns={columns}
                             />
                         )}
                     </>
@@ -112,7 +122,10 @@ export default function MedalsPrint({
                         {shownSections.length > 1 && (
                             <h2 className="section-title">{t(label)}</h2>
                         )}
-                        {contents[section]}
+                        <SectionTable
+                            table={tables[section]}
+                            visibleKeys={columns}
+                        />
                     </div>
                 ))}
             </PrintSheet>

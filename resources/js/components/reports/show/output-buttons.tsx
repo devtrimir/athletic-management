@@ -11,7 +11,7 @@ export function OutputButtons({
     filterState,
 }: {
     columnChoice: ColumnChoice;
-    filterState: ReportFilterState;
+    filterState: Pick<ReportFilterState, 'printUrl' | 'exportUrl'>;
 }) {
     const { t } = useTranslation();
     const { visibility } = useColumnVisibility(

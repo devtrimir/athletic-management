@@ -18,6 +18,7 @@
 - Values are formatted on the server (codes, ranks, dates), so the three outputs cannot differ.
 - An athlete is posted to a unit **or** to a district, never both. Use `App\Support\Reports\Posting` for the filter and the name.
 - Columns with personal details (mobile, date of birth, father's name, address, caste) need `members.view`, not only `reports.view`.
+- Rows that belong together, such as the players of a team with a medal, can share cells in the print and the PDF: give the column `sharedBy`. An Excel file has no shared cells, so it can be sorted and filtered.
 - PDF is "Save as PDF" in the print window. The medals report keeps its background PDF.
 - Test the numbers against records created in the test, including an empty report.
 
@@ -79,4 +80,8 @@ One task is one branch and one PR into `staging`.
 | `GET /reports/{key}` | `ReportController@show` → `reports/show` |
 | `GET /reports/{key}/print` | `ReportController@print` → `reports/print` |
 | `GET /reports/{key}/export` | `ReportController@export` → Excel file |
+| `GET /reports/medals`, `/reports/medals/detail` | `ReportsMedalsController` → `reports/medals`, with its own filters |
+| `GET /reports/medals/print` | `ReportsMedalsController@print` → `reports/medals/print` |
+| `GET /reports/medals/export` | `MedalsExportController` → Excel file of the open tab |
+| `POST /reports/medals/exports` | `MedalsReportExportController@store` → PDF or Excel in the background, for long reports |
 | `GET /reports/strength/athletes` | `ReportController@strengthAthletes` → JSON, the names behind a number |

@@ -44,8 +44,24 @@ class FilterSummary
             'Status' => isset($filters['status']) ? __($filters['status']) : null,
             'Member name' => $filters['member_name'] ?? null,
             'PNO' => $filters['pno'] ?? null,
-            'Date' => self::dateRange($filters['from_date'] ?? null, $filters['to_date'] ?? null),
+            'Date' => ReportColumn::dateRangeText($filters['from_date'] ?? null, $filters['to_date'] ?? null),
         ];
+
+        return self::named($values);
+    }
+
+    /** When the report was printed, in the time of India. */
+    public static function printedAt(): string
+    {
+        return now()->timezone('Asia/Kolkata')->format('d M Y, h:i A').' IST';
+    }
+
+    /**
+     * @param  array<string, string|null>  $values  Value by the untranslated name of the filter; empty ones are left out.
+     * @return list<string>
+     */
+    public static function named(array $values): array
+    {
         $lines = [];
 
         foreach (array_filter($values) as $label => $value) {
@@ -59,16 +75,5 @@ class FilterSummary
     private static function nameInOrganisation(string $model, int $orgId, ?int $id): ?string
     {
         return $id === null ? null : $model::query()->where('organization_id', $orgId)->find($id)?->name;
-    }
-
-    private static function dateRange(?string $from, ?string $to): ?string
-    {
-        if ($from === null && $to === null) {
-            return null;
-        }
-
-        $day = fn (?string $date): string => $date === null ? '…' : ReportColumn::dateText($date);
-
-        return $day($from).' – '.$day($to);
     }
 }

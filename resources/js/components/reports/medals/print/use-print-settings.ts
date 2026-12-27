@@ -16,13 +16,18 @@ function readSections(printSections: string): ReportSection[] {
         : SECTIONS.filter((section) => names.includes(section));
 }
 
-/** Sections and paper orientation. At least one section is always printed. */
+/** Sections, columns and paper orientation. At least one section is always printed. */
 export function usePrintSettings({
     tab,
     printSections,
     pageMode,
-}: Pick<MedalsPrintProps, 'tab' | 'printSections' | 'pageMode'>) {
+    chosenColumns,
+}: Pick<
+    MedalsPrintProps,
+    'tab' | 'printSections' | 'pageMode' | 'chosenColumns'
+>) {
     const [orientation, setOrientation] = useState(pageMode);
+    const [columns, setColumns] = useState(chosenColumns);
     const [sections, setSections] = useState(() =>
         orOpenedTab(readSections(printSections)),
     );
@@ -44,10 +49,25 @@ export function usePrintSettings({
         rememberPrintSetting('print_sections', chosen.join(','));
     }
 
+    function toggleColumn(toggled: string): void {
+        setColumns((current) =>
+            current.includes(toggled)
+                ? current.filter((key) => key !== toggled)
+                : [...current, toggled],
+        );
+    }
+
     function changeOrientation(next: PrintOrientation): void {
         setOrientation(next);
         rememberPrintSetting('page_mode', next);
     }
 
-    return { sections, toggleSection, orientation, changeOrientation };
+    return {
+        sections,
+        toggleSection,
+        columns,
+        toggleColumn,
+        orientation,
+        changeOrientation,
+    };
 }

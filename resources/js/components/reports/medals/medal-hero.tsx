@@ -57,7 +57,7 @@ export function MedalHero({ row, rank }: { row: MedalRow; rank: string }) {
                         </span>
                     )}
                     {rank && <span>{rank}</span>}
-                    {member.unit_name && <span>{member.unit_name}</span>}
+                    {member.posting && <span>{member.posting}</span>}
                 </div>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                     <MedalBadge medal={medalType} />
