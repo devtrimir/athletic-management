@@ -6,6 +6,7 @@ namespace App\Http\Requests\Coaches;
 
 use App\Models\Coach;
 use App\Models\Rank;
+use App\Rules\CoachPromotionEvidences;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -37,7 +38,7 @@ class StoreCoachPromotionRequest extends FormRequest
             'evidences.*.tournament_id' => ['required', 'integer', 'min:1'],
             'evidences.*.event_id' => ['nullable', 'integer', 'min:1'],
             'evidences.*.team_id' => ['nullable', 'integer', 'min:1'],
-            'evidences.*.achievement_id' => ['nullable', 'integer', 'min:1'],
+            'evidences.*.achievement_id' => ['nullable', 'integer', 'exists:achievements,id'],
         ];
     }
 
@@ -127,6 +128,12 @@ class StoreCoachPromotionRequest extends FormRequest
                 );
             }
         });
+    }
+
+    /** @return array<int, callable> */
+    public function after(): array
+    {
+        return [new CoachPromotionEvidences($this->route('coach'), $this->filled('cash_reward_amount'))];
     }
 
     private function rankOrder(string $code): ?int

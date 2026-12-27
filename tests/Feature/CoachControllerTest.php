@@ -2186,7 +2186,7 @@ test('coach reward evidence options exclude already rewarded tournaments', funct
                 'team_id' => $team->id,
             ]],
         ])
-        ->assertUnprocessable();
+        ->assertInvalid(['evidences']);
 
     $this->assertDatabaseMissing('coach_promotion_evidence', [
         'event_id' => $sameTournamentAchievement->participation->event_id,

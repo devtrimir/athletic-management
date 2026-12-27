@@ -484,3 +484,132 @@ test('member promotion accepts an uploaded document and stores it privately', fu
         ->get(route('members.promotions.document', [$member, $promotion]))
         ->assertNotFound();
 });
+
+/**
+ * A form with a file is sent as multipart, so the browser sends every number as text.
+ *
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function promotionUpload(array $overrides = []): array
+{
+    return [
+        'promotion_date' => '2026-09-01',
+        'from_rank' => 'CONSTABLE',
+        'to_rank' => 'HEAD_CONSTABLE',
+        'document' => UploadedFile::fake()->create('order.pdf', 200, 'application/pdf'),
+        ...$overrides,
+    ];
+}
+
+/** @return array{User, Member, Achievement} */
+function promotionUploadSetup(): array
+{
+    Storage::fake('local');
+
+    $user = memberPromotionUser();
+    $member = Member::factory()->create(['organization_id' => $user->organization_id]);
+    [$fromRank] = promotionRanks($member->organization);
+    $member->update(['rank' => $fromRank->code]);
+    [, $achievement] = promotionFixtures($member);
+
+    return [$user, $member, $achievement];
+}
+
+test('member promotion with a document is saved when the browser sends ids as text', function () {
+    [$user, $member, $achievement] = promotionUploadSetup();
+    $evidences = [['type' => 'achievement', 'id' => (string) $achievement->id]];
+
+    $this->actingAs($user)
+        ->post(route('members.promotions.store', $member), promotionUpload(['evidences' => $evidences]))
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('members.promotions', $member));
+
+    $promotion = MemberPromotion::where('member_id', $member->id)->sole();
+    $firstPath = $promotion->document_path;
+
+    $this->actingAs($user)
+        ->patch(route('members.promotions.update', [$member, $promotion]), promotionUpload(['evidences' => $evidences]))
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('members.promotions', $member));
+
+    expect($promotion->refresh()->evidences)->toHaveCount(1)
+        ->and($promotion->document_path)->not->toBe($firstPath);
+    Storage::disk('local')->assertMissing($firstPath);
+    Storage::disk('local')->assertExists($promotion->document_path);
+});
+
+test('evidence of another athlete is refused on the form and nothing is saved', function () {
+    [$user, $member] = promotionUploadSetup();
+    $otherMember = Member::factory()->create(['organization_id' => $user->organization_id]);
+    [, $otherAchievement] = promotionFixtures($otherMember);
+
+    $this->actingAs($user)
+        ->post(route('members.promotions.store', $member), promotionUpload([
+            'evidences' => [['type' => 'achievement', 'id' => (string) $otherAchievement->id]],
+        ]))
+        ->assertInvalid(['evidences' => __('Invalid promotion evidence.')]);
+
+    expect(MemberPromotion::count())->toBe(0)
+        ->and(Storage::disk('local')->allFiles())->toBe([]);
+});
+
+test('an update with refused evidence keeps the saved evidence and document', function () {
+    [$user, $member, $achievement] = promotionUploadSetup();
+    $this->actingAs($user)->post(route('members.promotions.store', $member), promotionUpload([
+        'evidences' => [['type' => 'achievement', 'id' => $achievement->id]],
+    ]));
+    $promotion = MemberPromotion::sole();
+
+    $this->actingAs($user)
+        ->patch(route('members.promotions.update', [$member, $promotion]), promotionUpload([
+            'evidences' => [['type' => 'achievement', 'id' => '999999']],
+        ]))
+        ->assertInvalid(['evidences']);
+
+    expect($promotion->refresh()->evidences)->toHaveCount(1);
+    Storage::disk('local')->assertExists($promotion->document_path);
+});
+
+test('the same evidence sent twice is saved once', function () {
+    [$user, $member, $achievement] = promotionUploadSetup();
+    $evidence = ['type' => 'achievement', 'id' => (string) $achievement->id];
+
+    $this->actingAs($user)
+        ->post(route('members.promotions.store', $member), promotionUpload(['evidences' => [$evidence, $evidence]]))
+        ->assertSessionHasNoErrors()
+        ->assertRedirect();
+
+    expect(MemberPromotion::sole()->evidences)->toHaveCount(1);
+});
+
+test('member promotion refuses a wrong document with a Hindi message', function (UploadedFile $file) {
+    [$user, $member, $achievement] = promotionUploadSetup();
+    $user->update(['locale' => 'hi']);
+
+    $this->actingAs($user)
+        ->post(route('members.promotions.store', $member), promotionUpload([
+            'document' => $file,
+            'evidences' => [['type' => 'achievement', 'id' => (string) $achievement->id]],
+        ]))
+        ->assertInvalid(['document' => 'दस्तावेज़']);
+
+    expect(MemberPromotion::count())->toBe(0);
+})->with([
+    'too large' => fn () => UploadedFile::fake()->create('order.pdf', 5121, 'application/pdf'),
+    'wrong type' => fn () => UploadedFile::fake()->create('order.exe', 10, 'application/x-msdownload'),
+]);
+
+test('a failed save leaves no document behind', function () {
+    [$user, $member, $achievement] = promotionUploadSetup();
+    MemberPromotion::created(fn () => throw new RuntimeException('Database is gone'));
+
+    $this->actingAs($user)
+        ->post(route('members.promotions.store', $member), promotionUpload([
+            'evidences' => [['type' => 'achievement', 'id' => (string) $achievement->id]],
+        ]))
+        ->assertServerError();
+
+    expect(MemberPromotion::count())->toBe(0)
+        ->and(Storage::disk('local')->allFiles())->toBe([]);
+});
