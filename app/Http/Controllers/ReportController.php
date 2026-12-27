@@ -78,6 +78,7 @@ class ReportController extends Controller
 
     public function __construct(
         private readonly MemberPerformanceService $memberPerformance,
+        private readonly PlayerPointsService $playerPoints,
     ) {}
 
     public function index(Request $request): Response
@@ -228,33 +229,21 @@ class ReportController extends Controller
             'member_id' => ['nullable', 'integer'],
         ]);
 
-        $rows = $this->playerPerformancePageRows($orgId, $filters);
         $scope = array_map(
             fn (mixed $id): ?int => $id === null ? null : (int) $id,
             $validated['scope'] ?? [],
         );
-        $filtered = $rows
-            ->filter(fn (array $row): bool => $this->isInScope($row, $scope))
-            ->when(isset($validated['member_id']), fn (Collection $collection) => $collection->filter(
-                fn (array $row): bool => (int) data_get($row, 'member.id', 0) === (int) $validated['member_id']
-            ))
-            ->values();
-
-        $metric = (string) $validated['metric'];
-
-        $filtered = match ($metric) {
-            'achievements' => $filtered->filter(fn (array $row): bool => data_get($row, 'achievement') !== null)->values(),
-            'awards' => $filtered->filter(fn (array $row): bool => count((array) data_get($row, 'awards', [])) > 0)->values(),
-            'GOLD', 'SILVER', 'BRONZE', 'MERIT' => $filtered->filter(
-                fn (array $row): bool => data_get($row, 'achievement.medal_type') === $metric
-            )->values(),
-            default => $filtered,
-        };
+        $rows = $this->playerPoints->resultsBehind(
+            $orgId,
+            [...$filters, 'member_id' => $validated['member_id'] ?? null],
+            $scope,
+            $validated['metric'],
+        );
 
         return response()->json([
-            'rows' => $filtered->all(),
+            'rows' => $rows->all(),
             'summary' => [
-                'count' => $filtered->count(),
+                'count' => $rows->count(),
             ],
         ]);
     }
@@ -456,18 +445,6 @@ class ReportController extends Controller
      * @param  array<string, mixed>  $filters
      * @return Collection<int, array<string, mixed>>
      */
-    private function playerPerformancePageRows(int $orgId, array $filters): Collection
-    {
-        /** @var Collection<int, array<string, mixed>> $rows */
-        $rows = app(PlayerPointsService::class)->run($orgId, $filters)['rows'];
-
-        return $rows;
-    }
-
-    /**
-     * @param  array<string, mixed>  $filters
-     * @return Collection<int, array<string, mixed>>
-     */
     private function selectedMembers(int $orgId, array $filters): Collection
     {
         $memberIds = $filters['member_ids'] ?? [];
@@ -480,36 +457,5 @@ class ReportController extends Controller
             ->where('organization_id', $orgId)
             ->whereIn('id', $memberIds)
             ->get(['id', 'member_code', 'pno', 'full_name', 'full_name', 'player_category', 'player_level', 'current_status']);
-    }
-
-    /**
-     * @param  array<string, mixed>  $row
-     * @param  array<string, int|null>  $scope  Id by dimension, such as the sport and session of a subgroup.
-     */
-    private function isInScope(array $row, array $scope): bool
-    {
-        foreach ($scope as $dimension => $id) {
-            if ($this->dimensionIdForRow($row, $dimension) !== $id) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /**
-     * @param  array<string, mixed>  $row
-     */
-    private function dimensionIdForRow(array $row, string $dimension): ?int
-    {
-        return match ($dimension) {
-            'session' => data_get($row, 'session.id'),
-            'sport' => data_get($row, 'sport.id'),
-            'tier' => data_get($row, 'tournament.tier.id'),
-            'district' => data_get($row, 'member.district.id'),
-            'unit' => data_get($row, 'member.unit.id'),
-            'member' => data_get($row, 'member.id'),
-            default => null,
-        };
     }
 }

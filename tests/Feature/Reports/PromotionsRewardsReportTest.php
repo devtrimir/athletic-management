@@ -23,6 +23,7 @@ use App\Services\Reports\PromotionsRewardsReport;
 use App\Support\Reports\ReportTable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
@@ -455,6 +456,32 @@ test('a reward of a coach for all events of a tournament has the medals of all o
     $medal = awardRows($org, ['group_by' => PromotionsRewardsReport::BY_MEDAL])->sole()['medal'];
 
     expect($medal['event'])->toBe(__('All Events'))->and($medal['medal'])->toBe(__('GOLD').' ×2, '.__('SILVER'));
+});
+
+test('more coaches do not need more queries', function (): void {
+    $org = signedInOrganization();
+    $addCoach = function () use ($org): void {
+        $medal = coachedMedal(['organization' => $org]);
+        $coach = Coach::factory()->create(['organization_id' => $org->id]);
+        CoachAssignment::factory()->create(['coach_id' => $coach->id, 'team_id' => $medal->participation->team_id, 'session_id' => $medal->participation->session_id]);
+        coachedFor(coachRecord($coach, ['cash_reward_amount' => 100, 'cash_reward_date' => '2026-03-02']), $medal);
+    };
+    $countQueries = function () use ($org): int {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        expect(awardRows($org))->not->toBeEmpty();
+        DB::disableQueryLog();
+
+        return count(DB::getQueryLog());
+    };
+
+    $addCoach();
+    $withOneCoach = $countQueries();
+    $addCoach();
+    $addCoach();
+
+    expect(awardRows($org))->toHaveCount(3)
+        ->and($countQueries())->toBe($withOneCoach);
 });
 
 test('the role filter separates athletes and coaches with the same id', function (?string $role, array $names): void {

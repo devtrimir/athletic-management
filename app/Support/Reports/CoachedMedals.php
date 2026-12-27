@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Support\Reports;
 
+use App\Models\Achievement;
 use App\Models\Coach;
-use App\Support\Coaches\CoachProfileData;
+use App\Models\Participation;
+use App\Support\Coaches\CoachedAchievements;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +20,7 @@ use stdClass;
  */
 class CoachedMedals
 {
-    public function __construct(private readonly CoachProfileData $coachProfile) {}
+    public function __construct(private readonly CoachedAchievements $coachedAchievements) {}
 
     /**
      * The events of each promotion or reward, by its id.
@@ -64,24 +66,34 @@ class CoachedMedals
     }
 
     /**
-     * Counted by the coach profile, so the report and the profile always agree.
-     *
-     * ponytail: reads the achievements coach by coach, only of those with a record.
-     * Count them in one query if the report gets slow with hundreds of coaches.
+     * Counted by the rules of the coach profile, so the report and the profile always agree.
      *
      * @param  Collection<int, stdClass>  $events
      * @return array<int, array<string, int>> The number of medals by type, by the id of the event row.
      */
     private function medalCounts(int $orgId, Collection $events): array
     {
-        $byCoach = $events->groupBy('coach_id');
+        $coaches = Coach::query()->where('organization_id', $orgId)->findMany($events->pluck('coach_id')->unique());
+        $achievements = $this->coachedAchievements->ofCoaches($coaches);
         $counts = [];
 
-        foreach (Coach::query()->where('organization_id', $orgId)->findMany($byCoach->keys()) as $coach) {
-            $counts += $this->coachProfile->evidenceMedalCounts($coach, $byCoach[$coach->id]);
+        foreach ($events as $event) {
+            $medals = collect($achievements[$event->coach_id] ?? [])
+                ->filter(fn (Achievement $achievement): bool => $this->isOfEvent($achievement->participation, $event));
+
+            $counts[$event->id] = $this->coachedAchievements->medalCounts($medals);
         }
 
         return $counts;
+    }
+
+    /** A record without an event is for all events of the team at the tournament. */
+    private function isOfEvent(Participation $participation, stdClass $row): bool
+    {
+        return $participation->session_id === $row->session_id
+            && $participation->team_id === $row->team_id
+            && $participation->event->tournament_id === $row->tournament_id
+            && ($row->event_id === null || $participation->event_id === $row->event_id);
     }
 
     /**

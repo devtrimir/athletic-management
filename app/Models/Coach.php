@@ -22,7 +22,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection as SupportCollection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property int $id
@@ -272,6 +275,27 @@ class Coach extends Model
             ->get()
             ->sortBy(fn (Member $member): array => [$member->trashed(), $member->id !== $this->member_id])
             ->values();
+    }
+
+    /**
+     * The ids of `ownAthletes()` for many saved coaches in one query.
+     *
+     * @param  list<int>  $coachIds
+     * @return array<int, list<int>> By the id of the coach.
+     */
+    public static function ownAthleteIds(array $coachIds): array
+    {
+        return DB::table('coaches as c')
+            ->join('members as m', fn (JoinClause $join) => $join
+                ->on('m.organization_id', '=', 'c.organization_id')
+                ->where(fn (JoinClause $own) => $own
+                    ->on('m.id', '=', 'c.member_id')
+                    ->orOn(fn (JoinClause $pno) => $pno->on('m.pno', '=', 'c.pno')->where('c.pno', '<>', ''))))
+            ->whereIn('c.id', $coachIds)
+            ->get(['c.id as coach_id', 'm.id as member_id'])
+            ->groupBy('coach_id')
+            ->map(fn (SupportCollection $athletes): array => $athletes->pluck('member_id')->all())
+            ->all();
     }
 
     /**
