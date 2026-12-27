@@ -114,7 +114,8 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Medals report: the lists behind "All in tournament", "All in event" and "All medals" still have their own columns, print and CSV file.
 - [x] Excel files of the reports without their own page: a cell with several values, such as a member or a tier, also contains ids and codes ("12 | M0012 | …", from `flattenCell` in `app/Exports/ReportExport.php`). Fixed: every column has its own readable value (P7R-T01).
 - [x] Excel files: a zero was an empty cell, so "no medal" looked like missing data. Fixed in `app/Exports/ReportExport.php` for all files.
-- [ ] Player Performance Ranking: in Hindi the first heading of the table says "पद" (police rank) instead of "स्थान" (position), in `components/reports/player-performance/ranking-table.tsx`. Belongs to P7R-T10.
+- [x] Player Performance Ranking: in Hindi the first heading of the table says "पद" (police rank) instead of "स्थान" (position), in `components/reports/player-performance/ranking-table.tsx`. Fixed in P7R-T10.
+- [ ] Player Performance Ranking: the "Name" filter says "Search by name or PNO…", but it only searches the name (`PlayerPointsService::participationQuery` compares `full_name` twice).
 - [ ] Lists sorted by the database can have Hindi names in the wrong order: the development database puts names with one word before the longer ones. Fixed in the Team Roster and the Joining and Exit Log only; check the sorting of the live database first.
 - [ ] The API report `team-roster` is no longer used by the app, and leaves out the teams in districts.
 - [ ] The API reports `unit-headcount` and `player-level-summary` are no longer used by the app. Unit Headcount also leaves out the athletes posted in districts. Remove them, or let them use the Strength Report.
