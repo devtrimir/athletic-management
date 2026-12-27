@@ -6,6 +6,7 @@ import {
     CalendarClock,
     ClipboardList,
     FileWarning,
+    IndianRupee,
     ListChecks,
     Medal,
     Shuffle,
@@ -36,6 +37,7 @@ const REPORT_PATHS = {
     ).url,
     achievementHistory: ReportController.show('achievement-history').url,
     participation: ReportController.show('participation').url,
+    promotionsRewards: ReportController.show('promotions-rewards').url,
     teamRoster: ReportController.show('team-roster').url,
     teamStaffing: ReportController.show('team-staffing').url,
     teamMovements: ReportController.show('team-movements').url,
@@ -84,6 +86,12 @@ export function NavReports() {
             title: t('Participation Report'),
             href: REPORT_PATHS.participation,
             icon: ListChecks,
+        },
+        {
+            key: 'promotions-rewards',
+            title: t('Promotions and Rewards'),
+            href: REPORT_PATHS.promotionsRewards,
+            icon: IndianRupee,
         },
         {
             key: 'team-roster',

@@ -21,6 +21,7 @@ use App\Services\Reports\MedalTallyReport;
 use App\Services\Reports\MissingDetailsReport;
 use App\Services\Reports\ParticipationReport;
 use App\Services\Reports\PlayerPerformanceReport;
+use App\Services\Reports\PromotionsRewardsReport;
 use App\Services\Reports\Report;
 use App\Services\Reports\StrengthReport;
 use App\Services\Reports\TeamMovementsReport;
@@ -57,6 +58,7 @@ class ReportController extends Controller
         'player-performance-ranking' => ['name_hi' => 'खिलाड़ी प्रदर्शन रैंकिंग', 'name_en' => 'Player Performance Ranking', 'class' => PlayerPerformanceReport::class],
         'achievement-history' => ['name_hi' => 'उपलब्धि इतिहास',       'name_en' => 'Achievement History', 'class' => AchievementHistoryReport::class],
         'participation' => ['name_hi' => 'प्रतिभागिता रिपोर्ट', 'name_en' => 'Participation Report', 'class' => ParticipationReport::class],
+        'promotions-rewards' => ['name_hi' => 'पदोन्नति एवं पुरस्कार', 'name_en' => 'Promotions and Rewards', 'class' => PromotionsRewardsReport::class],
     ];
 
     public function __construct(
@@ -95,18 +97,23 @@ class ReportController extends Controller
             ]);
         }
 
+        // The lists of achievements, participations and rewards only get longer, so they come in pages.
+        $isPaged = in_array($key, ['achievement-history', 'participation', 'promotions-rewards'], true)
+            // Its rows share cells, which can not cross a page.
+            && $filters['group_by'] !== PromotionsRewardsReport::BY_MEDAL;
+
         return Inertia::render('reports/show', [
             'report' => $this->reportMeta($key),
-            // The lists of all achievements and participations only get longer, so they come in pages.
-            'table' => $this->reportTable($key, $orgId, $filters)->forPage(in_array($key, ['achievement-history', 'participation'], true) ? $this->perPage($request) : null),
+            'table' => $this->reportTable($key, $orgId, $filters)->forPage($isPaged ? $this->perPage($request) : null),
             'filters' => $filters,
-            'postings' => in_array($key, ['strength', 'team-roster', 'team-staffing', 'team-movements', 'joining-exit-log', 'age-service', 'medals-by-member', 'achievement-history', 'participation'], true) ? Posting::options($orgId) : [],
+            'postings' => in_array($key, ['strength', 'team-roster', 'team-staffing', 'team-movements', 'joining-exit-log', 'age-service', 'medals-by-member', 'achievement-history', 'participation', 'promotions-rewards'], true) ? Posting::options($orgId) : [],
             'teams' => in_array($key, ['team-roster', 'team-movements', 'medals-by-member', 'achievement-history', 'participation'], true) ? TeamPlayersReport::teamOptions($orgId) : [],
             'tournaments' => in_array($key, ['achievement-history', 'participation'], true) ? AchievementHistoryReport::tournamentOptions($orgId) : [],
             'statuses' => match (true) {
                 $key === 'team-staffing' => TeamStaffingReport::STATUSES,
                 $key === 'team-movements' => TeamMovementsReport::STATUSES,
                 $key === 'participation' => ParticipationReport::STATUSES,
+                $key === 'promotions-rewards' => PromotionsRewardsReport::STATUSES,
                 $key === 'joining-exit-log' && $filters['group_by'] === JoiningExitReport::LEFT => JoiningExitReport::EXIT_STATUSES,
                 default => [],
             },
@@ -313,6 +320,7 @@ class ReportController extends Controller
             'medals-by-member' => MedalsByMemberReport::filterRules(),
             'achievement-history' => AchievementHistoryReport::filterRules(),
             'participation' => ParticipationReport::filterRules(),
+            'promotions-rewards' => PromotionsRewardsReport::filterRules(),
             'player-performance-ranking' => PlayerPerformanceReport::filterRules(),
             default => [],
         })];
@@ -353,6 +361,10 @@ class ReportController extends Controller
 
         if ($key === 'participation') {
             $filters['group_by'] ??= ParticipationReport::BY_DATE;
+        }
+
+        if ($key === 'promotions-rewards') {
+            $filters['group_by'] ??= PromotionsRewardsReport::BY_MEDAL;
         }
 
         if ($key === 'player-performance-ranking') {

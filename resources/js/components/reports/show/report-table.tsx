@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import * as CoachController from '@/actions/App/Http/Controllers/CoachController';
 import * as MemberController from '@/actions/App/Http/Controllers/MemberController';
 import {
     EmptyRow,
@@ -15,6 +16,7 @@ import { MedalBadge } from '@/components/shared/medal-badge';
 import { ProfileLink } from '@/components/shared/profile-link';
 import { TableBody, TableHeader, TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
+import { cellText } from './cell-text';
 import type { ReportColumn, ReportRow, ReportTableData } from './types';
 
 type OpenActions = {
@@ -63,18 +65,22 @@ export function ReportTable({
                             )}
                         <TableRow className="group/row">
                             <SerialCell number={row.number} />
-                            {columns.map((column) => (
-                                <ListingCell
-                                    key={column.key}
-                                    column={column.key}
-                                >
-                                    <CellContent
-                                        column={column}
-                                        row={row}
-                                        {...actions}
-                                    />
-                                </ListingCell>
-                            ))}
+                            {columns.map((column) =>
+                                // A cell above covers this row.
+                                row.spans[column.key] === 0 ? null : (
+                                    <ListingCell
+                                        key={column.key}
+                                        column={column.key}
+                                        rowSpan={row.spans[column.key]}
+                                    >
+                                        <CellContent
+                                            column={column}
+                                            row={row}
+                                            {...actions}
+                                        />
+                                    </ListingCell>
+                                ),
+                            )}
                         </TableRow>
                     </Fragment>
                 ))}
@@ -91,7 +97,7 @@ export function ReportTable({
                                         }
                                     />
                                 ) : (
-                                    totals[column.key]
+                                    cellText(column, totals)
                                 )}
                             </ListingCell>
                         ))}
@@ -146,6 +152,7 @@ function CellContent({
 
     if (column.type === 'profile' && row.member_id !== null) {
         const memberId = row.member_id;
+        const profile = row.is_coach ? CoachController : MemberController;
 
         if (onOpenMember) {
             return (
@@ -160,13 +167,11 @@ function CellContent({
         }
 
         return (
-            <ProfileLink href={MemberController.show.url(memberId)}>
-                {value}
-            </ProfileLink>
+            <ProfileLink href={profile.show.url(memberId)}>{value}</ProfileLink>
         );
     }
 
-    return value ?? '-';
+    return cellText(column, row.cells) ?? '-';
 }
 
 function CountButton({ count, onOpen }: { count: number; onOpen: () => void }) {

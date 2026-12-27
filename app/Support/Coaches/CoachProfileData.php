@@ -1070,6 +1070,45 @@ class CoachProfileData
     }
 
     /**
+     * The medals behind the evidence of promotions and rewards, as the promotions tab shows them.
+     *
+     * @param  iterable<int, object>  $evidences  Records of `coach_promotion_evidence` of this coach.
+     * @return array<int, array<string, int>> The number of medals by type, by the id of the evidence.
+     */
+    public function evidenceMedalCounts(Coach $coach, iterable $evidences): array
+    {
+        $index = $this->evidenceMedalCountsIndex($this->achievementsPayload($coach)['groups']);
+        $counts = [];
+
+        foreach ($evidences as $evidence) {
+            $counts[$evidence->id] = $this->evidenceMedals($index, $evidence)['medal_counts'];
+        }
+
+        return $counts;
+    }
+
+    /**
+     * Evidence without an event stands for all events of the team at the tournament.
+     *
+     * @param  array<string, mixed>  $index  Made by evidenceMedalCountsIndex().
+     * @return array{medal_counts: array<string, int>, players: array<int, array<string, mixed>>}
+     */
+    private function evidenceMedals(array $index, object $evidence): array
+    {
+        [$sessionId, $tournamentId, $teamId] = [(int) $evidence->session_id, (int) $evidence->tournament_id, (int) $evidence->team_id];
+
+        if ($evidence->event_id === null) {
+            $key = $this->rewardTournamentEvidenceKey($sessionId, $tournamentId, $teamId);
+
+            return ['medal_counts' => $index['tournament'][$key] ?? [], 'players' => $index['tournamentPlayers'][$key] ?? []];
+        }
+
+        $key = $this->rewardEvidenceKey($sessionId, $tournamentId, (int) $evidence->event_id, $teamId);
+
+        return ['medal_counts' => $index['event'][$key] ?? [], 'players' => $index['eventPlayers'][$key] ?? []];
+    }
+
+    /**
      * @param  array<string, mixed>  $coachData
      * @param  array<int, array<string, mixed>>  $achievementGroups
      * @return array<string, mixed>
@@ -1088,19 +1127,7 @@ class CoachProfileData
         $coachData['coach']['promotions'] = collect($coachData['coach']['promotions'])
             ->map(function (array $promotion) use ($index): array {
                 $promotion['evidences'] = collect($promotion['evidences'])
-                    ->map(function (array $evidence) use ($index): array {
-                        if ($evidence['event_id'] !== null) {
-                            $key = $this->rewardEvidenceKey((int) $evidence['session_id'], (int) $evidence['tournament_id'], (int) $evidence['event_id'], (int) $evidence['team_id']);
-                            $evidence['medal_counts'] = $index['event'][$key] ?? [];
-                            $evidence['players'] = $index['eventPlayers'][$key] ?? [];
-                        } else {
-                            $key = $this->rewardTournamentEvidenceKey((int) $evidence['session_id'], (int) $evidence['tournament_id'], (int) $evidence['team_id']);
-                            $evidence['medal_counts'] = $index['tournament'][$key] ?? [];
-                            $evidence['players'] = $index['tournamentPlayers'][$key] ?? [];
-                        }
-
-                        return $evidence;
-                    })
+                    ->map(fn (array $evidence): array => [...$evidence, ...$this->evidenceMedals($index, (object) $evidence)])
                     ->values()
                     ->all();
 

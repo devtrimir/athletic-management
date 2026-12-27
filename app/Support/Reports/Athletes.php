@@ -19,16 +19,9 @@ class Athletes
             ->select(['m.id', 'm.full_name as name', 'm.pno', 'm.rank', 'm.player_category as category'])
             ->selectRaw('COALESCE(u.name, d.name) as posting')
             ->where('m.organization_id', $orgId)
-            ->whereNull('m.deleted_at')
-            ->when($filters['sport_id'] ?? null, fn (Builder $query, int $sportId): Builder => $query->whereExists(
-                fn (Builder $query): Builder => $query
-                    ->selectRaw('1')
-                    ->from('member_sport')
-                    ->whereColumn('member_sport.member_id', 'm.id')
-                    ->where('member_sport.sport_id', $sportId)
-            ))
-            ->when($filters['member_name'] ?? null, fn (Builder $query, string $name): Builder => $query->where('m.full_name', 'like', "%{$name}%"))
-            ->when($filters['pno'] ?? null, fn (Builder $query, string $pno): Builder => $query->where('m.pno', 'like', "%{$pno}%"));
+            ->whereNull('m.deleted_at');
+
+        PersonFilters::apply($query, $filters, 'm', 'member_sport', 'member_id');
 
         return Posting::apply($query, $filters['posting'] ?? null);
     }

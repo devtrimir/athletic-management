@@ -231,3 +231,57 @@ function pprSeedParticipation(
 
     return compact('member', 'participation', 'session', 'sport', 'tier', 'tournament');
 }
+
+/** A medal of a player in a team, which counts for the coach of that team. */
+function coachedMedal(array $overrides = []): Achievement
+{
+    $organization = $overrides['organization'] ?? Organization::factory()->create();
+    $session = $overrides['session'] ?? SportSession::factory()->create(['organization_id' => $organization->id]);
+    $sport = $overrides['sport'] ?? Sport::factory()->create(['organization_id' => $organization->id]);
+    $team = $overrides['team'] ?? Team::factory()->create([
+        'organization_id' => $organization->id,
+        'session_id' => $session->id,
+        'sport_id' => $sport->id,
+    ]);
+    $member = $overrides['member'] ?? Member::factory()->create([
+        'organization_id' => $organization->id,
+        'full_name' => $overrides['member_name'] ?? 'Medal Player',
+    ]);
+    $tier = $overrides['tier'] ?? TournamentTier::firstOrCreate(
+        ['code' => $overrides['tier_code'] ?? 'NATIONAL'],
+        ['label_hi' => 'राष्ट्रीय', 'label_en' => 'National', 'weight' => 80],
+    );
+    $tournament = $overrides['tournament'] ?? Tournament::factory()->create([
+        'organization_id' => $organization->id,
+        'session_id' => $session->id,
+        'sport_id' => $sport->id,
+        'tier_id' => $tier->id,
+        'name' => $overrides['tournament_name'] ?? 'National Police Games',
+        'date_from' => $overrides['date_from'] ?? '2026-02-10',
+    ]);
+    $event = $overrides['event'] ?? Event::factory()->forTournament($tournament)->create([
+        'name' => $overrides['event_name'] ?? '100m Sprint',
+        'gender_class' => $overrides['gender_class'] ?? 'M',
+    ]);
+
+    if (($overrides['create_membership'] ?? true) === true) {
+        TeamMember::factory()->create([
+            'team_id' => $team->id,
+            'member_id' => $member->id,
+            'session_id' => $session->id,
+        ]);
+    }
+
+    $participation = Participation::factory()->forEvent($event)->create([
+        'member_id' => $member->id,
+        'team_id' => $team->id,
+        'session_id' => $session->id,
+        'position' => $overrides['participation_position'] ?? 1,
+    ]);
+
+    return Achievement::factory()->forParticipation($participation)->create([
+        'medal_type' => $overrides['medal_type'] ?? 'GOLD',
+        'position' => $overrides['position'] ?? 1,
+        'remarks' => $overrides['remarks'] ?? null,
+    ]);
+}

@@ -3,6 +3,7 @@ import {
     JOINING_EXIT_LOG,
     MISSING_DETAILS,
     PARTICIPATION,
+    PROMOTIONS_REWARDS,
     STRENGTH,
 } from './types';
 
@@ -33,6 +34,11 @@ export const REPORT_GROUPINGS: Record<
         athlete: 'By athlete',
         sport: 'By sport',
         tournament: 'By tournament',
+    },
+    [PROMOTIONS_REWARDS]: {
+        medal: 'By medal',
+        date: 'By date',
+        rank: 'By rank',
     },
     [JOINING_EXIT_LOG]: {
         joined: 'Joined',

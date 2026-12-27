@@ -30,12 +30,14 @@ export default function ReportPrint({
                 info={filterLines}
                 rows={table.rows}
                 sectionOf={(row) => row.section}
+                spanOf={(row, columnKey) => row.spans[columnKey]}
                 totals={
                     table.totals && {
                         id: 0,
                         number: 0,
                         section: null,
                         member_id: null,
+                        is_coach: false,
                         group: null,
                         medal: null,
                         spans: {},

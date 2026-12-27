@@ -1,4 +1,5 @@
 import type { PrintColumn } from '@/components/print/columns-print';
+import { cellText } from './cell-text';
 import type { ReportColumn, ReportRow } from './types';
 
 /** Photos and edit buttons are not printed. The columns that were not on the page can still be ticked. */
@@ -13,7 +14,7 @@ export function reportPrintColumns(
             label,
             optional: !chosenKeys.includes(key),
             weight: columnWeight(label, type),
-            cell: ({ cells }) => cells[key] ?? '-',
+            cell: ({ cells }) => cellText({ key, type }, cells) ?? '-',
         }));
 }
 

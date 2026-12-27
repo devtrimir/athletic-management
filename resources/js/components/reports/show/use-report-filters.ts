@@ -5,6 +5,7 @@ import {
     JOINING_EXIT_LOG,
     MISSING_DETAILS,
     PARTICIPATION,
+    PROMOTIONS_REWARDS,
     STRENGTH,
 } from './types';
 
@@ -43,6 +44,19 @@ const REPORT_FILTERS: Record<string, string[]> = {
         'member_name',
         'pno',
         'event_name',
+        'from_date',
+        'to_date',
+    ],
+    [PROMOTIONS_REWARDS]: [
+        'group_by',
+        'status',
+        'role',
+        'rank',
+        'sport_id',
+        'posting',
+        'member_name',
+        'pno',
+        'order_reference',
         'from_date',
         'to_date',
     ],
