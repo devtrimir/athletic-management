@@ -36,9 +36,15 @@ export function MetricsCard({
     icon,
     color,
     metrics,
-}: CardProps & { sub?: string; metrics: Metric[] }) {
+    isWide = false,
+}: CardProps & {
+    sub?: string;
+    metrics: Metric[];
+    /** Takes the place of two cards and shows up to five numbers in one row. */
+    isWide?: boolean;
+}) {
     return (
-        <StatCardFrame>
+        <StatCardFrame className={cn(isWide && 'lg:col-span-2')}>
             <div className="mb-4 flex items-start justify-between gap-3">
                 <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">{title}</p>
@@ -50,7 +56,12 @@ export function MetricsCard({
                 </div>
                 <CardIcon icon={icon} color={color} className="h-10 w-10" />
             </div>
-            <div className="grid grid-cols-3 gap-2">
+            <div
+                className={cn(
+                    'grid grid-cols-3 gap-2',
+                    isWide && 'sm:grid-cols-5',
+                )}
+            >
                 {metrics.map((metric) => (
                     <MetricValue key={metric.label} metric={metric} />
                 ))}
@@ -86,9 +97,20 @@ export function CountCard({
     );
 }
 
-function StatCardFrame({ children }: { children: ReactNode }) {
+function StatCardFrame({
+    className,
+    children,
+}: {
+    className?: string;
+    children: ReactNode;
+}) {
     return (
-        <Card className="relative overflow-hidden py-4 transition-shadow hover:shadow-md">
+        <Card
+            className={cn(
+                'relative h-full overflow-hidden py-4 transition-shadow hover:shadow-md',
+                className,
+            )}
+        >
             <CardContent className="px-5">{children}</CardContent>
         </Card>
     );

@@ -133,6 +133,7 @@ export function SummaryCards({
             {medals && (
                 <MetricsCard
                     title={t('Medals')}
+                    isWide
                     icon={Medal}
                     color="#f59e0b"
                     metrics={[
