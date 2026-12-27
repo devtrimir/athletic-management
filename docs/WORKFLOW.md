@@ -168,11 +168,10 @@ A task is DONE only when **all** of these are true. Copy this checklist into eve
 
 ## 8. Release & deploy
 
-- `main` deploys automatically to the **staging** environment on every merge (GitHub Actions → deploy job).
-- Production deploys are **tag-driven**: create an annotated tag `vMAJOR.MINOR.PATCH` from `main`; the `release` workflow ships it.
+- Merging into `main` deploys nothing by itself. Production is updated by running `./deploy.sh` on the server; see [DEPLOY_CHECKLIST.md](DEPLOY_CHECKLIST.md).
 - Versioning follows **SemVer** at the application level: bump MINOR per phase completion, PATCH for bugfixes, MAJOR only for schema-breaking releases.
 - Each tag has an auto-generated `CHANGELOG.md` entry from Conventional Commits (via `release-please` or `git-cliff`).
-- Zero-downtime: `php artisan migrate --force` runs **before** the new code is live; migrations must be backwards-compatible within a MINOR release (no destructive column drops in the same release — drop in MINOR `n+1`).
+- The site is in maintenance mode while `deploy.sh` runs. A new step that every release needs goes into that script, a check for a person into the checklist.
 
 ## 9. Security & secrets
 
