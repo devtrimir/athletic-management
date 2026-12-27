@@ -55,6 +55,15 @@ export function ReportFilterPills({
             options: lists.postings,
         },
         {
+            key: 'rank',
+            label: t('Rank'),
+            searchPlaceholder: t('Search ranks…'),
+            options: lists.ranks.map(({ code, name }) => ({
+                value: code,
+                label: name,
+            })),
+        },
+        {
             key: 'age_group',
             label: t('Age group'),
             options: lists.ageGroups,
@@ -78,6 +87,7 @@ export function ReportFilterPills({
         { key: 'member_name', label: t('Member name') },
         { key: 'pno', label: t('PNO') },
         { key: 'event_name', label: t('Event name') },
+        { key: 'order_reference', label: t('Order reference') },
     ].filter(({ key }) => hasFilter(key));
 
     return (

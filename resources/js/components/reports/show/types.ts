@@ -27,6 +27,7 @@ export type ReportColumn = {
         | 'edit'
         | 'warning'
         | 'medal'
+        | 'amount'
         | null;
     /** Neighbouring rows can have one cell together, such as the event of a team. */
     shared: boolean;
@@ -67,6 +68,7 @@ export type ReportFilterLists = {
     /** The details that are missing somewhere, with the number of records. */
     details: FilterOption[];
     ageGroups: FilterOption[];
+    ranks: { code: string; name: string }[];
     /** Codes such as RETIRED, or WITHOUT_COACH for a team. */
     statuses: string[];
 };
@@ -76,3 +78,4 @@ export const ACHIEVEMENT_HISTORY = 'achievement-history';
 export const JOINING_EXIT_LOG = 'joining-exit-log';
 export const MISSING_DETAILS = 'missing-details';
 export const PARTICIPATION = 'participation';
+export const PROMOTIONS_REWARDS = 'promotions-rewards';

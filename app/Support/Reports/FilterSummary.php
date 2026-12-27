@@ -14,6 +14,7 @@ use App\Models\TournamentTier;
 use App\Models\Unit;
 use App\Services\Reports\MissingDetailsReport;
 use App\Support\Members\Age;
+use App\Support\RankLabels;
 use Illuminate\Support\Collection;
 
 /** Names the filters of a report, so a printed page says what it contains. */
@@ -47,11 +48,13 @@ class FilterSummary
             'Unit' => self::namesInOrganisation(Unit::class, $orgId, $filters, 'unit_id'),
             'Age group' => isset($filters['age_group']) ? Age::groups()[$filters['age_group']] : null,
             'Posting' => isset($filters['posting']) ? Posting::name($orgId, $filters['posting']) : null,
+            'Rank' => isset($filters['rank']) ? app(RankLabels::class)->label($filters['rank']) : null,
             'Problem' => isset($filters['detail']) ? MissingDetailsReport::details($filters['group_by'])[$filters['detail']] : null,
             'Status' => isset($filters['status']) ? __($filters['status']) : null,
             'Members' => self::namesInOrganisation(Member::class, $orgId, $filters, 'member_id', 'full_name'),
             'Member name' => $filters['member_name'] ?? null,
             'PNO' => $filters['pno'] ?? null,
+            'Order reference' => $filters['order_reference'] ?? null,
             'Date' => ReportColumn::dateRangeText($filters['from_date'] ?? null, $filters['to_date'] ?? null),
             'Ranking' => ($filters['ranking_scope'] ?? null) === 'overall' ? __('Overall') : null,
             'Top' => isset($filters['limit']) ? (string) $filters['limit'] : null,

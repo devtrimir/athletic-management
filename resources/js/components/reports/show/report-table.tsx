@@ -15,6 +15,7 @@ import { MedalBadge } from '@/components/shared/medal-badge';
 import { ProfileLink } from '@/components/shared/profile-link';
 import { TableBody, TableHeader, TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
+import { cellText } from './cell-text';
 import type { ReportColumn, ReportRow, ReportTableData } from './types';
 
 type OpenActions = {
@@ -91,7 +92,7 @@ export function ReportTable({
                                         }
                                     />
                                 ) : (
-                                    totals[column.key]
+                                    cellText(column, totals)
                                 )}
                             </ListingCell>
                         ))}
@@ -166,7 +167,7 @@ function CellContent({
         );
     }
 
-    return value ?? '-';
+    return cellText(column, row.cells) ?? '-';
 }
 
 function CountButton({ count, onOpen }: { count: number; onOpen: () => void }) {

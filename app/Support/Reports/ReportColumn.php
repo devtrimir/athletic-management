@@ -32,6 +32,9 @@ final readonly class ReportColumn
     /** The value is the name of a medal, which is shown in its colour. */
     public const MEDAL = 'medal';
 
+    /** The value is a sum of money. It stays a number, so Excel can add it up. */
+    public const AMOUNT = 'amount';
+
     /**
      * @param  string  $label  In the language of the user.
      * @param  string|null  $path  Place of the value in the row, such as `member.pno`; the key when left out.
