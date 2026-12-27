@@ -938,6 +938,23 @@ test('external coaches index includes each coach sports and photo path', functio
             ->where('externalCoaches.data.0.photo_path', 'external-coach-photos/1/x.jpg'));
 });
 
+test('the csv file of the external coaches gets all pages that match the filters', function () {
+    $user = rcUser('external-coaches.view');
+    $organization = ['organization_id' => $user->organization_id];
+    ExternalCoach::factory()->count(12)->create([...$organization, 'status' => 'active']);
+    ExternalCoach::factory()->create([...$organization, 'status' => 'inactive']);
+    ExternalCoach::factory()->create(['status' => 'active']);
+
+    $this->actingAs($user)
+        ->get(route('external-coaches.index', ['per_page' => 10, 'filter' => ['status' => 'active']]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('externalCoaches.data', 10)
+            ->missing('allExternalCoaches')
+            ->reloadOnly('allExternalCoaches', fn (Assert $reload) => $reload
+                ->has('allExternalCoaches', 12)
+                ->hasAll('allExternalCoaches.0.sports', 'allExternalCoaches.0.training_venues', 'allExternalCoaches.0.active_coached_players_count')));
+});
+
 test('external coach print page honors permission, filters and selected ids', function () {
     $user = rcUser('external-coaches.view', 'coaches.print');
     $org = $user->organization_id;

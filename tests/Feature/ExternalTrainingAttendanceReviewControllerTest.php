@@ -242,6 +242,7 @@ test('exported values stay under their own heading in the order the columns were
     Storage::fake('local');
     Excel::fake();
     $fixture = reviewAttendanceFixture();
+    $fixture['user']->update(['locale' => 'en']);
 
     $this->actingAs($fixture['user'])
         ->get(route('external-training-attendances.export', [
@@ -264,6 +265,36 @@ test('exported values stay under their own heading in the order the columns were
         },
     );
 });
+
+test('the excel file and the print show the statuses as readable texts', function (string $locale, array $expected): void {
+    Storage::fake('local');
+    Excel::fake();
+    $fixture = reviewAttendanceFixture([
+        'attendance_status' => 'not_marked',
+        'corrected_attendance_status' => null,
+        'geo_status' => 'outside_radius',
+        'review_status' => 'pending',
+        'flag_reason' => 'coach_not_submitted_attendance',
+        'submitted_source' => 'auto_scheduler',
+    ]);
+    $fixture['user']->update(['locale' => $locale]);
+    $columns = ['attendance_status', 'corrected_attendance_status', 'geo_status', 'review_status', 'flag_reason', 'submitted_source'];
+
+    $this->actingAs($fixture['user'])
+        ->get(route('external-training-attendances.export', ['columns' => $columns]))
+        ->assertOk();
+
+    Excel::assertDownloaded(
+        'external-training-attendances-'.now()->format('Y-m-d').'.xlsx',
+        fn (ReportExport $export): bool => $export->collection()->first() === $expected,
+    );
+
+    $this->get(route('external-training-attendances.print', ['columns' => $columns]))
+        ->assertInertia(fn ($page) => $page->where('attendances.0', ['id' => $fixture['attendance']->id, ...array_combine($columns, $expected)]));
+})->with([
+    'English' => ['en', ['Not marked', null, 'Outside venue radius', 'Pending review', 'Coach did not submit attendance for the day', 'Auto scheduler']],
+    'Hindi' => ['hi', ['चिन्हित नहीं', null, 'स्थल सीमा से बाहर', 'समीक्षा लंबित', 'कोच ने इस दिन की उपस्थिति जमा नहीं की।', 'स्वचालित प्रणाली']],
+]);
 
 test('admin can view attendance detail and private proof photo', function (): void {
     Storage::fake('local');

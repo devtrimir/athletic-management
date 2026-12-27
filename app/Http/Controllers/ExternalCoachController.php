@@ -32,17 +32,17 @@ class ExternalCoachController extends Controller
         ['status' => $statusFilter, 'q' => $search, 'sport_id' => $sportId, 'training_venue_id' => $venueId] = $this->listingFilters($request);
         $perPage = $this->perPage($request);
 
-        $externalCoaches = ExternalCoach::query()
+        $coachesQuery = ExternalCoach::query()
             ->where('organization_id', $orgId)
             ->filter($statusFilter, $search, $sportId, $venueId)
             ->with(['sports:id,name', 'trainingVenues:id,name'])
             ->withActivePlayersCount()
-            ->latest('id')
-            ->paginate($perPage)
-            ->withQueryString();
+            ->latest('id');
 
         return Inertia::render('external-coaches/index', [
-            'externalCoaches' => $externalCoaches,
+            'externalCoaches' => (clone $coachesQuery)->paginate($perPage)->withQueryString(),
+            // Loaded only for the CSV file, which contains all pages.
+            'allExternalCoaches' => Inertia::optional(fn () => $coachesQuery->get()),
             'filters' => [
                 'q' => $search,
                 'status' => $statusFilter,

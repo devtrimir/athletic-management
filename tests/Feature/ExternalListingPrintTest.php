@@ -1,9 +1,11 @@
 <?php
 
+use App\Models\ExternalCoach;
 use App\Models\ExternalCoachingAssignment;
 use App\Models\ExternalCoachPerformanceUpdate;
 use App\Models\ExternalTrainingAttendance;
 use App\Models\Member;
+use App\Models\Sport;
 use App\Models\TrainingVenue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -45,16 +47,49 @@ test('performance update print page filters by review status and hides request m
     $user = rcUser('external-coach-performance-updates.view');
     $org = $user->organization_id;
     ExternalCoachPerformanceUpdate::factory()->create(['organization_id' => $org, 'review_status' => 'pending']);
-    ExternalCoachPerformanceUpdate::factory()->create(['organization_id' => $org, 'review_status' => 'reviewed']);
+    ExternalCoachPerformanceUpdate::factory()->create(['organization_id' => $org, 'review_status' => 'reviewed', 'injury_or_fitness_notes' => 'Sore knee.', 'next_focus' => 'Starts.']);
 
     $this->actingAs($user)->get(route('external-coach-performance-updates.print', ['filter' => ['review_status' => 'reviewed']]))
         ->assertInertia(fn (Assert $page) => $page
             ->component('external-coach-performance-updates/print')
             ->has('updates', 1)
             ->where('updates.0.review_status', 'reviewed')
-            ->missing('updates.0.ip_address'));
+            ->missing('updates.0.ip_address')
+            ->where('updates.0.injury_or_fitness_notes', 'Sore knee.')
+            ->where('updates.0.next_focus', 'Starts.'));
 
     $this->actingAs(rcUser())->get(route('external-coach-performance-updates.print'))->assertForbidden();
+});
+
+test('attendance print page names every filter, also of archived records', function () {
+    $user = rcUser('external-training-attendances.view');
+    $org = ['organization_id' => $user->organization_id];
+    $member = Member::factory()->create([...$org, 'full_name' => 'Asha']);
+    $coach = ExternalCoach::factory()->create([...$org, 'name' => 'Coach Ravi']);
+    $venue = TrainingVenue::factory()->create([...$org, 'name' => 'City Pool']);
+    $sport = Sport::factory()->create([...$org, 'name' => 'Swimming']);
+    $member->delete();
+    $coach->delete();
+
+    $printed = fn (array $filter) => $this->actingAs($user)
+        ->get(route('external-training-attendances.print', ['filter' => $filter]))
+        ->viewData('page')['props']['filters'];
+
+    expect($printed([
+        'member_id' => (string) $member->id,
+        'external_coach_id' => (string) $coach->id,
+        'training_venue_id' => (string) $venue->id,
+        'sport_id' => (string) $sport->id,
+        'flagged_only' => '1',
+    ]))->toMatchArray([
+        'member' => 'Asha',
+        'external_coach' => 'Coach Ravi',
+        'training_venue' => 'City Pool',
+        'sport' => 'Swimming',
+        'flagged_only' => '1',
+        'low_accuracy_only' => null,
+    ])
+        ->and($printed(['member_query' => 'ash']))->toMatchArray(['member' => 'ash', 'external_coach' => null]);
 });
 
 test('attendance print page honors selected ids and columns', function () {

@@ -1,10 +1,17 @@
 import type { AttendanceFilters } from './types';
 
-type ReviewQueue = {
+type QueueFilter =
+    | 'review_status'
+    | 'flagged_only'
+    | 'outside_radius_only'
+    | 'missing_location_only'
+    | 'low_accuracy_only';
+
+export type ReviewQueue = {
     value: string;
     label: string;
     /** The filter behind the queue, and its value when the queue is chosen. */
-    filter: keyof AttendanceFilters;
+    filter: QueueFilter;
     filterValue: string;
 };
 

@@ -8,10 +8,13 @@ import { useTranslation } from '@/hooks/use-translation';
 export function ListActions({
     selectedCount,
     onPrint,
+    isExporting,
     onExport,
 }: {
     selectedCount: number;
     onPrint: () => void;
+    /** While the coaches of all pages are being loaded. */
+    isExporting: boolean;
     onExport: () => void;
 }) {
     const { t } = useTranslation();
@@ -35,6 +38,7 @@ export function ListActions({
                     type="button"
                     size="sm"
                     variant="outline"
+                    disabled={isExporting}
                     onClick={onExport}
                 >
                     <Download className="mr-1.5 h-4 w-4" />
