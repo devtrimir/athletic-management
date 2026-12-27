@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Reports;
 
+use App\Support\Members\JoiningDate;
 use App\Support\Reports\ReportColumn;
 use App\Support\Reports\TeamPlayers;
 use Illuminate\Database\Query\Builder;
@@ -272,8 +273,7 @@ class MissingDetailsReport implements Report
         $joined = Carbon::parse($athlete->joining_date);
         $parameters = ['date' => ReportColumn::dateText($athlete->joining_date)];
 
-        // A year such as 0021 comes from a date typed as 09.06.21.
-        if ($joined->year < 1950 || $joined->isFuture()) {
+        if (! JoiningDate::isPossible($athlete->joining_date)) {
             return __('Joining date :date is not possible', $parameters);
         }
 
