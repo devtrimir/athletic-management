@@ -182,7 +182,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [x] External coach form: most texts have no Hindi text, such as "Experience years", "Status reason", "Add document", "Document type" and the descriptions. Fixed: they have Hindi texts.
 - [x] Attendance print: the line with the filters says "Under review" where the table says "Pending review". The page has its own labels (`REVIEW_LABELS` in `pages/external-training-attendances/print.tsx`); use `attendanceReviewLabel` for both. Fixed: both use `attendanceReviewLabel`.
 - [ ] Coach portal, performance: a coach sees "Needs correction" but cannot correct the update. Only one update per athlete and day is accepted, so the coach can send it again only after an admin has removed it. This needs a decision first.
-- [ ] Coach portal, performance: athletes whose update was already sent today are still offered; only the server rejects them.
+- [x] Coach portal, performance: athletes whose update was already sent today are still offered; only the server rejects them. Fixed: the form leaves them out and says so.
 - [ ] Performance updates print: the notes on injuries or fitness and the next focus are missing.
 - [ ] External coach list: the CSV file contains only the current page, without a note.
 - [ ] Attendance review list: the Excel file shows statuses as codes, and the line with the filters on the print names only some of them.
