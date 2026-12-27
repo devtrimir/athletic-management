@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\EventParticipants;
 
+use App\Models\Coach;
 use App\Models\CoachAssignment;
 use App\Models\Event;
 use App\Models\TeamMember;
@@ -82,6 +83,11 @@ class StoreEventParticipantsRequest extends FormRequest
                     $playerIds = array_values(array_unique(array_map('intval', (array) ($row['player_ids'] ?? []))));
                     $playerIds = array_values(array_filter($playerIds, static fn (int $memberId): bool => $memberId > 0));
                     $coachIds = array_map('intval', (array) ($row[$eventType === 'team' ? 'coach_ids' : 'coach_id'] ?? []));
+
+                    if ($this->hasCoachNotAllowedAsAthlete($coachIds)) {
+                        $validator->errors()->add("participants.{$index}.coach_id", __('The athlete record of a selected coach is archived. You do not have permission to restore it.'));
+                    }
+
                     $medalType = strtoupper((string) ($row['medal_type'] ?? ''));
                     $positionValue = $row['position'] ?? $row['medal_position'] ?? null;
 
@@ -217,6 +223,13 @@ class StoreEventParticipantsRequest extends FormRequest
                 }
             },
         ];
+    }
+
+    /** @param  array<int, int>  $coachIds */
+    private function hasCoachNotAllowedAsAthlete(array $coachIds): bool
+    {
+        return Coach::findMany($coachIds)
+            ->contains(fn (Coach $coach): bool => $this->user()->cannot('makeAthlete', $coach));
     }
 
     /** @param  array<int, int>  $coachIds */
