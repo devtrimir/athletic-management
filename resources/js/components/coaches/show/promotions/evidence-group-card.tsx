@@ -1,10 +1,11 @@
+import { wonMedals } from '@/components/shared/promotions/medal-counts';
 import type { PromotionMode } from '@/components/shared/promotions/types';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useTranslation } from '@/hooks/use-translation';
 import { medalEmoji } from '@/lib/medals';
 import { cn } from '@/lib/utils';
-import { isUsedElsewhere, wonMedals } from './evidence-options';
+import { isUsedElsewhere } from './evidence-options';
 import type { EvidenceGroup } from './evidence-options';
 import type { EvidenceOption } from './types';
 

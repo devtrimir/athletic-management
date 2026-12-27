@@ -1,10 +1,8 @@
 import { router } from '@inertiajs/react';
 import { Trash2 } from 'lucide-react';
 import { EvidenceSummary } from '@/components/shared/promotions/evidence-summary';
-import {
-    RecordRow,
-    ValueOrDash,
-} from '@/components/shared/promotions/record-row';
+import { formatRupees } from '@/components/shared/promotions/format-rupees';
+import { RecordRow } from '@/components/shared/promotions/record-row';
 import type { PromotionMode } from '@/components/shared/promotions/types';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
@@ -54,14 +52,7 @@ export function PromotionRecordRow({
             record={record}
             fromRankName={rankName(record.from_rank)}
             toRankName={rankName(record.to_rank)}
-            amount={
-                <ValueOrDash
-                    value={
-                        record.cash_reward_amount &&
-                        `₹${record.cash_reward_amount}`
-                    }
-                />
-            }
+            amount={formatRupees(record.cash_reward_amount)}
             evidenceSummary={<EvidenceSummary items={evidenceItems} />}
             evidenceTable={
                 <EvidenceTable evidences={record.evidences} sources={sources} />

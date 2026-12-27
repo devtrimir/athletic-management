@@ -3,10 +3,9 @@ import {
     EvidenceRow,
     EvidenceTableFrame,
 } from '@/components/shared/promotions/evidence-table-frame';
+import { MedalCounts } from '@/components/shared/promotions/medal-counts';
 import { EvidenceTypeBadge } from '@/components/shared/promotions/promotion-badges';
 import { useTranslation } from '@/hooks/use-translation';
-import { medalEmoji } from '@/lib/medals';
-import { wonMedals } from './evidence-options';
 import type { CoachPromotionEvidence } from './types';
 
 export function CoachEvidenceTable({
@@ -95,31 +94,4 @@ function eventTypeLabel(
 
     // Evidence without a known event type is for the whole team.
     return event?.event_type === 'team' || team ? t('Team') : '—';
-}
-
-function MedalCounts({
-    medalCounts,
-}: {
-    medalCounts: Record<string, number> | undefined;
-}) {
-    const { t } = useTranslation();
-    const medals = wonMedals(medalCounts);
-
-    if (medals.length === 0) {
-        return '—';
-    }
-
-    return (
-        <span className="flex flex-wrap items-center gap-1.5">
-            {medals.map(([type, count]) => (
-                <span key={type} className="flex items-center gap-1">
-                    <span>{medalEmoji(type)}</span>
-                    <span>
-                        {t(type)}
-                        {count > 1 ? ` ×${count}` : ''}
-                    </span>
-                </span>
-            ))}
-        </span>
-    );
 }
