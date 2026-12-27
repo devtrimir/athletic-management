@@ -467,6 +467,8 @@ test('more coaches do not need more queries', function (): void {
         coachedFor(coachRecord($coach, ['cash_reward_amount' => 100, 'cash_reward_date' => '2026-03-02']), $medal);
     };
     $countQueries = function () use ($org): int {
+        // Each count stands for a new request, which reads the ranks again.
+        app()->forgetScopedInstances();
         DB::flushQueryLog();
         DB::enableQueryLog();
         expect(awardRows($org))->not->toBeEmpty();

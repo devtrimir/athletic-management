@@ -17,6 +17,7 @@ use App\Models\TeamInchargeAssignment;
 use App\Models\TeamMember;
 use App\Models\TeamMemberMovement;
 use App\Services\AuditLogBuilder;
+use App\Support\RankLabels;
 use Illuminate\Support\Collection;
 
 class TeamProfileData
@@ -24,6 +25,7 @@ class TeamProfileData
     public function __construct(
         private readonly AuditLogBuilder $auditLogBuilder,
         private readonly TeamSessionStatusManager $teamSessionStatusManager,
+        private readonly RankLabels $ranks,
     ) {}
 
     /** @return array<string, mixed> */
@@ -571,7 +573,7 @@ class TeamProfileData
                 'incharge_id' => $assignment->incharge_id,
                 'full_name' => $assignment->full_name,
                 'pno' => $assignment->pno,
-                'rank' => $assignment->rank,
+                'rank' => $this->ranks->label($assignment->rank),
                 'mobile' => $assignment->mobile,
                 'email' => $assignment->email,
                 'assigned_at' => $assignment->assigned_at?->toDateTimeString(),
@@ -598,6 +600,10 @@ class TeamProfileData
         return Incharge::active()
             ->orderBy('full_name')
             ->get(['id', 'full_name', 'pno', 'rank', 'mobile', 'email'])
+            ->map(fn (Incharge $incharge): array => [
+                ...$incharge->toArray(),
+                'rank' => $this->ranks->label($incharge->rank),
+            ])
             ->all();
     }
 }
