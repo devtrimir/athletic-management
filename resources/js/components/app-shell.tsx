@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import {
+    SECTION_BACK_URL_KEY,
     SETTINGS_BACK_URL_KEY,
     usePageSection,
 } from '@/hooks/use-page-section';
@@ -22,13 +23,17 @@ export function AppShell({
     onSidebarToggle,
 }: Props) {
     const { url } = usePage();
-    const isSettingsPage = usePageSection() === 'settings';
+    const section = usePageSection();
 
     useEffect(() => {
-        if (!isSettingsPage) {
+        if (section !== 'settings') {
             sessionStorage.setItem(SETTINGS_BACK_URL_KEY, url);
         }
-    }, [isSettingsPage, url]);
+
+        if (section === null) {
+            sessionStorage.setItem(SECTION_BACK_URL_KEY, url);
+        }
+    }, [section, url]);
 
     if (variant === 'header') {
         return (
