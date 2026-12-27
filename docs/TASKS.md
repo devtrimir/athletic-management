@@ -419,7 +419,7 @@ See [phases/P07R-reports-suite.md](phases/P07R-reports-suite.md) for the details
 - [x] **P7R-T09** Medals by Member and Achievement History
 - [x] **P7R-T10** Player Performance Ranking: columns, print and Excel
 - [x] **P7R-T11** Participation Report
-- [ ] **P7R-T12** Promotions and Rewards
+- [x] **P7R-T12** Promotions and Rewards
 
 **R4 — External coaching and calendar**
 - [ ] **P7R-T13** External Attendance Summary

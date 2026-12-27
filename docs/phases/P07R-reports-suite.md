@@ -71,6 +71,7 @@ One task is one branch and one PR into `staging`.
 | Task | Question | Until answered |
 |---|---|---|
 | T06 | Retirement age and day | 60 years, on the last day of the month (`App\Support\Members\Age`) |
+| T12 | Should promotions and rewards of coaches be in the report? | No, only those of athletes |
 | T13 | Does "late" count as present? | Yes, and it is also shown in its own column |
 
 ## Routes and pages
