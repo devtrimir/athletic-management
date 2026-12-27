@@ -29,6 +29,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [x] **A sports calendar entry with only the UP Police annual month caused a server error.** Fixed in #337: the first month may be empty in the database, and the form no longer marks both months as required.
 - [x] **Adding the same competition twice in one year causes a server error.** Only the database checks for it (`sc_org_year_comp_idx`); `StoreSportsCalendarRequest` and `UpdateSportsCalendarRequest` need a rule with a message. Fixed: the form names the problem.
 - [x] The Team Roster and Missing Details reports showed mobile numbers to everyone with `reports.view`. Fixed: a report column can name the permission it needs, which `ReportTable` checks for the page, the print and the Excel file.
+- [ ] Athlete promotion dialog: editing a record that is both a promotion and a reward sends empty values for the half that is not shown, so that half can be lost (`promotionPayload` in `components/members/show/promotions/promotion-form.ts`). The coach dialog uses `withoutOtherMode` for this. Found by reading the code, not tried. The current dialogs do not create such records.
 
 ## Missing or wrong feedback
 
