@@ -4,23 +4,32 @@ declare(strict_types=1);
 
 namespace App\Services\Reports;
 
+use App\Models\District;
+use App\Models\Sport;
+use App\Models\SportSession;
+use App\Models\TournamentTier;
+use App\Models\Unit;
 use App\Services\Performance\PlayerPointsService;
 use App\Support\RankLabels;
 use App\Support\Reports\ReportColumn;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 
-/** Player Performance Ranking: the athletes by their points, in the chosen groups. */
+/**
+ * Player Performance Ranking: the athletes by their points, in the chosen groups.
+ *
+ * @phpstan-import-type RankingRow from PlayerPointsService
+ */
 class PlayerPerformanceReport implements Report
 {
-    /** What the athletes can be grouped by, with its place in a result. */
-    private const GROUPS = [
-        'session' => 'session',
-        'sport' => 'sport',
-        'tier' => 'tournament.tier',
-        'district' => 'member.district',
-        'unit' => 'member.unit',
-        'member' => 'member',
+    /** The models with the names of the groups. An athlete is named by the ranking itself. */
+    private const GROUP_MODELS = [
+        'session' => SportSession::class,
+        'sport' => Sport::class,
+        'tier' => TournamentTier::class,
+        'district' => District::class,
+        'unit' => Unit::class,
     ];
 
     public function __construct(
@@ -31,7 +40,7 @@ class PlayerPerformanceReport implements Report
     /** @return array<string, list<mixed>> The filters of this report, besides the lists of sessions, sports and so on. */
     public static function filterRules(): array
     {
-        $groups = ['overall', ...array_keys(self::GROUPS)];
+        $groups = ['overall', ...array_keys(PlayerPointsService::DIMENSIONS)];
 
         return [
             'limit' => ['nullable', 'integer', 'min:1', 'max:500'],
@@ -54,16 +63,16 @@ class PlayerPerformanceReport implements Report
      */
     public function run(int $orgId, array $filters): Collection
     {
-        /** @var Collection<int, array<string, mixed>> $results */
-        $results = $this->playerPoints->run($orgId, $filters)['rows'];
         $dimensions = $this->dimensions($filters);
+        $ranking = $this->playerPoints->ranking($orgId, $filters, $dimensions);
+        $names = $this->groupNames($ranking, $dimensions);
         $limit = (int) ($filters['limit'] ?? PHP_INT_MAX);
         $overallPositions = ($filters['ranking_scope'] ?? null) === 'overall'
-            ? $this->playerPoints->summariesByMember($results)->pluck('member.id')->flip()
+            ? $this->playerPoints->ranking($orgId, $filters)->pluck('member.id')->flip()
             : null;
 
-        $rows = $this->groups($results, $dimensions)
-            ->flatMap(fn (Collection $group): array => $this->groupRows($group, $dimensions, $overallPositions, $limit))
+        $rows = $this->groups($ranking, $dimensions)
+            ->flatMap(fn (Collection $group): array => $this->groupRows($group, $names, $overallPositions, $limit))
             ->values();
 
         return $rows->isEmpty() ? $rows : $rows->push($this->totalRow($rows));
@@ -77,65 +86,86 @@ class PlayerPerformanceReport implements Report
     {
         $chosen = [$filters['group_by'] ?? null, $filters['subgroup_by'] ?? null];
 
-        return array_values(array_unique(array_intersect($chosen, array_keys(self::GROUPS))));
+        return array_values(array_unique(array_intersect($chosen, array_keys(PlayerPointsService::DIMENSIONS))));
     }
 
     /**
-     * The results of each group, or of each subgroup when there are two dimensions.
+     * The names of the groups, by dimension and id.
      *
-     * @param  Collection<int, array<string, mixed>>  $results
+     * @param  Collection<int, covariant RankingRow>  $ranking
      * @param  list<string>  $dimensions
-     * @return Collection<int, Collection<int, array<string, mixed>>>
+     * @return array<string, Collection<int, string>>
      */
-    private function groups(Collection $results, array $dimensions): Collection
+    private function groupNames(Collection $ranking, array $dimensions): array
+    {
+        $names = [];
+
+        foreach ($dimensions as $dimension) {
+            $names[$dimension] = $dimension === 'member'
+                ? $ranking->pluck('member')->mapWithKeys(fn (array $member): array => [$member['id'] => $this->memberName($member)])
+                : self::GROUP_MODELS[$dimension]::withoutGlobalScopes()
+                    ->findMany($ranking->pluck("groups.{$dimension}")->unique())
+                    ->pluck($dimension === 'tier' ? 'label' : 'name', 'id');
+        }
+
+        return $names;
+    }
+
+    /**
+     * The PNO keeps two athletes of the same name apart.
+     *
+     * @param  array<string, mixed>  $member
+     */
+    private function memberName(array $member): string
+    {
+        return implode('  ·  ', array_filter([$member['full_name'], $member['pno'] ?: $member['member_code']]));
+    }
+
+    /**
+     * The athletes of each group, or of each subgroup when there are two dimensions.
+     *
+     * @param  Collection<int, covariant RankingRow>  $ranking
+     * @param  list<string>  $dimensions
+     * @return Collection<int, Collection<int, covariant RankingRow>>
+     */
+    private function groups(Collection $ranking, array $dimensions): Collection
     {
         $dimension = array_shift($dimensions);
 
         if ($dimension === null) {
-            return collect([$results]);
+            return collect([$ranking]);
         }
 
-        $groups = $results->groupBy(fn (array $result): string => (string) $this->dimensionId($result, $dimension));
-
-        // The results come with the newest session first. Other groups have the most points first.
-        if ($dimension !== 'session') {
-            $groups = $groups->sortByDesc(fn (Collection $group): int => (int) $group->sum('scoring.total_points'));
-        }
-
-        return $groups->flatMap(fn (Collection $group): Collection => $this->groups($group, $dimensions));
+        // The newest session comes first. Other groups have the most points first.
+        return $ranking
+            ->groupBy(fn (array $row): string => (string) $row['groups'][$dimension])
+            ->sortByDesc(fn (Collection $group, string|int $id): int => $dimension === 'session' ? (int) $id : (int) $group->sum('total_points'))
+            ->flatMap(fn (Collection $group): Collection => $this->groups($group, $dimensions));
     }
 
     /**
-     * @param  Collection<int, array<string, mixed>>  $results  Those of one group.
-     * @param  list<string>  $dimensions
+     * @param  Collection<int, covariant RankingRow>  $ranking  That of one group.
+     * @param  array<string, Collection<int, string>>  $names  Those of the groups, by dimension and id.
      * @param  Collection<int, int>|null  $overallPositions  Index by athlete, when the position is that among all athletes.
      * @return list<array<string, mixed>>
      */
-    private function groupRows(Collection $results, array $dimensions, ?Collection $overallPositions, int $limit): array
+    private function groupRows(Collection $ranking, array $names, ?Collection $overallPositions, int $limit): array
     {
-        /** @var Collection<int, array<string, mixed>> $rows */
-        $rows = $this->playerPoints->summariesByMember($results)
-            ->map(fn (array $summary, int $index): array => [
-                'rank' => ($overallPositions[$summary['member']['id']] ?? $index) + 1,
-                'member' => $summary['member'],
-                'participation_count' => $summary['participation_count'],
-                'achievement_count' => $summary['achievement_count'],
-                'award_count' => $summary['award_count'],
-                'GOLD' => $summary['medals']['GOLD'],
-                'SILVER' => $summary['medals']['SILVER'],
-                'BRONZE' => $summary['medals']['BRONZE'],
-                'MERIT' => $summary['medals']['MERIT'],
-                'total_points' => $summary['points'],
+        $rows = $ranking
+            ->map(fn (array $row, int $index): array => [
+                'rank' => ($overallPositions[$row['member']['id']] ?? $index) + 1,
+                ...Arr::except($row, 'groups'),
             ])
             ->filter(fn (array $row): bool => $row['rank'] <= $limit);
 
-        if ($dimensions === []) {
+        if ($names === [] || $rows->isEmpty()) {
             return $rows->values()->all();
         }
 
-        $firstResult = $results->first();
-        $section = $this->heading($firstResult, $dimensions, $rows);
-        $group = $this->groupQuery($firstResult, $dimensions);
+        $ids = $ranking->first()['groups'];
+        $section = $this->heading($ids, $names, $rows);
+        // Such as "sport=5&session=3", for the results behind a number. An empty id stands for the results without one.
+        $group = http_build_query(array_map(fn (?int $id): int|string => $id ?? '', $ids));
 
         return $rows->map(fn (array $row): array => [...$row, 'section' => $section, 'group' => $group])->values()->all();
     }
@@ -143,58 +173,23 @@ class PlayerPerformanceReport implements Report
     /**
      * Such as "Judo · 2025-26 · Points: 60 · Achievements: 1".
      *
-     * @param  array<string, mixed>  $result
-     * @param  list<string>  $dimensions
+     * @param  array<string, int|null>  $ids  The id of the group by dimension.
+     * @param  array<string, Collection<int, string>>  $names
      * @param  Collection<int, array<string, mixed>>  $rows
      */
-    private function heading(array $result, array $dimensions, Collection $rows): string
+    private function heading(array $ids, array $names, Collection $rows): string
     {
-        $names = array_map(fn (string $dimension): string => $this->dimensionName($result, $dimension), $dimensions);
+        $parts = [];
+
+        foreach ($ids as $dimension => $id) {
+            $parts[] = $names[$dimension]->get($id) ?? __(ucfirst($dimension)).': '.__('Not set');
+        }
 
         return implode('  ·  ', [
-            ...$names,
+            ...$parts,
             __('Points').': '.$rows->sum('total_points'),
             __('Achievements').': '.$rows->sum('achievement_count'),
         ]);
-    }
-
-    /**
-     * The ids of the group, such as "sport=5&session=3", for the results behind
-     * a number. An empty id stands for the results without one.
-     *
-     * @param  array<string, mixed>  $result
-     * @param  list<string>  $dimensions
-     */
-    private function groupQuery(array $result, array $dimensions): string
-    {
-        $ids = [];
-
-        foreach ($dimensions as $dimension) {
-            $ids[$dimension] = $this->dimensionId($result, $dimension) ?? '';
-        }
-
-        return http_build_query($ids);
-    }
-
-    /** @param  array<string, mixed>  $result */
-    private function dimensionId(array $result, string $dimension): ?int
-    {
-        return data_get($result, self::GROUPS[$dimension].'.id');
-    }
-
-    /** @param  array<string, mixed>  $result */
-    private function dimensionName(array $result, string $dimension): string
-    {
-        $record = data_get($result, self::GROUPS[$dimension]) ?? [];
-
-        // The PNO keeps two athletes of the same name apart.
-        $name = match ($dimension) {
-            'tier' => $record['label'] ?? null,
-            'member' => implode('  ·  ', array_filter([$record['full_name'], $record['pno'] ?: $record['member_code']])),
-            default => $record['name'] ?? null,
-        };
-
-        return $name ?? __(ucfirst($dimension)).': '.__('Not set');
     }
 
     /**

@@ -45,8 +45,7 @@ class MemberPerformanceService
     public function run(int $orgId, int $memberId, array $filters = []): array
     {
         $overall = $this->playerPoints->run($orgId, [...$filters, 'member_id' => $memberId]);
-        /** @var Collection<int, array<string, mixed>> $overallRanking */
-        $overallRanking = $this->playerPoints->run($orgId, $filters)['by_member'];
+        $overallRanking = $this->playerPoints->ranking($orgId, $filters);
 
         $currentSession = SportSession::query()
             ->withoutGlobalScopes()
@@ -62,7 +61,6 @@ class MemberPerformanceService
             'medals' => $this->emptyMedals(),
         ];
 
-        /** @var Collection<int, array<string, mixed>> $currentRanking */
         $currentRanking = collect();
 
         if ($currentSession !== null) {
@@ -75,9 +73,7 @@ class MemberPerformanceService
             /** @var array<string, mixed> $summary */
             $summary = $current['totals'];
             $currentSummary = $summary;
-            /** @var Collection<int, array<string, mixed>> $ranking */
-            $ranking = $this->playerPoints->run($orgId, [...$filters, 'session_id' => $currentSession->id])['by_member'];
-            $currentRanking = $ranking;
+            $currentRanking = $this->playerPoints->ranking($orgId, [...$filters, 'session_id' => $currentSession->id]);
         }
 
         /** @var Collection<int, array<string, mixed>> $sessions */
@@ -139,7 +135,7 @@ class MemberPerformanceService
     }
 
     /**
-     * @param  Collection<int, array<string, mixed>>  $ranking
+     * @param  Collection<int, covariant array<string, mixed>>  $ranking
      */
     private function rankForMember(Collection $ranking, int $memberId): ?int
     {

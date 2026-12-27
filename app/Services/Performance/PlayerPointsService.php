@@ -8,10 +8,29 @@ use App\Models\GameLevel;
 use App\Models\Participation;
 use App\Models\PointScheme;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use stdClass;
 
+/**
+ * @phpstan-type RankingRow array{member: array<string, mixed>, groups: array<string, int|null>, participation_count: int, achievement_count: int, award_count: int, GOLD: int, SILVER: int, BRONZE: int, MERIT: int, total_points: int}
+ */
 class PlayerPointsService
 {
+    /** What the results can be grouped by, with its id in `joinedResults()`. */
+    public const DIMENSIONS = [
+        'session' => 'p.session_id',
+        'sport' => 'e.sport_id',
+        'tier' => 't.tier_id',
+        'district' => 'd.id',
+        'unit' => 'u.id',
+        'member' => 'm.id',
+    ];
+
+    private const MEDALS = ['GOLD', 'SILVER', 'BRONZE', 'MERIT'];
+
     /**
      * Build an audited scoring view over participations, achievements, and awards.
      *
@@ -35,7 +54,6 @@ class PlayerPointsService
      * @return array{
      *     rows: Collection<int, array<string, mixed>>,
      *     totals: array<string, mixed>,
-     *     by_member: Collection<int, array<string, mixed>>,
      *     by_session: Collection<int, array<string, mixed>>,
      *     by_sport: Collection<int, array<string, mixed>>,
      *     by_tier: Collection<int, array<string, mixed>>
@@ -43,20 +61,159 @@ class PlayerPointsService
      */
     public function run(int $orgId, array $filters = []): array
     {
-        $participations = $this->participationQuery($orgId, $filters)->get();
-        $levels = GameLevel::withoutGlobalScopes()->where('organization_id', $orgId)
-            ->pluck(app()->getLocale() === 'en' ? 'name_en' : 'name_hi', 'id');
-        $versions = PointScheme::withoutGlobalScopes()->where('organization_id', $orgId)->pluck('version_number', 'id');
-        $rows = $participations->map(fn (Participation $participation): array => $this->rowForParticipation($participation, $levels, $versions));
+        $rows = $this->rows($orgId, $this->participationQuery($orgId, $filters));
 
         return [
-            'rows' => $rows->values(),
+            'rows' => $rows,
             'totals' => $this->summaryForRows($rows),
-            'by_member' => $this->summariesByMember($rows),
             'by_session' => $this->summariesBySession($rows),
             'by_sport' => $this->summariesBySport($rows),
             'by_tier' => $this->summariesByTier($rows),
         ];
+    }
+
+    /**
+     * The athletes by their points, best first. With dimensions, an athlete has
+     * one row in each group.
+     *
+     * The database adds up the points: loading every result to do it here needs
+     * more time and memory with each season.
+     *
+     * @param  array<string, mixed>  $filters  Those of `run()`.
+     * @param  list<string>  $dimensions  Keys of DIMENSIONS.
+     * @return Collection<int, covariant RankingRow>
+     */
+    public function ranking(int $orgId, array $filters = [], array $dimensions = []): Collection
+    {
+        $awards = DB::table('participation_awards')
+            ->select('participation_id')
+            ->selectRaw('COUNT(*) as total')
+            ->groupBy('participation_id');
+
+        $query = $this->joinedResults()
+            ->leftJoin('achievements as a', 'a.participation_id', '=', 'p.id')
+            ->leftJoin('participation_scores as s', fn (JoinClause $join) => $join
+                ->on('s.participation_id', '=', 'p.id')
+                ->on('s.member_id', '=', 'p.member_id'))
+            ->leftJoinSub($awards, 'pa', 'pa.participation_id', '=', 'p.id')
+            ->whereIn('p.id', $this->participationQuery($orgId, $filters)->reorder()->select('id'))
+            ->select([
+                'm.id as member_id', 'm.member_code', 'm.pno', 'm.full_name', 'm.rank',
+                'd.id as district_id', 'd.name as district_name', 'u.id as unit_id', 'u.name as unit_name',
+            ])
+            ->selectRaw('COUNT(*) as participation_count')
+            ->selectRaw('COUNT(a.id) as achievement_count')
+            ->selectRaw('COALESCE(SUM(pa.total), 0) as award_count')
+            ->selectRaw('COALESCE(SUM(s.points), 0) as total_points')
+            ->groupBy('m.id', 'd.id', 'u.id');
+
+        foreach (self::MEDALS as $medal) {
+            $query->selectRaw("COUNT(CASE WHEN a.medal_type = '{$medal}' THEN 1 END) as \"{$medal}\"");
+        }
+
+        foreach ($dimensions as $dimension) {
+            $query->addSelect(self::DIMENSIONS[$dimension]." as group_{$dimension}")->groupBy(self::DIMENSIONS[$dimension]);
+        }
+
+        return $query
+            ->orderByDesc('total_points')
+            ->orderByDesc('GOLD')
+            ->orderByDesc('SILVER')
+            ->orderByDesc('BRONZE')
+            ->orderBy('m.full_name')
+            ->orderBy('m.id')
+            ->get()
+            ->map(fn (stdClass $row): array => $this->rankingRow($row, $dimensions));
+    }
+
+    /**
+     * @param  list<string>  $dimensions
+     * @return RankingRow
+     */
+    private function rankingRow(stdClass $row, array $dimensions): array
+    {
+        $groups = [];
+
+        foreach ($dimensions as $dimension) {
+            $groups[$dimension] = $row->{"group_{$dimension}"};
+        }
+
+        return [
+            'member' => [
+                'id' => $row->member_id,
+                'member_code' => $row->member_code,
+                'pno' => $row->pno,
+                'full_name' => $row->full_name,
+                'rank' => $row->rank,
+                'district' => $row->district_id === null ? null : ['id' => $row->district_id, 'name' => $row->district_name],
+                'unit' => $row->unit_id === null ? null : ['id' => $row->unit_id, 'name' => $row->unit_name],
+            ],
+            'groups' => $groups,
+            'participation_count' => (int) $row->participation_count,
+            'achievement_count' => (int) $row->achievement_count,
+            'award_count' => (int) $row->award_count,
+            'GOLD' => (int) $row->GOLD,
+            'SILVER' => (int) $row->SILVER,
+            'BRONZE' => (int) $row->BRONZE,
+            'MERIT' => (int) $row->MERIT,
+            'total_points' => (int) $row->total_points,
+        ];
+    }
+
+    /**
+     * The results behind a number of the ranking.
+     *
+     * @param  array<string, mixed>  $filters  Those of `run()`.
+     * @param  array<string, int|null>  $scope  The id by dimension; null stands for the results without one.
+     * @param  string  $metric  The column of the number. Only medals, achievements and awards leave out results.
+     * @return Collection<int, array<string, mixed>>
+     */
+    public function resultsBehind(int $orgId, array $filters, array $scope, string $metric): Collection
+    {
+        $inScope = $this->joinedResults()->select('p.id');
+
+        foreach ($scope as $dimension => $id) {
+            // Without an id, this looks for the results that have none.
+            $inScope->where(self::DIMENSIONS[$dimension], $id);
+        }
+
+        $query = $this->participationQuery($orgId, $filters)->whereIn('id', $inScope);
+
+        if ($metric === 'achievements') {
+            $query->whereHas('achievement');
+        } elseif ($metric === 'awards') {
+            $query->whereHas('participationAwards', fn (Builder $awards) => $awards->withoutGlobalScopes());
+        } elseif (in_array($metric, self::MEDALS, true)) {
+            $query->whereHas('achievement', fn (Builder $achievement) => $achievement->where('medal_type', $metric));
+        }
+
+        return $this->rows($orgId, $query);
+    }
+
+    /** The results (`p`) with everything they can be grouped by. */
+    private function joinedResults(): QueryBuilder
+    {
+        return DB::table('participations as p')
+            ->join('members as m', 'm.id', '=', 'p.member_id')
+            ->leftJoin('units as u', 'u.id', '=', 'm.current_unit_id')
+            ->leftJoin('districts as d', fn (JoinClause $join) => $join->whereRaw('d.id = COALESCE(m.posting_district_id, u.district_id)'))
+            ->join('events as e', 'e.id', '=', 'p.event_id')
+            ->join('tournaments as t', 't.id', '=', 'e.tournament_id');
+    }
+
+    /**
+     * @param  Builder<Participation>  $query
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function rows(int $orgId, Builder $query): Collection
+    {
+        $levels = GameLevel::withoutGlobalScopes()->where('organization_id', $orgId)
+            ->pluck(app()->getLocale() === 'en' ? 'name_en' : 'name_hi', 'id');
+        $versions = PointScheme::withoutGlobalScopes()->where('organization_id', $orgId)->pluck('version_number', 'id');
+
+        return $query->get()
+            ->map(fn (Participation $participation): array => $this->rowForParticipation($participation, $levels, $versions))
+            ->values();
     }
 
     /**
@@ -344,38 +501,6 @@ class PlayerPointsService
     }
 
     /**
-     * The athletes of the given results, in the order of the ranking.
-     *
-     * @param  Collection<int, array<string, mixed>>  $rows
-     * @return Collection<int, array<string, mixed>>
-     */
-    public function summariesByMember(Collection $rows): Collection
-    {
-        return $rows
-            ->groupBy(fn (array $row): string => (string) ($row['member']['id'] ?? '0'))
-            ->map(function (Collection $group): array {
-                $first = $group->first();
-
-                return [
-                    'member' => $first['member'],
-                    'points' => (int) $group->sum('scoring.total_points'),
-                    'participation_count' => $group->count(),
-                    'achievement_count' => $group->filter(fn (array $row): bool => $row['achievement'] !== null)->count(),
-                    'award_count' => (int) $group->sum(fn (array $row): int => count($row['awards'])),
-                    'medals' => $this->medalCountsForRows($group),
-                ];
-            })
-            ->sortBy([
-                ['points', 'desc'],
-                ['medals.GOLD', 'desc'],
-                ['medals.SILVER', 'desc'],
-                ['medals.BRONZE', 'desc'],
-                ['member.full_name', 'asc'],
-            ])
-            ->values();
-    }
-
-    /**
      * @param  Collection<int, array<string, mixed>>  $rows
      * @return Collection<int, array<string, mixed>>
      */
@@ -453,7 +578,7 @@ class PlayerPointsService
      */
     private function medalCountsForRows(Collection $rows): array
     {
-        $counts = ['GOLD' => 0, 'SILVER' => 0, 'BRONZE' => 0, 'MERIT' => 0];
+        $counts = array_fill_keys(self::MEDALS, 0);
 
         foreach ($rows as $row) {
             $medalType = data_get($row, 'achievement.medal_type');
