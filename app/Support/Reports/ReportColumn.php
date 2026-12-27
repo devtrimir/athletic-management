@@ -56,7 +56,7 @@ final readonly class ReportColumn
         $value = data_get($row, $this->path ?? $this->key);
 
         if (is_array($value)) {
-            return implode(', ', array_filter($value));
+            return implode(', ', array_filter($value)) ?: null;
         }
 
         if ($value === null || $value === '') {

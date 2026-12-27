@@ -25,16 +25,20 @@ class Posting
         return $districtId === null ? null : "district:{$districtId}";
     }
 
-    /** Keeps the athletes (table alias `m`) with this posting. */
-    public static function apply(Builder $query, ?string $posting): Builder
-    {
+    /** Keeps the records with this posting, which are the athletes (table alias `m`) in most reports. */
+    public static function apply(
+        Builder $query,
+        ?string $posting,
+        string $unitColumn = 'm.current_unit_id',
+        string $districtColumn = 'm.posting_district_id',
+    ): Builder {
         if ($posting === null) {
             return $query;
         }
 
         [$type, $id] = explode(':', $posting);
 
-        return $query->where($type === 'unit' ? 'm.current_unit_id' : 'm.posting_district_id', (int) $id);
+        return $query->where($type === 'unit' ? $unitColumn : $districtColumn, (int) $id);
     }
 
     /** @return list<array{value: string, label: string}> */
