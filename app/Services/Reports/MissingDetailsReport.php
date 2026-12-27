@@ -12,7 +12,6 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use stdClass;
 
 /**
@@ -63,6 +62,9 @@ class MissingDetailsReport implements Report
 
     private const EDIT_ROUTES = ['athletes' => 'members.edit', 'coaches' => 'coaches.edit', 'teams' => 'teams.edit'];
 
+    /** To see the phone number of a person. */
+    private const VIEW_PERMISSIONS = ['athletes' => 'members.view', 'coaches' => 'coaches.view'];
+
     private const EDIT_PERMISSIONS = ['athletes' => 'members.update', 'coaches' => 'coaches.update', 'teams' => 'teams.update'];
 
     /**
@@ -105,7 +107,7 @@ class MissingDetailsReport implements Report
                 : [
                     new ReportColumn('pno', __('PNO')),
                     new ReportColumn('posting', __('Posting')),
-                    new ReportColumn('mobile', __('Mobile'), hiddenByDefault: true),
+                    new ReportColumn('mobile', __('Mobile'), hiddenByDefault: true, permission: self::VIEW_PERMISSIONS[$groupBy]),
                 ]),
         ];
 
@@ -113,13 +115,11 @@ class MissingDetailsReport implements Report
             $columns[] = new ReportColumn('wrong', __('Wrong date'), type: ReportColumn::WARNING);
         }
 
-        $columns[] = new ReportColumn('missing', __('Missing details'));
-
-        if (Gate::allows(self::EDIT_PERMISSIONS[$groupBy])) {
-            $columns[] = new ReportColumn('edit', __('Edit'), type: ReportColumn::EDIT);
-        }
-
-        return $columns;
+        return [
+            ...$columns,
+            new ReportColumn('missing', __('Missing details')),
+            new ReportColumn('edit', __('Edit'), type: ReportColumn::EDIT, permission: self::EDIT_PERMISSIONS[$groupBy]),
+        ];
     }
 
     /** @return list<string> */

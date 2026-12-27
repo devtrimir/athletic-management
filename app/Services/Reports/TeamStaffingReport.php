@@ -11,7 +11,6 @@ use App\Support\Reports\TeamStaff;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use stdClass;
 
@@ -64,28 +63,16 @@ class TeamStaffingReport implements Report
     /** @return list<ReportColumn> */
     public function columns(array $filters): array
     {
-        $columns = [
+        return [
             new ReportColumn('name', __('Team'), required: true),
             new ReportColumn('sport', __('Sport')),
             new ReportColumn('session', __('Session')),
             new ReportColumn('posting', __('Posting')),
             new ReportColumn('head_coach', __('Head Coach')),
             new ReportColumn('assistant_coach', __('Assistant Coach')),
-        ];
-
-        // A phone number needs the permission to see that person.
-        if (Gate::allows('coaches.view')) {
-            $columns[] = new ReportColumn('coach_mobile', __('Mobile').' – '.__('Coach'), hiddenByDefault: true);
-        }
-
-        $columns[] = new ReportColumn('in_charge', __('In-charge'));
-
-        if (Gate::allows('incharges.view')) {
-            $columns[] = new ReportColumn('in_charge_mobile', __('Mobile').' – '.__('In-charge'), hiddenByDefault: true);
-        }
-
-        return [
-            ...$columns,
+            new ReportColumn('coach_mobile', __('Mobile').' – '.__('Coach'), hiddenByDefault: true, permission: 'coaches.view'),
+            new ReportColumn('in_charge', __('In-charge')),
+            new ReportColumn('in_charge_mobile', __('Mobile').' – '.__('In-charge'), hiddenByDefault: true, permission: 'incharges.view'),
             new ReportColumn('women', __('Women')),
             new ReportColumn('men', __('Men')),
             new ReportColumn('players', __('Players')),
