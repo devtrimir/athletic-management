@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Exports\MedalsReportWorkbookExport;
 use App\Models\Event;
 use App\Models\Organization;
 use App\Models\Permission;
@@ -13,6 +14,7 @@ use App\Models\TournamentTier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
 
 uses(RefreshDatabase::class);
 
@@ -316,16 +318,65 @@ test('the page names the tournament and event of the address', function (): void
         ->assertInertia(fn ($page) => $page->where('linkedTournament', null)->where('linkedEvent', null));
 });
 
-test('print page sends the tally and detail rows', function (): void {
+test('the page names the columns of both tabs', function (): void {
     $user = medalsPageUser('reports.view');
+    $user->update(['locale' => 'hi']);
 
     $this->actingAs($user)
-        ->get(route('reports.medals.print', ['tab' => 'detail']))
+        ->get(route('reports.medals'))
+        ->assertInertia(fn ($page) => $page
+            ->where('columns.tally.0', ['key' => 'tier', 'label' => 'स्तर', 'group' => null, 'required' => true, 'hiddenByDefault' => false, 'type' => null, 'shared' => false])
+            ->where('columns.detail.0.key', 'medal')
+            ->where('columns.detail.0.shared', true));
+});
+
+test('the print has both tables, the chosen columns and the names of the filters', function (): void {
+    $user = medalsPageUser('reports.view');
+    $user->update(['locale' => 'en']);
+    $sport = Sport::factory()->create(['organization_id' => $user->organization_id, 'name' => 'Judo']);
+    $foreignSport = Sport::factory()->create(['name' => 'Karate']);
+
+    $this->actingAs($user)
+        ->get(route('reports.medals.print', [
+            'tab' => 'detail',
+            'columns' => ['venue', 'member', 'medal'],
+            'sport_ids' => [$sport->id, $foreignSport->id],
+            'medal_types' => ['GOLD', 'SILVER'],
+            'genders' => ['F'],
+            'year_from' => 2025,
+            'has_remarks' => 1,
+            'event_types' => ['team'],
+        ]))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('reports/medals/print')
             ->where('tab', 'detail')
-            ->has('tallyRows')
-            ->has('detailRows')
-            ->missing('detailCounts'));
+            ->has('tables.tally.rows')
+            ->has('tables.detail.rows')
+            // The tally has none of the chosen columns, so it keeps its default ones.
+            ->where('chosenColumns', ['tier', 'GOLD', 'SILVER', 'BRONZE', 'MERIT', 'total', 'display_only', 'medal', 'member', 'venue'])
+            ->where('filterLines', ['Year: 2025 – …', 'Sport: Judo', 'Medal: Gold, Silver', 'Gender: Female', 'Event type: Team', 'Remarks: With remarks']));
+});
+
+test('the excel file has the open tab with the chosen columns', function (string $tab, string $fileName, array $headings): void {
+    Excel::fake();
+    $user = medalsPageUser('reports.view');
+    $user->update(['locale' => 'hi']);
+
+    $this->actingAs($user)
+        ->get(route('reports.medals.export', ['tab' => $tab, 'columns' => ['tier', 'GOLD', 'member', 'medal']]))
+        ->assertOk();
+
+    Excel::assertDownloaded(
+        $fileName.'-'.now()->format('Y-m-d').'.xlsx',
+        fn (MedalsReportWorkbookExport $export): bool => count($export->sheets()) === 1
+            && $export->sheets()[0]->headings()[3] === $headings,
+    );
+})->with([
+    ['tally', 'medal-tally', ['क्र. सं.', 'स्तर', 'स्वर्ण']],
+    ['detail', 'medal-details', ['क्र. सं.', 'पदक', 'खिलाड़ी']],
+]);
+
+test('the excel file needs the permission', function (): void {
+    $this->actingAs(medalsPageUser())->get(route('reports.medals.export'))->assertForbidden();
 });

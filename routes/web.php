@@ -230,7 +230,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('reports/medals/exports', [MedalsReportExportController::class, 'store'])->name('reports.medals.exports.store');
     Route::get('reports/medals/exports/{export}', [MedalsReportExportController::class, 'show'])->name('reports.medals.exports.show');
     Route::get('reports/medals/exports/{export}/download', [MedalsReportExportController::class, 'download'])->name('reports.medals.exports.download');
-    // The Strength Report replaced these two; old bookmarks still work.
+    // The page of the medals report replaced this one; old bookmarks still work.
+    Route::redirect('reports/medal-tally', '/reports/medals');
+    // The Strength Report replaced these two.
     Route::redirect('reports/unit-headcount', '/reports/strength');
     Route::redirect('reports/player-level-summary', '/reports/strength');
     // The Joining and Exit Log replaced these two.

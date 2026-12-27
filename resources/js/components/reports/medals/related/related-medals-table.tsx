@@ -76,7 +76,7 @@ export function RelatedMedalsTable({ rows, ranks, locale }: Props) {
                                     locale,
                                 ) || '—'}
                             </TableCell>
-                            <TableCell>{row.member.unit_name ?? '—'}</TableCell>
+                            <TableCell>{row.member.posting ?? '—'}</TableCell>
                             <TableCell>{row.sport.name}</TableCell>
                             <TableCell>
                                 <div>{row.event.name}</div>

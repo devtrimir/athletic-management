@@ -22,7 +22,7 @@ class MedalsDetailController extends Controller
         $filters = $request->filters();
         $perPage = min($request->integer('per_page', 25), self::MAX_PER_PAGE);
 
-        $paginator = $this->report->run($orgId, $filters, $perPage);
+        $paginator = $this->report->paginate($orgId, $filters, $perPage);
         $medalCounts = $this->report->countByType($orgId, $filters);
 
         $data = $paginator->toArray();

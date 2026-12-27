@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\Achievement;
 use App\Models\AchievementBenefit;
+use App\Models\District;
 use App\Models\Event;
 use App\Models\Member;
 use App\Models\Organization;
@@ -16,6 +17,7 @@ use App\Models\Tournament;
 use App\Models\TournamentTier;
 use App\Models\Unit;
 use App\Services\Reports\MedalsDetailReport;
+use App\Support\Reports\ReportTable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -76,7 +78,7 @@ test('detail report expands team event medals to lineup members', function (): v
     $setup = detailTeamMedal($org);
     $report = app(MedalsDetailReport::class);
 
-    $rows = collect($report->run($org->id, [], 25)->items());
+    $rows = $report->run($org->id, []);
 
     expect($rows)->toHaveCount(2);
     expect($rows->pluck('member.id')->all())->toEqualCanonicalizing($setup['members']->pluck('id')->all());
@@ -96,7 +98,7 @@ test('detail report keeps team event lineup rows grouped together', function ():
     $second['members'][0]->update(['full_name' => 'Mohan Singh']);
     $second['members'][1]->update(['full_name' => 'Nisha Singh']);
 
-    $rows = collect($report->run($org->id, ['session_ids' => [$session->id]], 25)->items());
+    $rows = $report->run($org->id, ['session_ids' => [$session->id]]);
 
     expect($rows->pluck('event.id')->chunk(2)->map->unique()->map->count()->all())->toBe([1, 1]);
 });
@@ -155,7 +157,7 @@ test('a medal with several benefits is listed once with all of them', function (
     AchievementBenefit::factory()->promotion()->create(['benefitable_id' => $achievement->id, 'benefit_date' => '2026-01-10']);
     AchievementBenefit::factory()->cashAward()->create(['benefitable_id' => $achievement->id, 'benefit_date' => '2026-02-10']);
 
-    $rows = collect(app(MedalsDetailReport::class)->run($org->id, [], 25)->items());
+    $rows = app(MedalsDetailReport::class)->run($org->id, []);
 
     expect($rows)->toHaveCount(2)
         ->and(collect($rows->firstWhere('id', $achievement->id)['benefits'])->pluck('benefit_type')->all())
@@ -169,9 +171,65 @@ test('the benefit filters must match on the same benefit', function (): void {
     AchievementBenefit::factory()->promotion()->create(['benefitable_id' => $achievement->id, 'benefit_date' => '2026-01-10']);
     AchievementBenefit::factory()->cashAward()->create(['benefitable_id' => $achievement->id, 'benefit_date' => '2026-02-10']);
 
-    $count = fn (array $filters): int => app(MedalsDetailReport::class)->run($org->id, $filters, 25)->total();
+    $count = fn (array $filters): int => app(MedalsDetailReport::class)->run($org->id, $filters)->count();
 
     expect($count(['benefit_types' => ['PROMOTION', 'CASH_AWARD']]))->toBe(1)
         ->and($count(['benefit_types' => ['CASH_AWARD'], 'benefit_date_from' => '2026-02-01']))->toBe(1)
         ->and($count(['benefit_types' => ['PROMOTION'], 'benefit_date_from' => '2026-02-01']))->toBe(0);
+});
+
+test('the players of a team share the number and the cells of their medal', function (): void {
+    $org = Organization::factory()->create();
+    $session = SportSession::factory()->create(['organization_id' => $org->id]);
+    detailTeamMedal($org, $session);
+    detailTeamMedal($org, $session);
+
+    $rows = ReportTable::build(app(MedalsDetailReport::class), $org->id, [])->rows;
+
+    expect(array_column($rows, 'number'))->toBe([1, 1, 2, 2])
+        ->and(array_column(array_column($rows, 'spans'), 'sno'))->toBe([2, 0, 2, 0])
+        ->and(array_column(array_column($rows, 'spans'), 'medal'))->toBe([2, 0, 2, 0])
+        // The same session for all four, but each player has their own name.
+        ->and(array_column(array_column($rows, 'spans'), 'session'))->toBe([4, 0, 0, 0])
+        ->and($rows[0]['spans'])->not->toHaveKey('member');
+});
+
+test('a shared cell covers at most eight rows, so a printed page always shows its text', function (): void {
+    $org = Organization::factory()->create();
+    $setup = detailTeamMedal($org);
+
+    foreach (Member::factory()->count(8)->create(['organization_id' => $org->id]) as $member) {
+        $participation = Participation::factory()->create([
+            'member_id' => $member->id,
+            'event_id' => $setup['event']->id,
+        ]);
+        Achievement::factory()->create(['participation_id' => $participation->id, 'medal_type' => 'GOLD']);
+    }
+
+    $rows = ReportTable::build(app(MedalsDetailReport::class), $org->id, [])->rows;
+
+    expect(array_column(array_column($rows, 'spans'), 'medal'))->toBe([8, 0, 0, 0, 0, 0, 0, 0, 2, 0]);
+});
+
+test('an athlete posted in a district has that district as posting', function (): void {
+    $org = Organization::factory()->create();
+    $district = District::factory()->create();
+    detailTeamMedal($org)['members']->each->update(['current_unit_id' => null, 'posting_district_id' => $district->id]);
+
+    $rows = app(MedalsDetailReport::class)->run($org->id, []);
+
+    expect($rows->pluck('member.posting')->unique()->all())->toBe([$district->name]);
+});
+
+test('the numbers continue on the next page', function (): void {
+    $org = Organization::factory()->create();
+    detailTeamMedal($org);
+    detailTeamMedal($org);
+    request()->merge(['page' => 2]);
+
+    $page = app(MedalsDetailReport::class)->paginate($org->id, [], 2);
+
+    expect($page->total())->toBe(4)
+        ->and(collect($page->items())->pluck('number')->all())->toBe([2, 2])
+        ->and($page->items()[0]['cells'])->toHaveKeys(['medal', 'member', 'event', 'tournament']);
 });

@@ -1,6 +1,7 @@
 import { Head, setLayoutProps } from '@inertiajs/react';
 import { useState } from 'react';
 import MedalsExportController from '@/actions/App/Http/Controllers/MedalsExportController';
+import ReportsMedalsController from '@/actions/App/Http/Controllers/ReportsMedalsController';
 import { ListingLayout } from '@/components/data-table/listing-layout';
 import { ListingTabs } from '@/components/data-table/listing-tabs';
 import { ListingPagination } from '@/components/listing-pagination';
@@ -19,12 +20,14 @@ import { useMedalFilterOptions } from '@/components/reports/medals/filters/use-m
 import { useMedalFilterPills } from '@/components/reports/medals/filters/use-medal-filter-pills';
 import { useMedalFilters } from '@/components/reports/medals/filters/use-medal-filters';
 import { MedalDetailDialog } from '@/components/reports/medals/medal-detail-dialog';
-import { ReportActions } from '@/components/reports/medals/report-actions';
 import { ReportBody } from '@/components/reports/medals/report-body';
 import { TallySummary } from '@/components/reports/medals/tally/tally-summary';
 import { TallyTable } from '@/components/reports/medals/tally/tally-table';
 import { useMedalTally } from '@/components/reports/medals/tally/use-medal-tally';
 import type { MedalRow } from '@/components/reports/medals/types';
+import { reportColumnChoice } from '@/components/reports/show/column-choice';
+import { OutputButtons } from '@/components/reports/show/output-buttons';
+import type { ReportColumn } from '@/components/reports/show/types';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 
@@ -32,11 +35,14 @@ type ReportTab = 'tally' | 'detail';
 
 export default function ReportsMedals({
     initialTab = 'tally',
+    columns,
     linkedTournament,
     linkedEvent,
     ...lists
 }: MedalFilterLists & {
     initialTab?: ReportTab;
+    /** The columns of each tab. */
+    columns: Record<ReportTab, ReportColumn[]>;
     /** The tournament and event in the page address. */
     linkedTournament: TournamentOption | null;
     linkedEvent: EventOption | null;
@@ -78,15 +84,27 @@ export default function ReportsMedals({
     }
 
     const tabQuery = filters.buildQuery();
-    const printQuery = filters.buildQuery({
+    const outputQuery = filters.buildQuery({
         tab,
         ...(isTally ? { group_by: tally.mode } : {}),
-        page_mode: 'landscape',
-        print_sections: tab,
     });
-    const exportQuery = filters.buildQuery(
-        isTally && tally.mode === 'team' ? { group_by: 'team' } : {},
+    const columnChoice = reportColumnChoice(
+        isTally ? 'medal-tally' : 'medal-details',
+        columns[tab],
     );
+    const outputUrls = {
+        printUrl: (chosen: string[]) =>
+            reportUrl(ReportsMedalsController.print.url(), {
+                ...outputQuery,
+                print_sections: tab,
+                columns: chosen,
+            }),
+        exportUrl: (chosen: string[]) =>
+            reportUrl(MedalsExportController.url(), {
+                ...outputQuery,
+                columns: chosen,
+            }),
+    };
     const tallyDescription =
         tally.mode === 'team'
             ? t('Only events marked as team events are shown here.')
@@ -111,17 +129,12 @@ export default function ReportsMedals({
                     placeholder: t('Search athlete / PNO…'),
                 }}
                 actions={
-                    <ReportActions
-                        printUrl={reportUrl(
-                            '/reports/medals/print',
-                            printQuery,
-                        )}
-                        exportUrl={reportUrl(
-                            MedalsExportController.url(),
-                            exportQuery,
-                        )}
+                    <OutputButtons
+                        columnChoice={columnChoice}
+                        filterState={outputUrls}
                     />
                 }
+                columnChoice={columnChoice}
                 tabs={
                     <ListingTabs
                         value={tab}
@@ -228,8 +241,7 @@ export default function ReportsMedals({
                     >
                         <DetailsTable
                             rows={details?.data ?? []}
-                            firstSerial={details?.from ?? 1}
-                            ranks={lists.ranks}
+                            columns={columns.detail}
                             onOpen={openMedal}
                         />
                     </ReportBody>

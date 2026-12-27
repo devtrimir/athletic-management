@@ -82,6 +82,8 @@ class MedalsFilters
             'benefit_date_from' => ['nullable', 'date'],
             'benefit_date_to' => ['nullable', 'date'],
             'order_reference' => ['nullable', 'string', 'max:100'],
+            'columns' => ['nullable', 'array'],
+            'columns.*' => ['string'],
         ];
     }
 
@@ -126,6 +128,7 @@ class MedalsFilters
             'benefit_date_from' => self::stringOrNull($request, 'benefit_date_from'),
             'benefit_date_to' => self::stringOrNull($request, 'benefit_date_to'),
             'order_reference' => self::stringOrNull($request, 'order_reference'),
+            'group_by' => $request->input('group_by') === 'team' ? 'team' : 'tier',
         ];
     }
 

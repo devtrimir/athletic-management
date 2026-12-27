@@ -1,7 +1,6 @@
 import type { PrintOrientation } from '@/components/print/print-sheet';
-import type { RankOption } from '@/lib/ranks';
-import type { TallyMode, TallyRow } from '../tally/types';
-import type { MedalRow } from '../types';
+import type { ReportTableData } from '@/components/reports/show/types';
+import type { TallyMode } from '../tally/types';
 
 export type ReportSection = 'tally' | 'detail';
 
@@ -12,8 +11,9 @@ export type MedalsPrintProps = {
     pageMode: PrintOrientation;
     /** Comma-separated sections, or "all". */
     printSections: string;
-    tallyRows: TallyRow[];
-    detailRows: MedalRow[];
-    reportMeta: { title: string; printedAt: string };
-    ranks: RankOption[];
+    tables: Record<ReportSection, ReportTableData>;
+    /** Keys of the columns that were on the page, of both tables. */
+    chosenColumns: string[];
+    filterLines: string[];
+    printedAt: string;
 };

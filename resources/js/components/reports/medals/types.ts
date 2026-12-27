@@ -1,4 +1,5 @@
 import type { MedalType } from '@/lib/medals';
+import type { ReportCells } from '../show/types';
 
 export type MedalBenefit = {
     id: number;
@@ -13,6 +14,12 @@ export type MedalBenefit = {
 
 export type MedalRow = {
     id: number;
+    /** The players of a team share one medal, so they have the same number. */
+    number: number;
+    /** The tier, as the heading of the rows. */
+    section: string;
+    /** The texts of the table by column key. */
+    cells: ReportCells;
     medal_type: MedalType;
     position: number | null;
     remarks: string | null;
@@ -23,7 +30,8 @@ export type MedalRow = {
         full_name: string;
         rank: string | null;
         gender: string;
-        unit_name: string | null;
+        /** Name of the unit or district. */
+        posting: string | null;
     };
     tournament: {
         id: number;

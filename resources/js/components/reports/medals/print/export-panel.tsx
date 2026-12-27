@@ -19,12 +19,14 @@ export function ExportPanel({
     orientation,
     groupBy,
     sections,
+    columns,
 }: {
     state: ReportExportState;
     rowCount: number;
     orientation: PrintOrientation;
     groupBy: TallyMode;
     sections: ReportSection[];
+    columns: string[];
 }) {
     const { t } = useTranslation();
     const [format, setFormat] = useState<ExportFormat>('pdf');
@@ -56,7 +58,7 @@ export function ExportPanel({
                 type="button"
                 className="print-button print-button-accent"
                 onClick={() =>
-                    start({ format, orientation, groupBy, sections })
+                    start({ format, orientation, groupBy, sections, columns })
                 }
                 disabled={isStarting}
             >

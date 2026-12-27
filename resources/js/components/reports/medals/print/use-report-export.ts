@@ -69,6 +69,7 @@ export function useReportExport() {
         orientation: PrintOrientation;
         groupBy: TallyMode;
         sections: ReportSection[];
+        columns: string[];
     }): Promise<void> {
         const body = reportFilterParams();
 
@@ -78,6 +79,7 @@ export function useReportExport() {
         options.sections.forEach((section) =>
             body.append('sections[]', section),
         );
+        options.columns.forEach((column) => body.append('columns[]', column));
 
         setIsStarting(true);
         setError(null);

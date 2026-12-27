@@ -27,7 +27,7 @@ class ReportFilterRequest extends FormRequest
     /**
      * Convenience wrapper — extract validated filter values from this request.
      *
-     * @return array{year_from: int|null, year_to: int|null, sport_id: int|null, unit_id: int|null, tier_id: int|null}
+     * @return array<string, mixed>
      */
     public function filters(): array
     {

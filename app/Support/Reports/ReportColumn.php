@@ -26,12 +26,16 @@ final readonly class ReportColumn
     /** The value is a number of athletes, whose names can be opened. */
     public const ATHLETES = 'athletes';
 
+    /** The value is the name of a medal, which is shown in its colour. */
+    public const MEDAL = 'medal';
+
     /**
      * @param  string  $label  In the language of the user.
      * @param  string|null  $path  Place of the value in the row, such as `member.pno`; the key when left out.
      * @param  string|null  $group  Heading in the column picker.
      * @param  string  $memberIdPath  Place of the athlete's id, for a PROFILE column.
      * @param  string|null  $permission  Needed besides `reports.view`, such as for a phone number.
+     * @param  string|null  $sharedBy  Neighbouring rows with the same `shared` value of this name have one cell together.
      * @param  (Closure(mixed): mixed)|null  $format  Turns the stored value into text, such as a code into its name.
      */
     public function __construct(
@@ -44,6 +48,7 @@ final readonly class ReportColumn
         public ?string $type = null,
         public string $memberIdPath = 'member.id',
         private ?string $permission = null,
+        public ?string $sharedBy = null,
         private ?Closure $format = null,
     ) {}
 
@@ -56,6 +61,20 @@ final readonly class ReportColumn
     public function isOnlyForPage(): bool
     {
         return in_array($this->type, [self::PHOTO, self::EDIT], true);
+    }
+
+    /** @return array<string, mixed> The column as the page needs it. */
+    public function forPage(): array
+    {
+        return [
+            'key' => $this->key,
+            'label' => $this->label,
+            'group' => $this->group,
+            'required' => $this->required,
+            'hiddenByDefault' => $this->hiddenByDefault,
+            'type' => $this->type,
+            'shared' => $this->sharedBy !== null,
+        ];
     }
 
     /** @param  array<string, mixed>  $row */
@@ -93,5 +112,21 @@ final readonly class ReportColumn
     public static function dateText(string $date): string
     {
         return Carbon::parse($date)->format('d/m/Y');
+    }
+
+    /** The day, or the first and the last day. A side that is open is shown as "…". */
+    public static function dateRangeText(?string $from, ?string $to): ?string
+    {
+        if ($from === null && $to === null) {
+            return null;
+        }
+
+        if ($from !== null && $from === $to) {
+            return self::dateText($from);
+        }
+
+        $day = fn (?string $date): string => $date === null ? '…' : self::dateText($date);
+
+        return $day($from).' – '.$day($to);
     }
 }

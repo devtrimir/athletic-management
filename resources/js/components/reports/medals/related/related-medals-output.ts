@@ -54,7 +54,7 @@ function medalValues(
         row.member.full_name,
         row.member.pno ?? '',
         resolveRankLabel(row.member.rank, ranks, locale),
-        row.member.unit_name ?? '',
+        row.member.posting ?? '',
         row.sport.name,
         row.event.name,
         row.tournament.name,

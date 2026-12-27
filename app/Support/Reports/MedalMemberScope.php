@@ -83,9 +83,10 @@ class MedalMemberScope
 
         return DB::table('members as m')
             ->leftJoin('units as u', 'u.id', '=', 'm.current_unit_id')
+            ->leftJoin('districts as d', 'd.id', '=', 'm.posting_district_id')
             ->whereIn('m.id', $memberIds)
             ->whereNull('m.deleted_at')
-            ->get([
+            ->select([
                 'm.id',
                 'm.member_code',
                 'm.pno',
@@ -98,8 +99,9 @@ class MedalMemberScope
                 'm.current_status',
                 'm.current_unit_id',
                 'm.posting_district_id',
-                'u.name as unit_name',
             ])
+            ->selectRaw('COALESCE(u.name, d.name) as posting')
+            ->get()
             ->keyBy('id');
     }
 

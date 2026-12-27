@@ -1,4 +1,5 @@
 import type { FilterOption } from '@/lib/filter-option';
+import type { MedalType } from '@/lib/medals';
 import type { NamedOption, TierOption } from '../filter-options';
 
 export type ReportMeta = {
@@ -17,7 +18,16 @@ export type ReportColumn = {
     required: boolean;
     hiddenByDefault: boolean;
     /** A value that is more than text: a link, a photo, a mistake, or a number whose athletes can be opened. */
-    type: 'profile' | 'photo' | 'athletes' | 'edit' | 'warning' | null;
+    type:
+        | 'profile'
+        | 'photo'
+        | 'athletes'
+        | 'edit'
+        | 'warning'
+        | 'medal'
+        | null;
+    /** Neighbouring rows can have one cell together, such as the event of a team. */
+    shared: boolean;
 };
 
 export type ReportRow = {
@@ -30,6 +40,10 @@ export type ReportRow = {
     member_id: number | null;
     /** Id of the group an `athletes` column counts. */
     group: string | null;
+    /** Code of the medal, for its colour. */
+    medal: MedalType | null;
+    /** How many rows a shared cell covers, by column. It is 0 when a cell above covers this row. */
+    spans: Record<string, number>;
     cells: ReportCells;
 };
 

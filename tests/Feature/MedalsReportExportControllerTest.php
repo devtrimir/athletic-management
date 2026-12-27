@@ -3,6 +3,7 @@
 use App\Jobs\GenerateMedalsReportExportJob;
 use App\Models\ReportExport;
 use App\Models\User;
+use App\Services\Reports\MedalsReportOutput;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -16,7 +17,8 @@ it('allows an authorized user to create a medals export', function (): void {
         'format' => 'pdf',
         'sections' => ['tally', 'detail'],
         'orientation' => 'landscape',
-        'group_by' => 'tier',
+        'group_by' => 'team',
+        'columns' => ['tier', 'GOLD'],
     ]);
 
     $response->assertAccepted()
@@ -28,7 +30,9 @@ it('allows an authorized user to create a medals export', function (): void {
     expect($export->organization_id)->toBe($user->organization_id)
         ->and($export->user_id)->toBe($user->id)
         ->and($export->report_type)->toBe('medals')
-        ->and($export->options['sections'])->toBe(['tally', 'detail']);
+        ->and($export->options['sections'])->toBe(['tally', 'detail'])
+        ->and($export->options['columns'])->toBe(['tier', 'GOLD'])
+        ->and($export->filters['group_by'])->toBe('team');
 
     Queue::assertPushed(GenerateMedalsReportExportJob::class);
 });
@@ -101,7 +105,6 @@ it('generates a private pdf medals export file', function (): void {
         'options' => [
             'sections' => ['detail'],
             'orientation' => 'landscape',
-            'group_by' => 'tier',
         ],
     ]);
 
@@ -129,7 +132,6 @@ it('generates a private excel medals export file', function (): void {
         'options' => [
             'sections' => ['tally'],
             'orientation' => 'landscape',
-            'group_by' => 'tier',
         ],
     ]);
 
@@ -160,21 +162,22 @@ it('records failed medals export errors', function (): void {
         ->and($export->error_message)->toBe('Export renderer failed.');
 });
 
-it('puts medal tally and medal details in one excel workbook when both are selected', function (): void {
+it('writes both sections in the language of the user, with the chosen columns', function (): void {
     Storage::fake('local');
 
     $user = rcUser('reports.view');
+    $user->update(['locale' => 'hi']);
     $export = ReportExport::factory()->create([
         'organization_id' => $user->organization_id,
         'user_id' => $user->id,
         'report_type' => 'medals',
         'format' => 'xlsx',
         'status' => ReportExport::STATUS_PENDING,
-        'filters' => [],
+        'filters' => ['medal_types' => ['GOLD']],
         'options' => [
             'sections' => ['tally', 'detail'],
             'orientation' => 'landscape',
-            'group_by' => 'tier',
+            'columns' => ['tier', 'GOLD'],
         ],
     ]);
 
@@ -185,5 +188,29 @@ it('puts medal tally and medal details in one excel workbook when both are selec
 
     expect($export->status)->toBe(ReportExport::STATUS_COMPLETED)
         ->and($spreadsheet->getSheetCount())->toBe(2)
-        ->and($spreadsheet->getSheetNames())->toBe(['Medal Tally', 'Medal Details']);
+        ->and($spreadsheet->getSheetNames())->toBe(['पदक तालिका', 'पदक विवरण'])
+        ->and($spreadsheet->getSheet(0)->getCell('A3')->getValue())->toStartWith('पदक: स्वर्ण')
+        ->and($spreadsheet->getSheet(0)->rangeToArray('A4:C4')[0])->toBe(['क्र. सं.', 'स्तर', 'स्वर्ण'])
+        ->and($spreadsheet->getSheet(1)->getCell('B4')->getValue())->toBe('पदक')
+        ->and(app()->getLocale())->toBe('en');
+});
+
+it('writes the pdf in the language of the user', function (): void {
+    $sections = collect(['tally', 'detail'])->map(function (string $section): array {
+        $output = app(MedalsReportOutput::class);
+        $table = $output->table($section, 1, []);
+
+        return ['title' => __(MedalsReportOutput::SECTIONS[$section]), 'table' => $table, 'columns' => $output->chosenColumns($table, ['medal', 'GOLD'])];
+    });
+
+    app()->setLocale('hi');
+    $view = $this->view('reports.medals.export-pdf', [
+        'orientation' => 'landscape',
+        'infoLines' => ['प्रिंट किया गया: आज'],
+        'sections' => [['title' => __('Medal Tally')] + $sections[0], ['title' => __('Medal Details')] + $sections[1]],
+        'fontDataUri' => null,
+        'logoDataUri' => null,
+    ]);
+
+    $view->assertSee('पदक तालिका')->assertSee('पदक विवरण')->assertSee('क्र. सं.')->assertSee('कोई डेटा नहीं')->assertDontSee('Medal Tally');
 });

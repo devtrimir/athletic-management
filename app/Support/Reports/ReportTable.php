@@ -11,10 +11,14 @@ use App\Services\Reports\Report;
  * Excel file are all made from it, so they always agree.
  *
  * @phpstan-type Cells array<string, string|int|float|null>
- * @phpstan-type Row array{id: int, number: int, section: string|null, member_id: int|null, group: string|null, cells: Cells}
+ * @phpstan-type Spans array<string, int>
+ * @phpstan-type Row array{id: int, number: int, section: string|null, member_id: int|null, group: string|null, medal: string|null, spans: Spans, cells: Cells}
  */
 final readonly class ReportTable
 {
+    /** A longer cell could cover a whole printed page without showing its text there. */
+    private const MAX_SHARED_ROWS = 8;
+
     /**
      * @param  list<ReportColumn>  $columns
      * @param  list<Row>  $rows
@@ -29,6 +33,15 @@ final readonly class ReportTable
     /** @param  array<string, mixed>  $filters */
     public static function build(Report $report, int $orgId, array $filters): self
     {
+        return self::fromRows($report, $filters, $report->run($orgId, $filters));
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @param  iterable<int, array<string, mixed>>  $records  Rows of the report, such as those of one page.
+     */
+    public static function fromRows(Report $report, array $filters, iterable $records): self
+    {
         $columns = array_values(array_filter(
             $report->columns($filters),
             fn (ReportColumn $column): bool => $column->isAllowed(),
@@ -37,8 +50,9 @@ final readonly class ReportTable
         $totals = null;
         $section = null;
         $number = 0;
+        $shared = [];
 
-        foreach ($report->run($orgId, $filters) as $row) {
+        foreach ($records as $row) {
             if ($row['is_total'] ?? false) {
                 $totals = self::cells($columns, $row);
 
@@ -51,29 +65,26 @@ final readonly class ReportTable
 
             $rows[] = [
                 'id' => count($rows) + 1,
-                'number' => $number,
+                // Rows that belong together, such as the players of a team with a medal, bring their own number.
+                'number' => $row['number'] ?? $number,
                 'section' => $section,
                 'member_id' => self::memberId($columns, $row),
                 'group' => $row['group'] ?? null,
+                'medal' => $row['medal_type'] ?? null,
+                'spans' => [],
                 'cells' => self::cells($columns, $row),
             ];
+            $shared[] = $row['shared'] ?? [];
         }
 
-        return new self($columns, $rows, $totals);
+        return new self($columns, self::withSpans($rows, $columns, $shared), $totals);
     }
 
     /** @return array{columns: list<array<string, mixed>>, rows: list<Row>, totals: Cells|null} */
     public function forPage(): array
     {
         return [
-            'columns' => array_map(fn (ReportColumn $column): array => [
-                'key' => $column->key,
-                'label' => $column->label,
-                'group' => $column->group,
-                'required' => $column->required,
-                'hiddenByDefault' => $column->hiddenByDefault,
-                'type' => $column->type,
-            ], $this->columns),
+            'columns' => array_map(fn (ReportColumn $column): array => $column->forPage(), $this->columns),
             'rows' => $this->rows,
             'totals' => $this->totals,
         ];
@@ -96,6 +107,38 @@ final readonly class ReportTable
             $this->columns,
             fn (ReportColumn $column): bool => ! $column->isOnlyForPage() && $isChosen($column),
         ));
+    }
+
+    /**
+     * Adds how many rows a cell covers, by column. It is 0 when a cell above covers the row.
+     *
+     * @param  list<Row>  $rows
+     * @param  list<ReportColumn>  $columns
+     * @param  list<array<string, string|int>>  $shared  The `shared` values of each row; `entry` is the one of the serial number.
+     * @return list<Row>
+     */
+    private static function withSpans(array $rows, array $columns, array $shared): array
+    {
+        $sharedBy = array_filter(array_column($columns, 'sharedBy', 'key'));
+
+        if ($sharedBy !== []) {
+            $sharedBy['sno'] = 'entry';
+        }
+
+        foreach ($sharedBy as $columnKey => $name) {
+            $first = 0;
+
+            foreach (array_column($shared, $name) as $index => $value) {
+                if ($value !== $shared[$first][$name] || $index - $first >= self::MAX_SHARED_ROWS) {
+                    $first = $index;
+                }
+
+                $rows[$index]['spans'][$columnKey] = 0;
+                $rows[$first]['spans'][$columnKey] = $index - $first + 1;
+            }
+        }
+
+        return $rows;
     }
 
     /**

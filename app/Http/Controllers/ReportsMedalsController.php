@@ -13,8 +13,8 @@ use App\Models\SportSession;
 use App\Models\Tournament;
 use App\Models\TournamentTier;
 use App\Models\Unit;
-use App\Services\Reports\MedalsDetailReport;
-use App\Services\Reports\MedalTallyReport;
+use App\Services\Reports\MedalsReportOutput;
+use App\Support\Reports\FilterSummary;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -25,8 +25,7 @@ class ReportsMedalsController extends Controller
     use HasReportFilters;
 
     public function __construct(
-        private readonly MedalTallyReport $tallyReport,
-        private readonly MedalsDetailReport $detailReport,
+        private readonly MedalsReportOutput $output,
     ) {}
 
     public function __invoke(Request $request): Response
@@ -50,32 +49,24 @@ class ReportsMedalsController extends Controller
 
         $orgId = (int) $request->user()->organization_id;
         $filters = $this->resolvedFilters($request);
-        $tab = $request->query('tab', 'tally') === 'detail' ? 'detail' : 'tally';
-        $groupBy = $request->query('group_by') === 'team' ? 'team' : 'tier';
-        $pageMode = $request->query('page_mode') === 'portrait' ? 'portrait' : 'landscape';
-        $printSections = (string) $request->query('print_sections', '');
+        $tables = [];
+        $chosenColumns = [];
 
-        $tallyRows = $groupBy === 'team'
-            ? $this->tallyReport->runTeams($orgId, $filters)
-            : $this->tallyReport->run($orgId, $filters);
-        $detailPaginator = $this->detailReport->run($orgId, $filters, 10000);
-        $detailRows = $detailPaginator->items();
-        $ranks = Rank::active()
-            ->ordered()
-            ->get(['code', 'name', 'short_name']);
+        foreach (array_keys(MedalsReportOutput::SECTIONS) as $section) {
+            $table = $this->output->table($section, $orgId, $filters);
+            $tables[$section] = $table->forPage();
+            $chosenColumns = [...$chosenColumns, ...array_column($this->output->chosenColumns($table, $request->input('columns') ?? []), 'key')];
+        }
 
         return Inertia::render('reports/medals/print', [
-            'ranks' => $ranks,
-            'tab' => $tab,
-            'groupBy' => $groupBy,
-            'pageMode' => $pageMode,
-            'printSections' => $printSections,
-            'tallyRows' => $tallyRows->values(),
-            'detailRows' => array_values($detailRows),
-            'reportMeta' => [
-                'title' => $tab === 'detail' ? 'Medal Details' : 'Medal Tally',
-                'printedAt' => now()->timezone('Asia/Kolkata')->format('d M Y, h:i A').' IST',
-            ],
+            'tab' => $request->query('tab') === 'detail' ? 'detail' : 'tally',
+            'groupBy' => $filters['group_by'],
+            'pageMode' => $request->query('page_mode') === 'portrait' ? 'portrait' : 'landscape',
+            'printSections' => (string) $request->query('print_sections', ''),
+            'tables' => $tables,
+            'chosenColumns' => $chosenColumns,
+            'filterLines' => $this->output->filterLines($orgId, $filters),
+            'printedAt' => FilterSummary::printedAt(),
         ]);
     }
 
@@ -119,6 +110,7 @@ class ReportsMedalsController extends Controller
 
         return Inertia::render('reports/medals', [
             'initialTab' => $initialTab,
+            'columns' => $this->output->pageColumns(),
             'linkedTournament' => $this->linkedTournament($request, $orgId),
             'linkedEvent' => $this->linkedEvent($request, $orgId),
             'defaultYearFrom' => null,

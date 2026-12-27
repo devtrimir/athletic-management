@@ -31,32 +31,32 @@ test('authenticated user with reports.view sees reports gallery', function (): v
         fn ($page) => $page
             ->component('reports/index')
             ->has('reports', 11)
-            ->where('reports.0.key', 'medal-tally'),
+            ->where('reports.0.key', 'medals'),
     );
 });
 
-test('reports are named in the language of the user', function (string $locale, string $name): void {
+test('reports are named in the language of the user', function (string $locale, string $name, string $strengthName): void {
     $user = rcUser('reports.view');
     $user->update(['locale' => $locale]);
 
     $this->actingAs($user)->get(route('reports.index'))
         ->assertInertia(fn ($page) => $page->where('reports.0.name', $name));
-    $this->actingAs($user)->get(route('reports.show', 'medal-tally'))
-        ->assertInertia(fn ($page) => $page->where('report.name', $name));
-})->with([['hi', 'पदक तालिका'], ['en', 'Medal Tally']]);
+    $this->actingAs($user)->get(route('reports.show', 'strength'))
+        ->assertInertia(fn ($page) => $page->where('report.name', $strengthName));
+})->with([['hi', 'पदक तालिका', 'संख्यात्मक रिपोर्ट'], ['en', 'Medal Tally', 'Strength Report']]);
 
 // ---------------------------------------------------------------------------
 // Show tests
 // ---------------------------------------------------------------------------
 
 test('unauthenticated user cannot access reports show', function (): void {
-    $this->get(route('reports.show', 'medal-tally'))->assertRedirectToRoute('login');
+    $this->get(route('reports.show', 'medals-by-member'))->assertRedirectToRoute('login');
 });
 
 test('user without reports.view gets 403 on show', function (): void {
     $user = rcUser();
 
-    $this->actingAs($user)->get(route('reports.show', 'medal-tally'))->assertForbidden();
+    $this->actingAs($user)->get(route('reports.show', 'medals-by-member'))->assertForbidden();
 });
 
 test('unknown report key returns 404', function (): void {
@@ -65,33 +65,22 @@ test('unknown report key returns 404', function (): void {
     $this->actingAs($user)->get(route('reports.show', 'does-not-exist'))->assertNotFound();
 });
 
-test('medal-tally report returns 200 with correct structure', function (): void {
-    $user = rcUser('reports.view');
-
-    $response = $this->actingAs($user)->get(route('reports.show', 'medal-tally'));
-
-    $response->assertOk()->assertInertia(
-        fn ($page) => $page
-            ->component('reports/show')
-            ->has('report')
-            ->where('report.key', 'medal-tally')
-            ->has('table.columns')
-            ->has('table.rows')
-            ->has('filters')
-            ->has('sessions')
-            ->has('sports')
-            ->has('tiers')
-            ->has('units'),
-    );
-});
-
 test('medals-by-member report returns 200', function (): void {
     $user = rcUser('reports.view');
 
     $this->actingAs($user)
         ->get(route('reports.show', 'medals-by-member'))
         ->assertOk()
-        ->assertInertia(fn ($page) => $page->component('reports/show')->where('report.key', 'medals-by-member'));
+        ->assertInertia(fn ($page) => $page
+            ->component('reports/show')
+            ->where('report.key', 'medals-by-member')
+            ->has('table.columns')
+            ->has('table.rows')
+            ->has('filters')
+            ->has('sessions')
+            ->has('sports')
+            ->has('tiers')
+            ->has('units'));
 });
 
 test('each valid report key returns 200', function (string $key): void {
@@ -117,6 +106,7 @@ test('the address of a replaced report leads to the new one', function (string $
         ->get("/reports/{$oldKey}")
         ->assertRedirect($newAddress);
 })->with([
+    ['medal-tally', '/reports/medals'],
     ['unit-headcount', '/reports/strength'],
     ['player-level-summary', '/reports/strength'],
     ['new-joiners', '/reports/joining-exit-log?group_by=joined'],

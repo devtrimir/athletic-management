@@ -82,7 +82,7 @@ export function AthleteSection({
                 value={genderLabel(member.gender, t)}
             />
             <DetailField label={t('Name')} value={member.full_name} full />
-            <DetailField label={t('Posting')} value={member.unit_name} full />
+            <DetailField label={t('Posting')} value={member.posting} full />
         </DetailSection>
     );
 }

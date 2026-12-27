@@ -7,23 +7,51 @@ namespace App\Services\Reports;
 use App\Support\Reports\MedalMemberScope;
 use App\Support\Reports\MedalsFilters;
 use App\Support\Reports\ReportColumn;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
+/** Medal Tally: the number of medals per tier. */
 class MedalTallyReport implements Report
 {
     private const BLANK = ['GOLD' => 0, 'SILVER' => 0, 'BRONZE' => 0, 'MERIT' => 0];
 
     /**
-     * Run the medal-tally pivot query.
+     * One row per tier and a total.
      *
-     * Returns one row per tier that has at least one achievement, with medal
-     * counts keyed by type (GOLD/SILVER/BRONZE/MERIT) and a nested tier object.
-     *
-     * @param  array{year_from: int|null, year_to: int|null, session_id?: int|null, sport_id: int|null, unit_id: int|null, tier_id: int|null}  $filters
-     * @return Collection<int, array{tier: array{code: string, label: string, weight: int}, GOLD: int, SILVER: int, BRONZE: int, MERIT: int, display_only: int}>
+     * @param  array<string, mixed>  $filters
+     * @return Collection<int, covariant array<string, mixed>>
      */
     public function run(int $orgId, array $filters): Collection
+    {
+        $tiers = $this->tiers($orgId, $filters)->map(fn (array $row): array => [
+            ...$row,
+            'total' => array_sum(Arr::only($row, array_keys(self::BLANK))),
+        ]);
+
+        if ($tiers->isEmpty()) {
+            return collect();
+        }
+
+        $total = ['is_total' => true, 'tier' => ['label' => __('Total')]];
+
+        foreach ([...array_keys(self::BLANK), 'total', 'display_only'] as $count) {
+            $total[$count] = $tiers->sum($count);
+        }
+
+        return collect([...$tiers->all(), $total]);
+    }
+
+    /**
+     * The medals of each tier that has at least one, the highest tier first. A
+     * team medal counts once. Medals of `OTHER` tournaments are only shown in
+     * `display_only`, not counted.
+     *
+     * @param  array<string, mixed>  $filters  With `group_by` = `team` only the medals of team events are counted.
+     * @return Collection<int, covariant array{tier: array{code: string, label: string, weight: int}, GOLD: int, SILVER: int, BRONZE: int, MERIT: int, display_only: int}>
+     */
+    public function tiers(int $orgId, array $filters): Collection
     {
         $query = DB::table('achievements as a')
             ->join('participations as p', 'p.id', '=', 'a.participation_id')
@@ -56,6 +84,7 @@ class MedalTallyReport implements Report
             ])
             ->where('t.organization_id', $orgId)
             ->whereNull('t.deleted_at')
+            ->when(($filters['group_by'] ?? null) === 'team', fn (Builder $query): Builder => $query->where('e.event_type', 'team'))
             ->where(fn ($query) => $query->whereNull('p.member_id')->orWhereNull('m.deleted_at'));
 
         $rows = MedalsFilters::apply($query, MedalMemberScope::withoutMemberScopedFilters($filters))->get();
@@ -84,94 +113,13 @@ class MedalTallyReport implements Report
                     'tier' => [
                         'code' => $first->code ?? 'OTHER',
                         'label' => app()->getLocale() === 'en'
-                            ? ($first->label_en ?? $first->label_hi ?? 'Other')
-                            : ($first->label_hi ?? $first->label_en ?? 'Other'),
+                            ? ($first->label_en ?? $first->label_hi ?? __('Other'))
+                            : ($first->label_hi ?? $first->label_en ?? __('Other')),
                         'weight' => (int) ($first->weight ?? 0),
                     ],
                     'display_only' => $isDisplayOnly ? $tierRows->count() : 0,
                 ] + $counts;
             })
-            ->sortByDesc('tier.weight')
-            ->values();
-    }
-
-    /**
-     * Run a team-event medal-tally query by tier.
-     *
-     * `OTHER` tier medals stay visible through display_only but are excluded
-     * from medal columns and total/rank calculations.
-     *
-     * @param  array<string, mixed>  $filters
-     * @return Collection<int, array{tier: array{code: string, label: string, weight: int}, GOLD: int, SILVER: int, BRONZE: int, MERIT: int, display_only: int}>
-     */
-    public function runTeams(int $orgId, array $filters): Collection
-    {
-        $query = DB::table('achievements as a')
-            ->join('participations as p', 'p.id', '=', 'a.participation_id')
-            ->leftJoin('members as m', 'm.id', '=', 'p.member_id')
-            ->join('events as e', 'e.id', '=', 'p.event_id')
-            ->join('tournaments as t', 't.id', '=', 'e.tournament_id')
-            ->leftJoin('tournament_tiers as tt', 'tt.id', '=', 't.tier_id')
-            ->select([
-                'tt.id',
-                'tt.code',
-                'tt.label_hi',
-                'tt.label_en',
-                'tt.weight',
-                'e.id as event_id',
-                'm.id as member_id',
-                'm.member_code',
-                'm.pno',
-                'm.full_name',
-                'm.rank',
-                'm.gender',
-                'm.player_category',
-                'm.player_level',
-                'm.current_status',
-                'm.current_unit_id',
-                'm.posting_district_id',
-                'a.medal_type',
-                'p.lineup_member_ids',
-                DB::raw("COALESCE(tt.code, 'OTHER') as tier_code"),
-            ])
-            ->where('t.organization_id', $orgId)
-            ->where('e.event_type', 'team')
-            ->whereNull('t.deleted_at')
-            ->where(fn ($query) => $query->whereNull('p.member_id')->orWhereNull('m.deleted_at'));
-
-        $liveRows = MedalsFilters::apply($query, MedalMemberScope::withoutMemberScopedFilters($filters))->get();
-        $lineupMembers = MedalMemberScope::lineupMembers($liveRows);
-        $liveRows = $liveRows->filter(fn (object $row): bool => MedalMemberScope::rowMatches($row, $lineupMembers, $filters));
-
-        $medalUnits = $liveRows
-            ->unique(fn (object $row): string => $row->event_id.':'.$row->medal_type)
-            ->groupBy(fn (object $row): string => (string) ($row->code ?? 'OTHER'))
-            ->map(function (Collection $rows): array {
-                $first = $rows->first();
-                $isDisplayOnly = ($first->code ?? 'OTHER') === 'OTHER';
-                $counts = self::BLANK;
-
-                if (! $isDisplayOnly) {
-                    foreach ($rows as $row) {
-                        if (isset($counts[$row->medal_type])) {
-                            $counts[$row->medal_type]++;
-                        }
-                    }
-                }
-
-                return [
-                    'tier' => [
-                        'code' => $first->code ?? 'OTHER',
-                        'label' => app()->getLocale() === 'en'
-                            ? ($first->label_en ?? $first->label_hi ?? 'Other')
-                            : ($first->label_hi ?? $first->label_en ?? 'Other'),
-                        'weight' => (int) ($first->weight ?? 0),
-                    ],
-                    'display_only' => $isDisplayOnly ? $rows->count() : 0,
-                ] + $counts;
-            });
-
-        return $medalUnits
             ->sortByDesc('tier.weight')
             ->values();
     }
@@ -182,6 +130,7 @@ class MedalTallyReport implements Report
         return [
             new ReportColumn('tier', __('Tier'), 'tier.label', required: true),
             ...ReportColumn::medals(),
+            new ReportColumn('total', __('Calculated')),
             new ReportColumn('display_only', __('Display only')),
         ];
     }

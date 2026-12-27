@@ -13,6 +13,10 @@ export function reportFilterParams(): URLSearchParams {
     const params = new URLSearchParams(window.location.search);
 
     PRINT_KEYS.forEach((key) => params.delete(key));
+    // Written as `columns[]`, or as `columns[0]` by the server.
+    [...params.keys()]
+        .filter((key) => key.startsWith('columns['))
+        .forEach((key) => params.delete(key));
 
     return params;
 }

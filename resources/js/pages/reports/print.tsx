@@ -37,6 +37,8 @@ export default function ReportPrint({
                         section: null,
                         member_id: null,
                         group: null,
+                        medal: null,
+                        spans: {},
                         cells: table.totals,
                     }
                 }
