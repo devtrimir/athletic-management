@@ -1,0 +1,82 @@
+# Phase 7R — Reports Suite
+
+> Follows Phase 7 (first reports) and Phase 7P (points). The system is new and holds little data so far, so reports are built for the records the app can store, not only for those it holds today.
+
+**Goal:** staff no longer build reports by hand in Excel. Every report can be filtered, shown with the columns the user needs, printed on the official letterhead and downloaded as Excel.
+
+**Exit criteria:**
+
+- Every report has the Columns button, print and Excel, and all three show the same columns, rows and filters.
+- All numbers of athletes include those posted to a unit and those posted to a district.
+- Every report works in Hindi and in English, and with no data.
+
+---
+
+## Rules for every report
+
+- A report is a class in `app/Services/Reports/` that implements `Report`. It names its columns once in `columns()`; the page, the print and the Excel file all use that list.
+- Values are formatted on the server (codes, ranks, dates), so the three outputs cannot differ.
+- An athlete is posted to a unit **or** to a district, never both. Use `App\Support\Reports\Posting` for the filter and the name.
+- Columns with personal details (mobile, date of birth, father's name, address, caste) need `members.view`, not only `reports.view`.
+- PDF is "Save as PDF" in the print window. The medals report keeps its background PDF.
+- Test the numbers against records created in the test, including an empty report.
+
+---
+
+## Phases and tasks
+
+One task is one branch and one PR into `staging`.
+
+### Phase R1 — Shared base and strength
+
+- **P7R-T01 — Shared columns, print and Excel, and the Strength Report**
+  - Base: `Report`, `ReportColumn`, `ReportTable`; the Columns button, print page and Excel file for every report on the shared page.
+  - Strength Report by posting, sport, team, rank or home district: women/men, Ground Duty/Sports Quota, levels and a total row. Every number opens the names behind it.
+  - Replaces Unit Headcount and Player Level Summary (and the sheets `SANKHYATMAK` and `PLAYERS LEVEL`).
+
+### Phase R2 — Athletes and teams
+
+- **P7R-T02 — Team Roster:** one row per player grouped by team, with rank, PNO, role, posting, mobile, coach and in-charge; filter by session, sport, team and posting; one team per printed page.
+- **P7R-T03 — Joining and Exit Log:** merges New Joiners and the Resignation Log; all exit types (resigned, dismissed, retired, deceased, disqualified), with date, reason and years of service.
+- **P7R-T04 — Team Staffing:** coach, in-charge and player count per team, with a filter for teams without a coach or in-charge.
+- **P7R-T05 — Missing Details:** athletes, coaches and teams with incomplete records; one filter per missing detail and a link to the edit page.
+- **P7R-T06 — Age and Service:** age, years of service and expected retirement date per athlete, with age groups.
+- **P7R-T07 — Team Movements:** who joined, left or changed team, with date, role and reason.
+
+### Phase R3 — Medals and performance
+
+- **P7R-T08 — Medals reports:** Columns button for tally and details, Hindi PDF and Excel; removes the second, older Medal Tally.
+- **P7R-T09 — Medals by Member and Achievement History:** rank, sport, team and posting; print and Excel; the full record of one athlete on one print.
+- **P7R-T10 — Player Performance Ranking:** Columns button, print and Excel with the chosen grouping.
+- **P7R-T11 — Participation Report:** who played in which tournament and event, also without a medal; participations and medals per athlete, sport or tournament.
+- **P7R-T12 — Promotions and Rewards:** promotions, cash rewards and medal benefits by date, rank and order number, with totals.
+
+### Phase R4 — External coaching and calendar
+
+- **P7R-T13 — External Attendance Summary:** present, late, absent and excused days with a percentage per athlete, coach or venue for a period. Corrected statuses count instead of the first ones, and rejected records do not count.
+- **P7R-T14 — External Performance Trend:** first, latest and average score per athlete, and the change between them.
+- **P7R-T15 — Sports Calendar Status:** planned competitions per year and whether their report has arrived.
+
+### Phase R5 — Reports page and charts
+
+- **P7R-T16 — Reports page:** reports grouped under Athletes, Teams, Medals and performance, External coaching; a short description each; the same groups in the sidebar.
+- **P7R-T17 — Charts:** a chart above the Strength Report, Medal Tally and External Attendance Summary, using Recharts as the dashboard does.
+- **P7R-T18 — Final check:** all reports in both languages, with no data and with 5,000 athletes; docs updated.
+
+---
+
+## Decisions still open
+
+| Task | Question | Until answered |
+|---|---|---|
+| T06 | Retirement age | 60 years, kept in one constant |
+| T13 | Does "late" count as present? | Yes, and it is also shown in its own column |
+
+## Routes and pages
+
+| Route | Handler / page |
+|---|---|
+| `GET /reports/{key}` | `ReportController@show` → `reports/show` |
+| `GET /reports/{key}/print` | `ReportController@print` → `reports/print` |
+| `GET /reports/{key}/export` | `ReportController@export` → Excel file |
+| `GET /reports/strength/athletes` | `ReportController@strengthAthletes` → JSON, the names behind a number |

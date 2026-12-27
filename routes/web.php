@@ -230,8 +230,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('reports/medals/exports', [MedalsReportExportController::class, 'store'])->name('reports.medals.exports.store');
     Route::get('reports/medals/exports/{export}', [MedalsReportExportController::class, 'show'])->name('reports.medals.exports.show');
     Route::get('reports/medals/exports/{export}/download', [MedalsReportExportController::class, 'download'])->name('reports.medals.exports.download');
+    // The Strength Report replaced these two; old bookmarks still work.
+    Route::redirect('reports/unit-headcount', '/reports/strength');
+    Route::redirect('reports/player-level-summary', '/reports/strength');
+    Route::get('reports/strength/athletes', [ReportController::class, 'strengthAthletes'])->name('reports.strength.athletes');
     Route::get('reports/{key}/members/{member}/performance', [ReportController::class, 'memberPerformanceDetail'])->name('reports.member-performance-detail');
     Route::get('reports/{key}/drilldown', [ReportController::class, 'playerPerformanceDrilldown'])->name('reports.player-performance-drilldown');
+    Route::get('reports/{key}/print', [ReportController::class, 'print'])->name('reports.print');
     Route::get('reports/{key}/export', [ReportController::class, 'export'])->name('reports.export');
     Route::get('reports/{key}', [ReportController::class, 'show'])->name('reports.show');
     Route::post('tournaments/{tournament}/events', [EventController::class, 'store'])

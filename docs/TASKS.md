@@ -399,6 +399,40 @@ This is the largest single phase — broken into 6 logical sub-sprints.
 
 ---
 
+### Phase 7R — Reports Suite
+
+See [phases/P07R-reports-suite.md](phases/P07R-reports-suite.md) for the details of each task.
+
+**R1 — Shared base and strength**
+- [x] **P7R-T01** Shared columns, print and Excel for the reports, and the Strength Report
+
+**R2 — Athletes and teams**
+- [ ] **P7R-T02** Team Roster with one row per player
+- [ ] **P7R-T03** Joining and Exit Log
+- [ ] **P7R-T04** Team Staffing
+- [ ] **P7R-T05** Missing Details
+- [ ] **P7R-T06** Age and Service
+- [ ] **P7R-T07** Team Movements
+
+**R3 — Medals and performance**
+- [ ] **P7R-T08** Medals reports: columns, Hindi PDF and Excel, one Medal Tally
+- [ ] **P7R-T09** Medals by Member and Achievement History
+- [ ] **P7R-T10** Player Performance Ranking: columns, print and Excel
+- [ ] **P7R-T11** Participation Report
+- [ ] **P7R-T12** Promotions and Rewards
+
+**R4 — External coaching and calendar**
+- [ ] **P7R-T13** External Attendance Summary
+- [ ] **P7R-T14** External Performance Trend
+- [ ] **P7R-T15** Sports Calendar Status
+
+**R5 — Reports page and charts**
+- [ ] **P7R-T16** Reports page with groups and descriptions
+- [ ] **P7R-T17** Charts
+- [ ] **P7R-T18** Final check of all reports
+
+---
+
 ## Phase 8 — Search Backend Upgrade (Meilisearch)
 
 - [ ] **P8-T01** Configure Scout + Meili driver; env wiring

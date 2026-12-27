@@ -1,78 +1,77 @@
 import { Head, setLayoutProps } from '@inertiajs/react';
-import { Download } from 'lucide-react';
 import * as ReportController from '@/actions/App/Http/Controllers/ReportController';
 import { ListingLayout } from '@/components/data-table/listing-layout';
+import { AthletesDialog } from '@/components/reports/show/athletes-dialog';
+import { reportColumnChoice } from '@/components/reports/show/column-choice';
+import { OutputButtons } from '@/components/reports/show/output-buttons';
 import { ReportFilterPills } from '@/components/reports/show/report-filter-pills';
 import { ReportTable } from '@/components/reports/show/report-table';
+import { StrengthTabs } from '@/components/reports/show/strength-tabs';
+import { STRENGTH } from '@/components/reports/show/types';
 import type {
     ReportFilterLists,
     ReportMeta,
-    ReportRow,
+    ReportTableData,
 } from '@/components/reports/show/types';
+import { useAthletesDialog } from '@/components/reports/show/use-athletes-dialog';
 import { useReportFilters } from '@/components/reports/show/use-report-filters';
-import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 
 /** Page of every report that has no page of its own. */
 export default function ReportShow({
     report,
-    data,
-    headings,
+    table,
     filters,
     ...lists
 }: ReportFilterLists & {
     report: ReportMeta;
-    data: ReportRow[];
-    headings: Record<string, string>;
+    table: ReportTableData;
     filters: Record<string, unknown>;
 }) {
     const { t } = useTranslation();
     const filterState = useReportFilters(report.key, filters);
-    const title =
-        report.name ?? report.name_en ?? report.name_hi ?? t('Report');
+    const { openAthletes, dialog } = useAthletesDialog(filterState.values);
+    const columnChoice = reportColumnChoice(report.key, table.columns);
 
     setLayoutProps({
         breadcrumbs: [
             { title: t('Reports'), href: ReportController.index.url() },
-            { title },
+            { title: report.name },
         ],
     });
 
     return (
         <>
-            <Head title={title} />
+            <Head title={report.name} />
 
             <ListingLayout
-                title={title}
+                title={report.name}
                 description={t(
                     'Review report records and apply filters to narrow the list.',
                 )}
+                columnChoice={columnChoice}
                 actions={
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        onClick={() =>
-                            window.location.assign(filterState.exportUrl)
-                        }
-                    >
-                        <Download className="mr-1.5 size-4" />
-                        {t('Export')}
-                    </Button>
+                    <OutputButtons
+                        columnChoice={columnChoice}
+                        filterState={filterState}
+                    />
+                }
+                tabs={
+                    report.key === STRENGTH && (
+                        <StrengthTabs state={filterState} />
+                    )
                 }
                 filters={
                     <ReportFilterPills state={filterState} lists={lists} />
                 }
                 hasFilters={filterState.hasFilters}
                 onClearFilters={filterState.clearAll}
-                resultCount={data.length}
+                resultCount={table.rows.length}
             >
-                <ReportTable
-                    reportKey={report.key}
-                    rows={data}
-                    headings={headings}
-                />
+                <ReportTable table={table} onOpenAthletes={openAthletes} />
             </ListingLayout>
+
+            <AthletesDialog {...dialog} />
         </>
     );
 }

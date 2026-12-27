@@ -6,9 +6,9 @@ namespace App\Http\Controllers;
 
 use App\Exports\ReportExport;
 use App\Models\Member;
-use App\Models\Rank;
 use App\Models\TournamentTier;
 use App\Support\GenderLabel;
+use App\Support\RankLabels;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -46,6 +46,8 @@ class MemberExportController extends Controller
         'team_since' => 'Team Since',
     ];
 
+    public function __construct(private readonly RankLabels $ranks) {}
+
     private function playableSportsSummary(Member $member): ?string
     {
         $sports = $member->relationLoaded('playableSports') ? $member->playableSports : collect();
@@ -68,9 +70,6 @@ class MemberExportController extends Controller
         })->implode(' | ');
     }
 
-    /** @var Collection<string, Rank>|null */
-    private ?Collection $rankLookup = null;
-
     /** @var Collection<string, TournamentTier>|null */
     private ?Collection $tierLookup = null;
 
@@ -81,35 +80,6 @@ class MemberExportController extends Controller
         }
 
         return $value->format('d M Y');
-    }
-
-    /**
-     * Resolve a free-text rank value against the ranks master. Always returns
-     * the stored rank name; falls back to the raw value when no master row matches.
-     */
-    private function resolveRankLabel(?string $value): ?string
-    {
-        if ($value === null || trim($value) === '') {
-            return $value;
-        }
-
-        $this->rankLookup ??= Rank::active()
-            ->get(['code', 'name', 'short_name'])
-            ->reduce(function (Collection $carry, Rank $rank): Collection {
-                foreach (array_filter([$rank->code, $rank->name, $rank->short_name]) as $key) {
-                    $carry->put(mb_strtolower(trim((string) $key)), $rank);
-                }
-
-                return $carry;
-            }, new Collection);
-
-        $rank = $this->rankLookup->get(mb_strtolower(trim($value)));
-
-        if (! $rank instanceof Rank) {
-            return $value;
-        }
-
-        return $rank->name ?? $value;
     }
 
     private function resolvePlayerCategoryLabel(?string $value): ?string
@@ -280,7 +250,7 @@ class MemberExportController extends Controller
                 'posting_district' => $member->postingDistrict?->name ?? $member->currentUnit?->name,
                 'dob', 'joining_date', 'promotion_date', 'team_since' => $this->formatDate($member->{$col}),
                 'playable_sports' => $this->playableSportsSummary($member),
-                'rank', 'initial_rank' => $this->resolveRankLabel($member->{$col}),
+                'rank', 'initial_rank' => $this->ranks->label($member->{$col}),
                 'gender' => GenderLabel::for($member->gender),
                 'player_category' => $this->resolvePlayerCategoryLabel($member->player_category),
                 'player_level' => $this->resolvePlayerLevelLabel($member->player_level),

@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support\Reports;
+
+use Closure;
+use Illuminate\Support\Carbon;
+
+/** One column of a report, with the way to read its value from a row. */
+final readonly class ReportColumn
+{
+    /** The value opens the profile of the athlete. */
+    public const PROFILE = 'profile';
+
+    /** The value is the path of a photo, which only the page can show. */
+    public const PHOTO = 'photo';
+
+    /** The value is a number of athletes, whose names can be opened. */
+    public const ATHLETES = 'athletes';
+
+    /**
+     * @param  string  $label  In the language of the user.
+     * @param  string|null  $path  Place of the value in the row, such as `member.pno`; the key when left out.
+     * @param  string|null  $group  Heading in the column picker.
+     * @param  string  $memberIdPath  Place of the athlete's id, for a PROFILE column.
+     * @param  (Closure(mixed): mixed)|null  $format  Turns the stored value into text, such as a code into its name.
+     */
+    public function __construct(
+        public string $key,
+        public string $label,
+        private ?string $path = null,
+        public ?string $group = null,
+        public bool $required = false,
+        public bool $hiddenByDefault = false,
+        public ?string $type = null,
+        public string $memberIdPath = 'member.id',
+        private ?Closure $format = null,
+    ) {}
+
+    /** @param  array<string, mixed>  $row */
+    public function value(array $row): string|int|float|null
+    {
+        $value = data_get($row, $this->path ?? $this->key);
+
+        if (is_array($value)) {
+            return implode(', ', array_filter($value));
+        }
+
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        return $this->format === null ? $value : ($this->format)($value);
+    }
+
+    /** @return list<self> */
+    public static function medals(): array
+    {
+        return array_map(
+            fn (string $medal): self => new self($medal, __($medal)),
+            ['GOLD', 'SILVER', 'BRONZE', 'MERIT'],
+        );
+    }
+
+    /** The name of a code, such as RESIGNED. */
+    public static function codeName(string $code): string
+    {
+        return __($code);
+    }
+
+    /** A date as the pages of the app show it. */
+    public static function dateText(string $date): string
+    {
+        return Carbon::parse($date)->format('d/m/Y');
+    }
+}

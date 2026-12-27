@@ -6,10 +6,11 @@ namespace App\Services\Reports;
 
 use App\Support\Reports\MedalMemberScope;
 use App\Support\Reports\MedalsFilters;
+use App\Support\Reports\ReportColumn;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-class MedalsByMemberReport
+class MedalsByMemberReport implements Report
 {
     public const MEDAL_TYPES = ['GOLD', 'SILVER', 'BRONZE', 'MERIT'];
 
@@ -21,6 +22,8 @@ class MedalsByMemberReport
      */
     public function run(int $orgId, array $filters, ?int $limit = null): Collection
     {
+        $limit ??= $filters['limit'] ?? null;
+
         $query = DB::table('achievements as a')
             ->join('participations as p', 'p.id', '=', 'a.participation_id')
             ->leftJoin('members as m', 'm.id', '=', 'p.member_id')
@@ -128,5 +131,18 @@ class MedalsByMemberReport
             ])
             ->values()
             ->all();
+    }
+
+    /** @return list<ReportColumn> */
+    public function columns(array $filters): array
+    {
+        return [
+            new ReportColumn('photo', __('Photo'), 'member.photo_path', type: ReportColumn::PHOTO),
+            new ReportColumn('member', __('Name'), 'member.full_name', required: true, type: ReportColumn::PROFILE),
+            new ReportColumn('pno', __('PNO'), 'member.pno'),
+            new ReportColumn('member_code', __('Member code'), 'member.member_code', hiddenByDefault: true),
+            ...ReportColumn::medals(),
+            new ReportColumn('total', __('Total')),
+        ];
     }
 }
