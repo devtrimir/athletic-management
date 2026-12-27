@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources;
 
 use App\Models\Team;
+use App\Support\RankLabels;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Resources\MissingValue;
@@ -18,6 +19,8 @@ class TeamResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $inchargeRank = app(RankLabels::class)->label($this->currentInchargeAssignment?->rank);
+
         return [
             'id' => $this->id,
             'name' => $this->name,
@@ -31,7 +34,7 @@ class TeamResource extends JsonResource
             'current_incharge_mobile' => $this->current_incharge_mobile,
             'current_incharge_since' => $this->current_incharge_since,
             'has_current_incharge' => $this->has_current_incharge,
-            'current_incharge_rank' => $this->currentInchargeAssignment?->rank,
+            'current_incharge_rank' => $inchargeRank,
             'listing_is_active' => $this->when($this->hasAttribute('listing_is_active'), fn () => (bool) $this->listing_is_active),
             'session_status' => $this->when($this->hasAttribute('session_status'), fn () => $this->session_status),
             'session_status_label' => $this->when($this->hasAttribute('session_status_label'), fn () => $this->session_status_label),
@@ -69,7 +72,7 @@ class TeamResource extends JsonResource
                 'incharge_id' => $this->currentInchargeAssignment->incharge_id,
                 'full_name' => $this->currentInchargeAssignment->full_name,
                 'pno' => $this->currentInchargeAssignment->pno,
-                'rank' => $this->currentInchargeAssignment->rank,
+                'rank' => $inchargeRank,
                 'mobile' => $this->currentInchargeAssignment->mobile,
                 'email' => $this->currentInchargeAssignment->email,
                 'assigned_at' => $this->currentInchargeAssignment->assigned_at?->toDateTimeString(),

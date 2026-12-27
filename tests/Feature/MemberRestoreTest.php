@@ -7,6 +7,7 @@ use App\Models\Member;
 use App\Models\Organization;
 use App\Models\Participation;
 use App\Models\Permission;
+use App\Models\Rank;
 use App\Models\Role;
 use App\Models\Sport;
 use App\Models\SportSession;
@@ -98,8 +99,13 @@ test('check-pno returns deleted_member with impact summary when soft-deleted mem
         'organization_id' => $user->organization_id,
         'pno' => '880011223',
         'full_name' => 'Kailash Yadav',
+        'rank' => 'INSPECTOR',
     ]);
     $deletedMember->delete();
+    Rank::query()->updateOrCreate(
+        ['code' => 'INSPECTOR'],
+        ['name' => 'निरीक्षक', 'short_name' => 'Insp', 'rank_order' => 40, 'is_active' => true],
+    );
 
     $response = $this->actingAs($user)
         ->getJson(route('members.check-pno', ['pno' => '880011223']))
@@ -110,6 +116,7 @@ test('check-pno returns deleted_member with impact summary when soft-deleted mem
         ->and($response['member']['id'])->toBe($deletedMember->id)
         ->and($response['member']['full_name'])->toBe('Kailash Yadav')
         ->and($response['member']['pno'])->toBe('880011223')
+        ->and($response['member']['rank'])->toBe('निरीक्षक')
         ->and($response['member']['can_purge'])->toBeTrue()
         ->and($response['member']['summary']['participations_count'])->toBe(0);
 });

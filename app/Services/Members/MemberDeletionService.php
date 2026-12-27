@@ -15,6 +15,7 @@ use App\Models\TeamMemberMovement;
 use App\Models\User;
 use App\Services\MediaStorageService;
 use App\Services\PromotionSyncService;
+use App\Support\RankLabels;
 use App\Support\Teams\TeamSessionStatusManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -24,6 +25,7 @@ class MemberDeletionService
     public function __construct(
         private readonly TeamSessionStatusManager $teamSessionStatusManager,
         private readonly MediaStorageService $mediaStorage,
+        private readonly RankLabels $ranks,
     ) {}
 
     /**
@@ -278,7 +280,7 @@ class MemberDeletionService
                     'id' => $deletedMember->id,
                     'full_name' => $deletedMember->full_name,
                     'pno' => $deletedMember->pno,
-                    'rank' => $deletedMember->rank,
+                    'rank' => $this->ranks->label($deletedMember->rank),
                     'member_code' => $deletedMember->member_code,
                     'deleted_at' => $deletedMember->deleted_at?->format('Y-m-d'),
                     'can_purge' => ! $impact['has_connections'],

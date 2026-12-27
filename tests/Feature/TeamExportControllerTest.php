@@ -9,6 +9,7 @@ use App\Models\District;
 use App\Models\Member;
 use App\Models\Organization;
 use App\Models\Permission;
+use App\Models\Rank;
 use App\Models\Role;
 use App\Models\SportSession;
 use App\Models\Team;
@@ -187,6 +188,37 @@ test('teams.export writes roster details across multiple rows and merges team ce
         return true;
     });
 });
+
+test('teams.export writes the name of the rank for the prabhari and the players', function (string $report, string $fileName): void {
+    Excel::fake();
+
+    Rank::query()->updateOrCreate(
+        ['code' => 'INSPECTOR'],
+        ['name' => 'निरीक्षक', 'short_name' => 'Insp', 'rank_order' => 40, 'is_active' => true],
+    );
+    $user = teamExportUser('teams.view');
+    $session = SportSession::factory()->create(['organization_id' => $user->organization_id, 'is_current' => true]);
+    $team = Team::factory()->create(['organization_id' => $user->organization_id, 'session_id' => $session->id]);
+    TeamInchargeAssignment::factory()->create(['team_id' => $team->id, 'full_name' => 'Meera Singh', 'rank' => 'INSPECTOR']);
+    TeamMember::factory()->create([
+        'team_id' => $team->id,
+        'session_id' => $session->id,
+        'member_id' => Member::factory()->create(['organization_id' => $user->organization_id, 'rank' => 'INSPECTOR'])->id,
+    ]);
+
+    $this->actingAs($user)->get(route('teams.export', ['report' => $report]))->assertOk();
+
+    Excel::assertDownloaded($fileName.now()->format('Y-m-d').'.xlsx', function (ReportExport $export): bool {
+        $text = json_encode($export->collection()->toArray(), JSON_UNESCAPED_UNICODE);
+
+        expect($text)->toContain('निरीक्षक')->not->toContain('INSPECTOR');
+
+        return true;
+    });
+})->with([
+    'roster' => ['roster', 'teams-'],
+    'summary' => ['sankhyatmak', 'teams-sankhyatmak-'],
+]);
 
 test('teams.export applies default current session when no filter given', function () {
     Excel::fake();

@@ -5,8 +5,13 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Models\Rank;
+use Illuminate\Container\Attributes\Scoped;
 
-/** Finds the rank for a stored value, which can be its code, name or short name. */
+/**
+ * Finds the rank for a stored value, which can be its code, name or short name.
+ * One object for the whole request, so that a list of rows reads the ranks only once.
+ */
+#[Scoped]
 class RankLabels
 {
     /** @var array<string, Rank>|null */

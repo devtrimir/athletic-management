@@ -12,6 +12,7 @@ use App\Models\TeamMember;
 use App\Models\TeamSessionStatus;
 use App\Support\Members\PlayerCategory;
 use App\Support\Organisation;
+use App\Support\RankLabels;
 use App\Support\Teams\TeamSessionStatusManager;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
@@ -62,6 +63,8 @@ class TeamExportController extends Controller
         'captains' => 'Captains',
         'reserves' => 'Reserves',
     ];
+
+    public function __construct(private readonly RankLabels $ranks) {}
 
     public function index(Request $request): BinaryFileResponse
     {
@@ -386,7 +389,7 @@ class TeamExportController extends Controller
         return collect([
             $team->current_incharge_name,
             $team->current_incharge_pno,
-            $team->currentInchargeAssignment?->rank,
+            $this->ranks->label($team->currentInchargeAssignment?->rank),
             $team->currentInchargeAssignment?->mobile,
         ])->filter()->implode(' / ');
     }
@@ -719,7 +722,7 @@ class TeamExportController extends Controller
                 : $this->translateText('Removed player'),
             'serial_no' => $serialNumber,
             'event_weight' => $this->memberEventText($teamMember, $team),
-            'rank' => $member?->rank,
+            'rank' => $this->ranks->label($member?->rank),
             'pno' => $member?->pno,
             'name' => $member?->full_name,
             'role' => $this->translatedValue($teamMember->role),
@@ -734,7 +737,7 @@ class TeamExportController extends Controller
     private function teamInchargeLine(Team $team): string
     {
         return collect([
-            $team->currentInchargeAssignment?->rank,
+            $this->ranks->label($team->currentInchargeAssignment?->rank),
             $team->currentInchargeAssignment?->full_name ?? $team->in_charge,
             $team->currentInchargeAssignment?->pno,
             $team->currentInchargeAssignment?->mobile,
