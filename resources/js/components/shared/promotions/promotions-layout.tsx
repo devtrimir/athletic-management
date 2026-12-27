@@ -1,44 +1,37 @@
 import type { ReactNode } from 'react';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTranslation } from '@/hooks/use-translation';
-import type { PromotionRecordBase, PromotionView } from './types';
+import type { PromotionMode, PromotionRecordBase } from './types';
 
-/** Records of one view. A combined promotion and reward is listed in all of them. */
+/** Records of one view. A combined promotion and reward is listed in both. */
 export function recordsInView<T extends PromotionRecordBase>(
     records: T[],
-    view: PromotionView,
+    view: PromotionMode,
 ): T[] {
-    if (view === 'medals') {
-        return records;
-    }
-
     const otherType = view === 'promotion' ? 'reward' : 'promotion';
 
     return records.filter((record) => record.record_type !== otherType);
 }
 
-/** Heading, add buttons and the switch between medals, promotions and rewards. */
+/** Heading, add button and the switch between promotions and rewards. */
 export function PromotionsLayout({
     currentRankName,
     view,
     onViewChange,
-    addButtons,
+    addButton,
     isEmpty,
     children,
 }: {
     currentRankName: string;
-    view: PromotionView;
-    onViewChange: (view: PromotionView) => void;
-    addButtons: ReactNode;
+    view: PromotionMode;
+    onViewChange: (view: PromotionMode) => void;
+    addButton: ReactNode;
     isEmpty: boolean;
     children: ReactNode;
 }) {
     const { t } = useTranslation();
-    const emptyMessages = {
-        medals: t('No promotions or rewards yet.'),
-        promotion: t('No promotions yet.'),
-        reward: t('No rewards yet.'),
-    };
+    const emptyMessage =
+        view === 'promotion' ? t('No promotions yet.') : t('No rewards yet.');
 
     return (
         <div className="space-y-4 rounded-xl border bg-card p-6">
@@ -56,14 +49,13 @@ export function PromotionsLayout({
                         )}
                     </p>
                 </div>
-                <div className="flex flex-wrap gap-2">{addButtons}</div>
+                <div className="flex flex-wrap gap-2">{addButton}</div>
             </div>
             <Tabs
                 value={view}
-                onValueChange={(value) => onViewChange(value as PromotionView)}
+                onValueChange={(value) => onViewChange(value as PromotionMode)}
             >
                 <TabsList>
-                    <TabsTrigger value="medals">{t('Medals')}</TabsTrigger>
                     <TabsTrigger value="promotion">
                         {t('Promotions')}
                     </TabsTrigger>
@@ -72,7 +64,7 @@ export function PromotionsLayout({
             </Tabs>
             {isEmpty ? (
                 <p className="py-4 text-sm text-muted-foreground">
-                    {emptyMessages[view]}
+                    {emptyMessage}
                 </p>
             ) : (
                 children

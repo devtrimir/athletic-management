@@ -19,6 +19,8 @@ use App\Models\TournamentTier;
 use App\Models\User;
 use App\Services\AuditLogBuilder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
@@ -345,3 +347,92 @@ test('updating one half of a promotion with a cash reward keeps the other half',
         ->cash_reward_reference->toBe('REF-002')
         ->and((float) $promotion->cash_reward_amount)->toBe(30000.0);
 });
+
+/**
+ * A reward with a document, as a browser sends it: every number is text.
+ *
+ * @param  array{session: SportSession, tournament: Tournament, team: Team, achievement: Achievement}  $evidence
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function coachRewardUpload(array $evidence, array $overrides = []): array
+{
+    return [
+        'cash_reward_amount' => '50000',
+        'cash_reward_date' => '2026-09-05',
+        'cash_reward_reference' => 'REF-001',
+        'document' => UploadedFile::fake()->create('order.pdf', 200, 'application/pdf'),
+        'evidences' => [[
+            'session_id' => (string) $evidence['session']->id,
+            'tournament_id' => (string) $evidence['tournament']->id,
+            'team_id' => (string) $evidence['team']->id,
+        ]],
+        ...$overrides,
+    ];
+}
+
+/** @return array{User, Coach, array<string, mixed>} */
+function coachRewardSetup(): array
+{
+    Storage::fake('local');
+
+    $user = rcUser('coaches.view', 'coaches.managePromotions');
+    $coach = Coach::factory()->create(['organization_id' => $user->organization_id]);
+    $evidence = promotionEvidence($user);
+
+    CoachAssignment::factory()->create([
+        'coach_id' => $coach->id,
+        'team_id' => $evidence['team']->id,
+        'session_id' => $evidence['session']->id,
+        'role' => 'HEAD',
+        'is_current' => true,
+    ]);
+
+    return [$user, $coach, $evidence];
+}
+
+test('a coach reward with a document can be added and changed', function (): void {
+    [$user, $coach, $evidence] = coachRewardSetup();
+
+    $this->actingAs($user)
+        ->post(route('coaches.promotions.store', $coach), coachRewardUpload($evidence))
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('coaches.promotions', $coach));
+
+    $promotion = CoachPromotion::sole();
+    $firstPath = $promotion->document_path;
+
+    $this->actingAs($user)
+        ->patch(route('coaches.promotions.update', [$coach, $promotion]), coachRewardUpload($evidence))
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('coaches.promotions', $coach));
+
+    expect($promotion->refresh()->evidences)->toHaveCount(1);
+    Storage::disk('local')->assertMissing($firstPath);
+    Storage::disk('local')->assertExists($promotion->document_path);
+});
+
+test('an event that is already rewarded is refused on the coach form and nothing is saved', function (): void {
+    [$user, $coach, $evidence] = coachRewardSetup();
+    $this->actingAs($user)->post(route('coaches.promotions.store', $coach), coachRewardUpload($evidence));
+
+    $this->actingAs($user)
+        ->post(route('coaches.promotions.store', $coach), coachRewardUpload($evidence))
+        ->assertInvalid(['evidences' => __('Invalid or already rewarded coach reward evidence.')]);
+
+    expect(CoachPromotion::count())->toBe(1)
+        ->and(Storage::disk('local')->allFiles())->toHaveCount(1);
+});
+
+test('a coach reward refuses a wrong document', function (UploadedFile $file): void {
+    [$user, $coach, $evidence] = coachRewardSetup();
+
+    $this->actingAs($user)
+        ->post(route('coaches.promotions.store', $coach), coachRewardUpload($evidence, ['document' => $file]))
+        ->assertInvalid(['document']);
+
+    expect(CoachPromotion::count())->toBe(0);
+})->with([
+    'too large' => fn () => UploadedFile::fake()->create('order.pdf', 5121, 'application/pdf'),
+    'wrong type' => fn () => UploadedFile::fake()->create('order.exe', 10, 'application/x-msdownload'),
+]);
