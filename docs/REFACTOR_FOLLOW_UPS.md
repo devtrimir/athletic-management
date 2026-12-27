@@ -123,7 +123,11 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] The API reports `new-joiners` and `resignation-dismissal-log` are no longer used by the app. Remove them, or let them use the Joining and Exit Log.
 - [ ] The API report `achievement-history` is no longer used by the app, since the page has the shared report table (P7R-T09). Remove it together with `AchievementHistoryReport::paginate()`.
 - [ ] Reports: searching by name, PNO or event looks at capital letters, because PostgreSQL does so for `like` (`Athletes`, `MedalsFilters`). The tests use SQLite, which does not. `whereLike` finds both.
-- [ ] Achievement History: changing a filter or tab sets the rows per page back to 25 (`use-report-filters.ts`).
+- [ ] Reports that come in pages: changing a filter or tab sets the rows per page back to 25 (`use-report-filters.ts`).
+- [ ] Player Performance Ranking: takes about 4 seconds with 21,000 participations, on the page, in the print and in Excel, because `PlayerPointsService` loads every participation with ten related records. Let the database add up the points if the report gets this long.
+- [ ] Promotions and Rewards: needs about seven queries per coach with a reward (1,077 with 150 coaches, 1.5 seconds), in `CoachedMedals::medalCounts`. Count them in one query if there are hundreds of coaches.
+- [ ] Prints and Excel files: the date after "Printed" is in English in Hindi too ("27 Dec 2026, 01:39 PM IST"). The same format is in all prints of the app, so change it in one shared place.
+- [ ] Medal Tally: the code of the tier, such as "INTERNATIONAL", is below its name, also in Hindi (`tally-table.tsx`).
 - [ ] Team Movements: changing "Joined on" or "Left on" of a player in the team page is not recorded as a movement (`TeamMemberController::update`), so the report keeps the old date, and a player who left that way is missing from it.
 - [ ] Team Movements: a player who is added to a team while an achievement is recorded (`MemberAchievementContextController`) has no movement, so the report does not list the joining.
 - [ ] Joining dates: the athlete form and the import accept impossible dates, such as the year 0021, which comes from a date typed as 09.06.21. The Missing Details report (P7R-T05) flags the records that have one; the form and the import should refuse them.

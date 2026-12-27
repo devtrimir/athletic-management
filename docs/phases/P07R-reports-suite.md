@@ -19,6 +19,7 @@
 - An athlete is posted to a unit **or** to a district, never both. Use `App\Support\Reports\Posting` for the filter and the name.
 - Columns with personal details (mobile, date of birth, father's name, address, caste) need `members.view`, not only `reports.view`.
 - Rows that belong together, such as the players of a team with a medal, can share cells in the print and the PDF: give the column `sharedBy`. An Excel file has no shared cells, so it can be sorted and filtered.
+- A report with a row per athlete or event comes in pages of 25 rows: add its key to `ReportController::PAGED_REPORTS`. The print and the Excel file always have all rows.
 - PDF is "Save as PDF" in the print window. The medals report keeps its background PDF.
 - Test the numbers against records created in the test, including an empty report.
 
