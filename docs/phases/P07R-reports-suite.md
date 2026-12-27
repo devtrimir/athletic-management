@@ -61,7 +61,7 @@ One task is one branch and one PR into `staging`.
 
 ### Phase R5 — Reports page and charts
 
-- **P7R-T16 — Reports page:** reports grouped under Athletes, Teams, Medals and performance, External coaching and calendar; a short description each; the same groups in the sidebar. Both come from `report-groups.ts`, so a new report is added there too.
+- **P7R-T16 — Reports page:** reports grouped under Athletes, Teams, Medals and performance, External coaching and calendar; a short description each; the same groups in the side menu beside the reports. Both come from `report-groups.ts`, so a new report is added there too.
 - **P7R-T17 — Charts:** a chart above the Strength Report, Medal Tally and External Attendance Summary, using Recharts as the dashboard does. The chart shows up to 10 rows of the table and can be closed. It is on the page only, not in the print or the Excel file.
 - **P7R-T18 — Final check:** all reports in both languages, with no data and with 5,000 athletes; docs updated.
 

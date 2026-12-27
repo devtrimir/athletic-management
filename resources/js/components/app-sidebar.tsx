@@ -1,10 +1,12 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    BarChart2,
     LayoutGrid,
     CalendarDays,
     ScrollText,
     Settings2,
     Shield,
+    ShieldCheck,
     Trophy,
     UserCheck,
     UserRoundCheck,
@@ -13,14 +15,13 @@ import {
 import CoachController from '@/actions/App/Http/Controllers/CoachController';
 import InchargeController from '@/actions/App/Http/Controllers/InchargeController';
 import MemberController from '@/actions/App/Http/Controllers/MemberController';
+import * as ReportController from '@/actions/App/Http/Controllers/ReportController';
 import { index as sportsCalendarIndex } from '@/actions/App/Http/Controllers/SportsCalendarController';
 import TeamController from '@/actions/App/Http/Controllers/TeamController';
 import TournamentController from '@/actions/App/Http/Controllers/TournamentController';
 import AppLogo from '@/components/app-logo';
 import { LocaleSwitcher } from '@/components/locale-switcher';
-import { NavExternalCoaching } from '@/components/nav-external-coaching';
 import { NavMain } from '@/components/nav-main';
-import { NavReports } from '@/components/nav-reports';
 import { NavUser } from '@/components/nav-user';
 import { SidebarButton } from '@/components/sidebar-button';
 import {
@@ -34,10 +35,14 @@ import {
     SidebarRail,
     useSidebar,
 } from '@/components/ui/sidebar';
+import { useExternalCoachingMenu } from '@/hooks/use-external-coaching-menu';
+import { usePageSection } from '@/hooks/use-page-section';
 import { useTranslation } from '@/hooks/use-translation';
 import { dashboard } from '@/routes';
 import { edit as editProfile } from '@/routes/profile';
 import type { Auth, NavItem } from '@/types';
+
+type SidebarItem = NavItem & { permission?: string };
 
 export function AppSidebar({
     isHidden,
@@ -50,12 +55,29 @@ export function AppSidebar({
     const { isMobile, state } = useSidebar();
     const { auth } = usePage().props as { auth?: Partial<Auth> };
     const permissions = new Set(auth?.permissions ?? []);
+    const section = usePageSection();
+    const [firstExternalCoachingPage] = useExternalCoachingMenu();
 
-    function can(permission?: string): boolean {
-        return permission === undefined || permissions.has(permission);
+    function allowed(items: SidebarItem[]): SidebarItem[] {
+        return items.filter(
+            ({ permission }) =>
+                permission === undefined || permissions.has(permission),
+        );
     }
 
-    const mainNavItems: Array<NavItem & { permission?: string }> = [
+    // A section has one entry here: its pages are in the side menu that opens beside them.
+    const externalCoachingItems: SidebarItem[] = firstExternalCoachingPage
+        ? [
+              {
+                  title: t('External coaching'),
+                  href: firstExternalCoachingPage.href,
+                  icon: ShieldCheck,
+                  isActive: section === 'external-coaching',
+              },
+          ]
+        : [];
+
+    const mainNavItems = allowed([
         { title: t('Dashboard'), href: dashboard(), icon: LayoutGrid },
         {
             title: t('Team Prabhari'),
@@ -94,17 +116,30 @@ export function AppSidebar({
             icon: CalendarDays,
             permission: 'sports-calendars.view',
         },
-    ].filter((item) => can(item.permission));
+        ...externalCoachingItems,
+        {
+            title: t('Reports'),
+            href: ReportController.index.url(),
+            icon: BarChart2,
+            permission: 'reports.view',
+            isActive: section === 'reports',
+        },
+    ]);
 
-    const adminNavItems: Array<NavItem & { permission?: string }> = [
+    const adminNavItems = allowed([
         {
             title: t('Audit logs'),
             href: '/audit-logs',
             icon: ScrollText,
             permission: 'audit-logs.view',
         },
-        { title: t('Settings'), href: editProfile(), icon: Settings2 },
-    ].filter((item) => can(item.permission));
+        {
+            title: t('Settings'),
+            href: editProfile(),
+            icon: Settings2,
+            isActive: section === 'settings',
+        },
+    ]);
 
     return (
         <Sidebar collapsible={isHidden ? 'offcanvas' : 'icon'} variant="inset">
@@ -124,8 +159,6 @@ export function AppSidebar({
 
             <SidebarContent className="[scrollbar-width:none] group-data-[collapsible=icon]:overflow-x-hidden group-data-[collapsible=icon]:overflow-y-auto [&>[data-slot=sidebar-group]+[data-slot=sidebar-group]]:border-t [&>[data-slot=sidebar-group]+[data-slot=sidebar-group]]:border-sidebar-foreground/20 [&>[data-slot=sidebar-group]+[data-slot=sidebar-group]]:pt-2">
                 <NavMain items={mainNavItems} groupLabel={t('Main')} />
-                <NavExternalCoaching />
-                <NavReports />
                 <NavMain items={adminNavItems} groupLabel={t('Admin')} />
             </SidebarContent>
 

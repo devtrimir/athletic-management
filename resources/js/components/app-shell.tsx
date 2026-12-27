@@ -4,8 +4,8 @@ import type { ReactNode } from 'react';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import {
     SETTINGS_BACK_URL_KEY,
-    useIsSettingsPage,
-} from '@/hooks/use-is-settings-page';
+    usePageSection,
+} from '@/hooks/use-page-section';
 import type { AppVariant } from '@/types';
 
 type Props = {
@@ -22,7 +22,7 @@ export function AppShell({
     onSidebarToggle,
 }: Props) {
     const { url } = usePage();
-    const isSettingsPage = useIsSettingsPage();
+    const isSettingsPage = usePageSection() === 'settings';
 
     useEffect(() => {
         if (!isSettingsPage) {
