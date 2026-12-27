@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    ArrowLeftRight,
     Award,
     BarChart2,
     ClipboardList,
@@ -7,8 +8,6 @@ import {
     Medal,
     Star,
     TrendingUp,
-    UserMinus,
-    UserPlus,
     Users,
 } from 'lucide-react';
 import * as ReportController from '@/actions/App/Http/Controllers/ReportController';
@@ -33,11 +32,9 @@ const REPORT_PATHS = {
     ).url,
     achievementHistory: ReportController.show('achievement-history').url,
     teamRoster: ReportController.show('team-roster').url,
-    resignationDismissal: ReportController.show('resignation-dismissal-log')
-        .url,
+    joiningExitLog: ReportController.show('joining-exit-log').url,
     strength: ReportController.show('strength').url,
     missingDetails: ReportController.show('missing-details').url,
-    newJoiners: ReportController.show('new-joiners').url,
 } as const;
 
 export function NavReports() {
@@ -81,10 +78,10 @@ export function NavReports() {
             icon: ClipboardList,
         },
         {
-            key: 'resignation-dismissal',
-            title: t('Resignation / Dismissal Log'),
-            href: REPORT_PATHS.resignationDismissal,
-            icon: UserMinus,
+            key: 'joining-exit-log',
+            title: t('Joining and Exit Log'),
+            href: REPORT_PATHS.joiningExitLog,
+            icon: ArrowLeftRight,
         },
         {
             key: 'strength',
@@ -97,12 +94,6 @@ export function NavReports() {
             title: t('Missing Details'),
             href: REPORT_PATHS.missingDetails,
             icon: FileWarning,
-        },
-        {
-            key: 'new-joiners',
-            title: t('New Joiners'),
-            href: REPORT_PATHS.newJoiners,
-            icon: UserPlus,
         },
     ];
 

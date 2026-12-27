@@ -408,7 +408,7 @@ See [phases/P07R-reports-suite.md](phases/P07R-reports-suite.md) for the details
 
 **R2 — Athletes and teams**
 - [x] **P7R-T02** Team Roster with one row per player
-- [ ] **P7R-T03** Joining and Exit Log
+- [x] **P7R-T03** Joining and Exit Log
 - [ ] **P7R-T04** Team Staffing
 - [x] **P7R-T05** Missing Details
 - [ ] **P7R-T06** Age and Service

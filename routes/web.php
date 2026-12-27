@@ -233,6 +233,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // The Strength Report replaced these two; old bookmarks still work.
     Route::redirect('reports/unit-headcount', '/reports/strength');
     Route::redirect('reports/player-level-summary', '/reports/strength');
+    // The Joining and Exit Log replaced these two.
+    Route::redirect('reports/new-joiners', '/reports/joining-exit-log?group_by=joined');
+    Route::redirect('reports/resignation-dismissal-log', '/reports/joining-exit-log?group_by=left');
     Route::get('reports/strength/athletes', [ReportController::class, 'strengthAthletes'])->name('reports.strength.athletes');
     Route::get('reports/{key}/members/{member}/performance', [ReportController::class, 'memberPerformanceDetail'])->name('reports.member-performance-detail');
     Route::get('reports/{key}/drilldown', [ReportController::class, 'playerPerformanceDrilldown'])->name('reports.player-performance-drilldown');

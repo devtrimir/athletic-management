@@ -62,7 +62,7 @@ export function ReportFilterPills({
         {
             key: 'status',
             label: t('Status'),
-            options: ['RESIGNED', 'DISMISSED'].map((status) => ({
+            options: lists.statuses.map((status) => ({
                 value: status,
                 label: t(status),
             })),

@@ -180,7 +180,7 @@ test('the page counts each problem and links to the edit page', function (): voi
     $this->actingAs($user)
         ->get(route('reports.print', ['key' => 'missing-details', 'detail' => 'photo']))
         ->assertInertia(fn ($page) => $page
-            ->where('filterLines', ['Problem: Photo'])
+            ->where('filterLines', ['List: Athletes', 'Problem: Photo'])
             ->where('chosenColumns', ['name', 'pno', 'posting', 'wrong', 'missing']));
 });
 

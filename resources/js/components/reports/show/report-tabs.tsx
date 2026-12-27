@@ -19,8 +19,12 @@ export function ReportTabs({
             tabs={Object.entries(groupings).map(([value, label]) => ({
                 value,
                 label: t(label),
-                // Each tab has its own details, so that filter does not carry over.
-                href: state.pageUrl({ group_by: value, detail: undefined }),
+                // These filters belong to one tab, so they do not carry over.
+                href: state.pageUrl({
+                    group_by: value,
+                    detail: undefined,
+                    status: undefined,
+                }),
             }))}
         />
     );
