@@ -21,6 +21,7 @@ export type LedgerRow = {
         id: number;
         name: string;
         date_from: string | null;
+        has_game_level: boolean;
         tier: {
             id: number;
             code: string;

@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
+import { GameLevelCell } from './game-level-cell';
 import type { LedgerRow, LevelGroup } from './types';
 
 function medalLabel(row: LedgerRow): string {
@@ -106,7 +107,7 @@ export function EventLedger({
                                                 {awardLabel(row)}
                                             </TableCell>
                                             <TableCell>
-                                                {row.scoring.game_level ?? '—'}
+                                                <GameLevelCell row={row} />
                                             </TableCell>
                                             <TableCell className="text-right tabular-nums">
                                                 {row.scoring.version

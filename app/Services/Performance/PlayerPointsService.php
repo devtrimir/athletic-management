@@ -299,6 +299,8 @@ class PlayerPointsService
                         'session_id',
                         'tier_id',
                         'sport_id',
+                        'competition_id',
+                        'game_level_id',
                         'name',
                         'date_from',
                         'deleted_at',
@@ -456,6 +458,8 @@ class PlayerPointsService
                 'id' => $tournament->id,
                 'name' => $tournament->name,
                 'date_from' => $tournament->date_from?->toDateString(),
+                // A competition always has a level, so it gives the tournament one.
+                'has_game_level' => $tournament->game_level_id !== null || $tournament->competition_id !== null,
                 'tier' => $tier ? [
                     'id' => $tier->id,
                     'code' => $tier->code,
