@@ -130,7 +130,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [ ] Medal Tally: the code of the tier, such as "INTERNATIONAL", is below its name, also in Hindi (`tally-table.tsx`).
 - [ ] Team Movements: changing "Joined on" or "Left on" of a player in the team page is not recorded as a movement (`TeamMemberController::update`), so the report keeps the old date, and a player who left that way is missing from it.
 - [ ] Team Movements: a player who is added to a team while an achievement is recorded (`MemberAchievementContextController`) has no movement, so the report does not list the joining.
-- [ ] Joining dates: the athlete form and the import accept impossible dates, such as the year 0021, which comes from a date typed as 09.06.21. The Missing Details report (P7R-T05) flags the records that have one; the form and the import should refuse them.
+- [x] Joining dates: the athlete form and the import accept impossible dates, such as the year 0021, which comes from a date typed as 09.06.21. The Missing Details report (P7R-T05) flags the records that have one; the form and the import should refuse them. Fixed: every date in a form and in the import must be from 1900 on.
 - [x] Attendance review list: clearing "Pending review" does nothing, because the review status stays set. Another queue chosen after it also shows only pending records (`queueFilters` in `components/external-coaching/attendance/list/review-queue.ts`). Fixed: clearing or changing the queue resets only its own filter.
 - [x] Attendance review list: "Clear filters" and the number of results are always shown, because the server sends "0" for filters that are off and `hasFilters` counts it as a filter. Fixed: the server sends nothing for filters that are off.
 - [x] Attendance review list: the print view ignores the columns chosen in the dialog. Fixed: the print has the columns chosen in the dialog, with readable values.
@@ -287,3 +287,4 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [x] Sports calendars had no tests. Added in #337 for saving; the list, filters and report download still have none.
 - [x] Ten more test files failed, mostly because they described older behaviour. Repaired. Two had a real cause: users were no longer linked to their organisation in the database, and the English district names were missing in the seed file.
 - [ ] Sports calendars: the list, filters and report download have no tests.
+- [ ] External coach form: each document may be up to 20 MB, but the server takes 20 MB for the whole form (`post_max_size`), so two large documents together are refused with "The file is too large to upload". Raise the server limit or lower the limit per document.

@@ -4,11 +4,13 @@ namespace App\Providers;
 
 use App\Auth\Rbac;
 use App\Models\Achievement;
+use App\Support\FormValidator;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -30,6 +32,8 @@ class AppServiceProvider extends ServiceProvider
         $this->configureMorphMap();
         $this->configureDefaults();
         $this->loadAreaTranslations();
+
+        Validator::resolver(fn (...$arguments): FormValidator => new FormValidator(...$arguments));
     }
 
     /**

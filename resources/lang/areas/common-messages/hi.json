@@ -43,5 +43,6 @@
     "The file could not be saved. Please try again.": "फ़ाइल सहेजी नहीं जा सकी। कृपया पुनः प्रयास करें।",
     "This PNO is currently in use by an active :role (:name).": "यह पीएनओ वर्तमान में एक सक्रिय :role (:name) द्वारा उपयोग में है।",
     "This table shows sport-wise totals for the active filters.": "यह तालिका लागू फ़िल्टर के अनुसार खेलवार योग दिखाती है।",
-    "You can upload at most :max files.": "अधिकतम :max फ़ाइलें अपलोड की जा सकती हैं।"
+    "You can upload at most :max files.": "अधिकतम :max फ़ाइलें अपलोड की जा सकती हैं।",
+    "today": "आज"
 }
