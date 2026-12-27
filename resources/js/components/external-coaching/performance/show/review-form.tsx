@@ -58,6 +58,7 @@ export function ReviewForm({
                             }))}
                             placeholder={t('Select action')}
                             required
+                            className="w-full"
                             onChange={setAction}
                         />
                     </FormField>
