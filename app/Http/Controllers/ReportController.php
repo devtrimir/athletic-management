@@ -24,6 +24,7 @@ use App\Services\Reports\PlayerPerformanceReport;
 use App\Services\Reports\PlayerPerformanceReportPage;
 use App\Services\Reports\Report;
 use App\Services\Reports\StrengthReport;
+use App\Services\Reports\TeamMovementsReport;
 use App\Services\Reports\TeamPlayersReport;
 use App\Services\Reports\TeamStaffingReport;
 use App\Support\Reports\FilterSummary;
@@ -50,6 +51,7 @@ class ReportController extends Controller
         'missing-details' => ['name_hi' => 'अपूर्ण विवरण',           'name_en' => 'Missing Details', 'class' => MissingDetailsReport::class],
         'team-roster' => ['name_hi' => 'दल सूची',              'name_en' => 'Team Roster', 'class' => TeamPlayersReport::class],
         'team-staffing' => ['name_hi' => 'दल स्टाफ विवरण', 'name_en' => 'Team Staffing', 'class' => TeamStaffingReport::class],
+        'team-movements' => ['name_hi' => 'दल परिवर्तन', 'name_en' => 'Team Movements', 'class' => TeamMovementsReport::class],
         'joining-exit-log' => ['name_hi' => 'भर्ती एवं सेवा समाप्ति लॉग', 'name_en' => 'Joining and Exit Log', 'class' => JoiningExitReport::class],
         'age-service' => ['name_hi' => 'आयु एवं सेवा', 'name_en' => 'Age and Service', 'class' => AgeServiceReport::class],
         'player-performance-ranking' => ['name_hi' => 'खिलाड़ी प्रदर्शन रैंकिंग', 'name_en' => 'Player Performance Ranking', 'class' => PlayerPerformanceReport::class],
@@ -112,10 +114,11 @@ class ReportController extends Controller
             'report' => $this->reportMeta($key),
             'table' => $this->reportTable($key, $orgId, $filters)->forPage(),
             'filters' => $filters,
-            'postings' => in_array($key, ['strength', 'team-roster', 'team-staffing', 'joining-exit-log', 'age-service'], true) ? Posting::options($orgId) : [],
-            'teams' => $key === 'team-roster' ? TeamPlayersReport::teamOptions($orgId) : [],
+            'postings' => in_array($key, ['strength', 'team-roster', 'team-staffing', 'team-movements', 'joining-exit-log', 'age-service'], true) ? Posting::options($orgId) : [],
+            'teams' => in_array($key, ['team-roster', 'team-movements'], true) ? TeamPlayersReport::teamOptions($orgId) : [],
             'statuses' => match (true) {
                 $key === 'team-staffing' => TeamStaffingReport::STATUSES,
+                $key === 'team-movements' => TeamMovementsReport::STATUSES,
                 $key === 'joining-exit-log' && $filters['group_by'] === JoiningExitReport::LEFT => JoiningExitReport::EXIT_STATUSES,
                 default => [],
             },
@@ -264,6 +267,7 @@ class ReportController extends Controller
             'sport_id' => ['nullable', 'integer'],
             'unit_id' => ['nullable', 'integer'],
             'tier_id' => ['nullable', 'integer'],
+            'team_id' => ['nullable', 'integer'],
             'session_ids' => ['nullable', 'array'],
             'session_ids.*' => ['integer', Rule::exists('sport_sessions', 'id')->where('organization_id', (int) $request->user()->organization_id)],
             'sport_ids' => ['nullable', 'array'],
@@ -283,6 +287,7 @@ class ReportController extends Controller
             'sport_id' => isset($base['sport_id']) ? (int) $base['sport_id'] : null,
             'unit_id' => isset($base['unit_id']) ? (int) $base['unit_id'] : null,
             'tier_id' => isset($base['tier_id']) ? (int) $base['tier_id'] : null,
+            'team_id' => isset($base['team_id']) ? (int) $base['team_id'] : null,
             'session_ids' => array_map('intval', $base['session_ids'] ?? []),
             'sport_ids' => array_map('intval', $base['sport_ids'] ?? []),
             'tier_ids' => array_map('intval', $base['tier_ids'] ?? []),
@@ -329,16 +334,14 @@ class ReportController extends Controller
         }
 
         if ($key === 'team-roster') {
-            $extra = $request->validate([
-                'team_id' => ['nullable', 'integer'],
+            $filters['posting'] = $request->validate([
                 'posting' => ['nullable', 'string', Posting::RULE],
-            ]);
-            $filters['team_id'] = isset($extra['team_id']) ? (int) $extra['team_id'] : null;
-            $filters['posting'] = $extra['posting'] ?? null;
+            ])['posting'] ?? null;
         }
 
         $filters = [...$filters, ...$request->validate(match ($key) {
             'team-staffing' => TeamStaffingReport::filterRules(),
+            'team-movements' => TeamMovementsReport::filterRules(),
             'age-service' => AgeServiceReport::filterRules(),
             default => [],
         })];

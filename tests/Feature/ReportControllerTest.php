@@ -30,7 +30,7 @@ test('authenticated user with reports.view sees reports gallery', function (): v
     $response->assertOk()->assertInertia(
         fn ($page) => $page
             ->component('reports/index')
-            ->has('reports', 10)
+            ->has('reports', 11)
             ->where('reports.0.key', 'medal-tally'),
     );
 });
@@ -103,6 +103,7 @@ test('each valid report key returns 200', function (string $key): void {
 })->with([
     'team-roster',
     'team-staffing',
+    'team-movements',
     'age-service',
     'joining-exit-log',
     'strength',
