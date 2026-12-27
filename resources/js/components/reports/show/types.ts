@@ -70,6 +70,7 @@ export type ReportFilterLists = {
     details: FilterOption[];
     externalCoaches: FilterOption[];
     trainingVenues: FilterOption[];
+    years: FilterOption[];
     ageGroups: FilterOption[];
     ranks: { code: string; name: string }[];
     /** Codes such as RETIRED, or WITHOUT_COACH for a team. */
@@ -83,3 +84,4 @@ export const MISSING_DETAILS = 'missing-details';
 export const PARTICIPATION = 'participation';
 export const PROMOTIONS_REWARDS = 'promotions-rewards';
 export const EXTERNAL_ATTENDANCE = 'external-attendance';
+export const SPORTS_CALENDAR = 'sports-calendar';

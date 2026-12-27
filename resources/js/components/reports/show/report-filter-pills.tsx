@@ -19,6 +19,11 @@ export function ReportFilterPills({
 
     const choices = [
         {
+            key: 'year',
+            label: t('Year'),
+            options: lists.years,
+        },
+        {
             key: 'session_id',
             label: t('Sessions'),
             searchPlaceholder: t('Search sessions…'),

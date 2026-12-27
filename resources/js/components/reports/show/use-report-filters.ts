@@ -7,6 +7,7 @@ import {
     MISSING_DETAILS,
     PARTICIPATION,
     PROMOTIONS_REWARDS,
+    SPORTS_CALENDAR,
     STRENGTH,
 } from './types';
 
@@ -81,6 +82,7 @@ const REPORT_FILTERS: Record<string, string[]> = {
         'from_date',
         'to_date',
     ],
+    [SPORTS_CALENDAR]: ['group_by', 'year', 'status'],
     'team-roster': ['session_id', 'sport_id', 'team_id', 'posting'],
     'team-staffing': ['session_id', 'sport_id', 'posting', 'status'],
     'team-movements': [
