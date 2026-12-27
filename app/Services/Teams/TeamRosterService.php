@@ -191,12 +191,13 @@ class TeamRosterService
     }
 
     /**
-     * Makes sure that a player with a result for the team is in its roster. The
-     * joining date is not known, so the movement gets the date of the result.
+     * Makes sure that a player with a result for the team is in its roster. Who
+     * is already in it stays unchanged, such as a captain. The joining date is
+     * not known, so the movement gets the date of the result.
      */
     public function ensurePlayer(Team $team, int $memberId, int $sessionId, ?string $resultDate, int $userId): void
     {
-        $teamMember = TeamMember::updateOrCreate([
+        $teamMember = TeamMember::firstOrCreate([
             'team_id' => $team->id,
             'member_id' => $memberId,
             'session_id' => $sessionId,

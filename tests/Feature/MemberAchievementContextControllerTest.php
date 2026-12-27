@@ -505,3 +505,21 @@ it('records the joining when a result adds the player to the team, but only once
         ->and($movement->effective_on?->toDateString())->toBe($setup['tournament']->date_from->toDateString())
         ->and($movement->created_by)->toBe($user->id);
 });
+
+it('keeps the role in the team when a result is recorded', function (string $role): void {
+    $user = achievementContextUser('members.manageBenefits');
+    $setup = achievementContextTournamentSetup($user);
+    $teamMember = TeamMember::where('member_id', $setup['member']->id)->sole();
+    $teamMember->update(['role' => $role]);
+
+    $this->actingAs($user)
+        ->post(route('members.achievements.resolve-and-store', $setup['member']), achievementContextPayload([
+            'tournament_id' => (string) $setup['tournament']->id,
+            'sport_id' => (string) $setup['sport']->id,
+            'event_sport_id' => (string) $setup['sport']->id,
+        ]))
+        ->assertSessionHasNoErrors();
+
+    expect(Participation::withoutGlobalScopes()->sole()->team_id)->toBe($setup['team']->id)
+        ->and($teamMember->refresh()->role)->toBe($role);
+})->with(['CAPTAIN', 'RESERVE']);
