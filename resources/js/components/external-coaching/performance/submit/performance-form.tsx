@@ -68,6 +68,11 @@ export function PerformanceForm({
                                 'Search by athlete, PNO, or sport',
                             )}
                         />
+                        <p className="text-xs text-muted-foreground">
+                            {t(
+                                'Athletes whose update was already sent today are not in the list.',
+                            )}
+                        </p>
                     </FormField>
 
                     <TodayField
