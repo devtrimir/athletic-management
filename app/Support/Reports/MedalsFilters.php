@@ -217,7 +217,8 @@ class MedalsFilters
     }
 
     /**
-     * Turns the older single keys, such as `sport_id`, into the lists that the queries use.
+     * Turns the older single keys, such as `sport_id`, and a posting, such as
+     * `unit:5`, into the lists that the queries use.
      *
      * @param  array<string, mixed>  $filters
      * @return array<string, mixed>
@@ -239,6 +240,11 @@ class MedalsFilters
             if (($filters[$arrayKey] ?? []) === [] && ($filters[$legacyKey] ?? null) !== null) {
                 $filters[$arrayKey] = [$filters[$legacyKey]];
             }
+        }
+
+        if (($filters['posting'] ?? null) !== null) {
+            [$type, $id] = explode(':', $filters['posting']);
+            $filters["{$type}_ids"] = [(int) $id];
         }
 
         return $filters;

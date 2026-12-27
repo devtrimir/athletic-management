@@ -136,5 +136,18 @@ test('achievements come in pages', function (): void {
 
     $this->actingAs($user)
         ->get(route('reports.show', 'achievement-history'))
-        ->assertInertia(fn ($page) => $page->has('data.data', 11)->where('data.total', 11));
+        ->assertInertia(fn ($page) => $page->has('table.rows', 11)->where('table.pagination.total', 11));
+
+    // The numbers go on, and the links keep the filters.
+    $this->actingAs($user)
+        ->get(route('reports.show', ['key' => 'achievement-history', 'group_by' => 'date', 'per_page' => 10, 'page' => 2]))
+        ->assertInertia(fn ($page) => $page
+            ->has('table.rows', 1)
+            ->where('table.rows.0.number', 11)
+            ->where('table.pagination.links.1.url', fn (string $url): bool => str_contains($url, 'group_by=date')));
+
+    // The print has every row.
+    $this->actingAs($user)
+        ->get(route('reports.print', 'achievement-history'))
+        ->assertInertia(fn ($page) => $page->has('table.rows', 11)->where('table.pagination', null));
 });

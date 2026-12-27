@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\Achievement;
 use App\Models\AchievementBenefit;
+use App\Models\District;
 use App\Models\Event;
 use App\Models\Member;
 use App\Models\Organization;
@@ -278,4 +279,40 @@ test('all members are listed when no limit is given', function (): void {
     }
 
     expect(app(MedalsByMemberReport::class)->run($org->id, memberNoFilters()))->toHaveCount(51);
+});
+
+test('names the rank, posting, sports and teams of the medals', function (): void {
+    $org = memberOrg();
+    $setup = teamMemberAchievement($org);
+    $district = District::factory()->create();
+    $member = $setup['members']->first();
+    $member->update(['rank' => 'Inspector', 'current_unit_id' => null, 'posting_district_id' => $district->id]);
+    memberAchievement($org, $member);
+    $sports = Sport::withoutGlobalScopes()->where('organization_id', $org->id)->pluck('name');
+
+    $row = app(MedalsByMemberReport::class)->run($org->id, ['member_ids' => [$member->id]])->sole();
+
+    expect($row['member'])->toMatchArray(['rank' => 'Inspector', 'posting' => $district->name])
+        ->and($row['sports'])->toEqualCanonicalizing($sports->all())
+        ->and($row['sports'])->toHaveCount(2)
+        ->and($row['teams'])->toBe([$setup['team']->name])
+        ->and($row['total'])->toBe(2);
+});
+
+test('the page filters by posting', function (): void {
+    $user = rcUser('reports.view');
+    $org = Organization::findOrFail($user->organization_id);
+    $unit = Unit::factory()->create(['organization_id' => $org->id]);
+    memberAchievement($org, Member::factory()->create(['organization_id' => $org->id, 'full_name' => 'In Unit', 'current_unit_id' => $unit->id]));
+    memberAchievement($org, Member::factory()->create(['organization_id' => $org->id, 'current_unit_id' => null]));
+
+    // An older address still has the unit instead of the posting.
+    foreach (['posting' => "unit:{$unit->id}", 'unit_id' => $unit->id] as $filter => $value) {
+        $this->actingAs($user)
+            ->get(route('reports.show', ['key' => 'medals-by-member', $filter => $value]))
+            ->assertInertia(fn ($page) => $page
+                ->has('table.rows', 1)
+                ->where('table.rows.0.cells.member', 'In Unit')
+                ->where('table.rows.0.cells.posting', $unit->name));
+    }
 });

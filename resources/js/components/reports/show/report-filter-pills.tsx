@@ -37,10 +37,10 @@ export function ReportFilterPills({
             options: tierOptions(lists.tiers),
         },
         {
-            key: 'unit_id',
-            label: t('Units'),
-            searchPlaceholder: t('Search units…'),
-            options: namedOptions(lists.units),
+            key: 'tournament_id',
+            label: t('Tournaments'),
+            searchPlaceholder: t('Search tournaments…'),
+            options: lists.tournaments,
         },
         {
             key: 'team_id',
@@ -77,6 +77,7 @@ export function ReportFilterPills({
     const texts = [
         { key: 'member_name', label: t('Member name') },
         { key: 'pno', label: t('PNO') },
+        { key: 'event_name', label: t('Event name') },
     ].filter(({ key }) => hasFilter(key));
 
     return (

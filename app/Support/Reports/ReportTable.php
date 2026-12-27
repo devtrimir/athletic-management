@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Support\Reports;
 
 use App\Services\Reports\Report;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Arr;
 
 /**
  * A report with its values as text and numbers. The page, the print and the
@@ -80,14 +82,40 @@ final readonly class ReportTable
         return new self($columns, self::withSpans($rows, $columns, $shared), $totals);
     }
 
-    /** @return array{columns: list<array<string, mixed>>, rows: list<Row>, totals: Cells|null} */
-    public function forPage(): array
+    /**
+     * With `$perPage` only the rows of the open page, for a report that gets long.
+     * It is not for a report whose rows share cells, as these can cross a page.
+     *
+     * @return array{columns: list<array<string, mixed>>, rows: list<Row>, totals: Cells|null, pagination: array<string, mixed>|null}
+     */
+    public function forPage(?int $perPage = null): array
     {
+        $page = $perPage === null ? null : $this->paginate($perPage);
+
         return [
             'columns' => array_map(fn (ReportColumn $column): array => $column->forPage(), $this->columns),
-            'rows' => $this->rows,
+            'rows' => $page === null ? $this->rows : $page->items(),
             'totals' => $this->totals,
+            'pagination' => $page === null ? null : Arr::except($page->toArray(), 'data'),
         ];
+    }
+
+    /**
+     * The rows keep the numbers and headings they have in the whole report.
+     *
+     * @return LengthAwarePaginator<int, Row>
+     */
+    private function paginate(int $perPage): LengthAwarePaginator
+    {
+        $page = LengthAwarePaginator::resolveCurrentPage();
+
+        return (new LengthAwarePaginator(
+            array_slice($this->rows, ($page - 1) * $perPage, $perPage),
+            count($this->rows),
+            $perPage,
+            $page,
+            ['path' => LengthAwarePaginator::resolveCurrentPath()],
+        ))->withQueryString();
     }
 
     /**

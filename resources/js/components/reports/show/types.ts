@@ -1,3 +1,4 @@
+import type { PaginatedListing } from '@/components/listing-pagination';
 import type { FilterOption } from '@/lib/filter-option';
 import type { MedalType } from '@/lib/medals';
 import type { NamedOption, TierOption } from '../filter-options';
@@ -51,15 +52,17 @@ export type ReportTableData = {
     columns: ReportColumn[];
     rows: ReportRow[];
     totals: ReportCells | null;
+    /** Set when `rows` are only one page of the report. */
+    pagination: (PaginatedListing & { per_page: number }) | null;
 };
 
 export type ReportFilterLists = {
     sessions: NamedOption[];
     sports: NamedOption[];
     tiers: TierOption[];
-    units: NamedOption[];
     postings: FilterOption[];
     teams: FilterOption[];
+    tournaments: FilterOption[];
     /** The details that are missing somewhere, with the number of records. */
     details: FilterOption[];
     ageGroups: FilterOption[];
@@ -68,5 +71,6 @@ export type ReportFilterLists = {
 };
 
 export const STRENGTH = 'strength';
+export const ACHIEVEMENT_HISTORY = 'achievement-history';
 export const JOINING_EXIT_LOG = 'joining-exit-log';
 export const MISSING_DETAILS = 'missing-details';

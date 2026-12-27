@@ -9,7 +9,6 @@ use App\Models\Member;
 use App\Models\Rank;
 use App\Models\Sport;
 use App\Models\SportSession;
-use App\Models\Tournament;
 use App\Models\TournamentTier;
 use App\Models\Unit;
 use App\Services\Performance\MemberPerformanceService;
@@ -62,7 +61,6 @@ class ReportController extends Controller
     public function __construct(
         private readonly PlayerPerformanceReportPage $playerPerformancePage,
         private readonly MemberPerformanceService $memberPerformance,
-        private readonly AchievementHistoryReport $achievementHistory,
     ) {}
 
     public function index(Request $request): Response
@@ -87,20 +85,6 @@ class ReportController extends Controller
         $orgId = (int) $request->user()->organization_id;
         $filters = $this->buildFilters($request, $key);
 
-        if ($key === 'achievement-history') {
-            return Inertia::render('reports/achievement-history', [
-                'report' => $this->reportMeta($key),
-                'data' => $this->achievementHistory->paginate($orgId, $filters, $this->perPage($request)),
-                'filters' => $filters,
-                ...$this->filterOptions($orgId),
-                'tournaments' => Tournament::select(['id', 'name', 'date_from'])
-                    ->where('organization_id', $orgId)
-                    ->whereNull('deleted_at')
-                    ->orderByDesc('date_from')
-                    ->get(),
-            ]);
-        }
-
         if ($key === 'player-performance-ranking') {
             return Inertia::render('reports/player-performance-ranking', [
                 'report' => $this->reportMeta($key),
@@ -113,10 +97,12 @@ class ReportController extends Controller
 
         return Inertia::render('reports/show', [
             'report' => $this->reportMeta($key),
-            'table' => $this->reportTable($key, $orgId, $filters)->forPage(),
+            // The list of all achievements only gets longer, so it comes in pages.
+            'table' => $this->reportTable($key, $orgId, $filters)->forPage($key === 'achievement-history' ? $this->perPage($request) : null),
             'filters' => $filters,
-            'postings' => in_array($key, ['strength', 'team-roster', 'team-staffing', 'team-movements', 'joining-exit-log', 'age-service'], true) ? Posting::options($orgId) : [],
-            'teams' => in_array($key, ['team-roster', 'team-movements'], true) ? TeamPlayersReport::teamOptions($orgId) : [],
+            'postings' => in_array($key, ['strength', 'team-roster', 'team-staffing', 'team-movements', 'joining-exit-log', 'age-service', 'medals-by-member', 'achievement-history'], true) ? Posting::options($orgId) : [],
+            'teams' => in_array($key, ['team-roster', 'team-movements', 'medals-by-member', 'achievement-history'], true) ? TeamPlayersReport::teamOptions($orgId) : [],
+            'tournaments' => $key === 'achievement-history' ? AchievementHistoryReport::tournamentOptions($orgId) : [],
             'statuses' => match (true) {
                 $key === 'team-staffing' => TeamStaffingReport::STATUSES,
                 $key === 'team-movements' => TeamMovementsReport::STATUSES,
@@ -269,6 +255,7 @@ class ReportController extends Controller
             'unit_id' => ['nullable', 'integer'],
             'tier_id' => ['nullable', 'integer'],
             'team_id' => ['nullable', 'integer'],
+            'tournament_id' => ['nullable', 'integer'],
             'session_ids' => ['nullable', 'array'],
             'session_ids.*' => ['integer', Rule::exists('sport_sessions', 'id')->where('organization_id', (int) $request->user()->organization_id)],
             'sport_ids' => ['nullable', 'array'],
@@ -289,6 +276,7 @@ class ReportController extends Controller
             'unit_id' => isset($base['unit_id']) ? (int) $base['unit_id'] : null,
             'tier_id' => isset($base['tier_id']) ? (int) $base['tier_id'] : null,
             'team_id' => isset($base['team_id']) ? (int) $base['team_id'] : null,
+            'tournament_id' => isset($base['tournament_id']) ? (int) $base['tournament_id'] : null,
             'session_ids' => array_map('intval', $base['session_ids'] ?? []),
             'sport_ids' => array_map('intval', $base['sport_ids'] ?? []),
             'tier_ids' => array_map('intval', $base['tier_ids'] ?? []),
@@ -344,6 +332,8 @@ class ReportController extends Controller
             'team-staffing' => TeamStaffingReport::filterRules(),
             'team-movements' => TeamMovementsReport::filterRules(),
             'age-service' => AgeServiceReport::filterRules(),
+            'medals-by-member' => MedalsByMemberReport::filterRules(),
+            'achievement-history' => AchievementHistoryReport::filterRules(),
             default => [],
         })];
 
@@ -378,16 +368,7 @@ class ReportController extends Controller
         }
 
         if ($key === 'achievement-history') {
-            $extra = $request->validate([
-                'member_name' => ['nullable', 'string', 'max:100'],
-                'pno' => ['nullable', 'string', 'max:20'],
-                'tournament_id' => ['nullable', 'integer'],
-                'event_name' => ['nullable', 'string', 'max:100'],
-            ]);
-            $filters['member_name'] = $extra['member_name'] ?? null;
-            $filters['pno'] = $extra['pno'] ?? null;
-            $filters['tournament_id'] = isset($extra['tournament_id']) ? (int) $extra['tournament_id'] : null;
-            $filters['event_name'] = $extra['event_name'] ?? null;
+            $filters['group_by'] ??= AchievementHistoryReport::BY_DATE;
         }
 
         return $filters;

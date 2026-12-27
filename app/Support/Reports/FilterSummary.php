@@ -7,6 +7,7 @@ namespace App\Support\Reports;
 use App\Models\Sport;
 use App\Models\SportSession;
 use App\Models\Team;
+use App\Models\Tournament;
 use App\Models\TournamentTier;
 use App\Models\Unit;
 use App\Services\Reports\MissingDetailsReport;
@@ -35,6 +36,8 @@ class FilterSummary
             'List' => $list === null ? null : __($list),
             'Session' => self::nameInOrganisation(SportSession::class, $orgId, $filters['session_id'] ?? null),
             'Sport' => self::nameInOrganisation(Sport::class, $orgId, $filters['sport_id'] ?? null),
+            'Tournament' => self::nameInOrganisation(Tournament::class, $orgId, $filters['tournament_id'] ?? null),
+            'Event name' => $filters['event_name'] ?? null,
             'Tier' => TournamentTier::query()->find($filters['tier_id'] ?? null)?->label,
             'Team' => self::nameInOrganisation(Team::class, $orgId, $filters['team_id'] ?? null),
             'Unit' => self::nameInOrganisation(Unit::class, $orgId, $filters['unit_id'] ?? null),
@@ -71,7 +74,7 @@ class FilterSummary
         return $lines;
     }
 
-    /** @param  class-string<SportSession|Sport|Team|Unit>  $model */
+    /** @param  class-string<SportSession|Sport|Team|Tournament|Unit>  $model */
     private static function nameInOrganisation(string $model, int $orgId, ?int $id): ?string
     {
         return $id === null ? null : $model::query()->where('organization_id', $orgId)->find($id)?->name;

@@ -1,6 +1,7 @@
 import { Head, setLayoutProps } from '@inertiajs/react';
 import * as ReportController from '@/actions/App/Http/Controllers/ReportController';
 import { ListingLayout } from '@/components/data-table/listing-layout';
+import { ListingPagination } from '@/components/listing-pagination';
 import { AthletesDialog } from '@/components/reports/show/athletes-dialog';
 import { reportColumnChoice } from '@/components/reports/show/column-choice';
 import { OutputButtons } from '@/components/reports/show/output-buttons';
@@ -67,7 +68,15 @@ export default function ReportShow({
                 }
                 hasFilters={filterState.hasFilters}
                 onClearFilters={filterState.clearAll}
-                resultCount={table.rows.length}
+                resultCount={table.pagination?.total ?? table.rows.length}
+                footer={
+                    table.pagination && (
+                        <ListingPagination
+                            paginator={table.pagination}
+                            rowsPerPage={table.pagination.per_page}
+                        />
+                    )
+                }
             >
                 <ReportTable table={table} onOpenAthletes={openAthletes} />
             </ListingLayout>
