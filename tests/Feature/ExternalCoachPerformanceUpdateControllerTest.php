@@ -123,6 +123,31 @@ test('external coach performance page only lists their assigned athletes and upd
             ->etc());
 });
 
+test('the performance form leaves out athletes whose update was already sent today', function (): void {
+    $fixture = performanceUpdateFixture();
+    $waiting = ExternalCoachingAssignment::factory()->create([
+        ...$fixture['assignment']->only(['organization_id', 'external_coach_id', 'training_venue_id', 'sport_id', 'start_date', 'end_date', 'status']),
+        'member_id' => Member::factory()->create(['organization_id' => $fixture['organization']->id])->id,
+    ]);
+
+    foreach ([[$fixture['assignment'], today()], [$waiting, today()->subDay()]] as [$assignment, $date]) {
+        ExternalCoachPerformanceUpdate::factory()->create([
+            ...$assignment->only(['organization_id', 'member_id', 'external_coach_id', 'sport_id']),
+            'external_coaching_assignment_id' => $assignment->id,
+            'update_date' => $date,
+        ]);
+    }
+
+    $this->actingAs($fixture['coach'], 'external_coach')
+        ->get(route('external-coach.performance.index', ['assignment' => $fixture['assignment']->id]))
+        ->assertInertia(fn ($page) => $page
+            ->has('assignments', 1)
+            ->where('assignments.0.id', $waiting->id)
+            ->where('selectedAssignmentId', null)
+            ->has('updates', 2)
+            ->etc());
+});
+
 test('the coach sees the remarks, the later notes and the number of all updates', function (): void {
     $fixture = performanceUpdateFixture();
     $ids = [
