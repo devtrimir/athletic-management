@@ -1,7 +1,8 @@
 import { Award } from 'lucide-react';
+import { CountBarChart } from '@/components/shared/charts';
 import { useTranslation } from '@/hooks/use-translation';
+import { MEDAL_COLORS } from '@/lib/medals';
 import { ChartPanel } from './chart-panel';
-import { CountBarChart } from './charts';
 import type { MedalStats, SessionKind } from './types';
 
 const TITLES: Record<SessionKind, string> = {
@@ -20,10 +21,10 @@ export function MedalChart({
     const { t } = useTranslation();
 
     const items = [
-        { name: t('Gold'), value: medals.gold, color: '#f59e0b' },
-        { name: t('Silver'), value: medals.silver, color: '#94a3b8' },
-        { name: t('Bronze'), value: medals.bronze, color: '#b45309' },
-        { name: t('Merit'), value: medals.merit, color: '#3b82f6' },
+        { name: t('Gold'), value: medals.gold, color: MEDAL_COLORS.GOLD },
+        { name: t('Silver'), value: medals.silver, color: MEDAL_COLORS.SILVER },
+        { name: t('Bronze'), value: medals.bronze, color: MEDAL_COLORS.BRONZE },
+        { name: t('Merit'), value: medals.merit, color: MEDAL_COLORS.MERIT },
     ];
 
     return (

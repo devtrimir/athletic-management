@@ -38,6 +38,24 @@ test('the reports page and the sidebar list every report once', function (): voi
         ->and($listed[1])->toHaveCount(count($reports));
 });
 
+test('the numbers of each chart are columns of its report', function (): void {
+    $charts = preg_split('/ \[([A-Z_]+)\]: \{/', file_get_contents(resource_path('js/components/reports/show/report-charts.ts')), flags: PREG_SPLIT_DELIM_CAPTURE);
+    $reports = ['STRENGTH' => 'strength', 'EXTERNAL_ATTENDANCE' => 'external-attendance'];
+    $this->actingAs(rcUser('reports.view'));
+
+    expect([$charts[1], $charts[3]])->toEqualCanonicalizing(array_keys($reports));
+
+    foreach ([1, 3] as $index) {
+        preg_match_all("/ key: '([^']+)'/", $charts[$index + 1], $series);
+
+        $this->get(route('reports.show', $reports[$charts[$index]]))
+            ->assertInertia(fn ($page) => $page->where(
+                'table.columns',
+                fn ($columns): bool => $series[1] !== [] && array_diff(['name', ...$series[1]], collect($columns)->pluck('key')->all()) === [],
+            ));
+    }
+});
+
 test('reports are named in the language of the user', function (string $locale, string $name): void {
     $user = rcUser('reports.view');
     $user->update(['locale' => $locale]);

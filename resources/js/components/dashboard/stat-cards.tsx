@@ -2,8 +2,8 @@ import { Link } from '@inertiajs/react';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
+import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
-import { formatCount } from './helpers';
 
 const TONE_CLASSES = {
     active: 'text-emerald-600 dark:text-emerald-400',
