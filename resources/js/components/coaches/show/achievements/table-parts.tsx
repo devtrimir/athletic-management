@@ -3,11 +3,7 @@ import type { ReactNode } from 'react';
 import { Table, TableCell, TableRow } from '@/components/ui/table';
 
 export function CompactTable({ children }: { children: ReactNode }) {
-    return (
-        <Table className="text-xs [&_td]:px-2 [&_td]:py-1.5 [&_th]:px-2 [&_th]:py-1.5">
-            {children}
-        </Table>
-    );
+    return <Table>{children}</Table>;
 }
 
 /** First cell of a row that opens: an arrow and the row number. */

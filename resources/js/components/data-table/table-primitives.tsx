@@ -26,11 +26,11 @@ export const centeredCellsClass =
     '[&>thead>tr>th]:text-center [&>tbody>tr>td:not([colspan])]:text-center [&>tbody>tr>td:not([colspan])_.flex]:justify-center [&>tbody>tr>td>[data-slot=avatar]]:mx-auto';
 
 export const listingHeadCellClass =
-    'h-7 max-w-80 overflow-hidden border-r border-b border-table-border bg-card px-2.5 text-[11px] text-ellipsis whitespace-nowrap last:border-r-0 [&:has([role=checkbox])]:pr-2.5';
+    'h-9 max-w-80 overflow-hidden border-r border-b border-table-border bg-card px-3.5 text-[11px] text-ellipsis whitespace-nowrap last:border-r-0 [&:has([role=checkbox])]:pr-3.5';
 
 /** A cell hides what does not fit, so long text and badges wrap (Hindi labels are often longer). */
 export const listingCellClass =
-    'max-w-80 overflow-hidden border-r border-b border-table-border px-2.5 py-0.5 align-middle text-xs break-words last:border-r-0 [&:has([role=checkbox])]:pr-2.5 [&_[data-slot=badge]]:max-w-full [&_[data-slot=badge]]:whitespace-normal';
+    'max-w-80 overflow-hidden border-r border-b border-table-border px-3.5 py-1.5 align-middle text-xs break-words last:border-r-0 [&:has([role=checkbox])]:pr-3.5 [&_[data-slot=badge]]:max-w-full [&_[data-slot=badge]]:whitespace-normal';
 
 type ColumnProps = {
     /** Id of the column, in a table whose columns the user can choose. */
@@ -66,12 +66,12 @@ export function SerialCell({
 const stickyBodyBackgroundClass =
     'bg-card transition-colors group-hover/row:bg-table-hover group-data-[state=selected]/row:bg-table-hover';
 
-/** Pinned columns always take up space, so they get less padding. */
-const pinnedPaddingClass = 'px-1.5 [&:has([role=checkbox])]:pr-1.5';
+/** A pinned column with a fixed width does not grow with its padding, so it gets less. */
+const fixedWidthPaddingClass = 'px-1.5 [&:has([role=checkbox])]:pr-1.5';
 
 /** Sticky columns pinned to the left edge while scrolling horizontally. */
-export const stickyLeftHeadCellClass = `sticky z-20 bg-card ${pinnedPaddingClass}`;
-export const stickyLeftBodyCellClass = `sticky z-10 ${pinnedPaddingClass} ${stickyBodyBackgroundClass}`;
+export const stickyLeftHeadCellClass = 'sticky z-20 bg-card';
+export const stickyLeftBodyCellClass = `sticky z-10 ${stickyBodyBackgroundClass}`;
 
 /**
  * The colored line marks a pinned column while the others scroll under it. It is
@@ -105,6 +105,7 @@ export function ListingHead({
             className={cn(
                 listingHeadCellClass,
                 pinned === 'left' && stickyLeftHeadCellClass,
+                pinStyle?.width !== undefined && fixedWidthPaddingClass,
                 pinned === 'right' && stickyRightHeadCellClass,
                 columnAnimation(phase),
                 className,
@@ -134,6 +135,7 @@ export function ListingCell({
             className={cn(
                 listingCellClass,
                 pinned === 'left' && stickyLeftBodyCellClass,
+                pinStyle?.width !== undefined && fixedWidthPaddingClass,
                 pinned === 'right' && stickyRightBodyCellClass,
                 columnAnimation(phase),
                 className,
