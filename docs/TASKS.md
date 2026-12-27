@@ -415,7 +415,7 @@ See [phases/P07R-reports-suite.md](phases/P07R-reports-suite.md) for the details
 - [x] **P7R-T07** Team Movements
 
 **R3 — Medals and performance**
-- [ ] **P7R-T08** Medals reports: columns, Hindi PDF and Excel, one Medal Tally
+- [x] **P7R-T08** Medals reports: columns, Hindi PDF and Excel, one Medal Tally
 - [ ] **P7R-T09** Medals by Member and Achievement History
 - [ ] **P7R-T10** Player Performance Ranking: columns, print and Excel
 - [ ] **P7R-T11** Participation Report
