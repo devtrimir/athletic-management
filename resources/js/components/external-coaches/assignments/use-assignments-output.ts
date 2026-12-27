@@ -1,14 +1,15 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
+import type { ExternalCoachProfile } from '@/components/external-coaches/show/types';
 import { useTranslation } from '@/hooks/use-translation';
 import { describeAssignment } from './describe-assignment';
 import type { AssignmentDescription } from './describe-assignment';
 import { exportAssignments } from './export-assignments';
 import { writeAssignmentsPrint } from './print-assignments';
-import type { AssignedCoach, CoachAssignment } from './types';
+import type { CoachAssignment } from './types';
 
 /** Print and CSV file of all assignments that match the filters, not only of the shown page. */
-export function useAssignmentsOutput(coach: AssignedCoach) {
+export function useAssignmentsOutput(coach: ExternalCoachProfile) {
     const { t } = useTranslation();
     const [isLoading, setIsLoading] = useState(false);
 

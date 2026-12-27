@@ -1,12 +1,5 @@
 import type { PaginatedListing } from '@/components/listing-pagination';
 
-export type AssignedCoach = {
-    id: number;
-    name: string;
-    email: string;
-    phone: string | null;
-};
-
 export type CoachAssignment = {
     id: number;
     member?: {

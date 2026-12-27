@@ -1,8 +1,8 @@
+import type { ExternalCoachProfile } from '@/components/external-coaches/show/types';
 import { escapeHtml } from '@/lib/escape-html';
 import { writeHtml } from '@/lib/print-window';
 import { COLUMN_LABELS } from './describe-assignment';
 import type { AssignmentDescription, DetailRow } from './describe-assignment';
-import type { AssignedCoach } from './types';
 
 type Translate = (key: string) => string;
 
@@ -23,7 +23,7 @@ const PRINT_STYLES = `
 /** Writes the list into the opened window, which prints and then closes itself. */
 export function writeAssignmentsPrint(
     printWindow: Window,
-    coach: AssignedCoach,
+    coach: ExternalCoachProfile,
     assignments: AssignmentDescription[],
     t: Translate,
 ): void {
@@ -31,7 +31,7 @@ export function writeAssignmentsPrint(
 }
 
 function printDocument(
-    coach: AssignedCoach,
+    coach: ExternalCoachProfile,
     assignments: AssignmentDescription[],
     t: Translate,
 ): string {
