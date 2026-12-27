@@ -81,13 +81,16 @@ class MemberProfileData
         ];
     }
 
-    /** @return array<string, mixed> */
-    public function externalCoaching(Member $member): array
+    /**
+     * @param  array<string, mixed>  $choices  The view, the filters and the month.
+     * @return array<string, mixed>
+     */
+    public function externalCoaching(Member $member, array $choices): array
     {
         return [
             ...$this->shell($member),
             'activeTab' => 'external-coaching',
-            'externalCoaching' => $this->externalCoaching->forMember($member),
+            'externalCoaching' => $this->externalCoaching->forMember($member, $choices),
         ];
     }
 

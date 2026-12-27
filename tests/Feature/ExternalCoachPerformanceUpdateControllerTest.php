@@ -308,9 +308,8 @@ test('member profile external coaching tab shows assignments attendance and perf
         ->assertInertia(fn ($page) => $page
             ->component('members/show')
             ->where('activeTab', 'external-coaching')
-            ->has('externalCoaching.assignments', 1)
-            ->has('externalCoaching.attendances', 1)
-            ->has('externalCoaching.performanceUpdates', 1));
+            ->where('externalCoaching.counts', ['attendance' => 1, 'performance' => 1, 'assignments' => 1])
+            ->has('externalCoaching.days', 1));
 });
 
 test('example', function () {
