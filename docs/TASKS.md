@@ -436,7 +436,7 @@ See [phases/P07R-reports-suite.md](phases/P07R-reports-suite.md) for the details
 The tab "External coaching" on the page of an athlete, for athletes with years of records. The numbers follow the External Attendance Summary: corrected statuses count, rejected records do not.
 
 - [x] **Data:** index on athlete and date, day counting shared with the report (`AttendanceDays`), `MemberExternalCoaching` with the days per month and in total. Attendance and performance need their own permissions. The print loads only the assignments.
-- [ ] **Attendance:** the totals, filters by training and year, sub-tabs with counts, a table of months and the days of one month. Performance updates in pages of 25. Removes the limit of 50 records.
+- [x] **Layout:** the totals, filters by training and year, and three views with counts (attendance, performance, assignments) that load only their own rows. Attendance has a table of months and below it the days of the chosen month; performance updates come in pages of 25. No limit of 50 records any more.
 - [ ] **Links:** "Open in attendance list" with the athlete shown as a filter, and a link from each day to its review.
 
 ---

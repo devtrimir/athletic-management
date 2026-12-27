@@ -6,11 +6,14 @@ export function ListingTabs({
     value,
     tabs,
     preserveState = true,
+    preserveScroll = false,
 }: {
     value: string;
     tabs: { value: string; label: string; href: string; count?: number }[];
     /** Pass false when the page keeps its active tab in its own state. */
     preserveState?: boolean;
+    /** For tabs further down on a page. */
+    preserveScroll?: boolean;
 }) {
     return (
         <Tabs value={value} className="shrink-0">
@@ -25,6 +28,7 @@ export function ListingTabs({
                         <Link
                             href={tab.href}
                             preserveState={preserveState}
+                            preserveScroll={preserveScroll}
                             replace
                         >
                             {tab.label}

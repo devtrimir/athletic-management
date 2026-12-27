@@ -735,8 +735,8 @@ test('preview includes special achievement and external coaching tab data', func
             ->where('specialAchievements.records.0.title', 'Commendation Disc')
             ->where('externalCoaching.assignments.0.start_date', '2026-01-10')
             // The print shows only the assignments, so the rest is not loaded.
-            ->missing('externalCoaching.attendances')
-            ->missing('externalCoaching.performanceUpdates')
+            ->missing('externalCoaching.summary')
+            ->missing('externalCoaching.updates')
         );
 });
 

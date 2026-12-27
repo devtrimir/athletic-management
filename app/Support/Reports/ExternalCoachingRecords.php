@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Reports;
 
+use Illuminate\Contracts\Database\Query\Builder as QueryOrModelBuilder;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +19,22 @@ class ExternalCoachingRecords
             ->where('a.organization_id', $orgId)
             ->whereNull('a.deleted_at')
             ->where('a.review_status', '<>', 'rejected');
+    }
+
+    /**
+     * Only the records of one training and one year, where chosen.
+     *
+     * @param  array{training: int|null, year: int|null}  $filters
+     */
+    public static function limit(QueryOrModelBuilder $records, string $dateColumn, array $filters): void
+    {
+        if ($filters['training'] !== null) {
+            $records->where('external_coaching_assignment_id', $filters['training']);
+        }
+
+        if ($filters['year'] !== null) {
+            $records->whereYear($dateColumn, $filters['year']);
+        }
     }
 
     /**

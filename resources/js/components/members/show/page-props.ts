@@ -10,9 +10,10 @@ import type {
     ParticipationGroup,
     PromotionRow,
 } from './achievements/types';
+import type { ExternalCoachingData } from './external-coaching/types';
 import type { QuickAddOptions } from './quick-add/types';
 import type { MemberShowTab } from './tab-links';
-import type { Alias, ExternalCoachingData, LinkedCoach, Member } from './types';
+import type { Alias, LinkedCoach, Member } from './types';
 
 /** Data the server sends to the athlete profile page. Each tab loads only its own part. */
 export type MemberShowProps = {

@@ -3,10 +3,8 @@ import type {
     AchievementsData,
     PromotionRow,
 } from '@/components/members/show/achievements/types';
-import type {
-    ExternalCoachingData,
-    Member,
-} from '@/components/members/show/types';
+import type { ExternalTraining } from '@/components/members/show/external-coaching/types';
+import type { Member } from '@/components/members/show/types';
 import type { AuditEntry } from '@/components/shared/change-log/types';
 import type { SpecialAchievementsData } from '@/components/shared/special-achievements/types';
 import type { StatusEntry } from '@/components/shared/status-history-card';
@@ -65,7 +63,7 @@ export type MemberPrintPreviewProps = {
     memberTeams?: MemberTeamRow[];
     achievements?: PrintAchievement[];
     specialAchievements?: SpecialAchievementsData;
-    externalCoaching?: Pick<ExternalCoachingData, 'assignments'>;
+    externalCoaching?: { assignments: ExternalTraining[] };
     promotions?: PrintPromotion[];
     auditLog?: PrintAuditEntry[];
     ranks?: RankOption[];

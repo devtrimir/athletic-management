@@ -1,3 +1,4 @@
+import { CountCard } from '@/components/shared/count-card';
 import { useTranslation } from '@/hooks/use-translation';
 import type { LedgerTotals, MemberPerformanceData } from './types';
 
@@ -12,15 +13,6 @@ function HeadlineCard({
         <div className="rounded-md border p-3">
             <div className="text-xs text-muted-foreground">{label}</div>
             <div className="text-2xl font-semibold tabular-nums">{value}</div>
-        </div>
-    );
-}
-
-function CountCard({ label, value }: { label: string; value: number }) {
-    return (
-        <div className="rounded-md border px-3 py-2">
-            <div className="text-xs text-muted-foreground">{label}</div>
-            <div className="text-lg font-semibold tabular-nums">{value}</div>
         </div>
     );
 }

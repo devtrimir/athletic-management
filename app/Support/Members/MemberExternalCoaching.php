@@ -8,130 +8,173 @@ use App\Models\ExternalCoachingAssignment;
 use App\Models\ExternalCoachPerformanceUpdate;
 use App\Models\ExternalTrainingAttendance;
 use App\Models\Member;
-use App\Support\Reports\AttendanceDays;
 use App\Support\Reports\ExternalCoachingRecords;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
-use stdClass;
 
-/** The external coaching of one athlete, for the profile page and its print. */
+/**
+ * The external coaching of one athlete, for the profile page and its print.
+ *
+ * @phpstan-import-type Filters from MemberExternalAttendance
+ */
 class MemberExternalCoaching
 {
+    private const int UPDATES_PER_PAGE = 25;
+
+    public function __construct(private readonly MemberExternalAttendance $attendance) {}
+
     /**
-     * Attendance and performance have permissions of their own, as in their lists.
-     * Without the permission they are left out, so that the page does not look as if there were none.
+     * The numbers of all records, and the rows of the open view only.
+     * Attendance and performance have permissions of their own, as in their lists;
+     * a view the user may not see has no count and cannot be opened.
      *
+     * @param  array{view?: string|null, training?: int|string|null, year?: int|string|null, month?: string|null}  $choices
      * @return array<string, mixed>
      */
-    public function forMember(Member $member): array
+    public function forMember(Member $member, array $choices = []): array
     {
-        $data = ['assignments' => $this->assignments($member)];
+        $trainings = $this->trainings($member);
+        $years = $this->years($trainings);
+        $filters = [
+            'training' => $trainings->firstWhere('id', (int) ($choices['training'] ?? 0))?->id,
+            'year' => collect($years)->first(fn (int $year): bool => $year === (int) ($choices['year'] ?? 0)),
+        ];
 
-        if (Gate::allows('viewAny', ExternalTrainingAttendance::class)) {
-            $months = $this->attendanceMonths($member);
+        $months = Gate::allows('viewAny', ExternalTrainingAttendance::class) ? $this->attendance->months($member, $filters) : null;
+        $updates = Gate::allows('viewAny', ExternalCoachPerformanceUpdate::class) ? $this->updates($member, $filters) : null;
+        $shownTrainings = $this->filteredTrainings($trainings, $filters);
 
-            $data['attendances'] = $this->attendances($member);
-            $data['attendanceMonths'] = $months->all();
-            $data['attendanceSummary'] = $this->attendanceSummary($months);
-        }
+        $counts = array_filter([
+            'attendance' => $months?->sum(fn (array $month): int => $month['days'] + $month['not_marked'] + $month['rejected']),
+            'performance' => $updates?->count(),
+            'assignments' => $shownTrainings->count(),
+        ], is_int(...));
+        $view = isset($counts[$choices['view'] ?? '']) ? $choices['view'] : array_key_first($counts);
 
-        if (Gate::allows('viewAny', ExternalCoachPerformanceUpdate::class)) {
-            $data['performanceUpdates'] = $this->performanceUpdates($member);
-        }
-
-        return $data;
+        return [
+            'view' => $view,
+            'counts' => $counts,
+            'filters' => $filters,
+            'trainings' => $trainings->map($this->trainingRow(...))->all(),
+            'years' => $years,
+            'summary' => $months === null ? null : $this->attendance->summary($months),
+            ...match ($view) {
+                'attendance' => $this->attendanceView($member, $filters, $months, $choices['month'] ?? null),
+                'performance' => ['updates' => $this->updatePage($updates)],
+                'assignments' => ['assignments' => $shownTrainings->map($this->trainingRow(...))->all()],
+            },
+        ];
     }
 
     /** @return list<array<string, mixed>> */
     public function assignments(Member $member): array
+    {
+        return $this->trainings($member)->map($this->trainingRow(...))->all();
+    }
+
+    /**
+     * Without a month, or with one that has no records, the latest month is open.
+     *
+     * @param  Filters  $filters
+     * @param  Collection<int, array<string, mixed>>  $months
+     * @return array{months: list<array<string, mixed>>, month: string|null, days: list<array<string, mixed>>}
+     */
+    private function attendanceView(Member $member, array $filters, Collection $months, ?string $requested): array
+    {
+        $month = $months->firstWhere('month', $requested)['month'] ?? $months->first()['month'] ?? null;
+
+        return [
+            'months' => $months->all(),
+            'month' => $month,
+            'days' => $month === null ? [] : $this->attendance->days($member, $filters, $month),
+        ];
+    }
+
+    /** @return Collection<int, ExternalCoachingAssignment> The newest first. */
+    private function trainings(Member $member): Collection
     {
         return ExternalCoachingAssignment::query()
             ->with(['externalCoach:id,name', 'trainingVenue:id,name', 'sport:id,name'])
             ->where('member_id', $member->id)
             ->latest('start_date')
             ->get()
-            ->map(fn (ExternalCoachingAssignment $assignment): array => [
-                'id' => $assignment->id,
-                'start_date' => $assignment->start_date?->toDateString(),
-                'end_date' => $assignment->end_date?->toDateString(),
-                'status' => $assignment->status,
-                'attendance_mode' => $assignment->attendance_mode,
-                'external_coach' => $assignment->externalCoach?->only(['id', 'name']),
-                'training_venue' => $assignment->trainingVenue?->only(['id', 'name']),
-                'sport' => $assignment->sport?->only(['id', 'name']),
-            ])
-            ->all();
+            ->toBase();
     }
 
     /**
-     * The days of each month with attendance, the newest month first.
+     * Those that run today come first.
      *
-     * @return Collection<int, array<string, mixed>>
+     * @param  Collection<int, ExternalCoachingAssignment>  $trainings
+     * @param  Filters  $filters
+     * @return Collection<int, ExternalCoachingAssignment>
      */
-    private function attendanceMonths(Member $member): Collection
+    private function filteredTrainings(Collection $trainings, array $filters): Collection
     {
-        $month = 'SUBSTR(CAST(a.attendance_date AS TEXT), 1, 7)';
-        $attendances = ExternalCoachingRecords::counted('external_training_attendances', $member->organization_id)
-            ->where('a.member_id', $member->id);
+        ['training' => $id, 'year' => $year] = $filters;
 
-        return AttendanceDays::count($attendances)
-            ->selectRaw("{$month} as month")
-            ->groupByRaw($month)
-            ->orderByDesc('month')
-            ->get()
-            ->map(fn (stdClass $counts): array => AttendanceDays::withPercentage((array) $counts));
+        return $trainings
+            ->when($id !== null, fn (Collection $all): Collection => $all->where('id', $id))
+            ->when($year !== null, fn (Collection $all): Collection => $all->filter(
+                fn (ExternalCoachingAssignment $training): bool => $training->start_date->year <= $year && $training->end_date->year >= $year,
+            ))
+            ->sortByDesc(fn (ExternalCoachingAssignment $training): bool => $training->isCurrentlyActive())
+            ->values();
     }
 
     /**
-     * @param  Collection<int, array<string, mixed>>  $months
-     * @return array<string, mixed> The days of all months together.
+     * @param  Collection<int, ExternalCoachingAssignment>  $trainings
+     * @return list<int> Every year with a training, the newest first.
      */
-    private function attendanceSummary(Collection $months): array
+    private function years(Collection $trainings): array
     {
-        $totals = [];
-
-        foreach ([...AttendanceDays::STATUSES, 'pending'] as $number) {
-            $totals[$number] = $months->sum($number);
-        }
-
-        return AttendanceDays::withPercentage($totals);
-    }
-
-    /** @return list<array<string, mixed>> */
-    private function attendances(Member $member): array
-    {
-        return ExternalTrainingAttendance::query()
-            ->with(['externalCoach:id,name', 'trainingVenue:id,name', 'assignment:id,sport_id', 'assignment.sport:id,name'])
-            ->where('member_id', $member->id)
-            ->latest('attendance_date')
-            ->limit(50)
-            ->get()
-            ->map(fn (ExternalTrainingAttendance $attendance): array => [
-                'id' => $attendance->id,
-                'attendance_date' => $attendance->attendance_date?->toDateString(),
-                'attendance_status' => $attendance->attendance_status,
-                'final_attendance_status' => $attendance->final_attendance_status,
-                'geo_status' => $attendance->geo_status,
-                'review_status' => $attendance->review_status,
-                'distance_from_venue_meters' => $attendance->distance_from_venue_meters,
-                'flag_reason' => $attendance->flag_reason,
-                'external_coach' => $attendance->externalCoach?->only('name'),
-                'training_venue' => $attendance->trainingVenue?->only('name'),
-                'sport' => $attendance->assignment?->sport?->only('name'),
-            ])
+        return $trainings
+            ->flatMap(fn (ExternalCoachingAssignment $training): array => range($training->start_date->year, $training->end_date->year))
+            ->unique()
+            ->sortDesc()
+            ->values()
             ->all();
     }
 
-    /** @return list<array<string, mixed>> */
-    private function performanceUpdates(Member $member): array
+    /** @return array<string, mixed> */
+    private function trainingRow(ExternalCoachingAssignment $training): array
+    {
+        return [
+            'id' => $training->id,
+            'start_date' => $training->start_date->toDateString(),
+            'end_date' => $training->end_date->toDateString(),
+            'status' => $training->status,
+            'external_coach' => $training->externalCoach?->only(['id', 'name']),
+            'training_venue' => $training->trainingVenue?->only(['id', 'name']),
+            'sport' => $training->sport?->only(['id', 'name']),
+        ];
+    }
+
+    /**
+     * @param  Filters  $filters
+     * @return Builder<ExternalCoachPerformanceUpdate>
+     */
+    private function updates(Member $member, array $filters): Builder
     {
         return ExternalCoachPerformanceUpdate::query()
-            ->with(['externalCoach:id,name', 'sport:id,name'])
             ->where('member_id', $member->id)
+            ->tap(fn ($query) => ExternalCoachingRecords::limit($query, 'update_date', $filters));
+    }
+
+    /**
+     * @param  Builder<ExternalCoachPerformanceUpdate>  $updates
+     * @return LengthAwarePaginator<int, array<string, mixed>>
+     */
+    private function updatePage(Builder $updates): LengthAwarePaginator
+    {
+        return $updates
+            ->with(['externalCoach:id,name', 'sport:id,name'])
             ->latest('update_date')
-            ->limit(50)
-            ->get()
-            ->map(fn (ExternalCoachPerformanceUpdate $update): array => [
+            ->latest('id')
+            ->paginate(self::UPDATES_PER_PAGE)
+            ->withQueryString()
+            ->through(fn (ExternalCoachPerformanceUpdate $update): array => [
                 'id' => $update->id,
                 'update_date' => $update->update_date?->toDateString(),
                 'performance_level' => $update->performance_level,
@@ -140,7 +183,6 @@ class MemberExternalCoaching
                 'review_status' => $update->review_status,
                 'external_coach' => $update->externalCoach?->only('name'),
                 'sport' => $update->sport?->only('name'),
-            ])
-            ->all();
+            ]);
     }
 }
