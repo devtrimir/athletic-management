@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useExpandedRows } from '@/hooks/use-expanded-rows';
 import { useTranslation } from '@/hooks/use-translation';
 import type { RankOption } from '@/lib/ranks';
@@ -19,7 +21,7 @@ function EmptyMessage({ message }: { message: string }) {
     );
 }
 
-/** Medals won by the coach's players, then the coach's own from playing days. */
+/** Medals won by the coach's players, and in a tab of their own those the coach won as an athlete. */
 export function CoachAchievementsTab({
     coach,
     achievements,
@@ -38,32 +40,50 @@ export function CoachAchievementsTab({
     const tournaments = groupByTournament(filterGroups(groups, filters));
 
     return (
-        <div className="space-y-4 rounded-xl border bg-card p-4">
-            <AchievementSummary summary={achievements?.summary} />
-            <AchievementFilterFields
-                filters={filters}
-                onChange={setFilters}
-                groups={groups}
-            />
-            {tournaments.length > 0 ? (
-                <TournamentTable
-                    tournaments={tournaments}
-                    ranks={ranks}
-                    expandedRows={expandedRows}
+        <Tabs
+            defaultValue="coach"
+            className="rounded-xl border bg-card px-4 pb-4"
+        >
+            <TabsList>
+                <TabsTrigger value="coach">{t('As a coach')}</TabsTrigger>
+                <TabsTrigger value="athlete">
+                    {t('As an athlete')}
+                    <Badge variant="secondary">
+                        {playingAchievements?.summary.total ?? 0}
+                    </Badge>
+                </TabsTrigger>
+            </TabsList>
+            <TabsContent value="coach" className="mt-4 space-y-4">
+                <AchievementSummary summary={achievements?.summary} />
+                <AchievementFilterFields
+                    filters={filters}
+                    onChange={setFilters}
+                    groups={groups}
                 />
-            ) : (
-                <EmptyMessage
-                    message={
-                        groups.length === 0
-                            ? t('No coached player achievements recorded yet.')
-                            : t('No results')
-                    }
+                {tournaments.length > 0 ? (
+                    <TournamentTable
+                        tournaments={tournaments}
+                        ranks={ranks}
+                        expandedRows={expandedRows}
+                    />
+                ) : (
+                    <EmptyMessage
+                        message={
+                            groups.length === 0
+                                ? t(
+                                      'No coached player achievements recorded yet.',
+                                  )
+                                : t('No results')
+                        }
+                    />
+                )}
+            </TabsContent>
+            <TabsContent value="athlete" className="mt-4">
+                <CoachPlayingAchievementsSection
+                    coach={coach}
+                    data={playingAchievements}
                 />
-            )}
-            <CoachPlayingAchievementsSection
-                coach={coach}
-                data={playingAchievements}
-            />
-        </div>
+            </TabsContent>
+        </Tabs>
     );
 }

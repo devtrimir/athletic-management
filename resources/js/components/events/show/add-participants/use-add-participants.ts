@@ -56,13 +56,22 @@ export function useAddParticipants({
             return;
         }
 
+        const ids = [...selection.ids];
+
         transform(() => ({
             participants: isTeamEvent
-                ? [{ team_id: teamId, player_ids: [...selection.ids] }]
-                : selected.map(({ id, team_id }) => ({
-                      member_id: id,
-                      team_id,
-                  })),
+                ? [
+                      {
+                          team_id: teamId,
+                          player_ids: ids.filter((id) => id > 0),
+                          coach_ids: ids.filter((id) => id < 0).map(Math.abs),
+                      },
+                  ]
+                : selected.map(({ id, team_id }) =>
+                      id > 0
+                          ? { member_id: id, team_id }
+                          : { coach_id: Math.abs(id), team_id },
+                  ),
         }));
         post(
             storeParticipants.url({

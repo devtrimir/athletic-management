@@ -189,6 +189,9 @@ class EventController extends Controller
     }
 
     /**
+     * A coach who is no athlete yet is listed with the negative coach id, because only saving
+     * them as a participant makes them an athlete. Opening the page must not create one.
+     *
      * @return Collection<int, array<string, mixed>>
      */
     private function participantCandidates(Tournament $tournament, Event $event): Collection
@@ -235,7 +238,7 @@ class EventController extends Controller
             ])
             ->orderBy('name')
             ->get()
-            ->map(function (Team $team) use ($excludedMemberIds, $gender): array {
+            ->map(function (Team $team) use ($event, $excludedMemberIds, $gender): array {
                 $playerMembers = $team->teamMembers
                     ->filter(fn (TeamMember $teamMember): bool => $teamMember->member !== null)
                     ->map(fn (TeamMember $teamMember): array => [
@@ -257,26 +260,26 @@ class EventController extends Controller
                 $existingPlayerMemberIds = $playerMembers->pluck('id')->all();
 
                 $coachMembers = $team->coachAssignments
-                    ->map(function (CoachAssignment $assignment) use ($excludedMemberIds, $gender, $existingPlayerMemberIds): ?array {
+                    ->map(function (CoachAssignment $assignment) use ($event, $excludedMemberIds, $gender, $existingPlayerMemberIds): ?array {
                         $coach = $assignment->coach;
                         if (! $coach) {
                             return null;
                         }
 
-                        $member = $coach->ensureLinkedMember();
-                        if (! $member) {
+                        $member = $coach->member ?? $coach->ownAthletes()->first();
+
+                        if ($member !== null && in_array($member->id, $excludedMemberIds, true)) {
                             return null;
                         }
 
-                        if (in_array($member->id, $excludedMemberIds, true)) {
+                        $candidateGender = $member->gender ?? $coach->gender ?? 'M';
+
+                        if ($gender !== null && $candidateGender !== $gender) {
                             return null;
                         }
 
-                        if ($gender !== null && $member->gender !== $gender) {
-                            return null;
-                        }
-
-                        $isAlreadyPlayer = in_array($member->id, $existingPlayerMemberIds, true);
+                        $isAlreadyPlayer = in_array($member?->id, $existingPlayerMemberIds, true);
+                        $isAthlete = $coach->member !== null || $isAlreadyPlayer;
 
                         return [
                             'team_member_id' => -$assignment->id,
@@ -284,21 +287,20 @@ class EventController extends Controller
                             'role' => $isAlreadyPlayer ? 'PLAYER_COACH' : ($assignment->role ?: 'COACH'),
                             'is_coach' => true,
                             'coach_id' => $coach->id,
-                            'id' => $member->id,
-                            'full_name' => $coach->full_name ?: $member->full_name,
-                            'pno' => $coach->pno ?: $member->pno,
-                            'gender' => $member->gender,
-                            'player_category' => $member->player_category ?: 'COACH',
-                            'player_level' => $member->player_level ?: 'STATE',
-                            'current_status' => $member->current_status ?: 'ACTIVE',
-                            'sport_event' => $member->playableSports?->first()?->pivot?->sport_event,
+                            'id' => $isAthlete ? $member->id : -$coach->id,
+                            'full_name' => $coach->full_name ?: $member?->full_name,
+                            'pno' => $coach->pno ?: $member?->pno,
+                            'gender' => $candidateGender,
+                            'player_category' => $member?->player_category ?: 'SKILLED',
+                            'player_level' => $member?->player_level ?: 'STATE',
+                            'current_status' => $isAthlete ? $member->current_status : 'ACTIVE',
+                            'sport_event' => $member?->playableSports->firstWhere('id', $event->sport_id)?->pivot?->sport_event,
                         ];
                     })
                     ->filter();
 
-                $merged = $playerMembers->map(function (array $player) use ($team): array {
-                    $isCoach = $team->coachAssignments->contains(fn ($a): bool => $a->coach?->member_id === $player['id']);
-                    if ($isCoach) {
+                $merged = $playerMembers->map(function (array $player) use ($coachMembers): array {
+                    if ($coachMembers->contains('id', $player['id'])) {
                         $player['is_coach'] = true;
                         $player['role'] = 'PLAYER_COACH';
                     }

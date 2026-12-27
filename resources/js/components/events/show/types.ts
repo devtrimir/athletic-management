@@ -41,7 +41,7 @@ export type ParticipantCandidate = {
     team_id: number;
     role: string;
     is_coach?: boolean;
-    /** The member id. */
+    /** The member id, or the negative coach id of a coach who is no athlete yet. */
     id: number;
     full_name: string;
     pno: string | null;

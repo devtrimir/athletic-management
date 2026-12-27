@@ -61,7 +61,7 @@ export function CoachPlayingAchievementsSection({
     data: PlayingAchievementsData | undefined;
 }) {
     return (
-        <div className="space-y-5 border-t pt-5">
+        <div className="space-y-5">
             {data?.source === 'member' ? (
                 <LinkedAthleteAchievements coach={coach} data={data} />
             ) : (

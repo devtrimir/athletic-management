@@ -31,12 +31,14 @@ class StoreEventParticipantsRequest extends FormRequest
         return [
             'participants' => ['required', 'array', 'min:1'],
             'participants.*.member_id' => [
-                Rule::requiredIf($eventType === 'individual'),
+                Rule::when($eventType === 'individual', 'required_without:participants.*.coach_id'),
                 'nullable',
                 'integer',
                 Rule::exists('members', 'id')->where('organization_id', $orgId),
                 'distinct',
             ],
+            // A coach who is no athlete yet, and becomes one by being added.
+            'participants.*.coach_id' => ['nullable', 'integer', 'distinct'],
             'participants.*.team_id' => [
                 Rule::requiredIf($eventType === 'team'),
                 'nullable',
@@ -45,6 +47,8 @@ class StoreEventParticipantsRequest extends FormRequest
             ],
             'participants.*.player_ids' => ['nullable', 'array'],
             'participants.*.player_ids.*' => ['integer', Rule::exists('members', 'id')->where('organization_id', $orgId)],
+            'participants.*.coach_ids' => ['nullable', 'array'],
+            'participants.*.coach_ids.*' => ['integer'],
             'participants.*.position' => ['nullable', 'integer', 'min:1', 'max:9999'],
             'participants.*.medal_type' => ['nullable', Rule::in(['GOLD', 'SILVER', 'BRONZE', 'MERIT'])],
             'participants.*.medal_position' => ['nullable', 'integer', 'min:1', 'max:9999'],
@@ -77,6 +81,7 @@ class StoreEventParticipantsRequest extends FormRequest
                     $memberId = (int) ($row['member_id'] ?? 0);
                     $playerIds = array_values(array_unique(array_map('intval', (array) ($row['player_ids'] ?? []))));
                     $playerIds = array_values(array_filter($playerIds, static fn (int $memberId): bool => $memberId > 0));
+                    $coachIds = array_map('intval', (array) ($row[$eventType === 'team' ? 'coach_ids' : 'coach_id'] ?? []));
                     $medalType = strtoupper((string) ($row['medal_type'] ?? ''));
                     $positionValue = $row['position'] ?? $row['medal_position'] ?? null;
 
@@ -105,7 +110,7 @@ class StoreEventParticipantsRequest extends FormRequest
                             $validator->errors()->add("participants.{$index}.member_id", __('Remove individual member and use lineup for team events.'));
                         }
 
-                        if (count($playerIds) === 0) {
+                        if (count($playerIds) === 0 && count($coachIds) === 0) {
                             $validator->errors()->add("participants.{$index}.player_ids", __('Choose at least one player for team lineup.'));
 
                             continue;
@@ -137,9 +142,21 @@ class StoreEventParticipantsRequest extends FormRequest
                             $validator->errors()->add("participants.{$index}.player_ids", __('One or more selected players are not active in this team and session.'));
                         }
 
+                        if ($this->hasCoachOutsideTeam($coachIds, $teamId, $tournament, $event)) {
+                            $validator->errors()->add("participants.{$index}.coach_ids", __('One or more selected coaches are not assigned to this team and session.'));
+                        }
+
                         $teamRows++;
                         $usedTeamIds[] = $teamId;
                     } else {
+                        if ($memberId <= 0 && count($coachIds) > 0) {
+                            if ($this->hasCoachOutsideTeam($coachIds, $teamId, $tournament, $event)) {
+                                $validator->errors()->add("participants.{$index}.coach_id", __('Participant must belong to an active team for this event sport and session.'));
+                            }
+
+                            continue;
+                        }
+
                         if ($memberId <= 0) {
                             $validator->errors()->add("participants.{$index}.member_id", __('Member is required for individual events.'));
 
@@ -200,5 +217,28 @@ class StoreEventParticipantsRequest extends FormRequest
                 }
             },
         ];
+    }
+
+    /** @param  array<int, int>  $coachIds */
+    private function hasCoachOutsideTeam(array $coachIds, int $teamId, Tournament $tournament, Event $event): bool
+    {
+        $coachIds = array_unique($coachIds);
+
+        $assignedCoaches = CoachAssignment::query()
+            ->where('team_id', $teamId)
+            ->where('session_id', $tournament->session_id)
+            ->where('is_current', true)
+            ->whereNull('removed_at')
+            ->whereIn('coach_id', $coachIds)
+            ->whereHas('coach')
+            ->whereHas('team', fn ($query) => $query
+                ->where('organization_id', $tournament->organization_id)
+                ->where('session_id', $tournament->session_id)
+                ->where('sport_id', $event->sport_id)
+                ->where('is_active', true))
+            ->distinct()
+            ->count('coach_id');
+
+        return $assignedCoaches !== count($coachIds);
     }
 }

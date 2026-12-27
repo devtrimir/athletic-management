@@ -46,6 +46,7 @@ export function LinkedAthleteAchievements({
 }) {
     const { t } = useTranslation();
     const { records, pre_recruitment_records, sports, summary } = data;
+    const isArchived = data.linked_member.is_archived;
 
     return (
         <>
@@ -55,9 +56,13 @@ export function LinkedAthleteAchievements({
                 badge={
                     <Badge
                         variant="outline"
-                        className="border-primary/30 text-primary"
+                        className={
+                            isArchived ? '' : 'border-primary/30 text-primary'
+                        }
                     >
-                        {t('Linked Athlete')}
+                        {isArchived
+                            ? t('Archived athlete')
+                            : t('Linked Athlete')}
                     </Badge>
                 }
                 description={t(

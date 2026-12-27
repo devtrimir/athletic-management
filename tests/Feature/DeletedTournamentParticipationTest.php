@@ -108,6 +108,19 @@ test('member participations api leaves out participations of a deleted tournamen
 });
 
 test('coach achievements tab leaves out medals of a deleted tournament', function (): void {
+    // A player of each team won too, because the coach's own medals are no coaching medals
+    $player = Member::factory()->create(['organization_id' => $this->user->organization_id]);
+    foreach (Participation::all() as $participation) {
+        $teamSession = $participation->only(['team_id', 'session_id']);
+        TeamMember::factory()->create([...$teamSession, 'member_id' => $player->id]);
+        $playerParticipation = Participation::factory()->create([
+            ...$teamSession,
+            'event_id' => $participation->event_id,
+            'member_id' => $player->id,
+        ]);
+        Achievement::factory()->forParticipation($playerParticipation)->create(['medal_type' => 'GOLD']);
+    }
+
     $this->get(route('coaches.achievements', $this->coach))
         ->assertOk()
         ->assertInertia(fn ($page) => $page

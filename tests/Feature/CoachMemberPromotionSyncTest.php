@@ -729,6 +729,13 @@ test('player cash reward does not appear as coaching prize in coached player ach
 
     $fixtures = syncTestFixtures($user, $member, $coach);
 
+    // A player of the team won too, so the coach page has a coaching medal of this event
+    $player = Member::factory()->create(['organization_id' => $user->organization_id]);
+    $teamSession = ['team_id' => $fixtures['team']->id, 'session_id' => $fixtures['session']->id];
+    TeamMember::factory()->create([...$teamSession, 'member_id' => $player->id]);
+    $playerParticipation = Participation::factory()->forEvent($fixtures['event'])->create([...$teamSession, 'member_id' => $player->id]);
+    Achievement::factory()->forParticipation($playerParticipation)->create(['medal_type' => 'GOLD']);
+
     // Record cash reward as an athlete in the player area
     $this->actingAs($user)->post(route('members.promotions.store', $member), [
         'cash_reward_only' => true,

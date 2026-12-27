@@ -6,8 +6,10 @@ namespace App\Models;
 
 use App\Concerns\Auditable;
 use App\Concerns\Tenanted;
+use App\Models\Scopes\BelongsToOrganization;
 use App\Observers\AuditObserver;
 use App\Services\MemberCodeGenerator;
+use App\Services\Members\MemberDeletionService;
 use Database\Factories\CoachFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -252,32 +254,47 @@ class Coach extends Model
     }
 
     /**
+     * The athlete records of the coach's own person: the linked one and any with the same P.No.
+     * Archived ones count too, because archiving removes the link but not the medals won.
+     *
+     * @return Collection<int, Member> The linked one first, archived ones last.
+     */
+    public function ownAthletes(): Collection
+    {
+        if ($this->member_id === null && empty($this->pno)) {
+            return new Collection;
+        }
+
+        return Member::withoutGlobalScope(BelongsToOrganization::class)
+            ->withTrashed()
+            ->where('organization_id', $this->organization_id)
+            ->where(fn (Builder $query) => $query
+                ->where('id', $this->member_id)
+                ->when(! empty($this->pno), fn (Builder $query) => $query->orWhere('pno', $this->pno)))
+            ->orderByDesc('id')
+            ->get()
+            ->sortBy(fn (Member $member): array => [$member->trashed(), $member->id !== $this->member_id])
+            ->values();
+    }
+
+    /**
      * Ensure the coach has a linked athlete (Member) profile.
-     * If unlinked, links to an existing member with the same PNO or creates a new member profile.
+     * Links the coach's own athlete record, and restores it when it was archived, so that one
+     * person never gets a second one. Only a coach without any gets a new profile.
      */
     public function ensureLinkedMember(): Member
     {
-        if ($this->member_id !== null && $this->member !== null) {
-            return $this->member;
-        }
+        $ownAthlete = $this->ownAthletes()->first();
 
-        if ($this->member_id !== null) {
-            $member = Member::find($this->member_id);
-            if ($member !== null) {
-                return $member;
+        if ($ownAthlete !== null) {
+            if ($ownAthlete->trashed()) {
+                app(MemberDeletionService::class)->restore($ownAthlete, auth()->user());
+                $this->refresh(); // Restoring links the coach again.
             }
-        }
 
-        if (! empty($this->pno)) {
-            $existingMember = Member::where('organization_id', $this->organization_id)
-                ->where('pno', $this->pno)
-                ->first();
+            $this->update(['member_id' => $ownAthlete->id]);
 
-            if ($existingMember !== null) {
-                $this->update(['member_id' => $existingMember->id]);
-
-                return $existingMember;
-            }
+            return $ownAthlete;
         }
 
         $generator = app(MemberCodeGenerator::class);

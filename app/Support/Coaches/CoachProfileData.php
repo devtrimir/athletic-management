@@ -15,11 +15,11 @@ use App\Models\CoachPromotionEvidence;
 use App\Models\CoachSpecialAchievement;
 use App\Models\Member;
 use App\Models\Rank;
-use App\Models\Scopes\BelongsToOrganization;
 use App\Models\Sport;
 use App\Models\TeamMember;
 use App\Models\TournamentTier;
 use App\Services\AuditLogBuilder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 class CoachProfileData
@@ -315,10 +315,12 @@ class CoachProfileData
             ))
             ->flip();
 
-        if ($coach->member_id !== null) {
+        $ownAthleteIds = $coach->ownAthletes()->modelKeys();
+
+        foreach ($ownAthleteIds as $ownAthleteId) {
             foreach ($assignments as $assignment) {
                 $membershipKeys->put(
-                    $this->memberTeamSessionKey($coach->member_id, $assignment->team_id, $assignment->session_id),
+                    $this->memberTeamSessionKey($ownAthleteId, $assignment->team_id, $assignment->session_id),
                     true,
                 );
             }
@@ -374,8 +376,9 @@ class CoachProfileData
                 $assignments = $assignmentsByPair->get($this->teamSessionKey($participation->team_id, $participation->session_id), collect());
 
                 return $assignments->contains(fn (CoachAssignment $assignment): bool => $this->achievementFallsWithinAssignment($achievement, $assignment));
-            })
-            ->values();
+            });
+
+        $achievements = $this->withoutOwnMedals($achievements, $ownAthleteIds);
 
         if ($achievements->isEmpty()) {
             return $this->emptyAchievementsPayload();
@@ -505,10 +508,35 @@ class CoachProfileData
     }
 
     /**
+     * A medal the coach wins is won as an athlete, not by coaching. It only belongs to the
+     * coaching medals as part of a team event that other players of the team won too.
+     *
+     * @param  EloquentCollection<int, Achievement>  $achievements
+     * @param  array<int, int>  $ownAthleteIds
+     * @return EloquentCollection<int, Achievement>
+     */
+    private function withoutOwnMedals(EloquentCollection $achievements, array $ownAthleteIds): EloquentCollection
+    {
+        [$ownMedals, $playerMedals] = $achievements->partition(
+            fn (Achievement $achievement): bool => in_array($achievement->participation->member_id, $ownAthleteIds, true)
+        );
+
+        $entryKey = fn (Achievement $achievement): string => $achievement->participation->event_id.':'.$achievement->participation->team_id;
+        $playerEntries = $playerMedals->map($entryKey)->flip();
+
+        $soloMedalIds = $ownMedals
+            ->reject(fn (Achievement $achievement): bool => $achievement->participation->event->event_type === 'team'
+                && $playerEntries->has($entryKey($achievement)))
+            ->modelKeys();
+
+        return $achievements->except($soloMedalIds)->values();
+    }
+
+    /**
      * Playing-career achievements from when the coach was a player. When the
-     * coach is linked to a member record the section is read-only and derived
-     * from that member's real tournament achievements; otherwise it falls
-     * back to the standalone free-form (legacy) records.
+     * coach has a member record, archived or not, the section is read-only and
+     * derived from that member's real tournament achievements; otherwise it
+     * falls back to the standalone free-form (legacy) records.
      *
      * @return array<string, mixed>
      */
@@ -520,13 +548,10 @@ class CoachProfileData
             ->orderBy('name')
             ->get();
 
-        $member = $coach->member;
-        if ($member === null && $coach->member_id !== null) {
-            $member = Member::withoutGlobalScope(BelongsToOrganization::class)->find($coach->member_id);
-        }
+        $ownAthletes = $coach->ownAthletes();
 
-        if ($member !== null) {
-            return $this->memberPlayingAchievementsPayload($coach, $member, $sports);
+        if ($ownAthletes->isNotEmpty()) {
+            return $this->memberPlayingAchievementsPayload($coach, $ownAthletes, $sports);
         }
 
         $records = $coach->playingAchievements()
@@ -580,12 +605,14 @@ class CoachProfileData
     }
 
     /**
+     * @param  EloquentCollection<int, Member>  $ownAthletes
      * @param  Collection<int, Sport>  $sports
      * @return array<string, mixed>
      */
-    private function memberPlayingAchievementsPayload(Coach $coach, Member $member, Collection $sports): array
+    private function memberPlayingAchievementsPayload(Coach $coach, EloquentCollection $ownAthletes, Collection $sports): array
     {
-        $achievements = Achievement::forMember($member)
+        $member = $ownAthletes->first();
+        $achievements = Achievement::wonByAthletes($ownAthletes)
             ->inExistingTournament()
             ->with([
                 'participation.session:id,name',
@@ -679,6 +706,7 @@ class CoachProfileData
                 'id' => $member->id,
                 'member_code' => $member->member_code,
                 'full_name' => $member->full_name,
+                'is_archived' => $member->trashed(),
             ],
             'records' => $records,
             'pre_recruitment_records' => $preRecruitmentRecords,
