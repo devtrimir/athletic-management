@@ -49,6 +49,7 @@
     "Current session rank": "वर्तमान सत्र रैंक",
     "Dashboard Insights": "डैशबोर्ड की जानकारी",
     "Date From": "आरंभ तिथि",
+    "Date of leaving": "सेवा समाप्ति तिथि",
     "Date To": "समाप्ति तिथि",
     "Dates": "तिथियाँ",
     "Display Only": "केवल प्रदर्शन",
@@ -68,6 +69,7 @@
     "Grouping": "समूहन",
     "Inactive / not current": "निष्क्रिय / वर्तमान में नहीं",
     "Invalid medal tab.": "पदक टैब मान्य नहीं है।",
+    "Joining and Exit Log": "भर्ती एवं सेवा समाप्ति लॉग",
     "Joining date :date is before the age of :age": "भर्ती तिथि :date, :age वर्ष की आयु से पहले की है",
     "Joining date :date is not possible": "भर्ती तिथि :date संभव नहीं है",
     "Medal Detail": "पदक विवरण",
@@ -81,7 +83,6 @@
     "Member name": "सदस्य का नाम",
     "Missing Details": "अपूर्ण विवरण",
     "Missing details": "अनुपलब्ध विवरण",
-    "New Joiners": "नए शामिल सदस्य",
     "No active member gender data yet": "अभी सक्रिय खिलाड़ियों के लिंग का कोई डेटा नहीं",
     "No active member level data yet": "अभी सक्रिय खिलाड़ियों के स्तर का कोई डेटा नहीं",
     "No current session is configured; charts use available totals.": "कोई वर्तमान सत्र निर्धारित नहीं है; चार्ट उपलब्ध योग दिखाते हैं।",
@@ -133,7 +134,6 @@
     "Removed sports quota players": "हटाए गए खेल कोटा खिलाड़ी",
     "Report": "रिपोर्ट",
     "Reports": "रिपोर्ट",
-    "Resignation / Dismissal Log": "त्याग/बर्खास्तगी लॉग",
     "Result & Benefit": "परिणाम और लाभ",
     "Review ranked player performance across points, medals, participation, and awards.": "अंक, पदक, प्रतिभागिता और पुरस्कारों के आधार पर खिलाड़ियों की रैंकिंग देखें।",
     "Review report records and apply filters to narrow the list.": "रिपोर्ट के रिकॉर्ड देखें और सूची सीमित करने के लिए फ़िल्टर लगाएं।",
@@ -175,5 +175,6 @@
     "Within group": "समूह के भीतर",
     "Without remarks": "टिप्पणी रहित",
     "Wrong date": "गलत तिथि",
-    "Wrong joining date": "गलत भर्ती तिथि"
+    "Wrong joining date": "गलत भर्ती तिथि",
+    "Years of service": "सेवा के वर्ष"
 }

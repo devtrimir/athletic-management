@@ -4,16 +4,11 @@ declare(strict_types=1);
 
 namespace App\Services\Reports;
 
-use App\Support\Members\PlayerCategory;
-use App\Support\RankLabels;
-use App\Support\Reports\ReportColumn;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-class NewJoinersReport implements Report
+class NewJoinersReport
 {
-    public function __construct(private readonly RankLabels $ranks) {}
-
     /**
      * Return members whose joining_date falls within the requested range.
      *
@@ -80,18 +75,5 @@ class NewJoinersReport implements Report
                 : null,
             'joining_date' => substr((string) $row->joining_date, 0, 10),
         ]);
-    }
-
-    /** @return list<ReportColumn> */
-    public function columns(array $filters): array
-    {
-        return [
-            new ReportColumn('pno', __('PNO'), 'member.pno'),
-            new ReportColumn('member', __('Name'), 'member.full_name', required: true, type: ReportColumn::PROFILE),
-            new ReportColumn('rank', __('Rank'), 'member.rank', format: $this->ranks->label(...)),
-            new ReportColumn('category', __('Category'), 'member.player_category', format: PlayerCategory::label(...)),
-            new ReportColumn('unit', __('Unit'), 'unit.name'),
-            new ReportColumn('joining_date', __('Joining Date'), format: ReportColumn::dateText(...)),
-        ];
     }
 }

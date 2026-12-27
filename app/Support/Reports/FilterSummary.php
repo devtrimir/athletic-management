@@ -14,13 +14,24 @@ use App\Services\Reports\MissingDetailsReport;
 /** Names the filters of a report, so a printed page says what it contains. */
 class FilterSummary
 {
+    /** The tabs that no column names, so the print has to say which one it shows. */
+    private const LISTS = [
+        'joined' => 'Joined',
+        'left' => 'Left',
+        'athletes' => 'Athletes',
+        'coaches' => 'Coaches',
+        'teams' => 'Teams',
+    ];
+
     /**
      * @param  array<string, mixed>  $filters
      * @return list<string> Such as "Sport: Judo".
      */
     public static function lines(int $orgId, array $filters): array
     {
+        $list = self::LISTS[$filters['group_by'] ?? ''] ?? null;
         $values = [
+            'List' => $list === null ? null : __($list),
             'Session' => self::nameInOrganisation(SportSession::class, $orgId, $filters['session_id'] ?? null),
             'Sport' => self::nameInOrganisation(Sport::class, $orgId, $filters['sport_id'] ?? null),
             'Tier' => TournamentTier::query()->find($filters['tier_id'] ?? null)?->label,

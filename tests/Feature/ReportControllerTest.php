@@ -30,7 +30,7 @@ test('authenticated user with reports.view sees reports gallery', function (): v
     $response->assertOk()->assertInertia(
         fn ($page) => $page
             ->component('reports/index')
-            ->has('reports', 9)
+            ->has('reports', 8)
             ->where('reports.0.key', 'medal-tally'),
     );
 });
@@ -102,19 +102,23 @@ test('each valid report key returns 200', function (string $key): void {
         ->assertOk();
 })->with([
     'team-roster',
-    'resignation-dismissal-log',
+    'joining-exit-log',
     'strength',
     'missing-details',
     'player-performance-ranking',
-    'new-joiners',
     'achievement-history',
 ]);
 
-test('the reports replaced by the strength report lead to it', function (string $oldKey): void {
+test('the address of a replaced report leads to the new one', function (string $oldKey, string $newAddress): void {
     $this->actingAs(rcUser('reports.view'))
         ->get("/reports/{$oldKey}")
-        ->assertRedirect('/reports/strength');
-})->with(['unit-headcount', 'player-level-summary']);
+        ->assertRedirect($newAddress);
+})->with([
+    ['unit-headcount', '/reports/strength'],
+    ['player-level-summary', '/reports/strength'],
+    ['new-joiners', '/reports/joining-exit-log?group_by=joined'],
+    ['resignation-dismissal-log', '/reports/joining-exit-log?group_by=left'],
+]);
 
 test('medals-by-member page has no limit unless one is asked for', function (): void {
     $user = rcUser('reports.view');
@@ -142,11 +146,11 @@ test('columns and codes of a report are named in the language of the user', func
     MemberStatusHistory::factory()->create(['member_id' => $member->id, 'status' => 'RESIGNED', 'effective_on' => '2024-01-10']);
 
     $this->actingAs($user)
-        ->get(route('reports.show', 'resignation-dismissal-log'))
+        ->get(route('reports.show', ['key' => 'joining-exit-log', 'group_by' => 'left']))
         ->assertInertia(fn ($page) => $page
-            ->where('table.columns.1.key', 'full_name')
-            ->where('table.columns.1.label', $expected['name'])
-            ->where('table.rows.0.cells.current_status', $expected['resigned']));
+            ->where('table.columns.0.key', 'name')
+            ->where('table.columns.0.label', $expected['name'])
+            ->where('table.rows.0.cells.status', $expected['resigned']));
 })->with([
     ['en', ['name' => 'Name', 'resigned' => 'Resigned']],
     ['hi', ['name' => 'नाम', 'resigned' => 'त्याग-पत्र']],

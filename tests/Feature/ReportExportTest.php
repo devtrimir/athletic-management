@@ -85,7 +85,7 @@ test('a large report is downloaded like a small one', function (): void {
         ->assertDownload('medal-tally-'.now()->format('Y-m-d').'.xlsx');
 });
 
-test('resignation dismissal export honours applied filters', function (): void {
+test('exit log export honours applied filters', function (): void {
     Excel::fake();
 
     $user = rcUser('reports.view');
@@ -132,29 +132,30 @@ test('resignation dismissal export honours applied filters', function (): void {
 
     $this->actingAs($user)
         ->get(route('reports.export', [
-            'key' => 'resignation-dismissal-log',
+            'key' => 'joining-exit-log',
+            'group_by' => 'left',
             'format' => 'xlsx',
-            'unit_id' => $unit->id,
+            'posting' => "unit:{$unit->id}",
             'member_name' => 'Amit',
             'pno' => '1001',
         ]))
         ->assertOk();
 
-    Excel::assertDownloaded('resignation-dismissal-log-'.now()->format('Y-m-d').'.xlsx', function (ReportExport $export): bool {
+    Excel::assertDownloaded('joining-and-exit-log-'.now()->format('Y-m-d').'.xlsx', function (ReportExport $export): bool {
         $rows = $export->collection()->values()->all();
         $headings = $export->headings();
 
-        return $export->title() === 'Resignation / Dismissal Log'
+        return $export->title() === 'Joining and Exit Log'
             && count($rows) === 1
-            && $headings[1] === ['Resignation / Dismissal Log']
+            && $headings[1] === ['Joining and Exit Log']
             && str_contains($headings[2][0], 'Member name: Amit  |  PNO: 1001')
-            && $headings[3] === ['S. No.', 'PNO', 'Name', 'Rank', 'Status', 'Effective on', 'Reason', 'Unit']
+            && $headings[3] === ['S. No.', 'Name', 'PNO', 'Rank', 'Posting', 'Joining Date', 'Status', 'Date of leaving', 'Years of service', 'Reason']
             && $rows[0][0] === 1
-            && $rows[0][1] === 'PNO-1001'
-            && $rows[0][2] === 'Amit Kumar'
-            && $rows[0][4] === 'Resigned'
-            && $rows[0][5] === '10/01/2024'
-            && $export->mergeRanges() === ['A1:H1', 'A2:H2', 'A3:H3'];
+            && $rows[0][1] === 'Amit Kumar'
+            && $rows[0][2] === 'PNO-1001'
+            && $rows[0][6] === 'Resigned'
+            && $rows[0][7] === '10/01/2024'
+            && $export->mergeRanges() === ['A1:J1', 'A2:J2', 'A3:J3'];
     });
 });
 
@@ -168,14 +169,15 @@ test('the excel file has only the chosen columns, and always the name', function
 
     $this->actingAs($user)
         ->get(route('reports.export', [
-            'key' => 'resignation-dismissal-log',
+            'key' => 'joining-exit-log',
+            'group_by' => 'left',
             'format' => 'xlsx',
-            'columns' => ['current_status', 'no-such-column'],
+            'columns' => ['status', 'no-such-column'],
         ]))
         ->assertOk();
 
     Excel::assertDownloaded(
-        'resignation-dismissal-log-'.now()->format('Y-m-d').'.xlsx',
+        'joining-and-exit-log-'.now()->format('Y-m-d').'.xlsx',
         fn (ReportExport $export): bool => $export->headings()[3] === ['S. No.', 'Name', 'Status']
             && $export->collection()->all() === [[1, $member->full_name, 'Resigned']],
     );

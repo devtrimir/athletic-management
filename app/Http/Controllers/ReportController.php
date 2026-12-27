@@ -15,14 +15,13 @@ use App\Models\Unit;
 use App\Services\Performance\MemberPerformanceService;
 use App\Services\Performance\PlayerPointsService;
 use App\Services\Reports\AchievementHistoryReport;
+use App\Services\Reports\JoiningExitReport;
 use App\Services\Reports\MedalsByMemberReport;
 use App\Services\Reports\MedalTallyReport;
 use App\Services\Reports\MissingDetailsReport;
-use App\Services\Reports\NewJoinersReport;
 use App\Services\Reports\PlayerPerformanceReport;
 use App\Services\Reports\PlayerPerformanceReportPage;
 use App\Services\Reports\Report;
-use App\Services\Reports\ResignationDismissalLogReport;
 use App\Services\Reports\StrengthReport;
 use App\Services\Reports\TeamPlayersReport;
 use App\Support\Reports\FilterSummary;
@@ -48,9 +47,8 @@ class ReportController extends Controller
         'strength' => ['name_hi' => 'संख्यात्मक रिपोर्ट',       'name_en' => 'Strength Report', 'class' => StrengthReport::class],
         'missing-details' => ['name_hi' => 'अपूर्ण विवरण',           'name_en' => 'Missing Details', 'class' => MissingDetailsReport::class],
         'team-roster' => ['name_hi' => 'दल सूची',              'name_en' => 'Team Roster', 'class' => TeamPlayersReport::class],
-        'resignation-dismissal-log' => ['name_hi' => 'त्याग/बर्खास्तगी लॉग', 'name_en' => 'Resignation / Dismissal Log', 'class' => ResignationDismissalLogReport::class],
+        'joining-exit-log' => ['name_hi' => 'भर्ती एवं सेवा समाप्ति लॉग', 'name_en' => 'Joining and Exit Log', 'class' => JoiningExitReport::class],
         'player-performance-ranking' => ['name_hi' => 'खिलाड़ी प्रदर्शन रैंकिंग', 'name_en' => 'Player Performance Ranking', 'class' => PlayerPerformanceReport::class],
-        'new-joiners' => ['name_hi' => 'नए शामिल सदस्य',       'name_en' => 'New Joiners', 'class' => NewJoinersReport::class],
         'achievement-history' => ['name_hi' => 'उपलब्धि इतिहास',       'name_en' => 'Achievement History', 'class' => AchievementHistoryReport::class],
     ];
 
@@ -110,8 +108,9 @@ class ReportController extends Controller
             'report' => $this->reportMeta($key),
             'table' => $this->reportTable($key, $orgId, $filters)->forPage(),
             'filters' => $filters,
-            'postings' => in_array($key, ['strength', 'team-roster'], true) ? Posting::options($orgId) : [],
+            'postings' => in_array($key, ['strength', 'team-roster', 'joining-exit-log'], true) ? Posting::options($orgId) : [],
             'teams' => $key === 'team-roster' ? TeamPlayersReport::teamOptions($orgId) : [],
+            'statuses' => $key === 'joining-exit-log' && $filters['group_by'] === JoiningExitReport::LEFT ? JoiningExitReport::EXIT_STATUSES : [],
             'details' => $key === 'missing-details' ? app(MissingDetailsReport::class)->options($orgId, $filters['group_by']) : [],
             ...$this->filterOptions($orgId),
         ]);
@@ -339,22 +338,22 @@ class ReportController extends Controller
             ])['detail'] ?? null;
         }
 
-        if (in_array($key, ['resignation-dismissal-log', 'new-joiners'], true)) {
+        if ($key === 'joining-exit-log') {
             $extra = $request->validate([
+                'group_by' => ['nullable', 'string', Rule::in([JoiningExitReport::JOINED, JoiningExitReport::LEFT])],
+                'status' => ['nullable', 'string', Rule::in(JoiningExitReport::EXIT_STATUSES)],
+                'posting' => ['nullable', 'string', Posting::RULE],
                 'from_date' => ['nullable', 'date'],
                 'to_date' => ['nullable', 'date'],
-            ]);
-            $filters['from_date'] = $extra['from_date'] ?? null;
-            $filters['to_date'] = $extra['to_date'] ?? null;
-        }
-
-        if ($key === 'resignation-dismissal-log') {
-            $extra = $request->validate([
-                'status' => ['nullable', 'string', 'in:RESIGNED,DISMISSED'],
                 'member_name' => ['nullable', 'string', 'max:100'],
                 'pno' => ['nullable', 'string', 'max:20'],
             ]);
-            $filters['status'] = $extra['status'] ?? null;
+            $filters['group_by'] = $extra['group_by'] ?? JoiningExitReport::JOINED;
+            // Only those who left can be filtered by the way they left.
+            $filters['status'] = $filters['group_by'] === JoiningExitReport::LEFT ? $extra['status'] ?? null : null;
+            $filters['posting'] = $extra['posting'] ?? null;
+            $filters['from_date'] = $extra['from_date'] ?? null;
+            $filters['to_date'] = $extra['to_date'] ?? null;
             $filters['member_name'] = $extra['member_name'] ?? null;
             $filters['pno'] = $extra['pno'] ?? null;
         }
