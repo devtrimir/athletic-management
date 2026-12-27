@@ -1,37 +1,17 @@
 import { ListingTabs } from '@/components/data-table/listing-tabs';
 import { useTranslation } from '@/hooks/use-translation';
-import { MISSING_DETAILS, STRENGTH } from './types';
 import type { ReportFilterState } from './use-report-filters';
 
-/** What the rows of a report are, with the text of the tab. */
-const GROUPINGS: Record<string, Record<string, string>> = {
-    [STRENGTH]: {
-        posting: 'Posting',
-        sport: 'Sport',
-        team: 'Team',
-        rank: 'Rank',
-        home_district: 'Home district',
-    },
-    [MISSING_DETAILS]: {
-        athletes: 'Athletes',
-        coaches: 'Coaches',
-        teams: 'Teams',
-    },
-};
-
+/** Tabs that choose what the rows of a report are. */
 export function ReportTabs({
-    reportKey,
+    groupings,
     state,
 }: {
-    reportKey: string;
+    /** Text of each tab by its value. */
+    groupings: Record<string, string>;
     state: ReportFilterState;
 }) {
     const { t } = useTranslation();
-    const groupings = GROUPINGS[reportKey];
-
-    if (!groupings) {
-        return null;
-    }
 
     return (
         <ListingTabs

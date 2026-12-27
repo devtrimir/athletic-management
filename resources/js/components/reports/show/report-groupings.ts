@@ -1,0 +1,20 @@
+import { MISSING_DETAILS, STRENGTH } from './types';
+
+/** What the rows of a report can be, with the text of the tab. Other reports have no tabs. */
+export const REPORT_GROUPINGS: Record<
+    string,
+    Record<string, string> | undefined
+> = {
+    [STRENGTH]: {
+        posting: 'Posting',
+        sport: 'Sport',
+        team: 'Team',
+        rank: 'Rank',
+        home_district: 'Home district',
+    },
+    [MISSING_DETAILS]: {
+        athletes: 'Athletes',
+        coaches: 'Coaches',
+        teams: 'Teams',
+    },
+};
