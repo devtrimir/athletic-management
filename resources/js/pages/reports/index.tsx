@@ -1,6 +1,6 @@
 import { Head, setLayoutProps } from '@inertiajs/react';
 import Heading from '@/components/heading';
-import { ReportCard } from '@/components/reports/report-card';
+import { ReportGroupCard } from '@/components/reports/report-group-card';
 import { REPORT_GROUPS } from '@/components/reports/report-groups';
 import { useTranslation } from '@/hooks/use-translation';
 
@@ -15,27 +15,22 @@ export default function ReportsIndex() {
         <>
             <Head title={t('Reports')} />
 
-            <div className="py-6">
+            <div className="mx-auto w-full max-w-5xl space-y-4">
                 <Heading
+                    variant="small"
                     title={t('Reports')}
                     description={t('Select a report to view')}
                 />
 
-                <div className="space-y-8">
-                    {REPORT_GROUPS.map(({ title, reports }) => (
-                        <section key={title} className="space-y-3">
-                            <h3 className="text-sm font-semibold">
-                                {t(title)}
-                            </h3>
-                            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                                {reports.map((report) => (
-                                    <ReportCard
-                                        key={report.key}
-                                        report={report}
-                                    />
-                                ))}
-                            </div>
-                        </section>
+                {/* Columns, not a grid: the groups differ in length and would leave gaps in a grid. */}
+                <div className="gap-4 lg:columns-2">
+                    {REPORT_GROUPS.map((group) => (
+                        <div
+                            key={group.title}
+                            className="break-inside-avoid pb-4"
+                        >
+                            <ReportGroupCard group={group} />
+                        </div>
                     ))}
                 </div>
             </div>
