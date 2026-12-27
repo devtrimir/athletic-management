@@ -53,7 +53,7 @@ function ListingFilterBar({
                     items={filters}
                     moreLabel={t('More filters')}
                     lessLabel={t('Less filters')}
-                    className="min-w-0 flex-1"
+                    className="min-w-36 flex-1"
                 />
             ) : (
                 <>
@@ -127,13 +127,13 @@ export function ListingLayout({
                 className,
             )}
         >
-            <div className="flex shrink-0 items-start justify-between gap-4">
+            <div className="flex shrink-0 flex-col gap-3 md:flex-row md:items-start md:justify-between md:gap-4">
                 <Heading
                     variant="small"
                     title={title}
                     description={description}
                 />
-                <div className="flex flex-wrap items-center justify-end gap-2">
+                <div className="flex flex-wrap items-center gap-2 md:justify-end">
                     {search && <ListingSearch {...search} />}
                     {columnChoice && <ColumnPicker {...columnChoice} />}
                     {actions}

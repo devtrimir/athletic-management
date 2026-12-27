@@ -19,7 +19,7 @@ export function AchievementFilterFields({
     const { t } = useTranslation();
 
     return (
-        <div className="grid gap-3 md:grid-cols-[1fr_11rem_11rem_11rem]">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_11rem_11rem_11rem]">
             <div className="relative">
                 <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-muted-foreground" />
                 <Input
