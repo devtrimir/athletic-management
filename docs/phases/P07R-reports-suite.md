@@ -50,7 +50,7 @@ One task is one branch and one PR into `staging`.
 - **P7R-T09 — Medals by Member and Achievement History:** rank, sport, team and posting; print and Excel. The Achievement History has a tab by athlete, with one athlete per printed page, so the full medal record of one athlete is one print.
 - **P7R-T10 — Player Performance Ranking:** Columns button, print and Excel with the chosen grouping.
 - **P7R-T11 — Participation Report:** who played in which tournament and event, also without a medal; participations and medals per athlete, sport or tournament.
-- **P7R-T12 — Promotions and Rewards:** promotions, cash rewards and medal benefits by date, rank and order number, with totals.
+- **P7R-T12 — Promotions and Rewards:** promotions, cash rewards and medal benefits of athletes and coaches by medal, date, rank and order number, with totals.
 
 ### Phase R4 — External coaching and calendar
 
@@ -71,7 +71,6 @@ One task is one branch and one PR into `staging`.
 | Task | Question | Until answered |
 |---|---|---|
 | T06 | Retirement age and day | 60 years, on the last day of the month (`App\Support\Members\Age`) |
-| T12 | Should promotions and rewards of coaches be in the report? | No, only those of athletes |
 | T13 | Does "late" count as present? | Yes, and it is also shown in its own column |
 
 ## Routes and pages
