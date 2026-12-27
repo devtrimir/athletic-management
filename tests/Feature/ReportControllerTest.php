@@ -30,7 +30,7 @@ test('authenticated user with reports.view sees the reports page', function (): 
         ->assertInertia(fn ($page) => $page->component('reports/index'));
 });
 
-test('the reports page and the sidebar list every report once', function (): void {
+test('the reports page and its side menu list every report once', function (): void {
     $reports = (new ReflectionClassConstant(ReportController::class, 'REPORTS'))->getValue();
     preg_match_all("/ key: '([^']+)',\s+name: '([^']+)'/", file_get_contents(resource_path('js/components/reports/report-groups.ts')), $listed);
 

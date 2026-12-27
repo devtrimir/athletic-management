@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import { useIsSettingsPage } from '@/hooks/use-is-settings-page';
+import { usePageSection } from '@/hooks/use-page-section';
+import type { PageSection } from '@/hooks/use-page-section';
 import type { SidebarState } from '@/types';
 
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
@@ -26,20 +27,24 @@ const STEPS: Record<SidebarState, SidebarStep> = {
  */
 export function useSidebarSteps() {
     const { sidebarState } = usePage().props;
-    const isSettings = useIsSettingsPage();
+    const section = usePageSection();
     const [saved, setSaved] = useState(sidebarState);
-    const [isSettingsExpanded, setIsSettingsExpanded] = useState(false);
+    const [expandedSection, setExpandedSection] = useState<PageSection | null>(
+        null,
+    );
 
-    // Every visit to Settings starts with the rail, even if it was expanded last time.
-    if (!isSettings && isSettingsExpanded) {
-        setIsSettingsExpanded(false);
+    // Every visit to a section with a side menu starts with the rail, even if it was expanded last time.
+    if (expandedSection !== null && expandedSection !== section) {
+        setExpandedSection(null);
     }
 
-    // Settings only switches between rail and full, and never changes the saved choice.
-    if (isSettings) {
+    // These sections only switch between rail and full, and never change the saved choice.
+    if (section !== null) {
+        const isExpanded = expandedSection === section;
+
         return {
-            ...STEPS[isSettingsExpanded ? 'expanded' : 'rail-opening'],
-            goToNext: () => setIsSettingsExpanded(!isSettingsExpanded),
+            ...STEPS[isExpanded ? 'expanded' : 'rail-opening'],
+            goToNext: () => setExpandedSection(isExpanded ? null : section),
         };
     }
 

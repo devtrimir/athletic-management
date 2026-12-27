@@ -3,9 +3,12 @@ import { configureEcho } from '@laravel/echo-react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
+import { pageSection } from '@/hooks/use-page-section';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import ExternalCoachLayout from '@/layouts/external-coach-layout';
+import ExternalCoachingLayout from '@/layouts/section/external-coaching-layout';
+import ReportsLayout from '@/layouts/section/reports-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { registerRequestErrorToasts } from '@/lib/request-error-toasts';
 
@@ -45,7 +48,11 @@ createInertiaApp({
                 return AuthLayout;
             case name.startsWith('external-coach/'):
                 return ExternalCoachLayout;
-            case name.startsWith('settings/'):
+            case pageSection(name) === 'reports':
+                return [AppLayout, ReportsLayout];
+            case pageSection(name) === 'external-coaching':
+                return [AppLayout, ExternalCoachingLayout];
+            case pageSection(name) === 'settings':
                 return [AppLayout, SettingsLayout];
             default:
                 return AppLayout;

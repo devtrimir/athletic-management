@@ -31,7 +31,7 @@ export type ReportGroup = {
     reports: ReportEntry[];
 };
 
-/** All reports, for the reports page and the sidebar. The texts still need `t()`. */
+/** All reports, for the reports page and its side menu. The texts still need `t()`. */
 export const REPORT_GROUPS: ReportGroup[] = [
     {
         title: 'Athletes',
