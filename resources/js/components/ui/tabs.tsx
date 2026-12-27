@@ -1,6 +1,7 @@
 import * as TabsPrimitive from "@radix-ui/react-tabs"
 import * as React from "react"
 
+import { useActiveTabInView } from "@/hooks/use-active-tab-in-view"
 import { cn } from "@/lib/utils"
 
 function Tabs({
@@ -9,15 +10,19 @@ function Tabs({
   return <TabsPrimitive.Root data-slot="tabs" {...props} />
 }
 
+/** All tabs are visible from tablet width on, in several rows if needed. On a phone they are one row to swipe. */
 function TabsList({
   className,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.List>) {
+  const listRef = useActiveTabInView()
+
   return (
     <TabsPrimitive.List
+      ref={listRef}
       data-slot="tabs-list"
       className={cn(
-        "inline-flex h-auto w-full min-w-fit items-center gap-0 overflow-x-auto rounded-none border-b border-border/40 bg-transparent p-0",
+        "scroll-fade-x relative flex h-auto w-full items-center gap-0 overflow-x-auto md:flex-wrap md:overflow-x-visible rounded-none border-b border-border/40 bg-transparent p-0",
         className
       )}
       {...props}

@@ -49,26 +49,24 @@ export function TeamTabList({
     ];
 
     return (
-        <div className="overflow-x-auto">
-            <TabsList>
-                {tabs.map(({ value, label, icon: Icon, count }) => (
-                    <TabsTrigger key={value} value={value} asChild>
-                        <Link
-                            href={teamTabUrl(teamId, value, selectedSessionId)}
-                            preserveScroll
-                            prefetch
-                        >
-                            <Icon className="h-4 w-4 shrink-0" />
-                            <span>{label}</span>
-                            {count !== undefined ? (
-                                <span className="rounded-full border border-muted bg-muted/80 px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
-                                    {count}
-                                </span>
-                            ) : null}
-                        </Link>
-                    </TabsTrigger>
-                ))}
-            </TabsList>
-        </div>
+        <TabsList>
+            {tabs.map(({ value, label, icon: Icon, count }) => (
+                <TabsTrigger key={value} value={value} asChild>
+                    <Link
+                        href={teamTabUrl(teamId, value, selectedSessionId)}
+                        preserveScroll
+                        prefetch
+                    >
+                        <Icon className="h-4 w-4 shrink-0" />
+                        <span>{label}</span>
+                        {count !== undefined ? (
+                            <span className="rounded-full border border-muted bg-muted/80 px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                                {count}
+                            </span>
+                        ) : null}
+                    </Link>
+                </TabsTrigger>
+            ))}
+        </TabsList>
     );
 }

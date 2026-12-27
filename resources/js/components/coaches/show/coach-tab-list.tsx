@@ -21,7 +21,7 @@ export function CoachTabList({ coachId }: { coachId: number }) {
     const { t } = useTranslation();
 
     return (
-        <TabsList className="flex-wrap justify-start overflow-x-visible">
+        <TabsList>
             {COACH_SHOW_TABS.map((tab) => (
                 <TabsTrigger key={tab} value={tab} asChild>
                     <Link
