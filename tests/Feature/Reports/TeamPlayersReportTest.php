@@ -58,7 +58,7 @@ function rosterNames(Organization $org, array $filters = []): array
     return app(TeamPlayersReport::class)->run($org->id, $filters)->pluck('name')->all();
 }
 
-function rosterUser(): User
+function teamPlayersReportUser(): User
 {
     $user = rcUser('reports.view');
     $user->update(['locale' => 'en']);
@@ -133,7 +133,7 @@ test('the filters keep one team, sport, session or posting', function (): void {
 
 test('the numbers start again for each team, on the page and in the excel file', function (): void {
     Excel::fake();
-    $user = rosterUser();
+    $user = teamPlayersReportUser();
     $judo = districtTeam($user->organization, 'Judo A');
     teamPlayer($judo, 'A');
     teamPlayer($judo, 'B');
@@ -164,7 +164,7 @@ test('the numbers start again for each team, on the page and in the excel file',
 });
 
 test('the print names the chosen team', function (): void {
-    $user = rosterUser();
+    $user = teamPlayersReportUser();
     $team = districtTeam($user->organization, 'Judo A');
     teamPlayer($team, 'A');
 

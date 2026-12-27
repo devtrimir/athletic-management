@@ -1,16 +1,7 @@
-import type { RecordEvent } from '@/components/shared/promotions/records-by-event';
 import { formatDate, formatDateRange } from '@/lib/dates';
 import { statusLabel } from '../helpers';
-import {
-    evidenceSelectionKey,
-    findEvidenceSource,
-    visibleEvidences,
-} from './evidence';
-import type {
-    EvidenceSources,
-    PromotionEvidence,
-    PromotionRecord,
-} from './types';
+import { findEvidenceSource } from './evidence';
+import type { EvidenceSources, PromotionEvidence } from './types';
 
 type Translate = (key: string) => string;
 type EvidenceSource = ReturnType<typeof findEvidenceSource>;
@@ -143,26 +134,7 @@ export function evidenceLabels(
             t,
         ),
         reference: referenceLabel(evidence, source),
-        medalType,
         medal: medalType ? t(medalType) : '—',
         details: detailsLabel(evidence, source, t),
     };
-}
-
-/** The events a promotion or cash reward was given for. */
-export function recordEvents(
-    record: PromotionRecord,
-    sources: EvidenceSources,
-    t: Translate,
-): RecordEvent[] {
-    return visibleEvidences(record.evidences, sources).map((evidence) => {
-        const labels = evidenceLabels(evidence, sources, t);
-
-        return {
-            key: evidenceSelectionKey(evidence),
-            name: labels.event,
-            tournament: labels.tournament,
-            medalCounts: labels.medalType ? { [labels.medalType]: 1 } : {},
-        };
-    });
 }
