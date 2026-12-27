@@ -12,6 +12,7 @@ use Database\Factories\AchievementFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -69,6 +70,18 @@ class Achievement extends Model
     public function scopeForMember(Builder $query, Member|int $member): Builder
     {
         return $query->whereHas('participation', fn (Builder $q) => $q->forMember($member));
+    }
+
+    /**
+     * What a coach won as an athlete, from all athlete records of the coach's own person.
+     *
+     * @param  Builder<Achievement>  $query
+     * @param  Collection<int, Member>  $ownAthletes  See Coach::ownAthletes().
+     * @return Builder<Achievement>
+     */
+    public function scopeWonByAthletes(Builder $query, Collection $ownAthletes): Builder
+    {
+        return $query->whereHas('participation', fn (Builder $q) => $q->whereIn('member_id', $ownAthletes->modelKeys()));
     }
 
     /**
