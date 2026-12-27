@@ -6,6 +6,7 @@ export type ExternalCoachFormOptions = {
     statuses: string[];
     sports: NamedOption[];
     trainingVenues: NamedOption[];
+    districts: NamedOption[];
 };
 
 export type EditableExternalCoach = {
@@ -13,6 +14,12 @@ export type EditableExternalCoach = {
     name: string;
     email: string;
     phone: string | null;
+    gender: string | null;
+    date_of_birth: string | null;
+    address: string | null;
+    district_id: number | null;
+    emergency_contact: string | null;
+    certification_details: string | null;
     status: string;
     experience_years: number | null;
     city: string | null;
@@ -30,6 +37,12 @@ export type ExternalCoachFormData = {
     name: string;
     email: string;
     phone: string;
+    gender: string;
+    date_of_birth: string;
+    address: string;
+    district_id: string;
+    emergency_contact: string;
+    certification_details: string;
     password: string;
     experience_years: string;
     status: string;
