@@ -7,30 +7,11 @@ use App\Models\ExternalCoachingAssignment;
 use App\Models\ExternalTrainingAttendance;
 use App\Models\Member;
 use App\Models\Organization;
-use App\Models\Sport;
-use App\Models\TrainingVenue;
 use App\Services\Reports\ExternalAttendanceReport;
 use App\Support\Reports\ReportTable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
-
-function coachingAssignment(Organization $org, string $athlete = 'Amit', string $coach = 'Coach A', string $venue = 'Venue A', string $sport = 'Judo'): ExternalCoachingAssignment
-{
-    $inOrg = ['organization_id' => $org->id];
-
-    return ExternalCoachingAssignment::factory()->create([
-        ...$inOrg,
-        'member_id' => Member::query()->withoutGlobalScopes()->where([...$inOrg, 'full_name' => $athlete])->first()->id
-            ?? Member::factory()->create([...$inOrg, 'full_name' => $athlete, 'pno' => "PNO-{$athlete}"])->id,
-        'external_coach_id' => ExternalCoach::query()->where([...$inOrg, 'name' => $coach])->first()->id
-            ?? ExternalCoach::factory()->create([...$inOrg, 'name' => $coach])->id,
-        'training_venue_id' => TrainingVenue::query()->withoutGlobalScopes()->where([...$inOrg, 'name' => $venue])->first()->id
-            ?? TrainingVenue::factory()->create([...$inOrg, 'name' => $venue])->id,
-        'sport_id' => Sport::query()->withoutGlobalScopes()->where([...$inOrg, 'name' => $sport])->first()->id
-            ?? Sport::factory()->create([...$inOrg, 'name' => $sport])->id,
-    ]);
-}
 
 /** One record per status, on the days from 1 March 2026. */
 function attended(ExternalCoachingAssignment $assignment, array $statuses, array $details = []): void
