@@ -8,6 +8,7 @@ use App\Exports\ReportExport;
 use App\Http\Requests\ExternalTrainingAttendances\ReviewExternalTrainingAttendanceRequest;
 use App\Models\ExternalCoach;
 use App\Models\ExternalTrainingAttendance;
+use App\Models\Member;
 use App\Models\Sport;
 use App\Models\TrainingVenue;
 use Illuminate\Database\Eloquent\Builder;
@@ -131,6 +132,8 @@ class ExternalTrainingAttendanceController extends Controller
                 'low_accuracy_only' => $filters['lowAccuracyOnly'] ? '1' : null,
                 'ids' => $filters['ids'],
             ],
+            // The name of the athlete whose page opened the list.
+            'filteredMember' => $filters['memberId'] === null ? null : Member::withTrashed()->find($filters['memberId'], ['id', 'full_name'])?->only(['id', 'full_name']),
             'externalCoaches' => ExternalCoach::query()->orderBy('name')->get(['id', 'name']),
             'trainingVenues' => TrainingVenue::query()->orderBy('name')->get(['id', 'name']),
             'sports' => Sport::query()->orderBy('name')->get(['id', 'name']),
