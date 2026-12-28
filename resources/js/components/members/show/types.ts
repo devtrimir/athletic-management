@@ -1,3 +1,5 @@
+import type { HomeDistrictDetails } from '@/components/shared/home-district';
+
 export type Member = {
     id: number;
     member_code: string;
@@ -14,11 +16,7 @@ export type Member = {
     player_category: string;
     player_level: string;
     current_status: string;
-    home_district: {
-        id: number | null;
-        name: string;
-        is_other?: boolean;
-    } | null;
+    home_district: HomeDistrictDetails | null;
     other_home_district?: string | null;
     resolved_home_district?: string | null;
     posting_district: { id: number; name: string } | null;

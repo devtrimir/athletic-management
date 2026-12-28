@@ -6,11 +6,13 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Incharges\StoreInchargeRequest;
 use App\Http\Requests\Incharges\UpdateInchargeRequest;
+use App\Models\District;
 use App\Models\Incharge;
 use App\Models\Rank;
 use App\Models\Sport;
 use App\Models\SportSession;
 use App\Models\TeamInchargeAssignment;
+use App\Models\Unit;
 use App\Support\Incharges\InchargeProfileData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -60,6 +62,9 @@ class InchargeController extends Controller
             ->allowedSorts(['full_name', 'pno', 'created_at'])
             ->defaultSort('full_name')
             ->with([
+                'homeDistrict:id,name',
+                'unit:id,name',
+                'district:id,name',
                 'currentAssignments.team:id,name,sport_id,session_id,location_type,district_id,unit_id',
                 'currentAssignments.team.sport:id,name',
                 'currentAssignments.team.session:id,name',
@@ -95,7 +100,7 @@ class InchargeController extends Controller
 
             $incharge->setAttribute('current_team_assignments', $currentTeamAssignments);
 
-            return $incharge;
+            return $incharge->append('resolved_home_district');
         });
 
         return Inertia::render('incharges/index', [
@@ -147,21 +152,12 @@ class InchargeController extends Controller
         return Inertia::render('incharges/print', $profileData->print($incharge));
     }
 
-    public function edit(Incharge $incharge): Response
+    public function edit(Incharge $incharge, InchargeProfileData $profileData): Response
     {
         Gate::authorize('update', $incharge);
 
         return Inertia::render('incharges/edit', [
-            'incharge' => [
-                'id' => $incharge->id,
-                'full_name' => $incharge->full_name,
-                'pno' => $incharge->pno,
-                'rank' => $incharge->rank,
-                'mobile' => $incharge->mobile,
-                'email' => $incharge->email,
-                'is_active' => $incharge->is_active,
-                'remarks' => $incharge->remarks,
-            ],
+            'incharge' => $profileData->details($incharge),
             ...$this->formOptions(),
         ]);
     }
@@ -196,6 +192,8 @@ class InchargeController extends Controller
     {
         return [
             'ranks' => Rank::active()->ordered()->get(['code', 'name', 'short_name']),
+            'districts' => District::orderBy('name')->get(['id', 'name']),
+            'units' => Unit::orderBy('name')->get(['id', 'name']),
         ];
     }
 }

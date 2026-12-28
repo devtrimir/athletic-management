@@ -21,6 +21,17 @@ export function useOtherChoice(initialSelection: string, initialText: string) {
 
 export type OtherChoice = ReturnType<typeof useOtherChoice>;
 
+/** A home district is picked by its id, or typed when it is outside the state. */
+export function useHomeDistrictChoice(
+    savedDistrictId: string,
+    savedOtherDistrict: string,
+) {
+    return useOtherChoice(
+        savedOtherDistrict ? OTHER_VALUE : savedDistrictId,
+        savedOtherDistrict,
+    );
+}
+
 /** Ranks are stored as text, so a saved value that matches no rank is "Other". */
 export function useRankChoice(savedRank: string, ranks: RankOption[]) {
     const match = ranks.find(

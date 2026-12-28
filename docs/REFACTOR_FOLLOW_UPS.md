@@ -233,6 +233,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [x] Date fields: the month names in the calendar are always in English (`components/date-picker-popover.tsx`). Fixed: month and day names follow the language.
 - [x] Coach promotion dialog: the evidence section says "justifying this cash reward" for a promotion too (`components/coaches/show/promotions/evidence-picker.tsx`). Fixed.
 - [x] Ranks shown as codes, such as "INSPECTOR": the in-charge of a team (list, dialogs, card and history in `components/teams/`), the players in the print of a team (`TeamExportController`), and the notice about an archived athlete with the same PNO (`components/members/pno-conflict-notice.tsx`). Fixed: `RankLabels` on the server gives the names.
+- [ ] The athlete and coach forms accept the unit of another organisation (`exists:units,id` in `StoreMemberRequest`, `UpdateMemberRequest`, `StoreCoachRequest` and `UpdateCoachRequest`). The page then shows no unit. The team prabhari form checks the organisation.
 
 ## Clean-up
 

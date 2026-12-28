@@ -439,6 +439,14 @@ The tab "External coaching" on the page of an athlete, for athletes with years o
 - [x] **Layout:** the totals, filters by training and year, and three views with counts (attendance, performance, assignments) that load only their own rows. Attendance has a table of months and below it the days of the chosen month; performance updates come in pages of 25. No limit of 50 records any more.
 - [x] **Links:** "Open in attendance list" with the athlete shown as a filter, and a link from each day to its review, whose "Back" returns to the athlete.
 
+### Same details for athletes, coaches and team prabharis
+
+The client wants the three records to match. All three get the same personal and service details, with the same names and in the same order. Details that belong to one role stay there: category, level and playable sports for athletes; NIS info, tier and certifications for coaches. Caste stays with athletes. Nothing is copied between the records of one person; that is P6-T41.
+
+- [x] **Team prabhari details:** English name, father's name, gender, date of birth, blood group, address, home district, posting, joining date, initial rank and promotion date in the form, the profile, the list columns, the print and the change log. All optional.
+- [ ] **Coach and athlete details:** English name, father's name, home district, joining date, initial rank and promotion date for coaches; email for athletes.
+- [ ] **Team prabhari tabs:** promotions and rewards, and status history with more statuses than active and inactive.
+
 ---
 
 ## Phase 8 — Search Backend Upgrade (Meilisearch)
