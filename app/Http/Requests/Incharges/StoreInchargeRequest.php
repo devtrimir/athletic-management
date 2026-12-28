@@ -40,7 +40,6 @@ class StoreInchargeRequest extends FormRequest
             'joining_date' => ['nullable', 'date'],
             'initial_rank' => ['nullable', 'string', 'max:100'],
             'promotion_date' => ['nullable', 'date'],
-            'is_active' => ['boolean'],
             'remarks' => ['nullable', 'string'],
         ];
     }

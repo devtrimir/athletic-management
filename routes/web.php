@@ -32,7 +32,9 @@ use App\Http\Controllers\InchargeAchievementController;
 use App\Http\Controllers\InchargeController;
 use App\Http\Controllers\InchargePhotoController;
 use App\Http\Controllers\InchargeProfileTabController;
+use App\Http\Controllers\InchargePromotionController;
 use App\Http\Controllers\InchargeSpecialAchievementController;
+use App\Http\Controllers\InchargeStatusController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MedalsExportController;
 use App\Http\Controllers\MedalsReportExportController;
@@ -206,6 +208,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('incharges/{incharge}/special-achievements/{specialAchievement}', [InchargeSpecialAchievementController::class, 'destroy'])->name('incharges.special-achievements.destroy');
     Route::get('incharges/{incharge}/special-achievements/{specialAchievement}/order-document', [InchargeSpecialAchievementController::class, 'orderDocument'])->name('incharges.special-achievements.order-document');
     Route::get('incharges/{incharge}/special-achievements/{specialAchievement}/order-document/preview', [InchargeSpecialAchievementController::class, 'previewOrderDocument'])->name('incharges.special-achievements.order-document.preview');
+    Route::get('incharges/{incharge}/promotions', [InchargeProfileTabController::class, 'promotions'])->name('incharges.promotions');
+    Route::scopeBindings()->controller(InchargePromotionController::class)->group(function (): void {
+        Route::post('incharges/{incharge}/promotions', 'store')->name('incharges.promotions.store');
+        Route::patch('incharges/{incharge}/promotions/{promotion}', 'update')->name('incharges.promotions.update');
+        Route::delete('incharges/{incharge}/promotions/{promotion}', 'destroy')->name('incharges.promotions.destroy');
+        Route::get('incharges/{incharge}/promotions/{promotion}/document', 'document')->name('incharges.promotions.document');
+        Route::get('incharges/{incharge}/promotions/{promotion}/document/preview', 'previewDocument')->name('incharges.promotions.document.preview');
+    });
+    Route::get('incharges/{incharge}/status', [InchargeProfileTabController::class, 'status'])->name('incharges.status');
+    Route::post('incharges/{incharge}/status', [InchargeStatusController::class, 'store'])->name('incharges.status.store');
     Route::get('incharges/{incharge}/teams', [InchargeProfileTabController::class, 'teams'])->name('incharges.teams');
     Route::get('incharges/{incharge}/changelog', [InchargeProfileTabController::class, 'changelog'])->name('incharges.changelog');
     Route::post('incharges/{incharge}/photo', [InchargePhotoController::class, 'store'])->name('incharges.photo.store');

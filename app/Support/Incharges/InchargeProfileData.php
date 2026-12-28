@@ -6,7 +6,9 @@ namespace App\Support\Incharges;
 
 use App\Models\Incharge;
 use App\Models\InchargeAchievement;
+use App\Models\InchargePromotion;
 use App\Models\InchargeSpecialAchievement;
+use App\Models\InchargeStatusHistory;
 use App\Models\Rank;
 use App\Models\Sport;
 use App\Models\Team;
@@ -69,6 +71,28 @@ class InchargeProfileData
     }
 
     /** @return array<string, mixed> */
+    public function promotions(Incharge $incharge): array
+    {
+        return [
+            ...$this->shell($incharge),
+            'activeTab' => 'promotions',
+            // The order is needed to offer only the ranks above the current one.
+            'ranks' => Rank::active()->ordered()->get(['code', 'name', 'short_name', 'rank_order']),
+            'promotions' => $this->promotionsPayload($incharge),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public function status(Incharge $incharge): array
+    {
+        return [
+            ...$this->shell($incharge),
+            'activeTab' => 'status',
+            'statusHistory' => $this->statusHistoryPayload($incharge),
+        ];
+    }
+
+    /** @return array<string, mixed> */
     public function teams(Incharge $incharge): array
     {
         return [
@@ -96,6 +120,8 @@ class InchargeProfileData
             'assignments' => $this->assignmentsPayload($incharge),
             'achievements' => $this->achievementsPayload($incharge),
             'specialAchievements' => $this->specialAchievementsPayload($incharge),
+            'promotions' => $this->promotionsPayload($incharge),
+            'statusHistory' => $this->statusHistoryPayload($incharge),
             'activeTab' => 'overview',
         ];
     }
@@ -149,7 +175,7 @@ class InchargeProfileData
             'unit' => $incharge->unit?->only(['id', 'name']),
             'district_id' => $incharge->district_id,
             'district' => $incharge->district?->only(['id', 'name']),
-            'is_active' => $incharge->is_active,
+            'status' => $incharge->status,
             'remarks' => $incharge->remarks,
             'photo_path' => $incharge->photo_path,
         ];
@@ -276,6 +302,54 @@ class InchargeProfileData
             ->map(fn ($team): array => [
                 'id' => (int) $team->id,
                 'name' => (string) $team->name,
+            ])
+            ->all();
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function promotionsPayload(Incharge $incharge): array
+    {
+        return $incharge->promotions()
+            ->with('recorder:id,name')
+            ->orderByDesc('promotion_date')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (InchargePromotion $promotion): array => [
+                'id' => $promotion->id,
+                'record_type' => $promotion->record_type,
+                'promotion_date' => $promotion->promotion_date?->toDateString(),
+                'from_rank' => $promotion->from_rank,
+                'to_rank' => $promotion->to_rank,
+                'cash_reward_amount' => $promotion->cash_reward_amount,
+                'cash_reward_date' => $promotion->cash_reward_date?->toDateString(),
+                'cash_reward_reference' => $promotion->cash_reward_reference,
+                'cash_reward_remarks' => $promotion->cash_reward_remarks,
+                'reason' => $promotion->reason,
+                'remarks' => $promotion->remarks,
+                'recorded_by_name' => $promotion->recorder?->name,
+                'document' => $promotion->document_path ? [
+                    'preview_url' => route('incharges.promotions.document.preview', [$incharge, $promotion]),
+                    'download_url' => route('incharges.promotions.document', [$incharge, $promotion]),
+                    'original_name' => $promotion->document_original_name,
+                    'mime_type' => $promotion->document_mime_type,
+                    'size_bytes' => $promotion->document_size_bytes,
+                ] : null,
+            ])
+            ->all();
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function statusHistoryPayload(Incharge $incharge): array
+    {
+        return $incharge->statusHistory()
+            ->with('recorder:id,name')
+            ->get()
+            ->map(fn (InchargeStatusHistory $entry): array => [
+                'id' => $entry->id,
+                'status' => $entry->status,
+                'effective_on' => $entry->effective_on->toDateString(),
+                'reason' => $entry->reason,
+                'recorded_by_name' => $entry->recorder?->name,
             ])
             ->all();
     }

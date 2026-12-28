@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
 /**
+ * @property string $status
  * @property Carbon|null $date_of_birth
  * @property Carbon|null $joining_date
  * @property Carbon|null $promotion_date
@@ -45,7 +46,7 @@ use Illuminate\Support\Carbon;
     'joining_date',
     'initial_rank',
     'promotion_date',
-    'is_active',
+    'status',
     'remarks',
     'photo_path',
 ])]
@@ -55,10 +56,15 @@ class Incharge extends Model
     /** @use HasFactory<InchargeFactory> */
     use Auditable, HasFactory, HasHomeDistrict, SoftDeletes, Tenanted;
 
+    /** The same statuses as a coach. */
+    public const STATUSES = Coach::STATUSES;
+
+    /** @var array<string, mixed> */
+    protected $attributes = ['status' => 'ACTIVE'];
+
     protected function casts(): array
     {
         return [
-            'is_active' => 'boolean',
             'date_of_birth' => 'date:Y-m-d',
             'joining_date' => 'date:Y-m-d',
             'promotion_date' => 'date:Y-m-d',
@@ -111,9 +117,39 @@ class Incharge extends Model
         return $this->hasMany(InchargeAchievement::class);
     }
 
+    /** @return HasMany<InchargeStatusHistory, $this> */
+    public function statusHistory(): HasMany
+    {
+        return $this->hasMany(InchargeStatusHistory::class)->latest('effective_on')->latest('id');
+    }
+
+    /** @return HasMany<InchargePromotion, $this> */
+    public function promotions(): HasMany
+    {
+        return $this->hasMany(InchargePromotion::class);
+    }
+
+    /**
+     * Set the rank and promotion date from the recorded promotions, or back to the given rank when none is left.
+     * Only call this after a change to a rank promotion, so that a reward never resets a rank.
+     */
+    public function syncRankFromPromotions(?string $rankWithoutPromotions): void
+    {
+        $latestPromotion = $this->promotions()
+            ->whereNotNull('to_rank')
+            ->orderByDesc('promotion_date')
+            ->orderByDesc('id')
+            ->first();
+
+        $this->update([
+            'promotion_date' => $latestPromotion?->promotion_date,
+            'rank' => $latestPromotion->to_rank ?? $rankWithoutPromotions ?? $this->rank,
+        ]);
+    }
+
     /** @param Builder<Incharge> $query */
     public function scopeActive(Builder $query): void
     {
-        $query->where('is_active', true);
+        $query->where('status', 'ACTIVE');
     }
 }
