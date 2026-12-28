@@ -173,14 +173,6 @@ export function InactiveCoachesTable({
                         '-',
                 }),
                 columnHelper.display({
-                    id: 'status',
-                    header: t(heading('status')),
-                    cell: ({ row }) =>
-                        row.original.coach_status
-                            ? t(row.original.coach_status)
-                            : '-',
-                }),
-                columnHelper.display({
                     id: 'posting',
                     header: t(heading('posting')),
                     cell: ({ row }) => {
