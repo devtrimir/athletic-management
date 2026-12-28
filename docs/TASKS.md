@@ -447,6 +447,8 @@ The client wants the three records to match. All three get the same personal and
 - [x] **Team prabhari details:** English name, father's name, gender, date of birth, blood group, address, home district, posting, joining date, initial rank and promotion date in the form, the profile, the list columns, the print and the change log. All optional.
 - [x] **Coach and athlete details:** English name, father's name, home district, joining date, initial rank and promotion date for coaches; email for athletes. In the form, the profile, the list columns, the quick view, the print and the change log. All optional. The coach form has the same two parts as the form of a team prabhari. A recorded promotion also sets the promotion date of the coach. The athlete import template has no email column.
 - [x] **Team prabhari tabs:** "Promotions & rewards" with a private document, and "Status history" with the eight statuses of a coach, each change with date and reason. Both are also in the print and the change log. The status replaces the active switch of the form and can be filtered in the list; only active prabharis can be assigned to a team. A recorded promotion sets the rank and promotion date. Records of a prabhari need no tournament events as evidence, as a prabhari has none.
+- [x] **List columns:** "English name" and "Status" can be added in all three lists. Both are hidden at first.
+- [x] **Team prabhari list:** the profile photo comes first, then name, PNO and rank. Name and PNO open the profile. Without a photo, users who may edit can upload one from the list.
 
 ---
 

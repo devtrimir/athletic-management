@@ -28,7 +28,7 @@ export function PhotoField({
         const photo = event.target.files?.[0];
 
         if (photo) {
-            router.post(uploadUrl, { photo });
+            router.post(uploadUrl, { photo }, { preserveScroll: true });
         }
     }
 

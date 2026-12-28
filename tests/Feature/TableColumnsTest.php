@@ -79,6 +79,7 @@ test('the coaches list sends the contact and personal fields', function (): void
     Coach::factory()->create([
         'organization_id' => $user->organization_id,
         'coach_status' => 'RETIRED',
+        'full_name_en' => 'Asha Devi',
         'email' => 'coach@example.com',
         'gender' => 'F',
         'blood_group' => 'B+',
@@ -87,16 +88,23 @@ test('the coaches list sends the contact and personal fields', function (): void
     $this->actingAs($user)
         ->get(route('coaches.index', ['filter' => ['status_scope' => 'inactive']]))
         ->assertInertia(fn ($page) => $page
+            ->where('coaches.data.0.full_name_en', 'Asha Devi')
             ->where('coaches.data.0.email', 'coach@example.com')
             ->where('coaches.data.0.gender', 'F')
             ->where('coaches.data.0.blood_group', 'B+')
             ->where('coaches.data.0.coach_status', 'RETIRED'));
 });
 
-test('the team prabhari list sends the contact fields and the sport of the team', function (): void {
+test('the team prabhari list sends the personal fields and the sport of the team', function (): void {
     $user = rcUser('incharges.view');
     $organization = ['organization_id' => $user->organization_id];
-    $incharge = Incharge::factory()->create([...$organization, 'mobile' => '9876543210', 'email' => 'prabhari@example.com']);
+    $incharge = Incharge::factory()->create([
+        ...$organization,
+        'full_name_en' => 'Mohan Singh',
+        'status' => 'ACTIVE',
+        'mobile' => '9876543210',
+        'email' => 'prabhari@example.com',
+    ]);
     $team = Team::factory()->create([
         ...$organization,
         'sport_id' => Sport::factory()->create([...$organization, 'name' => 'Judo'])->id,
@@ -106,6 +114,8 @@ test('the team prabhari list sends the contact fields and the sport of the team'
     $this->actingAs($user)
         ->get(route('incharges.index'))
         ->assertInertia(fn ($page) => $page
+            ->where('incharges.data.0.full_name_en', 'Mohan Singh')
+            ->where('incharges.data.0.status', 'ACTIVE')
             ->where('incharges.data.0.mobile', '9876543210')
             ->where('incharges.data.0.email', 'prabhari@example.com')
             ->where('incharges.data.0.current_team_assignments.0.team.sport.name', 'Judo'));

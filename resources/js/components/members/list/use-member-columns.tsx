@@ -47,6 +47,7 @@ const columnHelper = createColumnHelper<typeof membersTableFeatures, Member>();
 function textColumn(
     id:
         | 'member_code'
+        | 'full_name_normalized'
         | 'father_name'
         | 'mobile'
         | 'email'
@@ -160,6 +161,7 @@ export function useMemberColumns({
                 ),
         }),
         textColumn('member_code', heading('member_code')),
+        textColumn('full_name_normalized', heading('full_name_normalized')),
         textColumn('father_name', heading('father_name')),
         textColumn('mobile', heading('mobile')),
         textColumn('email', heading('email')),
