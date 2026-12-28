@@ -72,9 +72,10 @@ export const INCHARGES_TABLE = {
     name: 'incharges',
     columns: {
         sno: SERIAL_COLUMN,
-        pno: { label: 'PNO', group: SERVICE, width: 110, pinned: 'left' },
-        rank: { label: 'Rank', group: SERVICE, width: 120, pinned: 'left' },
+        photo: { label: 'Photo', group: PERSONAL, width: 60, pinned: 'left' },
         name: { label: 'Name', pinned: 'left', required: true },
+        pno: { label: 'PNO', group: SERVICE },
+        rank: { label: 'Rank', group: SERVICE },
         ...DETAIL_COLUMNS,
         ...TEAM_COLUMNS,
         actions: ACTIONS_COLUMN,

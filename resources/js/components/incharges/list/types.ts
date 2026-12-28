@@ -19,6 +19,7 @@ export type ListedIncharge = {
     id: number;
     full_name: string;
     full_name_en: string | null;
+    photo_path: string | null;
     pno: string;
     rank: string | null;
     mobile: string | null;

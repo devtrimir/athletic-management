@@ -16,6 +16,7 @@ import { genderLabel } from '@/lib/gender';
 import { rankLabel } from '@/lib/ranks';
 import type { RankOption } from '@/lib/ranks';
 import { cn } from '@/lib/utils';
+import { InchargePhoto } from './incharge-photo';
 import { TEAM_COLUMN_IDS } from './table-columns';
 import type { DetailColumnId } from './table-columns';
 import type { ListedIncharge, ListedTeamAssignment } from './types';
@@ -122,6 +123,16 @@ function IdentityCells({
             >
                 {serialNumber}
             </ListingCell>
+            <ListingCell column="photo" rowSpan={rowSpan}>
+                <div className="flex justify-center">
+                    <InchargePhoto incharge={incharge} />
+                </div>
+            </ListingCell>
+            <ListingCell column="name" rowSpan={rowSpan}>
+                <ProfileLink inchargeId={incharge.id} className="font-medium">
+                    {incharge.full_name}
+                </ProfileLink>
+            </ListingCell>
             <ListingCell column="pno" rowSpan={rowSpan}>
                 <ProfileLink inchargeId={incharge.id}>
                     {incharge.pno}
@@ -129,11 +140,6 @@ function IdentityCells({
             </ListingCell>
             <ListingCell column="rank" rowSpan={rowSpan}>
                 {rankLabel(incharge.rank, ranks)}
-            </ListingCell>
-            <ListingCell column="name" rowSpan={rowSpan}>
-                <ProfileLink inchargeId={incharge.id} className="font-medium">
-                    {incharge.full_name}
-                </ProfileLink>
             </ListingCell>
             {Object.entries(detailValues(incharge, ranks, t)).map(
                 ([column, value]) => (
@@ -161,7 +167,7 @@ function ProfileLink({
             href={InchargeController.show.url(inchargeId)}
             target="_blank"
             rel="noopener noreferrer"
-            className={cn('hover:underline', className)}
+            className={cn('text-primary hover:underline', className)}
         >
             {children}
         </a>
