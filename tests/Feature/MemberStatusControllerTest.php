@@ -91,7 +91,7 @@ test('valid status change writes history and updates member', function () {
     expect($member->fresh()->current_status)->toBe('RETIRED');
 });
 
-test('doping disqualification status can be recorded', function () {
+test('dope positive status can be recorded', function () {
     $user = statusUser('members.changeStatus');
     $member = Member::factory()->create([
         'organization_id' => $user->organization_id,
@@ -100,7 +100,7 @@ test('doping disqualification status can be recorded', function () {
 
     $this->actingAs($user)
         ->post(route('members.status.store', $member), [
-            'status' => 'DOPING_DISQUALIFIED',
+            'status' => 'DOPE_POSITIVE',
             'effective_on' => '2026-06-30',
             'reason' => 'Positive doping test',
         ])
@@ -108,10 +108,10 @@ test('doping disqualification status can be recorded', function () {
 
     $history = MemberStatusHistory::where('member_id', $member->id)->latest()->first();
     expect($history)->not->toBeNull()
-        ->and($history->status)->toBe('DOPING_DISQUALIFIED')
+        ->and($history->status)->toBe('DOPE_POSITIVE')
         ->and($history->reason)->toBe('Positive doping test');
 
-    expect($member->fresh()->current_status)->toBe('DOPING_DISQUALIFIED');
+    expect($member->fresh()->current_status)->toBe('DOPE_POSITIVE');
 });
 
 test('invalid payload returns validation errors', function () {

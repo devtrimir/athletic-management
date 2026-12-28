@@ -4,6 +4,7 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Coach;
 use App\Models\Incharge;
 use App\Models\Member;
+use App\Models\MemberStatusHistory;
 use App\Models\ServiceStatus;
 use App\Models\User;
 use App\Services\AuditLogBuilder;
@@ -120,4 +121,22 @@ test('the command adds a status that people have, and leaves the others alone', 
         ->modules->toBe(['members'])
         ->and(ServiceStatus::where('code', 'SUSPENDED')->exists())->toBeFalse()
         ->and(ServiceStatus::count())->toBe(9);
+});
+
+test('people with the old doping status are dope positive after the migration', function (): void {
+    $migration = require glob(database_path('migrations/*_rename_doping_status_to_dope_positive.php'))[0];
+    $member = Member::factory()->create(['current_status' => 'DOPE_POSITIVE']);
+    $history = MemberStatusHistory::factory()->create(['member_id' => $member->id, 'status' => 'DOPE_POSITIVE']);
+
+    $migration->down();
+
+    expect($member->refresh()->current_status)->toBe('DOPING_DISQUALIFIED')
+        ->and($history->refresh()->status)->toBe('DOPING_DISQUALIFIED');
+
+    $migration->up();
+
+    expect($member->refresh()->current_status)->toBe('DOPE_POSITIVE')
+        ->and($history->refresh()->status)->toBe('DOPE_POSITIVE')
+        ->and(ServiceStatus::firstWhere('code', 'DOPE_POSITIVE'))->name_en->toBe('Dope positive')
+        ->and(ServiceStatus::where('code', 'DOPING_DISQUALIFIED')->exists())->toBeFalse();
 });

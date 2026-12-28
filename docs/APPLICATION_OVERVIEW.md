@@ -29,7 +29,7 @@ Authentication is session-based with an in-house RBAC engine (roles + permission
 
 ### Members
 - Central athlete registry: PNO, member code, name aliases, rank, posting, contact, category (GD / Sports Quota), level, status.
-- Status lifecycle: **Active → Inactive → Retired / Resigned / Dismissed / Deceased / Doping-disqualified**.
+- Status lifecycle: **Active → Inactive → Retired / Resigned / Dismissed / Deceased / Dope positive**.
 - Every status change is recorded with date and reason.
 - Fast Hindi search by name, PNO, or alias using MySQL FULLTEXT + ngram parser.
 

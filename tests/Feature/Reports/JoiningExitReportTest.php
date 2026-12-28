@@ -58,7 +58,7 @@ test('every way to leave is listed, but not an inactive athlete', function (): v
     }
 
     expect(logRows($org, 'left')->pluck('status')->sort()->values()->all())
-        ->toBe(['DECEASED', 'DISMISSED', 'DOPING_DISQUALIFIED', 'RESIGNED', 'RETIRED'])
+        ->toBe(['DECEASED', 'DISMISSED', 'DOPE_POSITIVE', 'RESIGNED', 'RETIRED'])
         ->and(logRows($org, 'left', ['status' => 'RETIRED'])->pluck('name')->all())->toBe(['RETIRED']);
 });
 
@@ -114,7 +114,7 @@ test('the filters narrow the list', function (): void {
 test('the page has two tabs, and the print names the tab', function (): void {
     $user = rcUser('reports.view');
     $user->update(['locale' => 'en']);
-    athleteWhoLeft($user->organization, 'A', 'DOPING_DISQUALIFIED', '2024-01-01');
+    athleteWhoLeft($user->organization, 'A', 'DOPE_POSITIVE', '2024-01-01');
 
     $this->actingAs($user)
         ->get(route('reports.show', 'joining-exit-log'))
@@ -123,10 +123,10 @@ test('the page has two tabs, and the print names the tab', function (): void {
     $this->get(route('reports.show', ['key' => 'joining-exit-log', 'group_by' => 'left']))
         ->assertInertia(fn ($page) => $page
             ->where('statuses', ServiceStatus::leftCodes())
-            ->where('table.rows.0.cells.status', 'Disqualified for doping'));
+            ->where('table.rows.0.cells.status', 'Dope positive'));
 
-    $this->get(route('reports.print', ['key' => 'joining-exit-log', 'group_by' => 'left', 'status' => 'DOPING_DISQUALIFIED']))
-        ->assertInertia(fn ($page) => $page->where('filterLines', ['List: Left', 'Status: Disqualified for doping']));
+    $this->get(route('reports.print', ['key' => 'joining-exit-log', 'group_by' => 'left', 'status' => 'DOPE_POSITIVE']))
+        ->assertInertia(fn ($page) => $page->where('filterLines', ['List: Left', 'Status: Dope positive']));
 });
 
 test('an inactive status is refused as a way to leave', function (): void {
