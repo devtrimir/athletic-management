@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Combobox } from '@/components/combobox';
 import type { ComboboxItem } from '@/components/combobox';
@@ -8,6 +9,7 @@ import { FormField } from '@/components/shared/form-field';
 import { PostingFields } from '@/components/shared/posting-fields';
 import { LongTextField } from '@/components/shared/text-fields';
 import { Input } from '@/components/ui/input';
+import { useStatusOptions } from '@/hooks/use-status-options';
 import { useTranslation } from '@/hooks/use-translation';
 import type { CoachFormState } from './coach-form';
 import { OptionSelect } from './option-select';
@@ -142,6 +144,8 @@ export function CoachingFields({
 }) {
     const { t } = useTranslation();
     const { data, setData, errors } = form;
+    const [initialStatus] = useState(data.coach_status);
+    const statusOptions = useStatusOptions('coaches', initialStatus);
 
     return (
         <>
@@ -182,10 +186,7 @@ export function CoachingFields({
                     id="coach_status"
                     value={data.coach_status}
                     placeholder={t('Select status')}
-                    options={options.coachStatuses.map((status) => ({
-                        value: status,
-                        label: t(status),
-                    }))}
+                    options={statusOptions.forForm}
                     onChange={(value) => setData('coach_status', value)}
                 />
             </FormField>

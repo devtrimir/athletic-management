@@ -19,12 +19,12 @@ import {
     SportCell,
     postingLocation,
 } from '@/components/members/member-table-cells';
-import { statusLabel } from '@/components/members/show/helpers';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import { genderLabel } from '@/lib/gender';
 import { normalizePlayerCategory } from '@/lib/player-category';
 import { resolveRankLabel } from '@/lib/ranks';
+import { statusLabel } from '@/lib/service-status';
 import { levelLabel, memberProfileUrl } from './helpers';
 import { MedalsCell, TeamCell } from './linked-record-cells';
 import { MemberRowActions } from './member-row-actions';

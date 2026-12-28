@@ -7,6 +7,7 @@ import { formatDate } from '@/lib/dates';
 import { genderLabel } from '@/lib/gender';
 import { rankLabel } from '@/lib/ranks';
 import type { RankOption } from '@/lib/ranks';
+import { statusLabel } from '@/lib/service-status';
 import type { Incharge } from '../show/types';
 
 export function OverviewSection({
@@ -38,7 +39,7 @@ export function OverviewSection({
                             label: 'Current status',
                             value: (
                                 <Badge variant="outline">
-                                    {t(incharge.status)}
+                                    {statusLabel(incharge.status, t)}
                                 </Badge>
                             ),
                         },

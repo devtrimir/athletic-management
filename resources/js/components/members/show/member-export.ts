@@ -4,7 +4,8 @@ import { playerCategoryLabel } from '@/lib/player-category';
 import { openHtmlWindow } from '@/lib/print-window';
 import { resolveRankLabel } from '@/lib/ranks';
 import type { RankOption } from '@/lib/ranks';
-import { displayPostingLocation, statusLabel } from './helpers';
+import { statusLabel } from '@/lib/service-status';
+import { displayPostingLocation } from './helpers';
 import type { Member } from './types';
 
 export const EXPORT_COLUMNS: { key: string; label: string }[] = [

@@ -105,6 +105,7 @@ export default function InchargesShow({
                     </TabsContent>
                     <TabsContent value="status">
                         <ServiceStatusTab
+                            module="incharges"
                             currentStatus={incharge.status}
                             saveUrl={storeInchargeStatus.url(incharge.id)}
                             statusHistory={statusHistory}

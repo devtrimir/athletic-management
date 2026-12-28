@@ -4,6 +4,7 @@ import { genderLabel } from '@/lib/gender';
 import { printRow, printTable, printTableRow } from '@/lib/print-window';
 import type { RankOption } from '@/lib/ranks';
 import { resolveRankLabel } from '@/lib/ranks';
+import { statusLabel } from '@/lib/service-status';
 import { playableSportDetails, postingLocation } from './helpers';
 import type { MemberPreview } from './types';
 
@@ -43,7 +44,7 @@ export function buildPrintHtml(
         printTableRow([
             String(index + 1),
             formatDate(entry.effective_on, '—'),
-            t(entry.status),
+            statusLabel(entry.status, t),
             entry.reason ?? '—',
         ]),
     );
@@ -78,7 +79,7 @@ ${PRINT_STYLES}
     </head><body>
     <div class="header">
         <h1>${escapeHtml(data.full_name)}</h1>
-        <span class="meta">${data.pno ? escapeHtml(data.pno) + ' · ' : ''}${escapeHtml(t(data.current_status))}</span>
+        <span class="meta">${data.pno ? escapeHtml(data.pno) + ' · ' : ''}${escapeHtml(statusLabel(data.current_status, t))}</span>
     </div>
     <h2>${t('Personal')}</h2>
     ${printRow(t("Father's name"), data.father_name)}

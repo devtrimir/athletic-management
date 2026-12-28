@@ -1,5 +1,6 @@
 import { PrintSection } from '@/components/print/profile/print-section';
-import { formatDate, hasAnyValue, humanize } from '../helpers';
+import { statusLabel } from '@/lib/service-status';
+import { formatDate, hasAnyValue } from '../helpers';
 import type { CoachStatusHistory } from '../types';
 
 export function CoachStatusSection({
@@ -46,7 +47,7 @@ export function CoachStatusSection({
                                 className="border-t print:align-middle"
                             >
                                 <td className="border p-1.5 font-medium print:py-0.5">
-                                    {humanize(row.status)}
+                                    {statusLabel(row.status, t)}
                                 </td>
                                 <td className="border p-1.5 whitespace-nowrap print:py-0.5">
                                     {formatDate(row.effective_on) || '—'}

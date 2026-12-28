@@ -11,6 +11,7 @@ import { useCallback, useRef, useState } from 'react';
 import MemberSearchController from '@/actions/App/Http/Controllers/Api/V1/MemberSearchController';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from '@/hooks/use-translation';
+import { statusLabel } from '@/lib/service-status';
 import { cn } from '@/lib/utils';
 
 export type MemberOption = {
@@ -193,7 +194,10 @@ export function MemberPicker({
                                                         ),
                                                     )}
                                                 >
-                                                    {t(member.current_status)}
+                                                    {statusLabel(
+                                                        member.current_status,
+                                                        t,
+                                                    )}
                                                 </span>
                                                 <span className="rounded-full border bg-muted/40 px-2 py-0.5 text-[11px] leading-none font-medium text-muted-foreground">
                                                     {member.active_team?.name

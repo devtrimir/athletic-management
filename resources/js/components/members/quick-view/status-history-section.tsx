@@ -1,6 +1,7 @@
 import { QuickViewSection } from '@/components/shared/quick-view-section';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
+import { statusLabel } from '@/lib/service-status';
 import type { StatusHistoryItem } from './types';
 
 export function StatusHistorySection({
@@ -29,7 +30,9 @@ export function StatusHistorySection({
                             <span className="font-mono text-xs text-muted-foreground">
                                 {formatDate(h.effective_on)}
                             </span>
-                            <p className="font-semibold">{t(h.status)}</p>
+                            <p className="font-semibold">
+                                {statusLabel(h.status, t)}
+                            </p>
                             {h.reason && (
                                 <p className="text-muted-foreground">
                                     {h.reason}

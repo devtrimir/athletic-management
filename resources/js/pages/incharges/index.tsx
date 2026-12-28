@@ -9,6 +9,7 @@ import type { InchargesIndexProps } from '@/components/incharges/list/types';
 import { useInchargeFilters } from '@/components/incharges/list/use-incharge-filters';
 import { ListingPagination } from '@/components/listing-pagination';
 import { Button } from '@/components/ui/button';
+import { useStatusOptions } from '@/hooks/use-status-options';
 import { useTranslation } from '@/hooks/use-translation';
 
 export default function InchargesIndex({
@@ -18,6 +19,7 @@ export default function InchargesIndex({
     ...lists
 }: InchargesIndexProps) {
     const { t } = useTranslation();
+    const statusOptions = useStatusOptions('incharges');
     const inchargeFilters = useInchargeFilters(filters, perPage);
 
     return (
@@ -43,7 +45,12 @@ export default function InchargesIndex({
                         </Link>
                     </Button>
                 }
-                filters={inchargeFilterPills(inchargeFilters, lists, t)}
+                filters={inchargeFilterPills(
+                    inchargeFilters,
+                    lists,
+                    statusOptions.forFilter,
+                    t,
+                )}
                 hasFilters={inchargeFilters.hasFilters}
                 onClearFilters={inchargeFilters.clear}
                 resultCount={incharges.total}

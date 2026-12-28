@@ -4,6 +4,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useTranslation } from '@/hooks/use-translation';
 import type { FilterOption } from '@/lib/filter-option';
 import { genderLabel } from '@/lib/gender';
+import { statusLabel } from '@/lib/service-status';
 import { cn } from '@/lib/utils';
 import type { ParticipantCandidate } from '../types';
 
@@ -24,7 +25,7 @@ export function CandidateCard({
         genderLabel(candidate.gender, t),
         t(candidate.player_category),
         level?.label ?? t(candidate.player_level),
-        t(candidate.current_status),
+        statusLabel(candidate.current_status, t),
     ];
 
     return (

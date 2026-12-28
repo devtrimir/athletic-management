@@ -4,6 +4,8 @@ import { StatusHistoryCard } from '@/components/shared/status-history-card';
 import type { StatusEntry } from '@/components/shared/status-history-card';
 import { Badge } from '@/components/ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
+import { statusLabel } from '@/lib/service-status';
+import type { StatusModule } from '@/lib/service-status';
 import { ServiceStatusDialog } from './service-status-dialog';
 
 const STATUS_BADGES: Record<string, ComponentProps<typeof Badge>['variant']> = {
@@ -19,10 +21,12 @@ const STATUS_BADGES: Record<string, ComponentProps<typeof Badge>['variant']> = {
 
 /** Status changes of a coach or team in-charge, with the button that records a new one. */
 export function ServiceStatusTab({
+    module,
     currentStatus,
     saveUrl,
     statusHistory,
 }: {
+    module: StatusModule;
     currentStatus: string;
     saveUrl: string;
     statusHistory?: StatusEntry[];
@@ -36,12 +40,13 @@ export function ServiceStatusTab({
                 entries={statusHistory}
                 renderStatus={(status) => (
                     <Badge variant={STATUS_BADGES[status] ?? 'outline'}>
-                        {t(status)}
+                        {statusLabel(status, t)}
                     </Badge>
                 )}
                 onChangeStatus={() => setStatusOpen(true)}
             />
             <ServiceStatusDialog
+                module={module}
                 currentStatus={currentStatus}
                 saveUrl={saveUrl}
                 open={statusOpen}

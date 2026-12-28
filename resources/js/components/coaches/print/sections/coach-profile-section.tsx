@@ -2,7 +2,8 @@ import { DetailsTable } from '@/components/print/profile/details-table';
 import { PrintIdentity } from '@/components/print/profile/print-identity';
 import { PrintSection } from '@/components/print/profile/print-section';
 import { genderLabel } from '@/lib/gender';
-import { formatDate, humanize, rankLabel } from '../helpers';
+import { statusLabel } from '@/lib/service-status';
+import { formatDate, rankLabel } from '../helpers';
 import type { Coach } from '../types';
 
 export function CoachProfileSection({
@@ -26,7 +27,7 @@ export function CoachProfileSection({
                         },
                         {
                             label: 'Status',
-                            value: humanize(coach.coach_status),
+                            value: statusLabel(coach.coach_status, t),
                         },
                         {
                             label: 'Rank',

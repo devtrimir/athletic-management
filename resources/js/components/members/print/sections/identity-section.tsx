@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import { genderLabel } from '@/lib/gender';
-import { printValue } from '@/lib/print-values';
+import { statusLabel } from '@/lib/service-status';
 import { PrintSection } from '../print-section';
 
 export function IdentitySection({
@@ -41,7 +41,7 @@ export function IdentitySection({
                             label: 'Current status',
                             value: (
                                 <Badge variant="outline">
-                                    {printValue(member.current_status, t)}
+                                    {statusLabel(member.current_status, t)}
                                 </Badge>
                             ),
                         },

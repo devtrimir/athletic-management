@@ -4,7 +4,7 @@ import { StatusHistoryCard } from '@/components/shared/status-history-card';
 import type { StatusEntry } from '@/components/shared/status-history-card';
 import { Badge } from '@/components/ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
-import { statusLabel } from './helpers';
+import { statusLabel } from '@/lib/service-status';
 import type { Member } from './types';
 
 export function StatusHistoryTab({

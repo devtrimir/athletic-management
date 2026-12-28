@@ -1,5 +1,5 @@
 import { formatDate, formatDateRange } from '@/lib/dates';
-import { statusLabel } from '../helpers';
+import { printValue } from '@/lib/print-values';
 import { findEvidenceSource } from './evidence';
 import type { EvidenceSources, PromotionEvidence } from './types';
 
@@ -125,7 +125,7 @@ export function evidenceLabels(
             evidence.tournament?.name || (source?.tournament.name ?? '—'),
         venue: evidence.venue || (source?.tournament.venue ?? '—'),
         date: dateLabel(evidence, source),
-        tier: statusLabel(tierCode, t) || '—',
+        tier: printValue(tierCode, t) || '—',
         session:
             evidence.session?.name || (source?.session.name ?? t('No session')),
         event: evidence.event?.name || (source?.event.name ?? '—'),

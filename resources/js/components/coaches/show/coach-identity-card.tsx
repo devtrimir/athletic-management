@@ -6,6 +6,7 @@ import PlayerCoachBadge from '@/components/player-coach-badge';
 import { ProfilePhotoCard } from '@/components/shared/profile-photo-card';
 import { Badge } from '@/components/ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
+import { statusLabel } from '@/lib/service-status';
 import type { Coach } from './types';
 
 export function CoachIdentityCard({ coach }: { coach: Coach }) {
@@ -33,7 +34,7 @@ export function CoachIdentityCard({ coach }: { coach: Coach }) {
                     </Badge>
                     {coach.coach_status ? (
                         <Badge variant="outline">
-                            {t('Profile')}: {t(coach.coach_status)}
+                            {t('Profile')}: {statusLabel(coach.coach_status, t)}
                         </Badge>
                     ) : null}
                     {coach.linked_member && (

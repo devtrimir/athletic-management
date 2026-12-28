@@ -4,6 +4,7 @@ import { namedOptions } from '@/components/data-table/filter-pill/filter-options
 import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
 import { TextFilterPill } from '@/components/data-table/filter-pill/text-filter-pill';
 import { useTranslation } from '@/hooks/use-translation';
+import { statusLabel } from '@/lib/service-status';
 import { tierOptions } from '../filter-options';
 import type { ReportFilterLists } from './types';
 import type { ReportFilterState } from './use-report-filters';
@@ -16,14 +17,15 @@ export function ReportFilterPills({
     lists: ReportFilterLists;
 }) {
     const { t } = useTranslation();
-    const statusOptions = (statuses: string[]) =>
-        statuses.map((status) => ({ value: status, label: t(status) }));
 
     const choices = [
         {
             key: 'player_status',
             label: t('Athletes'),
-            options: statusOptions(lists.playerStatuses),
+            options: lists.playerStatuses.map((status) => ({
+                value: status,
+                label: t(status),
+            })),
         },
         {
             key: 'year',
@@ -108,7 +110,10 @@ export function ReportFilterPills({
         {
             key: 'status',
             label: t('Status'),
-            options: statusOptions(lists.statuses),
+            options: lists.statuses.map((status) => ({
+                value: status,
+                label: statusLabel(status, t),
+            })),
         },
     ].filter(({ key, options }) => hasFilter(key) && options.length > 0);
 

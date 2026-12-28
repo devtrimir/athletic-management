@@ -2,7 +2,6 @@ import { useForm } from '@inertiajs/react';
 import { store as storeStatus } from '@/actions/App/Http/Controllers/MemberStatusController';
 import { DatePicker } from '@/components/date-picker';
 import InputError from '@/components/input-error';
-import { statusLabel } from '@/components/members/show/helpers';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -19,6 +18,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { useStatusOptions } from '@/hooks/use-status-options';
 import { useTranslation } from '@/hooks/use-translation';
 
 type Props = {
@@ -27,18 +27,9 @@ type Props = {
     onOpenChange: (open: boolean) => void;
 };
 
-const MEMBER_STATUS_OPTIONS = [
-    'ACTIVE',
-    'INACTIVE',
-    'RESIGNED',
-    'DISMISSED',
-    'DECEASED',
-    'RETIRED',
-    'DOPING_DISQUALIFIED',
-] as const;
-
 export function StatusChangeModal({ member, open, onOpenChange }: Props) {
     const { t } = useTranslation();
+    const statusOptions = useStatusOptions('members');
     const form = useForm({ status: '', effective_on: '', reason: '' });
 
     function handleSubmit(e: React.FormEvent) {
@@ -71,11 +62,13 @@ export function StatusChangeModal({ member, open, onOpenChange }: Props) {
                                 <SelectValue placeholder={t('Select status')} />
                             </SelectTrigger>
                             <SelectContent>
-                                {MEMBER_STATUS_OPTIONS.map((s) => (
-                                    <SelectItem key={s} value={s}>
-                                        {statusLabel(s, t)}
-                                    </SelectItem>
-                                ))}
+                                {statusOptions.forForm.map(
+                                    ({ value, label }) => (
+                                        <SelectItem key={value} value={value}>
+                                            {label}
+                                        </SelectItem>
+                                    ),
+                                )}
                             </SelectContent>
                         </Select>
                         <InputError message={form.errors.status} />

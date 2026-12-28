@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { namedOptions } from '@/components/data-table/filter-pill/filter-options';
 import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
-import { SERVICE_STATUSES } from '@/components/shared/service-status/service-status-dialog';
+import type { FilterOption } from '@/lib/filter-option';
 import { rankLabel } from '@/lib/ranks';
 import type { InchargeFilterLists } from './types';
 import type { InchargeFiltersState } from './use-incharge-filters';
@@ -10,6 +10,7 @@ import type { InchargeFiltersState } from './use-incharge-filters';
 export function inchargeFilterPills(
     { filters, apply }: InchargeFiltersState,
     { ranks = [], usedRanks, sports, sessions }: InchargeFilterLists,
+    statusOptions: FilterOption[],
     t: (key: string) => string,
 ): ReactNode[] {
     return [
@@ -51,10 +52,7 @@ export function inchargeFilterPills(
         <OptionFilterPill
             key="status"
             label={t('Status')}
-            options={SERVICE_STATUSES.map((status) => ({
-                value: status,
-                label: t(status),
-            }))}
+            options={statusOptions}
             value={filters.status}
             onChange={(value) => apply({ status: value })}
         />,

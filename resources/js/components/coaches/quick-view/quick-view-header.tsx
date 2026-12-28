@@ -1,6 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { SheetTitle } from '@/components/ui/sheet';
 import { useTranslation } from '@/hooks/use-translation';
+import { statusLabel } from '@/lib/service-status';
 import { teamStatusLabel } from './helpers';
 import type { CoachPreview } from './types';
 
@@ -33,7 +34,7 @@ export function QuickViewHeader({ data }: { data: CoachPreview }) {
                 </Badge>
                 {data.coach_status && (
                     <Badge variant="outline">
-                        {t('Profile')}: {t(data.coach_status)}
+                        {t('Profile')}: {statusLabel(data.coach_status, t)}
                     </Badge>
                 )}
             </div>
