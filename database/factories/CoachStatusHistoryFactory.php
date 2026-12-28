@@ -23,7 +23,7 @@ class CoachStatusHistoryFactory extends Factory
     {
         return [
             'coach_id' => Coach::factory(),
-            'status' => fake()->randomElement(['ACTIVE', 'INACTIVE', 'TRANSFERRED', 'RETIRED', 'RESIGNED', 'DISMISSED', 'DECEASED', 'SUSPENDED']),
+            'status' => fake()->randomElement(Coach::STATUSES),
             'effective_on' => fake()->date(),
             'reason' => fake()->optional()->sentence(),
             'recorded_by' => User::factory(),

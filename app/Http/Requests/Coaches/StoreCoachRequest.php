@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Coaches;
 
+use App\Models\Coach;
 use App\Models\Member;
 use App\Rules\UniquePnoAcrossPeople;
 use Illuminate\Contracts\Validation\Validator;
@@ -47,7 +48,7 @@ class StoreCoachRequest extends FormRequest
             'email' => ['nullable', 'email', 'max:255'],
             'gender' => ['nullable', Rule::in(['M', 'F', 'O'])],
             'date_of_birth' => ['nullable', 'date'],
-            'coach_status' => ['nullable', Rule::in(['ACTIVE', 'INACTIVE', 'TRANSFERRED', 'RETIRED', 'RESIGNED', 'DISMISSED', 'DECEASED', 'SUSPENDED'])],
+            'coach_status' => ['nullable', Rule::in(Coach::STATUSES)],
             'bio' => ['nullable', 'string', 'max:4000'],
             'address' => ['nullable', 'string', 'max:4000'],
             'photo_path' => ['nullable', 'string', 'max:255'],
