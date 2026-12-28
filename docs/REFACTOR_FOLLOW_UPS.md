@@ -34,6 +34,7 @@ The refactor only splits files and shares code, so the older problems it uncover
 ## Missing or wrong feedback
 
 - [x] The coach status dialog does not show server errors. Fixed: each field shows its error.
+- [x] Coach status: "Transferred", "Resigned", "Dismissed", "Deceased" and "Suspended" could not be saved on PostgreSQL, because the database still allowed only the three first statuses. Tests use SQLite, which does not check this. Fixed: the database allows all eight.
 - [x] The promotion dialogs of members and coaches show only the document's server error. Fixed: each field shows its error, and errors without a field, such as those of the evidence, are shown next to the save button.
 - [x] The coach form does not show errors for rank, NIS info and tier / level. Fixed.
 - [x] Adding a team member: no message when the athlete list fails to load. Fixed: a message is shown, and athletes that were already listed stay.
