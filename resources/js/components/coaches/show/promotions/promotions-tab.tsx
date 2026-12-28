@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
+import { DeletePromotionDialog } from '@/components/shared/promotions/delete-promotion-dialog';
 import {
     PromotionsLayout,
     recordsInView,
@@ -13,13 +14,12 @@ import { Button } from '@/components/ui/button';
 import { useExpandedRows } from '@/hooks/use-expanded-rows';
 import { useTranslation } from '@/hooks/use-translation';
 import { resolveRankLabel } from '@/lib/ranks';
-import { DeletePromotionDialog } from './delete-promotion-dialog';
-import { CoachPromotionDialog } from './promotion-dialog';
-import { CoachPromotionRow } from './promotion-record-row';
+import { PromotionDialog } from './promotion-dialog';
+import { PromotionRow } from './promotion-record-row';
 import type {
     CoachedSessionOption,
     CoachPromotion,
-    PromotionCoach,
+    PromotionPerson,
 } from './types';
 
 type DialogState = {
@@ -28,17 +28,18 @@ type DialogState = {
     mode: PromotionMode;
 };
 
-/** Promotions and cash rewards of a coach, with the events that justify them. */
-export function CoachPromotionsTab({
-    coach,
+/** Promotions and cash rewards of a coach or team in-charge, with the events that justify them. */
+export function PromotionsTab({
+    person,
     ranks,
     promotions,
     evidenceSessions,
 }: {
-    coach: PromotionCoach;
+    person: PromotionPerson;
     ranks: OrderedRankOption[];
     promotions: CoachPromotion[];
-    evidenceSessions: CoachedSessionOption[];
+    /** Left out for a team in-charge, whose records need no evidence. */
+    evidenceSessions?: CoachedSessionOption[];
 }) {
     const { t } = useTranslation();
     const [view, setView] = useState<PromotionMode>('promotion');
@@ -51,7 +52,7 @@ export function CoachPromotionsTab({
     });
     const [deletingId, setDeletingId] = useState<number | null>(null);
     const records = recordsInView(promotions, view);
-    const coachRank = coach.rank_master?.code ?? coach.rank_master?.name;
+    const withEvidence = evidenceSessions !== undefined;
 
     function openEdit(promotion: CoachPromotion): void {
         setDialog({ open: true, promotion, mode: view });
@@ -60,7 +61,9 @@ export function CoachPromotionsTab({
     return (
         <>
             <PromotionsLayout
-                currentRankName={resolveRankLabel(coachRank, ranks, '') || '—'}
+                currentRankName={
+                    resolveRankLabel(person.rank, ranks, '') || '—'
+                }
                 view={view}
                 onViewChange={setView}
                 addButton={
@@ -80,11 +83,12 @@ export function CoachPromotionsTab({
                             : t('Add cash reward')}
                     </Button>
                 }
+                withEvidence={withEvidence}
                 isEmpty={records.length === 0}
             >
-                <RecordsTable view={view}>
+                <RecordsTable view={view} withEvidence={withEvidence}>
                     {records.map((record, index) => (
-                        <CoachPromotionRow
+                        <PromotionRow
                             key={record.id}
                             number={index + 1}
                             view={view}
@@ -99,8 +103,8 @@ export function CoachPromotionsTab({
                 </RecordsTable>
             </PromotionsLayout>
 
-            <CoachPromotionDialog
-                coach={coach}
+            <PromotionDialog
+                person={person}
                 ranks={ranks}
                 evidenceSessions={evidenceSessions}
                 promotion={dialog.promotion}
@@ -111,8 +115,9 @@ export function CoachPromotionsTab({
                 }
             />
             <DeletePromotionDialog
-                coachId={coach.id}
-                promotionId={deletingId}
+                url={
+                    deletingId === null ? null : person.urls.destroy(deletingId)
+                }
                 onClose={() => setDeletingId(null)}
             />
         </>

@@ -48,8 +48,12 @@ export type PrintEvidence = PromotionRow['evidences'][number] & {
 
 export type PrintPromotion = Omit<
     PromotionRow,
-    'record_type' | 'document' | 'evidences'
-> & { evidences: PrintEvidence[] };
+    'record_type' | 'document' | 'evidences' | 'to_rank'
+> & {
+    to_rank: string | null;
+    /** Left out for team in-charges, whose records need no evidence. */
+    evidences?: PrintEvidence[];
+};
 
 export type PrintAuditEntry = Pick<
     AuditEntry,

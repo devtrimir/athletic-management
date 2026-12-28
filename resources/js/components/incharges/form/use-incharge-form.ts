@@ -32,7 +32,6 @@ function initialFormData(incharge?: Incharge) {
         promotion_date: incharge?.promotion_date ?? '',
         unit_id: String(incharge?.unit_id ?? ''),
         district_id: String(incharge?.district_id ?? ''),
-        is_active: incharge?.is_active ?? true,
         remarks: incharge?.remarks ?? '',
     };
 }

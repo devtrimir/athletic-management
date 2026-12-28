@@ -13,7 +13,7 @@ import { resolveRankLabel } from '@/lib/ranks';
 import { CoachEvidenceTable } from './evidence-table';
 import type { CoachPromotion } from './types';
 
-export function CoachPromotionRow({
+export function PromotionRow({
     number,
     view,
     record,
@@ -33,7 +33,7 @@ export function CoachPromotionRow({
     onDelete: () => void;
 }) {
     const { t } = useTranslation();
-    const evidences = record.evidences;
+    const evidences = record.evidences ?? [];
     const rankName = (rank: string | null) =>
         resolveRankLabel(rank, ranks, '') || '—';
     const evidenceItems = evidences.map((evidence) => ({
@@ -56,11 +56,15 @@ export function CoachPromotionRow({
                     {formatRupees(record.cash_reward_amount)}
                 </span>
             }
-            evidenceSummary={<EvidenceSummary items={evidenceItems} />}
-            evidenceTable={<CoachEvidenceTable evidences={evidences} />}
+            evidence={
+                record.evidences && {
+                    summary: <EvidenceSummary items={evidenceItems} />,
+                    table: <CoachEvidenceTable evidences={evidences} />,
+                    isExpanded,
+                    onToggle,
+                }
+            }
             recordedBy={record.recorder?.name ?? record.recorded_by_name}
-            isExpanded={isExpanded}
-            onToggle={onToggle}
             actions={
                 <>
                     <Button variant="ghost" size="sm" onClick={onEdit}>

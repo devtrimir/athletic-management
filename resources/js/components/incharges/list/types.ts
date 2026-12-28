@@ -45,7 +45,7 @@ export type InchargeFilters = {
     sport_id?: string;
     session_id?: string;
     assignment?: string;
-    is_active?: string;
+    status?: string;
 };
 
 /** Choices of the filters, sent by the server. */

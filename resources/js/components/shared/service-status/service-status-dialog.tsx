@@ -1,6 +1,5 @@
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
-import { store as storeCoachStatus } from '@/actions/App/Http/Controllers/CoachStatusController';
 import { FormField } from '@/components/shared/form-field';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,9 +20,9 @@ import {
 } from '@/components/ui/select';
 import { useTranslation } from '@/hooks/use-translation';
 import { todayIsoDate } from '@/lib/dates';
-import type { Coach } from './types';
 
-const COACH_STATUSES = [
+/** Statuses of coaches and team in-charges; the server accepts the same list. */
+export const SERVICE_STATUSES = [
     'ACTIVE',
     'INACTIVE',
     'TRANSFERRED',
@@ -34,18 +33,21 @@ const COACH_STATUSES = [
     'SUSPENDED',
 ] as const;
 
-export function CoachStatusDialog({
-    coach,
+export function ServiceStatusDialog({
+    currentStatus,
+    saveUrl,
     open,
     onOpenChange,
 }: {
-    coach: Coach;
+    currentStatus: string;
+    /** Address that records the change. */
+    saveUrl: string;
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }) {
     const { t } = useTranslation();
     const form = useForm({
-        status: coach.coach_status ?? 'ACTIVE',
+        status: currentStatus,
         effective_on: todayIsoDate(),
         reason: '',
     });
@@ -59,7 +61,7 @@ export function CoachStatusDialog({
     function submit(event: FormEvent<HTMLFormElement>): void {
         event.preventDefault();
 
-        form.post(storeCoachStatus.url(coach), {
+        form.post(saveUrl, {
             preserveScroll: true,
             onSuccess: () => {
                 setData('reason', '');
@@ -75,13 +77,13 @@ export function CoachStatusDialog({
                     <DialogHeader>
                         <DialogTitle>{t('Change status')}</DialogTitle>
                         <DialogDescription>
-                            {t('Record this change in coach status history.')}
+                            {t('Record this change in the status history.')}
                         </DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-4 py-4">
                         <FormField
                             label={t('Status')}
-                            htmlFor="coach-status"
+                            htmlFor="service-status"
                             error={errors.status}
                         >
                             <Select
@@ -90,11 +92,11 @@ export function CoachStatusDialog({
                                     setData('status', status)
                                 }
                             >
-                                <SelectTrigger id="coach-status">
+                                <SelectTrigger id="service-status">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    {COACH_STATUSES.map((option) => (
+                                    {SERVICE_STATUSES.map((option) => (
                                         <SelectItem key={option} value={option}>
                                             {t(option)}
                                         </SelectItem>
@@ -104,11 +106,11 @@ export function CoachStatusDialog({
                         </FormField>
                         <FormField
                             label={t('Effective date')}
-                            htmlFor="coach-status-effective-on"
+                            htmlFor="service-status-effective-on"
                             error={errors.effective_on}
                         >
                             <Input
-                                id="coach-status-effective-on"
+                                id="service-status-effective-on"
                                 type="date"
                                 value={data.effective_on}
                                 onChange={(event) =>
@@ -118,11 +120,11 @@ export function CoachStatusDialog({
                         </FormField>
                         <FormField
                             label={t('Reason')}
-                            htmlFor="coach-status-reason"
+                            htmlFor="service-status-reason"
                             error={errors.reason}
                         >
                             <Input
-                                id="coach-status-reason"
+                                id="service-status-reason"
                                 value={data.reason}
                                 onChange={(event) =>
                                     setData('reason', event.target.value)

@@ -6,6 +6,8 @@ export const PRINT_SECTIONS: { key: SectionKey; label: string }[] = [
     { key: 'teams', label: 'Team assignments' },
     { key: 'achievements', label: 'Achievements' },
     { key: 'specialAchievements', label: 'Special achievements' },
+    { key: 'promotions', label: 'Promotions / rewards' },
+    { key: 'status', label: 'Status history' },
 ];
 
 export const ALL_SECTIONS = PRINT_SECTIONS.map(({ key }) => key);

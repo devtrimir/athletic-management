@@ -3,7 +3,7 @@ import { FormCard } from '@/components/shared/form-card';
 import { FormGrid } from '@/components/shared/form-grid';
 import { useTranslation } from '@/hooks/use-translation';
 import { ContactFields, IdentityFields } from './personal-fields';
-import { ServiceFields, StatusFields } from './service-fields';
+import { ServiceFields } from './service-fields';
 import { INCHARGE_FORM_ID } from './use-incharge-form';
 import type { InchargeFormState } from './use-incharge-form';
 
@@ -35,11 +35,10 @@ export function InchargeForm({
             <FormCard
                 icon={BriefcaseBusiness}
                 title={t('Service information')}
-                description={t('PNO, rank, posting and status')}
+                description={t('PNO, rank and posting')}
             >
                 <FormGrid>
                     <ServiceFields inchargeForm={inchargeForm} />
-                    <StatusFields inchargeForm={inchargeForm} />
                 </FormGrid>
             </FormCard>
         </form>

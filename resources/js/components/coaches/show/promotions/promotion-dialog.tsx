@@ -19,17 +19,18 @@ import { EvidencePicker } from './evidence-picker';
 import type {
     CoachedSessionOption,
     CoachPromotion,
-    PromotionCoach,
+    PromotionPerson,
 } from './types';
-import { useCoachPromotionForm } from './use-coach-promotion-form';
+import { usePromotionForm } from './use-promotion-form';
 
-const FORM_ID = 'coach-promotion-dialog-form';
-const DESCRIPTION_ID = 'coach-promotion-dialog-description';
+const FORM_ID = 'promotion-dialog-form';
+const DESCRIPTION_ID = 'promotion-dialog-description';
 
 type PromotionFormProps = {
-    coach: PromotionCoach;
+    person: PromotionPerson;
     ranks: OrderedRankOption[];
-    evidenceSessions: CoachedSessionOption[];
+    /** Events to choose from; left out when the records need no evidence. */
+    evidenceSessions?: CoachedSessionOption[];
     /** The record to edit, or null to add one. */
     promotion: CoachPromotion | null;
     mode: PromotionMode;
@@ -38,7 +39,7 @@ type PromotionFormProps = {
 };
 
 function PromotionFormBody({
-    coach,
+    person,
     ranks,
     evidenceSessions,
     promotion,
@@ -58,7 +59,13 @@ function PromotionFormBody({
         otherErrors,
         isSubmitting,
         submit,
-    } = useCoachPromotionForm({ coach, promotion, mode, onSaved: onClose });
+    } = usePromotionForm({
+        person,
+        promotion,
+        mode,
+        needsEvidence: evidenceSessions !== undefined,
+        onSaved: onClose,
+    });
     const rankItems = ranksAboveCurrent(
         ranks.map((rank) => ({ value: rank.code, label: rank.name })),
         ranks,
@@ -71,10 +78,8 @@ function PromotionFormBody({
             <PromotionDialogHeader
                 isReward={isReward}
                 isEditing={promotion !== null}
-                personName={coach.full_name}
-                promotionDescription={t(
-                    'Promote coach to a higher rank based on verified tournament achievements.',
-                )}
+                personName={person.full_name}
+                promotionDescription={person.promotionDescription}
                 descriptionId={DESCRIPTION_ID}
             />
             <form
@@ -107,16 +112,20 @@ function PromotionFormBody({
                         }
                     />
                 )}
-                <EvidencePicker
-                    sessions={evidenceSessions}
-                    mode={mode}
-                    // The server counts the events of a record with a cash amount as used for a reward.
-                    usageMode={promotion?.cash_reward_amount ? 'reward' : mode}
-                    promotionId={promotion?.id}
-                    selectedKeys={selectedKeys}
-                    onToggle={toggleEvidence}
-                    onClear={clearEvidence}
-                />
+                {evidenceSessions && (
+                    <EvidencePicker
+                        sessions={evidenceSessions}
+                        mode={mode}
+                        // The server counts the events of a record with a cash amount as used for a reward.
+                        usageMode={
+                            promotion?.cash_reward_amount ? 'reward' : mode
+                        }
+                        promotionId={promotion?.id}
+                        selectedKeys={selectedKeys}
+                        onToggle={toggleEvidence}
+                        onClear={clearEvidence}
+                    />
+                )}
                 <DocumentField
                     document={document}
                     savedName={promotion?.document?.original_name}
@@ -125,7 +134,7 @@ function PromotionFormBody({
             <PromotionDialogFooter
                 isReward={isReward}
                 isEditing={promotion !== null}
-                selectedCount={selectedKeys.length}
+                selectedCount={evidenceSessions && selectedKeys.length}
                 errors={otherErrors}
                 isSubmitting={isSubmitting}
                 formId={FORM_ID}
@@ -135,7 +144,7 @@ function PromotionFormBody({
     );
 }
 
-export function CoachPromotionDialog({
+export function PromotionDialog({
     open,
     ranks: serverRanks,
     ...formProps

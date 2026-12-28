@@ -3,7 +3,6 @@ import { RankField } from '@/components/members/form/rank-field';
 import { FormField } from '@/components/shared/form-field';
 import { PostingFields } from '@/components/shared/posting-fields';
 import { LongTextField, TextField } from '@/components/shared/text-fields';
-import { Checkbox } from '@/components/ui/checkbox';
 import { useTranslation } from '@/hooks/use-translation';
 import type { InchargeFormState } from './use-incharge-form';
 
@@ -87,35 +86,6 @@ export function ServiceFields({
                     }))
                 }
             />
-        </>
-    );
-}
-
-export function StatusFields({
-    inchargeForm: { form },
-}: {
-    inchargeForm: InchargeFormState;
-}) {
-    const { t } = useTranslation();
-
-    return (
-        <>
-            <FormField
-                label={t('Status')}
-                htmlFor="is_active"
-                error={form.errors.is_active}
-            >
-                <label className="flex h-9 items-center gap-2 text-sm">
-                    <Checkbox
-                        id="is_active"
-                        checked={form.data.is_active}
-                        onCheckedChange={(checked) =>
-                            form.setData('is_active', checked === true)
-                        }
-                    />
-                    {t('Active')}
-                </label>
-            </FormField>
             <LongTextField
                 form={form}
                 name="remarks"

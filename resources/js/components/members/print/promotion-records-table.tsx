@@ -59,7 +59,8 @@ function RecordDetailsRow({
 }) {
     const { t } = useTranslation();
     const visibleItems = items.filter((item) => hasPrintableValue(item.value));
-    const hasEvidence = record.evidences.length > 0;
+    const evidences = record.evidences ?? [];
+    const hasEvidence = evidences.length > 0;
 
     if (visibleItems.length === 0 && !hasEvidence) {
         return null;
@@ -79,7 +80,7 @@ function RecordDetailsRow({
                         <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase print:text-[9px]">
                             {t('Evidence')}
                         </p>
-                        <EvidenceTable evidences={record.evidences} />
+                        <EvidenceTable evidences={evidences} />
                     </div>
                 )}
             </td>

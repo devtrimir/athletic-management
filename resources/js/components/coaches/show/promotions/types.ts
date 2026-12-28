@@ -37,10 +37,10 @@ export type CoachPromotionEvidence = {
 };
 
 export type CoachPromotion = PromotionRecordBase & {
-    coach_id: number;
     recorded_by_name?: string | null;
     recorder?: { id: number; name: string } | null;
-    evidences: CoachPromotionEvidence[];
+    /** Left out for team in-charges, whose records need no evidence. */
+    evidences?: CoachPromotionEvidence[];
 };
 
 type CoachedEventOption = {
@@ -112,8 +112,15 @@ export type EvidenceOption = {
 
 export type UsedEvidence = { isUsed: boolean; recordId?: number | null };
 
-export type PromotionCoach = {
-    id: number;
+/** The coach or team in-charge whose promotions are shown. */
+export type PromotionPerson = {
     full_name?: string;
-    rank_master?: { code: string | null; name: string } | null;
+    rank: string | null;
+    /** Explains the promotion dialog. */
+    promotionDescription: string;
+    urls: {
+        store: string;
+        update: (promotionId: number) => string;
+        destroy: (promotionId: number) => string;
+    };
 };
