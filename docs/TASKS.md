@@ -467,7 +467,7 @@ The client wants the three records to match. All three get the same personal and
 
 ### Toast messages
 
-- [x] **Own toast:** at the bottom center of the page, just above the save bar. A round icon pops up, moves to the left while it opens into the message, and closes the same way backwards after 4 seconds (8 with a button such as "Undo"). It waits while the mouse is on it or another browser tab is open. Use `toast` from `@/lib/toast`; the server sends `Inertia::flash('toast', …)` as before. Replaces `sonner`, which removes a toast too early for the closing animation; the package is no longer used.
+- [x] **Own toast:** at the bottom center of the page, just above the save bar. A round icon pops up, moves to the left while it opens into the message, and closes the same way backwards after 4 seconds (8 with a button such as "Undo"). It waits while the mouse is on it or another browser tab is open. Use `toast` from `@/lib/toast`; the server sends `Inertia::flash('toast', …)` as before. Replaces `sonner`, which removes a toast too early for the closing animation; the package is removed.
 
 ---
 
