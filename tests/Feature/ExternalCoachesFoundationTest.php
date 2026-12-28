@@ -826,6 +826,8 @@ test('the documents tab lists the documents with the type of the file for the vi
             ->where('externalCoach.name', $coach->name)
             ->has('documents', 1)
             ->where('documents.0.mime_type', 'application/pdf')
+            ->has('documents.0.size_bytes')
+            ->has('documents.0.created_at')
             ->missing('documents.0.path'));
 });
 

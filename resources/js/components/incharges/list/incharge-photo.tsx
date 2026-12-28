@@ -30,18 +30,10 @@ export function InchargePhoto({ incharge }: { incharge: ListedIncharge }) {
             photoPath={null}
             uploadUrl={store.url(incharge)}
             removeUrl={destroy.url(incharge)}
-            className="size-8 rounded-full"
-            emptyClassName="size-8 rounded-full border border-dashed bg-muted text-muted-foreground focus-within:ring-2 focus-within:ring-ring hover:border-primary hover:text-primary"
+            removeQuestion={t('Do you want to remove the incharge photo?')}
+            className="size-8 rounded-full hover:border-primary hover:text-primary"
         >
-            <span
-                title={t('Upload photo')}
-                className="flex size-full items-center justify-center"
-            >
-                <Camera className="size-4" />
-                <span className="sr-only">
-                    {t('Upload photo')}: {incharge.full_name}
-                </span>
-            </span>
+            <Camera className="size-4" />
         </PhotoField>
     );
 }

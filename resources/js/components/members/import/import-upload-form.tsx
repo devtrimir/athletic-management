@@ -1,5 +1,6 @@
-import type { RefObject } from 'react';
-import { Input } from '@/components/ui/input';
+import { FILE_RULES } from '@/components/shared/file-upload/file-rules';
+import { FileUpload } from '@/components/shared/file-upload/file-upload';
+import type { Progress } from '@/components/shared/file-upload/upload-progress';
 import { Label } from '@/components/ui/label';
 import { useTranslation } from '@/hooks/use-translation';
 import type { TemplateType } from './template-picker';
@@ -8,14 +9,16 @@ import { TemplatePicker } from './template-picker';
 export function ImportUploadForm({
     templateType,
     onTemplateTypeChange,
-    fileInputRef,
+    file,
     onFileChange,
+    progress,
     fileError,
 }: {
     templateType: TemplateType;
     onTemplateTypeChange: (type: TemplateType) => void;
-    fileInputRef: RefObject<HTMLInputElement | null>;
+    file: File | null;
     onFileChange: (file: File | null) => void;
+    progress: Progress;
     fileError?: string;
 }) {
     const { t } = useTranslation();
@@ -38,22 +41,17 @@ export function ImportUploadForm({
                 templateType={templateType}
                 onChange={onTemplateTypeChange}
             />
-            <div className="space-y-2">
-                <Label htmlFor="member-import-file">
-                    {t('Filled template file')}
-                </Label>
-                <Input
-                    id="member-import-file"
-                    ref={fileInputRef}
-                    type="file"
-                    accept=".xlsx,.xls,.csv"
-                    onChange={(event) =>
-                        onFileChange(event.target.files?.[0] ?? null)
-                    }
+            <div className="grid gap-2">
+                <Label>{t('Filled template file')}</Label>
+                <FileUpload
+                    title={t('Choose the filled file or drop it here')}
+                    rule={FILE_RULES.memberImport}
+                    variant="area"
+                    file={file}
+                    onChange={onFileChange}
+                    progress={progress}
+                    error={fileError}
                 />
-                {fileError && (
-                    <p className="text-sm text-destructive">{fileError}</p>
-                )}
             </div>
         </div>
     );

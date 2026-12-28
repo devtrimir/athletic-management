@@ -1,7 +1,8 @@
-import { router } from '@inertiajs/react';
-import type { ChangeEvent, ReactNode } from 'react';
-import { useTranslation } from '@/hooks/use-translation';
-import { cn } from '@/lib/utils';
+import type { ReactNode } from 'react';
+import { InstantPhotoDialogs } from '@/components/shared/file-upload/instant-photo-dialogs';
+import { PhotoTile } from '@/components/shared/file-upload/photo-tile';
+import { useInstantPhoto } from '@/components/shared/file-upload/use-instant-photo';
+import type { PhotoActions } from '@/components/shared/file-upload/use-instant-photo';
 
 /** Small photo on an edit page. Uploads or removes it straight away, apart from the form. */
 export function PhotoField({
@@ -9,62 +10,38 @@ export function PhotoField({
     photoPath,
     uploadUrl,
     removeUrl,
+    removeQuestion,
     className,
-    emptyClassName,
     children,
-}: {
+}: PhotoActions & {
     name: string;
     photoPath: string | null;
-    uploadUrl: string;
-    removeUrl: string;
     className: string;
-    emptyClassName: string;
     /** Shown while there is no photo. */
     children: ReactNode;
 }) {
-    const { t } = useTranslation();
-
-    function uploadPhoto(event: ChangeEvent<HTMLInputElement>): void {
-        const photo = event.target.files?.[0];
-
-        if (photo) {
-            router.post(uploadUrl, { photo }, { preserveScroll: true });
-        }
-    }
-
-    if (photoPath) {
-        return (
-            <div className={cn('group relative overflow-hidden', className)}>
-                <img
-                    src={`/storage/${photoPath}`}
-                    alt={name}
-                    className="size-full object-cover"
-                />
-                <button
-                    type="button"
-                    className="absolute inset-0 flex items-center justify-center bg-black/50 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100"
-                    onClick={() => router.delete(removeUrl)}
-                >
-                    {t('Remove photo')}
-                </button>
-            </div>
-        );
-    }
+    const { progress, choose, askToRemove, dialogs } = useInstantPhoto({
+        uploadUrl,
+        removeUrl,
+        hasPhoto: photoPath !== null,
+    });
 
     return (
-        <label
-            className={cn(
-                'flex cursor-pointer flex-col items-center justify-center transition-colors',
-                emptyClassName,
-            )}
-        >
-            {children}
-            <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="sr-only"
-                onChange={uploadPhoto}
+        <>
+            <PhotoTile
+                name={name}
+                photoUrl={photoPath && `/storage/${photoPath}`}
+                progress={progress}
+                className={className}
+                onFiles={choose}
+                onRemove={askToRemove}
+            >
+                {children}
+            </PhotoTile>
+            <InstantPhotoDialogs
+                dialogs={dialogs}
+                removeQuestion={removeQuestion}
             />
-        </label>
+        </>
     );
 }

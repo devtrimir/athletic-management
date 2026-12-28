@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
+import type { Progress } from '@/components/shared/file-upload/upload-progress';
 import { errorsWithoutField } from './promotion-form';
 import type { PromotionFormData, PromotionFormFields } from './promotion-form';
 import type { PromotionMode } from './types';
@@ -25,6 +26,7 @@ export function useSavePromotion({
     const [otherErrors, setOtherErrors] = useState<string[]>([]);
     const [documentFile, setDocumentFile] = useState<File | null>(null);
     const [documentError, setDocumentError] = useState<string | null>(null);
+    const [progress, setProgress] = useState<Progress>(null);
 
     function save(payload: Payload): void {
         setIsSubmitting(true);
@@ -32,7 +34,12 @@ export function useSavePromotion({
 
         const visitOptions = {
             // Also runs when the server or the connection fails, so the form stays usable.
-            onFinish: () => setIsSubmitting(false),
+            onFinish: () => {
+                setIsSubmitting(false);
+                setProgress(null);
+            },
+            onProgress: (event: Progress | undefined) =>
+                setProgress(event ?? null),
             onSuccess: onSaved,
             onError: (errors: Record<string, string>) => {
                 form.setError(
@@ -70,6 +77,7 @@ export function useSavePromotion({
             setFile: setDocumentFile,
             error: documentError,
             setError: setDocumentError,
+            progress,
         },
     };
 }

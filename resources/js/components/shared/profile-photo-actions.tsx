@@ -1,17 +1,12 @@
-import { router } from '@inertiajs/react';
 import { Camera, Trash2 } from 'lucide-react';
-import { useRef, useState } from 'react';
-import type { ChangeEvent } from 'react';
-import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { FileButton } from '@/components/shared/file-upload/file-button';
+import { FILE_RULES } from '@/components/shared/file-upload/file-rules';
+import { InstantPhotoDialogs } from '@/components/shared/file-upload/instant-photo-dialogs';
+import { UploadProgress } from '@/components/shared/file-upload/upload-progress';
+import { useInstantPhoto } from '@/components/shared/file-upload/use-instant-photo';
+import type { PhotoActions } from '@/components/shared/file-upload/use-instant-photo';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
-
-export type PhotoActions = {
-    uploadUrl: string;
-    removeUrl: string;
-    /** Question shown before the photo is removed. */
-    removeQuestion: string;
-};
 
 /** Buttons to upload, replace and remove the photo of a profile. */
 export function ProfilePhotoActions({
@@ -21,101 +16,43 @@ export function ProfilePhotoActions({
     hasPhoto,
 }: PhotoActions & { hasPhoto: boolean }) {
     const { t } = useTranslation();
-    const [removeOpen, setRemoveOpen] = useState(false);
-    const [replacement, setReplacement] = useState<File | null>(null);
-    const photoInputRef = useRef<HTMLInputElement | null>(null);
-
-    function selectPhoto(event: ChangeEvent<HTMLInputElement>) {
-        const file = event.target.files?.[0];
-
-        // Lets the user pick the same file again.
-        event.target.value = '';
-
-        if (!file) {
-            return;
-        }
-
-        if (hasPhoto) {
-            setReplacement(file);
-
-            return;
-        }
-
-        uploadPhoto(file);
-    }
-
-    function uploadPhoto(photo: File) {
-        router.post(
-            uploadUrl,
-            { photo },
-            { forceFormData: true, preserveScroll: true },
-        );
-    }
-
-    function replacePhoto() {
-        if (replacement) {
-            uploadPhoto(replacement);
-        }
-
-        setReplacement(null);
-    }
-
-    function removePhoto() {
-        router.delete(removeUrl, {
-            preserveScroll: true,
-            onSuccess: () => setRemoveOpen(false),
-        });
-    }
+    const { progress, choose, askToRemove, dialogs } = useInstantPhoto({
+        uploadUrl,
+        removeUrl,
+        hasPhoto,
+    });
+    const isSending = progress !== null;
 
     return (
-        <>
+        <div className="grid gap-2">
             <div className="flex flex-wrap gap-2">
-                <input
-                    ref={photoInputRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    className="hidden"
-                    onChange={selectPhoto}
-                />
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => photoInputRef.current?.click()}
+                <FileButton
+                    rule={FILE_RULES.profilePhoto}
+                    disabled={isSending}
+                    onFiles={choose}
                 >
-                    <Camera className="mr-1.5 h-4 w-4" />
+                    <Camera />
                     {t('Upload photo')}
-                </Button>
-                {hasPhoto ? (
+                </FileButton>
+                {hasPhoto && (
                     <Button
                         type="button"
                         variant="outline"
                         size="sm"
-                        onClick={() => setRemoveOpen(true)}
+                        disabled={isSending}
+                        onClick={askToRemove}
                     >
-                        <Trash2 className="mr-1.5 h-4 w-4" />
+                        <Trash2 />
                         {t('Remove photo')}
                     </Button>
-                ) : null}
+                )}
             </div>
+            <UploadProgress progress={progress} />
 
-            <ConfirmationDialog
-                open={removeOpen}
-                onOpenChange={setRemoveOpen}
-                variant="destructive"
-                title={t('Remove photo')}
-                description={removeQuestion}
-                confirmLabel={t('Remove')}
-                onConfirm={removePhoto}
+            <InstantPhotoDialogs
+                dialogs={dialogs}
+                removeQuestion={removeQuestion}
             />
-            <ConfirmationDialog
-                open={replacement !== null}
-                onOpenChange={() => setReplacement(null)}
-                title={t('Update photo')}
-                description={t('Do you want to replace the current photo?')}
-                confirmLabel={t('Update')}
-                onConfirm={replacePhoto}
-            />
-        </>
+        </div>
     );
 }

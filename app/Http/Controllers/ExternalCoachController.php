@@ -162,7 +162,8 @@ class ExternalCoachController extends Controller
 
         return Inertia::render('external-coaches/documents', [
             'externalCoach' => $this->profileHeader($externalCoach),
-            'documents' => $externalCoach->documents()->oldest('id')->get(['id', 'type', 'original_name', 'mime_type']),
+            'documents' => $externalCoach->documents()->oldest('id')
+                ->get(['id', 'type', 'original_name', 'mime_type', 'size_bytes', 'created_at']),
         ]);
     }
 

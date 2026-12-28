@@ -15,10 +15,12 @@ export type CoachDocument = {
     type: string;
     original_name: string;
     mime_type?: string;
+    size_bytes: number;
+    created_at: string;
 };
 
 /**
- * Eye button that previews a document in a dialog (image or PDF) without
+ * Button that previews a document in a dialog (image or PDF) without
  * leaving the page. The file is only requested once the dialog opens, so each
  * view is recorded in the audit log.
  */
@@ -40,11 +42,11 @@ export function DocumentViewer({
             <Button
                 type="button"
                 variant="ghost"
-                size="icon"
-                title={t('View')}
+                size="sm"
                 onClick={() => setOpen(true)}
             >
-                <Eye className="size-4" />
+                <Eye />
+                {t('View')}
             </Button>
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogContent

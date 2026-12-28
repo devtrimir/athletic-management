@@ -1,9 +1,11 @@
 import { DatePicker } from '@/components/date-picker';
-import InputError from '@/components/input-error';
 import { FieldRow } from '@/components/shared/achievements/achievement-dialog';
-import { ConfidentialDocumentUpload } from '@/components/shared/confidential-document-upload';
+import {
+    FILE_RULES,
+    PRIVATE_FILE_NOTE,
+} from '@/components/shared/file-upload/file-rules';
+import { FileUpload } from '@/components/shared/file-upload/file-upload';
 import { FormField } from '@/components/shared/form-field';
-import { UploadProgress } from '@/components/shared/upload-progress';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -31,18 +33,16 @@ function OrderDocumentField({
     return (
         <div className="grid min-w-0 gap-2">
             <Label>{t('Order document')}</Label>
-            <ConfidentialDocumentUpload
-                title={
-                    data.order_document?.name ??
-                    row?.order_document?.original_name ??
-                    t('Upload order document')
-                }
-                onChange={(event) =>
-                    setField('order_document', event.target.files?.[0] ?? null)
-                }
+            <FileUpload
+                title={t('Upload order document')}
+                rule={FILE_RULES.document}
+                note={t(PRIVATE_FILE_NOTE)}
+                savedName={row?.order_document?.original_name}
+                file={data.order_document}
+                onChange={(chosen) => setField('order_document', chosen)}
+                progress={progress}
+                error={errors.order_document}
             />
-            <UploadProgress progress={progress} />
-            <InputError message={errors.order_document} />
         </div>
     );
 }
