@@ -12,26 +12,31 @@ import { NoMedia } from './no-media';
 import type {
     MediaActions,
     MediaFile,
+    MediaUrls,
     MediaViewMode,
-    MemberMedia,
+    PersonMedia,
 } from './types';
 import { UploadPhotosDialog } from './upload-photos-dialog';
-import { useMemberMedia } from './use-member-media';
+import { useMediaLibrary } from './use-media-library';
 import { ViewModeToggle } from './view-mode-toggle';
 
-export function MemberMediaTab({
-    memberId,
+/** All photos of one member, coach or team prabhari. */
+export function MediaTab({
+    urls,
     canUpload,
     canDelete,
     initialMedia,
+    hasTournamentPhotos = false,
 }: {
-    memberId: number;
+    urls: MediaUrls;
     canUpload: boolean;
     canDelete: boolean;
-    initialMedia: MemberMedia;
+    initialMedia: PersonMedia;
+    /** Only members also have photos from tournaments. */
+    hasTournamentPhotos?: boolean;
 }) {
     const { t } = useTranslation();
-    const library = useMemberMedia(memberId, initialMedia);
+    const library = useMediaLibrary(urls.list, initialMedia);
     const { media, filters, activeFilterCount } = library;
     const [viewMode, setViewMode] = useState<MediaViewMode>('grid');
     const [uploadOpen, setUploadOpen] = useState(false);
@@ -67,6 +72,7 @@ export function MemberMediaTab({
                     onChange={library.changeFilter}
                     onReset={library.resetFilters}
                     activeCount={activeFilterCount}
+                    hasTournamentPhotos={hasTournamentPhotos}
                 />
                 <span className="ml-auto text-xs text-muted-foreground">
                     {media.total} {t('photos')}
@@ -83,13 +89,14 @@ export function MemberMediaTab({
                 <NoMedia
                     filtered={activeFilterCount > 0}
                     onClearFilters={library.resetFilters}
+                    hasTournamentPhotos={hasTournamentPhotos}
                 />
             ) : (
                 <div
                     className={`space-y-3 transition-opacity ${library.loading ? 'opacity-60' : ''}`}
                 >
                     <MediaSelectionBar
-                        memberId={memberId}
+                        downloadUrl={urls.download}
                         fileIds={fileIds}
                         selectedIds={selectedIds}
                         onSelect={setPickedIds}
@@ -123,7 +130,8 @@ export function MemberMediaTab({
             )}
             {uploadOpen && (
                 <UploadPhotosDialog
-                    memberId={memberId}
+                    uploadUrl={urls.upload}
+                    hasTournamentPhotos={hasTournamentPhotos}
                     knownTags={media.options.tags}
                     onClose={() => setUploadOpen(false)}
                     onUploaded={library.reload}

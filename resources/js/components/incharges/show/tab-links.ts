@@ -2,6 +2,7 @@ import { show } from '@/actions/App/Http/Controllers/InchargeController';
 import {
     achievements,
     changelog,
+    media,
     promotions,
     specialAchievements,
     status,
@@ -18,6 +19,7 @@ export const INCHARGE_SHOW_TABS = [
         route: specialAchievements,
     },
     { value: 'promotions', label: 'Promotions & rewards', route: promotions },
+    { value: 'media', label: 'Media', route: media },
     { value: 'status', label: 'Status history', route: status },
     { value: 'changelog', label: 'Change log', route: changelog },
 ] as const;

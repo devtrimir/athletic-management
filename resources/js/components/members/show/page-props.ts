@@ -1,4 +1,4 @@
-import type { MemberMedia } from '@/components/members/media/types';
+import type { PersonMedia } from '@/components/members/media/types';
 import type { MemberTeamRow } from '@/components/members/member-teams-tab';
 import type { MemberPerformanceData } from '@/components/members/performance/types';
 import type { AuditEntry } from '@/components/shared/change-log/types';
@@ -30,6 +30,6 @@ export type MemberShowProps = {
     performance?: MemberPerformanceData;
     externalCoaching?: ExternalCoachingData;
     auditLog?: AuditEntry[];
-    media?: MemberMedia;
+    media?: PersonMedia;
     ranks?: RankOption[];
 } & Partial<QuickAddOptions>;

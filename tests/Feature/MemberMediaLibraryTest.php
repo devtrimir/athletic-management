@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Http\Requests\DownloadMemberMediaRequest;
+use App\Http\Requests\DownloadMediaRequest;
 use App\Models\AuditLog;
 use App\Models\Event;
 use App\Models\MediaFile;
@@ -171,7 +171,7 @@ test('a zip download rejects too many photos and photos of someone else', functi
     $otherMember = libraryPhoto(libraryMember($user), $user);
 
     $this->actingAs($user)
-        ->getJson(route('members.media.download', [$member, 'ids' => range(1, DownloadMemberMediaRequest::MAX_FILES + 1)]))
+        ->getJson(route('members.media.download', [$member, 'ids' => range(1, DownloadMediaRequest::MAX_FILES + 1)]))
         ->assertJsonValidationErrors('ids');
     $this->actingAs($user)
         ->get(route('members.media.download', [$member, 'ids' => [$otherMember->id]]))
