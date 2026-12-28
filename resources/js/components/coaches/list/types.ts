@@ -8,6 +8,7 @@ export type PaginationLink = {
 
 /** Shown in the columns that are hidden at first. */
 export type CoachDetails = {
+    full_name_en: string | null;
     father_name: string | null;
     date_of_birth: string | null;
     resolved_home_district: string | null;
@@ -15,6 +16,7 @@ export type CoachDetails = {
     joining_date: string | null;
     initial_rank: string | null;
     promotion_date: string | null;
+    coach_status: string | null;
 };
 
 export type Coach = CoachDetails & {
@@ -26,7 +28,6 @@ export type Coach = CoachDetails & {
     mobile: string | null;
     email: string | null;
     photo_path?: string | null;
-    coach_status: string | null;
     member_id?: number | null;
     member?: {
         id: number;

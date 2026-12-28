@@ -6,6 +6,7 @@ import type { ColumnChoice } from '@/components/data-table/table-columns';
 
 /** The same details as in the athletes list. Hidden at first, because the table is wide. */
 export const DETAIL_COLUMNS = {
+    full_name_en: { label: 'English name', hiddenByDefault: true },
     father_name: { label: "Father's name", hiddenByDefault: true },
     dob: { label: 'Date of birth', hiddenByDefault: true },
     home_district: { label: 'Home district', hiddenByDefault: true },
@@ -13,6 +14,7 @@ export const DETAIL_COLUMNS = {
     joining_date: { label: 'Joining date', hiddenByDefault: true },
     initial_rank: { label: 'Initial rank', hiddenByDefault: true },
     promotion_date: { label: 'Promotion date', hiddenByDefault: true },
+    status: { label: 'Status', hiddenByDefault: true },
 } satisfies ColumnChoice['columns'];
 
 export type DetailColumnId = keyof typeof DETAIL_COLUMNS;
@@ -52,7 +54,6 @@ export const INACTIVE_COACHES_TABLE = {
         ...DETAIL_COLUMNS,
         sports: { label: 'Sports' },
         nis: { label: 'NIS' },
-        status: { label: 'Status', hiddenByDefault: true },
         posting: { label: 'Posting' },
     },
 } satisfies ColumnChoice;
