@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import { ClearableSelect } from '@/components/clearable-select';
 import InputError from '@/components/input-error';
+import { ColorIcon } from '@/components/shared/color-icon';
 import {
     FILE_RULES,
     fileProblem,
@@ -14,7 +15,7 @@ import {
 } from '@/lib/external-coach-documents';
 import { fileSizeLabel } from '@/lib/utils';
 import { DocumentBox } from './document-box';
-import { DocumentTypeIcon } from './document-type-icon';
+import { documentTypeIcon } from './document-type-icon';
 import type { NewDocument } from './use-documents-form';
 
 /** A chosen file that is not uploaded yet, with the choice of its type. */
@@ -70,7 +71,12 @@ export function NewDocumentCard({
                         options={DOCUMENT_TYPES.map((option) => ({
                             value: option,
                             label: documentTypeLabel(option, t),
-                            icon: <DocumentTypeIcon type={option} />,
+                            icon: (
+                                <ColorIcon
+                                    icon={documentTypeIcon(option)}
+                                    className="size-4"
+                                />
+                            ),
                         }))}
                         placeholder={t('Choose the document type')}
                     />

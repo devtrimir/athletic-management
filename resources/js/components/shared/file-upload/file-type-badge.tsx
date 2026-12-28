@@ -1,4 +1,5 @@
 import { FileText } from 'lucide-react';
+import { TONES } from '@/lib/icon-tones';
 import { cn } from '@/lib/utils';
 import { fileKind } from './file-kinds';
 
@@ -13,16 +14,18 @@ export function FileTypeBadge({
     const ending = fileName.split('.').pop()?.toLowerCase() ?? '';
     const kind = fileKind(ending);
     const Icon = kind?.icon ?? FileText;
+    const tone = kind?.tone ?? TONES.slate;
 
     return (
         <span
             className={cn(
                 'flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg',
-                kind?.colors ?? 'bg-muted text-muted-foreground',
+                tone.text,
+                tone.tile,
                 className,
             )}
         >
-            <Icon className="size-4" />
+            <Icon className="size-4 fill-current/20" />
             {kind && (
                 <span className="text-[9px] leading-none font-bold uppercase">
                     {ending}

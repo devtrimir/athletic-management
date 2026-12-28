@@ -7,6 +7,7 @@ import {
     Users,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { ColorIcon } from '@/components/shared/color-icon';
 import { TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useIsTabShown } from '@/hooks/use-is-tab-shown';
 import { useTranslation } from '@/hooks/use-translation';
@@ -50,14 +51,14 @@ export function TeamTabList({
 
     return (
         <TabsList>
-            {tabs.map(({ value, icon: Icon, count }) => (
+            {tabs.map(({ value, icon, count }) => (
                 <TabsTrigger key={value} value={value} asChild>
                     <Link
                         href={teamTabUrl(teamId, value, selectedSessionId)}
                         preserveScroll
                         prefetch
                     >
-                        <Icon className="h-4 w-4 shrink-0" />
+                        <ColorIcon icon={icon} className="size-4" />
                         <span>{t(TEAM_TAB_LABELS[value])}</span>
                         {count !== undefined ? (
                             <span className="rounded-full border border-muted bg-muted/80 px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">

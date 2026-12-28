@@ -1,6 +1,7 @@
 import { Search, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { IconTile } from '@/components/shared/color-icon';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 
@@ -68,7 +69,7 @@ export function NoCandidates({
 }
 
 function Message({
-    icon: Icon,
+    icon,
     title,
     children,
 }: {
@@ -78,7 +79,7 @@ function Message({
 }) {
     return (
         <div className="flex flex-col items-center gap-2 px-4 py-12 text-center">
-            <Icon className="h-8 w-8 text-muted-foreground" />
+            <IconTile icon={icon} className="size-11 rounded-full" />
             <p className="text-sm font-medium">{title}</p>
             {children}
         </div>

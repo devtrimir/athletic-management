@@ -1,4 +1,5 @@
 import { Upload } from 'lucide-react';
+import { IconTile } from '@/components/shared/color-icon';
 import { buttonVariants } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
@@ -18,11 +19,7 @@ function DropIcons({
     isArea: boolean;
     isDragging: boolean;
 }) {
-    const tile = cn(
-        'flex items-center justify-center rounded-lg',
-        isArea ? 'size-11' : 'size-9',
-    );
-    const iconSize = isArea ? 'size-5' : 'size-4';
+    const size = isArea ? 'size-11' : 'size-9';
 
     return (
         <span
@@ -33,15 +30,21 @@ function DropIcons({
         >
             {isArea && (
                 <span
-                    className={cn(tile, 'bg-primary text-primary-foreground')}
+                    className={cn(
+                        'flex items-center justify-center rounded-lg bg-primary text-primary-foreground',
+                        size,
+                    )}
                 >
-                    <Upload className={iconSize} />
+                    <Upload className="size-1/2" />
                 </span>
             )}
-            {acceptedKinds(rule).map(({ icon: Icon, colors }) => (
-                <span key={colors} className={cn(tile, colors)}>
-                    <Icon className={iconSize} />
-                </span>
+            {acceptedKinds(rule).map(({ icon, tone }) => (
+                <IconTile
+                    key={tone.text}
+                    icon={icon}
+                    tone={tone}
+                    className={size}
+                />
             ))}
         </span>
     );

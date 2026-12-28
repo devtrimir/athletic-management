@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { ColorIcon } from '@/components/shared/color-icon';
 import {
     SidebarGroup,
     SidebarGroupLabel,
@@ -30,7 +31,9 @@ export function NavMain({
                             tooltip={item.title}
                         >
                             <Link href={item.href} prefetch>
-                                {item.icon && <item.icon />}
+                                {item.icon && (
+                                    <ColorIcon icon={item.icon} onSidebar />
+                                )}
                                 <span>{item.title}</span>
                             </Link>
                         </SidebarMenuButton>

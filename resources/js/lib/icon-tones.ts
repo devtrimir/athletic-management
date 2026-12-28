@@ -1,0 +1,248 @@
+import {
+    Activity,
+    ArrowLeftRight,
+    Award,
+    BarChart2,
+    BookOpen,
+    BriefcaseBusiness,
+    BriefcaseIcon,
+    Building,
+    Building2,
+    CalendarCheck,
+    CalendarClock,
+    CalendarDays,
+    CalendarRange,
+    CalendarSearch,
+    Camera,
+    ChartColumn,
+    ChevronsUp,
+    CircleDot,
+    ClipboardCheck,
+    ClipboardList,
+    Coins,
+    CreditCard,
+    Dumbbell,
+    FileCheck2,
+    FileText,
+    FileWarning,
+    Files,
+    Fingerprint,
+    Folder,
+    GraduationCap,
+    History,
+    IdCard,
+    ImageIcon,
+    Images,
+    IndianRupee,
+    Info,
+    KeyRound,
+    Landmark,
+    Layers,
+    LayoutDashboard,
+    LayoutGrid,
+    LayoutList,
+    ListChecks,
+    ListTree,
+    LocateIcon,
+    Lock,
+    Mail,
+    MapPin,
+    MapPinned,
+    Medal,
+    Monitor,
+    Moon,
+    NotebookTabs,
+    PanelTop,
+    Phone,
+    Ruler,
+    ScrollText,
+    Shield,
+    ShieldCheck,
+    Shuffle,
+    Star,
+    Sun,
+    Swords,
+    Tags,
+    TrendingUp,
+    TriangleAlert,
+    Trophy,
+    User,
+    UserCheck,
+    UserCog,
+    UserMinus,
+    UserPlus,
+    UserRound,
+    UserRoundCheck,
+    Users,
+    UsersRound,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+
+export type IconTone = {
+    text: string;
+    /** Light background that goes with the text colour. */
+    tile: string;
+    /** Brighter shade for the dark blue sidebar, which is dark in both themes. */
+    onSidebar: string;
+};
+
+export const TONES = {
+    amber: {
+        text: 'text-amber-600 dark:text-amber-400',
+        tile: 'bg-amber-100/70 dark:bg-amber-500/15',
+        onSidebar: 'text-amber-300',
+    },
+    blue: {
+        text: 'text-blue-600 dark:text-blue-400',
+        tile: 'bg-blue-100/70 dark:bg-blue-500/15',
+        onSidebar: 'text-blue-300',
+    },
+    emerald: {
+        text: 'text-emerald-600 dark:text-emerald-400',
+        tile: 'bg-emerald-100/70 dark:bg-emerald-500/15',
+        onSidebar: 'text-emerald-300',
+    },
+    orange: {
+        text: 'text-orange-600 dark:text-orange-400',
+        tile: 'bg-orange-100/70 dark:bg-orange-500/15',
+        onSidebar: 'text-orange-300',
+    },
+    red: {
+        text: 'text-red-600 dark:text-red-400',
+        tile: 'bg-red-100/70 dark:bg-red-500/15',
+        onSidebar: 'text-red-300',
+    },
+    rose: {
+        text: 'text-rose-600 dark:text-rose-400',
+        tile: 'bg-rose-100/70 dark:bg-rose-500/15',
+        onSidebar: 'text-rose-300',
+    },
+    sky: {
+        text: 'text-sky-600 dark:text-sky-400',
+        tile: 'bg-sky-100/70 dark:bg-sky-500/15',
+        onSidebar: 'text-sky-300',
+    },
+    slate: {
+        text: 'text-slate-600 dark:text-slate-300',
+        tile: 'bg-slate-200/70 dark:bg-slate-500/20',
+        onSidebar: 'text-slate-300',
+    },
+    teal: {
+        text: 'text-teal-600 dark:text-teal-400',
+        tile: 'bg-teal-100/70 dark:bg-teal-500/15',
+        onSidebar: 'text-teal-300',
+    },
+    violet: {
+        text: 'text-violet-600 dark:text-violet-400',
+        tile: 'bg-violet-100/70 dark:bg-violet-500/15',
+        onSidebar: 'text-violet-300',
+    },
+} satisfies Record<string, IconTone>;
+
+/** An icon has the same colour on every page. One that is not listed here is grey. */
+const ICONS_BY_TONE: Partial<Record<keyof typeof TONES, LucideIcon[]>> = {
+    amber: [
+        Award,
+        FileWarning,
+        Folder,
+        KeyRound,
+        Lock,
+        Star,
+        Sun,
+        TriangleAlert,
+        Trophy,
+    ],
+    blue: [
+        ArrowLeftRight,
+        CreditCard,
+        GraduationCap,
+        IdCard,
+        LayoutDashboard,
+        LayoutGrid,
+        LayoutList,
+        User,
+        UserRound,
+        Users,
+    ],
+    emerald: [
+        CalendarCheck,
+        ChevronsUp,
+        ClipboardCheck,
+        Coins,
+        FileCheck2,
+        IndianRupee,
+        ListChecks,
+        Phone,
+        ShieldCheck,
+        TrendingUp,
+        UserCheck,
+        UserPlus,
+    ],
+    orange: [
+        BriefcaseBusiness,
+        BriefcaseIcon,
+        CalendarClock,
+        Dumbbell,
+        Fingerprint,
+        Medal,
+        Ruler,
+    ],
+    rose: [
+        Activity,
+        CalendarDays,
+        LocateIcon,
+        MapPin,
+        MapPinned,
+        Swords,
+        UserMinus,
+    ],
+    sky: [
+        CalendarRange,
+        CalendarSearch,
+        Camera,
+        ClipboardList,
+        FileText,
+        ImageIcon,
+        Images,
+        Info,
+        Mail,
+        Monitor,
+        PanelTop,
+    ],
+    teal: [
+        BookOpen,
+        CircleDot,
+        History,
+        ListTree,
+        ScrollText,
+        Tags,
+        UserRoundCheck,
+        UsersRound,
+    ],
+    violet: [
+        BarChart2,
+        Building,
+        Building2,
+        ChartColumn,
+        Files,
+        Landmark,
+        Layers,
+        Moon,
+        NotebookTabs,
+        Shield,
+        Shuffle,
+        UserCog,
+    ],
+};
+
+const TONE_BY_ICON = new Map<LucideIcon, IconTone>();
+
+for (const [tone, icons] of Object.entries(ICONS_BY_TONE)) {
+    for (const icon of icons) {
+        TONE_BY_ICON.set(icon, TONES[tone as keyof typeof TONES]);
+    }
+}
+
+export function iconTone(icon: LucideIcon): IconTone {
+    return TONE_BY_ICON.get(icon) ?? TONES.slate;
+}

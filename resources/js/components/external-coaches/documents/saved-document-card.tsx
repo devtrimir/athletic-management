@@ -6,13 +6,14 @@ import {
     show,
 } from '@/actions/App/Http/Controllers/ExternalCoachDocumentController';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { IconTile } from '@/components/shared/color-icon';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import { documentTypeLabel } from '@/lib/external-coach-documents';
 import { fileSizeLabel } from '@/lib/utils';
 import { DocumentBox } from './document-box';
-import { DocumentTypeTile } from './document-type-icon';
+import { documentTypeIcon } from './document-type-icon';
 import { DocumentViewer } from './document-viewer';
 import type { CoachDocument } from './document-viewer';
 
@@ -41,7 +42,12 @@ export function SavedDocumentCard({
 
     return (
         <DocumentBox
-            picture={<DocumentTypeTile type={document.type} />}
+            picture={
+                <IconTile
+                    icon={documentTypeIcon(document.type)}
+                    className="size-11"
+                />
+            }
             cornerButton={
                 canRemove && (
                     <Button
@@ -61,7 +67,7 @@ export function SavedDocumentCard({
                     <DocumentViewer coachId={coachId} document={document} />
                     <Button asChild variant="ghost" size="sm">
                         <a href={show.url(ids, { query: { download: 1 } })}>
-                            <Download className="text-emerald-600 dark:text-emerald-400" />
+                            <Download />
                             {t('Download')}
                         </a>
                     </Button>

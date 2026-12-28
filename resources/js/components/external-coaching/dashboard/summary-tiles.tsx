@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { Activity, MapPin, Users } from 'lucide-react';
+import { IconTile } from '@/components/shared/color-icon';
 import { useTranslation } from '@/hooks/use-translation';
 import type { DashboardSummary } from './types';
 
@@ -28,7 +29,7 @@ export function SummaryTiles({ summary }: { summary: DashboardSummary }) {
 }
 
 function SummaryTile({
-    icon: Icon,
+    icon,
     label,
     value,
 }: {
@@ -47,9 +48,7 @@ function SummaryTile({
                         {value}
                     </div>
                 </div>
-                <div className="hidden size-9 items-center justify-center rounded-md bg-muted text-muted-foreground sm:flex">
-                    <Icon className="size-4" />
-                </div>
+                <IconTile icon={icon} className="hidden sm:flex" />
             </div>
         </div>
     );

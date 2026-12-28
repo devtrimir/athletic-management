@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { ColorIcon } from '@/components/shared/color-icon';
 import {
     Tooltip,
     TooltipContent,
@@ -32,7 +33,9 @@ function SideMenuLink({
                             : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
                     )}
                 >
-                    {item.icon && <item.icon className="h-4 w-4 shrink-0" />}
+                    {item.icon && (
+                        <ColorIcon icon={item.icon} className="size-4" />
+                    )}
                     <span className={cn(isRail && 'lg:sr-only')}>
                         {item.title}
                     </span>
