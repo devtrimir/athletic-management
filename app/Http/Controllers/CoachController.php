@@ -344,7 +344,6 @@ class CoachController extends Controller
                 ->unique()
                 ->sort()
                 ->values(),
-            'coachStatuses' => Coach::STATUSES,
             'genders' => ['M', 'F', 'O'],
         ]);
     }
@@ -842,7 +841,6 @@ class CoachController extends Controller
             'ranks' => Rank::active()->ordered()->get(['id', 'code', 'name', 'short_name']),
             'tiers' => TournamentTier::select(['id', 'code', 'label_hi', 'label_en', 'weight'])->orderByDesc('weight')->get(),
             'nisMasters' => NisMaster::query()->active()->ordered()->get(),
-            'coachStatuses' => Coach::STATUSES,
             'genders' => ['M', 'F', 'O'],
         ]);
     }
@@ -952,7 +950,6 @@ class CoachController extends Controller
             'ranks' => Rank::active()->ordered()->get(['id', 'code', 'name', 'short_name']),
             'tiers' => TournamentTier::select(['id', 'code', 'label_hi', 'label_en', 'weight'])->orderByDesc('weight')->get(),
             'nisMasters' => NisMaster::query()->active()->ordered()->get(),
-            'coachStatuses' => Coach::STATUSES,
             'genders' => ['M', 'F', 'O'],
         ]);
     }

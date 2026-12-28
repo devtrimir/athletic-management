@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Reports;
 
+use App\Models\ServiceStatus;
 use App\Support\Members\JoiningDate;
 use App\Support\Members\PlayerCategory;
 use App\Support\RankLabels;
@@ -19,9 +20,6 @@ class JoiningExitReport implements Report
     public const JOINED = 'joined';
 
     public const LEFT = 'left';
-
-    /** An inactive athlete has not left, and can be active again. */
-    public const EXIT_STATUSES = ['RESIGNED', 'DISMISSED', 'RETIRED', 'DECEASED', 'DOPING_DISQUALIFIED'];
 
     public function __construct(private readonly RankLabels $ranks) {}
 
@@ -59,7 +57,8 @@ class JoiningExitReport implements Report
     public function columns(array $filters): array
     {
         $isExits = $filters['group_by'] === self::LEFT;
-        $status = new ReportColumn('status', __('Status'), hiddenByDefault: ! $isExits, format: ReportColumn::codeName(...));
+        $names = ServiceStatus::labels();
+        $status = new ReportColumn('status', __('Status'), hiddenByDefault: ! $isExits, format: fn (string $code): string => $names[$code] ?? $code);
         $columns = [
             new ReportColumn('name', __('Name'), required: true, type: ReportColumn::PROFILE, memberIdPath: 'id'),
             new ReportColumn('pno', __('PNO')),
@@ -105,7 +104,7 @@ class JoiningExitReport implements Report
                 ->orderByDesc('last.id')
                 ->limit(1)))
             ->addSelect(['h.effective_on', 'h.reason'])
-            ->whereIn('m.current_status', $status === null ? self::EXIT_STATUSES : [$status]);
+            ->whereIn('m.current_status', $status === null ? ServiceStatus::leftCodes() : [$status]);
     }
 
     /** @return array<string, mixed> */

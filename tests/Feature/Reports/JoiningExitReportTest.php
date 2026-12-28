@@ -6,6 +6,7 @@ use App\Models\District;
 use App\Models\Member;
 use App\Models\MemberStatusHistory;
 use App\Models\Organization;
+use App\Models\ServiceStatus;
 use App\Services\Reports\JoiningExitReport;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
@@ -52,7 +53,7 @@ test('the athletes who joined are listed, the newest first', function (): void {
 test('every way to leave is listed, but not an inactive athlete', function (): void {
     $org = Organization::factory()->create();
 
-    foreach (Member::STATUSES as $status) {
+    foreach (ServiceStatus::codes('members') as $status) {
         athleteWhoLeft($org, $status, $status, '2024-01-01');
     }
 
@@ -121,7 +122,7 @@ test('the page has two tabs, and the print names the tab', function (): void {
 
     $this->get(route('reports.show', ['key' => 'joining-exit-log', 'group_by' => 'left']))
         ->assertInertia(fn ($page) => $page
-            ->where('statuses', JoiningExitReport::EXIT_STATUSES)
+            ->where('statuses', ServiceStatus::leftCodes())
             ->where('table.rows.0.cells.status', 'Disqualified for doping'));
 
     $this->get(route('reports.print', ['key' => 'joining-exit-log', 'group_by' => 'left', 'status' => 'DOPING_DISQUALIFIED']))

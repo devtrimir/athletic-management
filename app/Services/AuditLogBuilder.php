@@ -25,6 +25,7 @@ use App\Models\MemberSpecialAchievement;
 use App\Models\Participation;
 use App\Models\PromotionEvidence;
 use App\Models\Rank;
+use App\Models\ServiceStatus;
 use App\Models\Sport;
 use App\Models\SportSession;
 use App\Models\Team;
@@ -39,6 +40,9 @@ use Illuminate\Support\Collection;
 
 class AuditLogBuilder
 {
+    /** @var array<string, string>|null */
+    private ?array $serviceStatusNames = null;
+
     private const PROMOTION_FIELD_LABELS = [
         'promotion_date' => 'Promotion date',
         'from_rank' => 'From rank',
@@ -367,6 +371,7 @@ class AuditLogBuilder
                 $entity === 'MemberSpecialAchievement' && $field === 'order_document_path' => 'Attached',
                 $entity === 'MemberSpecialAchievement' && $field === 'order_document_size_bytes' => number_format((int) $value).' bytes',
                 $entity === 'MemberSpecialAchievement' && $field === 'id' => $specialAchievementLabelMap->get((int) $value) ?? (string) $value,
+                $this->isServiceStatus($entity, $field) => $this->serviceStatusName((string) $value),
                 $entity === 'PromotionEvidence' && $field === 'evidencable_type' => $evidenceTypeLabel($value),
                 $entity === 'PromotionEvidence' && $field === 'evidencable_id' => $resolveEvidenceLabel($value, $diff),
                 is_array($value) || is_object($value) => json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '[complex value]',
@@ -654,6 +659,7 @@ class AuditLogBuilder
 
             return match (true) {
                 $field === 'team_id' => $teamMap->get((int) $value) ?? (string) $value,
+                $this->isServiceStatus($entity, $field) => $this->serviceStatusName((string) $value),
                 $field === 'incharge_id' => (int) $value === $incharge->id ? $incharge->full_name : (string) $value,
                 $field === 'unit_id' => $unitMap->get((int) $value) ?? (string) $value,
                 in_array($field, ['home_district_id', 'district_id'], true) => $districtMap->get((int) $value) ?? (string) $value,
@@ -908,6 +914,7 @@ class AuditLogBuilder
                 $field === 'event_id' => $eventMap->get((int) $value) ?? (string) $value,
                 $field === 'unit_id' => $unitMap->get((int) $value) ?? (string) $value,
                 in_array($field, ['home_district_id', 'district_id'], true) => $districtMap->get((int) $value) ?? (string) $value,
+                $this->isServiceStatus($entity, $field) => $this->serviceStatusName((string) $value),
                 $field === 'rank_master_id' => $rankMap->get((int) $value) ?? (string) $value,
                 $field === 'member_id' => $memberMap->get((int) $value) ?? (string) $value,
                 $field === 'recorded_by' => $userMap->get((int) $value) ?? (string) $value,
@@ -958,6 +965,23 @@ class AuditLogBuilder
      * Format a raw audit value for display. Date/datetime strings are returned
      * as "d M Y" so the changelog never shows ISO / timezone strings.
      */
+    private function isServiceStatus(string $entity, string $field): bool
+    {
+        return in_array("{$entity}.{$field}", [
+            'Member.current_status', 'MemberStatusHistory.status',
+            'Coach.coach_status', 'CoachStatusHistory.status',
+            'Incharge.status', 'InchargeStatusHistory.status',
+        ], true);
+    }
+
+    /** The name from Settings, in the language of the user. */
+    private function serviceStatusName(string $code): string
+    {
+        $this->serviceStatusNames ??= ServiceStatus::labels();
+
+        return $this->serviceStatusNames[$code] ?? $code;
+    }
+
     private function formatAuditValue(mixed $value): ?string
     {
         if ($value === null) {

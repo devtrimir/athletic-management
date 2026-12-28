@@ -23,7 +23,7 @@ class InchargeStatusHistoryFactory extends Factory
     {
         return [
             'incharge_id' => Incharge::factory(),
-            'status' => fake()->randomElement(Incharge::STATUSES),
+            'status' => fake()->randomElement(['ACTIVE', 'INACTIVE']),
             'effective_on' => fake()->date(),
             'reason' => fake()->optional()->sentence(),
             'recorded_by' => User::factory(),

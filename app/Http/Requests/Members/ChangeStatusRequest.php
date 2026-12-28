@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Members;
 
-use App\Models\Member;
+use App\Models\ServiceStatus;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,7 +25,7 @@ class ChangeStatusRequest extends FormRequest
             : ['required', 'string'];
 
         return [
-            'status' => ['required', Rule::in(Member::STATUSES)],
+            'status' => ['required', Rule::in(ServiceStatus::offeredCodes('members'))],
             'effective_on' => ['required', 'date'],
             'reason' => $reasonRules,
         ];

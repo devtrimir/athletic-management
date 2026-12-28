@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Incharges;
 
-use App\Models\Incharge;
+use App\Models\ServiceStatus;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -19,7 +19,7 @@ class ChangeInchargeStatusRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'status' => ['required', Rule::in(Incharge::STATUSES)],
+            'status' => ['required', Rule::in(ServiceStatus::offeredCodes('incharges'))],
             'effective_on' => ['required', 'date'],
             'reason' => ['nullable', 'string'],
         ];

@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Organization;
+use App\Models\ServiceStatus;
 use App\Models\User;
 
 beforeEach(function (): void {
@@ -46,12 +47,14 @@ it('flash toast is populated from session when present', function (): void {
 
 it('sends the translations again only for another language', function (string $loadedLocale, bool $isSent): void {
     $this->user->update(['locale' => 'hi']);
+    app()->setLocale($loadedLocale);
+    $names = collect(ServiceStatus::labels())->mapWithKeys(fn (string $name, string $code): array => ["service_status.{$code}" => $name])->all();
 
     $response = $this->actingAs($this->user)
         ->withHeaders([
             'X-Inertia' => 'true',
             'X-Inertia-Version' => app(HandleInertiaRequests::class)->version(request()),
-            'X-Inertia-Except-Once-Props' => "translations-{$loadedLocale}",
+            'X-Inertia-Except-Once-Props' => "translations-{$loadedLocale}-".md5(serialize($names)),
         ])
         ->get(route('dashboard'))
         ->assertOk()

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Coaches;
 
-use App\Models\Coach;
 use App\Models\Member;
+use App\Models\ServiceStatus;
 use App\Rules\UniquePnoAcrossPeople;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
@@ -48,7 +48,7 @@ class StoreCoachRequest extends FormRequest
             'email' => ['nullable', 'email', 'max:255'],
             'gender' => ['nullable', Rule::in(['M', 'F', 'O'])],
             'date_of_birth' => ['nullable', 'date'],
-            'coach_status' => ['nullable', Rule::in(Coach::STATUSES)],
+            'coach_status' => ['nullable', Rule::in(ServiceStatus::offeredCodes('coaches'))],
             'bio' => ['nullable', 'string', 'max:4000'],
             'address' => ['nullable', 'string', 'max:4000'],
             'photo_path' => ['nullable', 'string', 'max:255'],

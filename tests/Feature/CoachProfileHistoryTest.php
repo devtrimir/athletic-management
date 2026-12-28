@@ -95,7 +95,7 @@ test('coach status change writes history and updates current status', function (
     ]);
 
     expect($coach->refresh()->coach_status)->toBe($status);
-})->with(Coach::STATUSES);
+})->with(['ACTIVE', 'INACTIVE', 'TRANSFERRED', 'RETIRED', 'RESIGNED', 'DISMISSED', 'DECEASED', 'SUSPENDED']);
 
 test('coach photo can be uploaded and removed', function () {
     Storage::fake('public');
