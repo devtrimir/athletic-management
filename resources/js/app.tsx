@@ -1,6 +1,6 @@
 import { createInertiaApp } from '@inertiajs/react';
 import { configureEcho } from '@laravel/echo-react';
-import { Toaster } from '@/components/ui/sonner';
+import { Toaster } from '@/components/toast/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
 import { pageSection } from '@/hooks/use-page-section';

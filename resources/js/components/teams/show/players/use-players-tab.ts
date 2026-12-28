@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { toast } from 'sonner';
 import type { MemberOption } from '@/components/member-picker';
 import { useIdSelection } from '@/hooks/use-id-selection';
 import { useTranslation } from '@/hooks/use-translation';
+import { toast } from '@/lib/toast';
 import { EMPTY_ROSTER_FILTER } from '../roster-filter';
 import type { RosterFilter } from '../roster-filter';
 

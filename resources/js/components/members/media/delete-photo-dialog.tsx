@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { toast } from 'sonner';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { useTranslation } from '@/hooks/use-translation';
+import { toast } from '@/lib/toast';
 import type { MediaFile } from './types';
 
 export function DeletePhotoDialog({
