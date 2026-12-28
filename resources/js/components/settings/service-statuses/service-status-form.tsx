@@ -4,8 +4,8 @@ import ServiceStatusController from '@/actions/App/Http/Controllers/Settings/Ser
 import InputError from '@/components/input-error';
 import { SettingsForm } from '@/components/settings/settings-form';
 import { YesNoField } from '@/components/shared/select-field';
+import { SwitchTile } from '@/components/shared/switch-tile';
 import { TextField } from '@/components/shared/text-fields';
-import { Switch } from '@/components/ui/switch';
 import { useTranslation } from '@/hooks/use-translation';
 import { STATUS_MODULES } from '@/lib/service-status';
 
@@ -49,16 +49,12 @@ function ModuleSwitches({
             </legend>
             <div className="grid gap-2 @lg:grid-cols-3">
                 {STATUS_MODULES.map(({ value, label }) => (
-                    <label
+                    <SwitchTile
                         key={value}
-                        className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm hover:bg-muted/50"
-                    >
-                        {t(label)}
-                        <Switch
-                            checked={chosen.includes(value)}
-                            onCheckedChange={(isOn) => setModule(value, isOn)}
-                        />
-                    </label>
+                        label={t(label)}
+                        isOn={chosen.includes(value)}
+                        onChange={(isOn) => setModule(value, isOn)}
+                    />
                 ))}
             </div>
             <InputError message={error} />
