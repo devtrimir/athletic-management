@@ -5,8 +5,10 @@ import {
     setLayoutProps,
     usePage,
 } from '@inertiajs/react';
+import MemberMediaListController from '@/actions/App/Http/Controllers/Api/V1/MemberMediaController';
+import MemberMediaController from '@/actions/App/Http/Controllers/MemberMediaController';
 import { AliasInlineForm } from '@/components/members/alias-inline-form';
-import { MemberMediaTab } from '@/components/members/media/member-media-tab';
+import { MediaTab } from '@/components/members/media/media-tab';
 import { MemberTeamsTab } from '@/components/members/member-teams-tab';
 import { MemberPerformanceTab } from '@/components/members/performance/member-performance-tab';
 import { AchievementsTab } from '@/components/members/show/achievements/achievements-tab';
@@ -198,9 +200,22 @@ export default function MembersShow({
                     </TabsContent>
                     <TabsContent value="media">
                         {media && (
-                            <MemberMediaTab
+                            <MediaTab
                                 key={member.id}
-                                memberId={member.id}
+                                urls={{
+                                    list: MemberMediaListController.url(
+                                        member.id,
+                                    ),
+                                    upload: MemberMediaController.store.url(
+                                        member.id,
+                                    ),
+                                    download: (ids) =>
+                                        MemberMediaController.download.url(
+                                            member.id,
+                                            { query: { ids } },
+                                        ),
+                                }}
+                                hasTournamentPhotos
                                 canUpload={
                                     !isArchived &&
                                     permissions.includes('media.upload')

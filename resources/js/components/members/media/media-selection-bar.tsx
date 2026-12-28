@@ -1,19 +1,18 @@
 import { Download } from 'lucide-react';
-import { download } from '@/actions/App/Http/Controllers/MemberMediaController';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useTranslation } from '@/hooks/use-translation';
 
-/** The server's limit for one ZIP: DownloadMemberMediaRequest::MAX_FILES. */
+/** The server's limit for one ZIP: DownloadMediaRequest::MAX_FILES. */
 const MAX_ZIP_FILES = 100;
 
 export function MediaSelectionBar({
-    memberId,
+    downloadUrl,
     fileIds,
     selectedIds,
     onSelect,
 }: {
-    memberId: number;
+    downloadUrl: (ids: number[]) => string;
     fileIds: number[];
     selectedIds: number[];
     onSelect: (fileIds: number[]) => void;
@@ -40,11 +39,7 @@ export function MediaSelectionBar({
             )}
             {count > 0 && !tooMany && (
                 <Button asChild size="sm" className="ml-auto h-8">
-                    <a
-                        href={download.url(memberId, {
-                            query: { ids: selectedIds },
-                        })}
-                    >
+                    <a href={downloadUrl(selectedIds)}>
                         <Download className="mr-1.5 size-4" />
                         {t('Download selected')}
                     </a>

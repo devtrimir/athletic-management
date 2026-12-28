@@ -2,8 +2,8 @@ import { useHttp } from '@inertiajs/react';
 import { useState } from 'react';
 import { destroy } from '@/actions/App/Http/Controllers/MediaFileController';
 import { getCsrfToken } from '@/lib/utils';
-import { memberMediaUrl } from './helpers';
-import type { MediaFilters, MemberMedia } from './types';
+import { filteredMediaUrl } from './helpers';
+import type { MediaFilters, PersonMedia } from './types';
 
 const NO_FILTERS: MediaFilters = {
     tournament_id: '',
@@ -14,15 +14,15 @@ const NO_FILTERS: MediaFilters = {
 };
 
 /** Starts with the photos sent with the page and reloads them after each change. */
-export function useMemberMedia(memberId: number, initialMedia: MemberMedia) {
+export function useMediaLibrary(listUrl: string, initialMedia: PersonMedia) {
     const [media, setMedia] = useState(initialMedia);
     const [filters, setFilters] = useState(NO_FILTERS);
-    const { get, processing } = useHttp<Record<string, never>, MemberMedia>({});
+    const { get, processing } = useHttp<Record<string, never>, PersonMedia>({});
 
     function load(nextFilters: MediaFilters): void {
-        void get(memberMediaUrl(memberId, nextFilters), {
+        void get(filteredMediaUrl(listUrl, nextFilters), {
             onSuccess: (response) =>
-                setMedia(response as unknown as MemberMedia),
+                setMedia(response as unknown as PersonMedia),
         });
     }
 

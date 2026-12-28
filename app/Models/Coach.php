@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Concerns\Auditable;
 use App\Concerns\HasHomeDistrict;
+use App\Concerns\HasMedia;
 use App\Concerns\Tenanted;
 use App\Models\Scopes\BelongsToOrganization;
 use App\Observers\AuditObserver;
@@ -106,7 +107,7 @@ use Illuminate\Support\Str;
 class Coach extends Model
 {
     /** @use HasFactory<CoachFactory> */
-    use Auditable, HasFactory, HasHomeDistrict, SoftDeletes, Tenanted;
+    use Auditable, HasFactory, HasHomeDistrict, HasMedia, SoftDeletes, Tenanted;
 
     /**
      * @return array<string, string>

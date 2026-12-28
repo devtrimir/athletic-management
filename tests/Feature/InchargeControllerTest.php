@@ -12,7 +12,9 @@ use App\Models\SportSession;
 use App\Models\Team;
 use App\Models\TeamInchargeAssignment;
 use App\Models\Unit;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 
 test('incharges table exists with required columns', function (): void {
     expect(Schema::hasTable('incharges'))->toBeTrue();
@@ -385,4 +387,41 @@ test('the change log names the districts and the unit of a prabhari', function (
         ->flatMap(fn (array $entry): array => $entry['changes']);
 
     expect($changes->firstWhere('field', 'Posting district')['new'] ?? null)->toBe($district->name);
+});
+
+test('a photo added in the list returns to the list, which then shows it', function (): void {
+    Storage::fake('public');
+    $user = rcUser('incharges.view', 'incharges.update');
+    $incharge = Incharge::factory()->create(['organization_id' => $user->organization_id]);
+    $list = route('incharges.index', ['filter' => ['q' => $incharge->pno]]);
+
+    $this->actingAs($user)
+        ->from($list)
+        ->post(route('incharges.photo.store', $incharge), ['photo' => UploadedFile::fake()->image('prabhari.jpg')])
+        ->assertRedirect($list);
+
+    $path = $incharge->refresh()->photo_path;
+    Storage::disk('public')->assertExists($path);
+
+    $this->get($list)
+        ->assertInertia(fn ($page) => $page->where('incharges.data.0.photo_path', $path));
+
+    $this->from($list)
+        ->delete(route('incharges.photo.destroy', $incharge))
+        ->assertRedirect($list);
+
+    expect($incharge->refresh()->photo_path)->toBeNull();
+    Storage::disk('public')->assertMissing($path);
+});
+
+test('a photo cannot be added without the permission to update', function (): void {
+    Storage::fake('public');
+    $user = rcUser('incharges.view');
+    $incharge = Incharge::factory()->create(['organization_id' => $user->organization_id]);
+
+    $this->actingAs($user)
+        ->post(route('incharges.photo.store', $incharge), ['photo' => UploadedFile::fake()->image('prabhari.jpg')])
+        ->assertForbidden();
+
+    expect($incharge->refresh()->photo_path)->toBeNull();
 });

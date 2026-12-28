@@ -15,12 +15,15 @@ use App\Models\Team;
 use App\Models\TeamInchargeAssignment;
 use App\Models\TournamentTier;
 use App\Services\AuditLogBuilder;
+use App\Support\MediaLibrary;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 
 class InchargeProfileData
 {
     public function __construct(
         private readonly AuditLogBuilder $auditLogBuilder,
+        private readonly MediaLibrary $mediaLibrary,
     ) {}
 
     /** @return array<string, mixed> */
@@ -89,6 +92,20 @@ class InchargeProfileData
             ...$this->shell($incharge),
             'activeTab' => 'status',
             'statusHistory' => $this->statusHistoryPayload($incharge),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public function media(Incharge $incharge): array
+    {
+        return [
+            ...$this->shell($incharge),
+            'activeTab' => 'media',
+            'media' => $this->mediaLibrary->forPerson($incharge),
+            'mediaPermissions' => [
+                'upload' => Gate::allows('uploadMedia', $incharge),
+                'delete' => Gate::allows('deleteMedia', $incharge),
+            ],
         ];
     }
 

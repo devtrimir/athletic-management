@@ -1,3 +1,7 @@
+import type {
+    MediaPermissions,
+    PersonMedia,
+} from '@/components/members/media/types';
 import type { ConnectedTeamInfo } from '@/components/members/remove-member-sport-dialog';
 import type { AuditEntry } from '@/components/shared/change-log/types';
 import type { OrderedRankOption } from '@/components/shared/promotions/types';
@@ -25,4 +29,6 @@ export type CoachShowProps = {
     rewardEvidenceOptions?: CoachedSessionOption[];
     specialAchievements?: SpecialAchievementsData;
     playingAchievements?: PlayingAchievementsData;
+    media?: PersonMedia;
+    mediaPermissions?: MediaPermissions;
 };

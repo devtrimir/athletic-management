@@ -1,5 +1,7 @@
 import { Deferred, Head, setLayoutProps } from '@inertiajs/react';
+import CoachMediaListController from '@/actions/App/Http/Controllers/Api/V1/CoachMediaController';
 import { index as coachesIndex } from '@/actions/App/Http/Controllers/CoachController';
+import CoachMediaController from '@/actions/App/Http/Controllers/CoachMediaController';
 import CoachPromotionController from '@/actions/App/Http/Controllers/CoachPromotionController';
 import { store as storeCoachStatus } from '@/actions/App/Http/Controllers/CoachStatusController';
 import { CoachAchievementsTab } from '@/components/coaches/show/achievements/achievements-tab';
@@ -14,6 +16,7 @@ import { PromotionsTab } from '@/components/coaches/show/promotions/promotions-t
 import { CoachSportsTab } from '@/components/coaches/show/sports/sports-tab';
 import { COACH_SHOW_TABS } from '@/components/coaches/show/tab-links';
 import { CoachSpecialAchievementsTab } from '@/components/coaches/special-achievements-tab';
+import { MediaTab } from '@/components/members/media/media-tab';
 import { ChangeLog } from '@/components/shared/change-log/change-log';
 import { ServiceStatusTab } from '@/components/shared/service-status/service-status-tab';
 import { TabSkeleton } from '@/components/shared/tab-skeleton';
@@ -34,6 +37,8 @@ export default function CoachesShow({
     rewardEvidenceOptions = [],
     specialAchievements,
     playingAchievements,
+    media,
+    mediaPermissions,
 }: CoachShowProps) {
     const { t } = useTranslation();
     const activeTab = COACH_SHOW_TABS.includes(activeTabProp)
@@ -131,14 +136,27 @@ export default function CoachesShow({
                         />
                     </TabsContent>
                     <TabsContent value="media">
-                        <div className="rounded-xl border bg-card p-6">
-                            <h3 className="text-sm font-medium">
-                                {t('Media')}
-                            </h3>
-                            <p className="mt-2 text-sm text-muted-foreground">
-                                {t('No media files recorded yet.')}
-                            </p>
-                        </div>
+                        {media && (
+                            <MediaTab
+                                key={coach.id}
+                                urls={{
+                                    list: CoachMediaListController.url(
+                                        coach.id,
+                                    ),
+                                    upload: CoachMediaController.store.url(
+                                        coach.id,
+                                    ),
+                                    download: (ids) =>
+                                        CoachMediaController.download.url(
+                                            coach.id,
+                                            { query: { ids } },
+                                        ),
+                                }}
+                                canUpload={mediaPermissions?.upload ?? false}
+                                canDelete={mediaPermissions?.delete ?? false}
+                                initialMedia={media}
+                            />
+                        )}
                     </TabsContent>
                     <TabsContent value="changelog">
                         <Deferred

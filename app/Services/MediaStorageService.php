@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\Coach;
+use App\Models\Incharge;
 use App\Models\MediaFile;
 use App\Models\Member;
 use App\Models\Participation;
@@ -12,7 +14,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Stores and removes member photos on the private disk. They are only served
+ * Stores and removes photos of members, coaches and team prabharis on the private disk. They are only served
  * through MediaFileController, which checks access and logs downloads.
  */
 class MediaStorageService
@@ -25,15 +27,17 @@ class MediaStorageService
     ) {}
 
     /**
+     * The person decides the folder. The owner is the same person, or a participation of a member.
+     *
      * @param  array{caption?: string|null, tag?: string|null}  $details
      */
-    public function store(Member $member, Member|Participation $owner, UploadedFile $file, User $uploader, array $details = []): MediaFile
+    public function store(Member|Coach|Incharge $person, Member|Participation|Coach|Incharge $owner, UploadedFile $file, User $uploader, array $details = []): MediaFile
     {
-        $path = $this->pathService->buildPath($member, $file);
+        $path = $this->pathService->buildPath($person, $file);
         Storage::disk(self::DISK)->putFileAs(dirname($path), $file, basename($path));
 
         $mediaFile = $owner->media()->create([
-            'organization_id' => $member->organization_id,
+            'organization_id' => $person->organization_id,
             'disk' => self::DISK,
             'path' => $path,
             'original_name' => $file->getClientOriginalName(),

@@ -7,7 +7,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useTranslation } from '@/hooks/use-translation';
-import type { MediaFilterOption, MediaFilters, MemberMedia } from './types';
+import type { MediaFilterOption, MediaFilters, PersonMedia } from './types';
 
 const ALL = '__all__';
 const MEDAL_TYPES = ['GOLD', 'SILVER', 'BRONZE', 'MERIT'];
@@ -61,49 +61,55 @@ export function MediaFilterBar({
     onChange,
     onReset,
     activeCount,
+    hasTournamentPhotos,
 }: {
     filters: MediaFilters;
-    options: MemberMedia['options'];
+    options: PersonMedia['options'];
     onChange: (name: keyof MediaFilters, value: string) => void;
     onReset: () => void;
     activeCount: number;
+    hasTournamentPhotos: boolean;
 }) {
     const { t } = useTranslation();
 
     return (
         <div className="flex flex-wrap items-center gap-2">
-            <FilterSelect
-                value={filters.tournament_id}
-                onChange={(value) => onChange('tournament_id', value)}
-                label={t('Tournament')}
-                allLabel={t('All Tournaments')}
-                options={options.tournaments}
-                widthClassName="min-w-32"
-            />
-            <FilterSelect
-                value={filters.sport_id}
-                onChange={(value) => onChange('sport_id', value)}
-                label={t('Sport')}
-                allLabel={t('All Sports')}
-                options={options.sports}
-            />
-            <FilterSelect
-                value={filters.session_id}
-                onChange={(value) => onChange('session_id', value)}
-                label={t('Session')}
-                allLabel={t('All Sessions')}
-                options={options.sessions}
-            />
-            <FilterSelect
-                value={filters.medal_type}
-                onChange={(value) => onChange('medal_type', value)}
-                label={t('Medal')}
-                allLabel={t('All medals')}
-                options={MEDAL_TYPES.map((type) => ({
-                    id: type,
-                    name: t(type),
-                }))}
-            />
+            {hasTournamentPhotos && (
+                <>
+                    <FilterSelect
+                        value={filters.tournament_id}
+                        onChange={(value) => onChange('tournament_id', value)}
+                        label={t('Tournament')}
+                        allLabel={t('All Tournaments')}
+                        options={options.tournaments}
+                        widthClassName="min-w-32"
+                    />
+                    <FilterSelect
+                        value={filters.sport_id}
+                        onChange={(value) => onChange('sport_id', value)}
+                        label={t('Sport')}
+                        allLabel={t('All Sports')}
+                        options={options.sports}
+                    />
+                    <FilterSelect
+                        value={filters.session_id}
+                        onChange={(value) => onChange('session_id', value)}
+                        label={t('Session')}
+                        allLabel={t('All Sessions')}
+                        options={options.sessions}
+                    />
+                    <FilterSelect
+                        value={filters.medal_type}
+                        onChange={(value) => onChange('medal_type', value)}
+                        label={t('Medal')}
+                        allLabel={t('All medals')}
+                        options={MEDAL_TYPES.map((type) => ({
+                            id: type,
+                            name: t(type),
+                        }))}
+                    />
+                </>
+            )}
 
             <FilterSelect
                 value={filters.tag}

@@ -4,24 +4,33 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\Coach;
+use App\Models\Incharge;
 use App\Models\Member;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 
 /**
- * Builds storage paths for member photos: members/{member_code}/{uuid}.{ext}
+ * Builds storage paths for photos: members/{member_code}/{uuid}.{ext}. The folder of a coach or
+ * team prabhari has the ID, as their PNO can change.
  *
  * The file name is a UUID, so uploads never overwrite each other.
  */
 class MediaPathService
 {
-    public function buildPath(Member $member, UploadedFile $file): string
+    public function buildPath(Member|Coach|Incharge $person, UploadedFile $file): string
     {
-        return $this->pathFor($member, $file->guessExtension() ?? 'jpg');
+        return $this->pathFor($person, $file->guessExtension() ?? 'jpg');
     }
 
-    public function pathFor(Member $member, string $extension): string
+    public function pathFor(Member|Coach|Incharge $person, string $extension): string
     {
-        return "members/{$member->member_code}/".Str::uuid().".{$extension}";
+        $folder = match (true) {
+            $person instanceof Member => "members/{$person->member_code}",
+            $person instanceof Coach => "coaches/{$person->id}",
+            $person instanceof Incharge => "incharges/{$person->id}",
+        };
+
+        return "{$folder}/".Str::uuid().".{$extension}";
     }
 }
