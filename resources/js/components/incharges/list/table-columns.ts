@@ -20,6 +20,11 @@ const TEAM_COLUMNS = {
 
 /** The same details as in the athletes list. Hidden at first, because the teams need the space. */
 const DETAIL_COLUMNS = {
+    full_name_en: {
+        label: 'English name',
+        group: PERSONAL,
+        hiddenByDefault: true,
+    },
     mobile: { label: 'Mobile', group: PERSONAL, hiddenByDefault: true },
     email: { label: 'Email', group: PERSONAL, hiddenByDefault: true },
     father_name: {
@@ -55,6 +60,7 @@ const DETAIL_COLUMNS = {
         group: SERVICE,
         hiddenByDefault: true,
     },
+    status: { label: 'Status', group: SERVICE, hiddenByDefault: true },
     posting: { label: 'Posting', group: SERVICE, hiddenByDefault: true },
 } satisfies ColumnChoice['columns'];
 

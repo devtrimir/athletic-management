@@ -83,6 +83,7 @@ function detailValues(
     t: (key: string) => string,
 ): Record<DetailColumnId, string | null> {
     return {
+        full_name_en: incharge.full_name_en,
         mobile: incharge.mobile,
         email: incharge.email,
         father_name: incharge.father_name,
@@ -94,6 +95,7 @@ function detailValues(
         joining_date: formatDate(incharge.joining_date),
         initial_rank: rankLabel(incharge.initial_rank, ranks),
         promotion_date: formatDate(incharge.promotion_date),
+        status: t(incharge.status),
         posting: incharge.unit?.name ?? incharge.district?.name ?? null,
     };
 }

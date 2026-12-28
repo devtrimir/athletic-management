@@ -10,8 +10,10 @@ import type { CoachDetails } from './types';
 function detailValues(
     details: CoachDetails,
     ranks: RankOption[],
+    t: (key: string) => string,
 ): Record<DetailColumnId, string | null> {
     return {
+        full_name_en: details.full_name_en,
         father_name: details.father_name,
         dob: formatDate(details.date_of_birth),
         home_district: details.resolved_home_district,
@@ -19,6 +21,7 @@ function detailValues(
         joining_date: formatDate(details.joining_date),
         initial_rank: rankLabel(details.initial_rank, ranks),
         promotion_date: formatDate(details.promotion_date),
+        status: details.coach_status && t(details.coach_status),
     };
 }
 
@@ -35,7 +38,7 @@ export function detailColumns<TRow extends object>(
             id,
             header: t(DETAIL_COLUMNS[id].label),
             cell: ({ row }) =>
-                detailValues(detailsOf(row.original), ranks)[id] || '-',
+                detailValues(detailsOf(row.original), ranks, t)[id] || '-',
         }),
     );
 }

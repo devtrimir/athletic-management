@@ -18,6 +18,7 @@ export type ListedTeamAssignment = {
 export type ListedIncharge = {
     id: number;
     full_name: string;
+    full_name_en: string | null;
     pno: string;
     rank: string | null;
     mobile: string | null;
@@ -32,6 +33,7 @@ export type ListedIncharge = {
     joining_date: string | null;
     initial_rank: string | null;
     promotion_date: string | null;
+    status: string;
     unit: NamedItem | null;
     district: NamedItem | null;
     current_team_assignments: ListedTeamAssignment[];
