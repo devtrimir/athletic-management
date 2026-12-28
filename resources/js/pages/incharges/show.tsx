@@ -1,5 +1,8 @@
 import { Head, setLayoutProps } from '@inertiajs/react';
 import InchargeController from '@/actions/App/Http/Controllers/InchargeController';
+import InchargePromotionController from '@/actions/App/Http/Controllers/InchargePromotionController';
+import { store as storeInchargeStatus } from '@/actions/App/Http/Controllers/InchargeStatusController';
+import { PromotionsTab } from '@/components/coaches/show/promotions/promotions-tab';
 import { InchargeAchievementsTab } from '@/components/incharges/show/achievements/achievements-tab';
 import { InchargeIdentityCard } from '@/components/incharges/show/incharge-identity-card';
 import { InchargeProfileHeader } from '@/components/incharges/show/incharge-profile-header';
@@ -9,6 +12,7 @@ import type { InchargeShowProps } from '@/components/incharges/show/page-props';
 import { InchargeSpecialAchievementsTab } from '@/components/incharges/show/special-achievements-tab';
 import { InchargeTeamsTab } from '@/components/incharges/show/teams-tab';
 import { ChangeLog } from '@/components/shared/change-log/change-log';
+import { ServiceStatusTab } from '@/components/shared/service-status/service-status-tab';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { useTranslation } from '@/hooks/use-translation';
 
@@ -24,6 +28,8 @@ export default function InchargesShow({
     achievement_levels = [],
     sports = [],
     ranks = [],
+    promotions = [],
+    statusHistory,
 }: InchargeShowProps) {
     const { t } = useTranslation();
 
@@ -65,6 +71,43 @@ export default function InchargesShow({
                         <InchargeSpecialAchievementsTab
                             incharge={incharge}
                             data={specialAchievements}
+                        />
+                    </TabsContent>
+                    <TabsContent value="promotions">
+                        <PromotionsTab
+                            person={{
+                                full_name: incharge.full_name,
+                                rank: incharge.rank,
+                                promotionDescription: t(
+                                    'Record a promotion to a higher rank.',
+                                ),
+                                urls: {
+                                    store: InchargePromotionController.store.url(
+                                        incharge.id,
+                                    ),
+                                    update: (promotion) =>
+                                        InchargePromotionController.update.url({
+                                            incharge: incharge.id,
+                                            promotion,
+                                        }),
+                                    destroy: (promotion) =>
+                                        InchargePromotionController.destroy.url(
+                                            {
+                                                incharge: incharge.id,
+                                                promotion,
+                                            },
+                                        ),
+                                },
+                            }}
+                            ranks={ranks}
+                            promotions={promotions}
+                        />
+                    </TabsContent>
+                    <TabsContent value="status">
+                        <ServiceStatusTab
+                            currentStatus={incharge.status}
+                            saveUrl={storeInchargeStatus.url(incharge.id)}
+                            statusHistory={statusHistory}
                         />
                     </TabsContent>
                     <TabsContent value="teams">

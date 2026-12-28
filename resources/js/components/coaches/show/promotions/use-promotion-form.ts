@@ -2,10 +2,6 @@ import { useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import {
-    store,
-    update,
-} from '@/actions/App/Http/Controllers/CoachPromotionController';
-import {
     initialFormData,
     modeFieldsPayload,
     promotionFormErrors,
@@ -15,40 +11,40 @@ import type { PromotionMode } from '@/components/shared/promotions/types';
 import { useSavePromotion } from '@/components/shared/promotions/use-save-promotion';
 import { useTranslation } from '@/hooks/use-translation';
 import { evidenceIds, savedEvidenceKeys } from './evidence-options';
-import type { CoachPromotion, PromotionCoach } from './types';
+import type { CoachPromotion, PromotionPerson } from './types';
 
 /** Values, chosen evidence and saving of the promotion and cash reward form. */
-export function useCoachPromotionForm({
-    coach,
+export function usePromotionForm({
+    person,
     promotion,
     mode,
+    needsEvidence,
     onSaved,
 }: {
-    coach: PromotionCoach;
+    person: PromotionPerson;
     /** The record to edit, or null to add one. */
     promotion: CoachPromotion | null;
     mode: PromotionMode;
+    needsEvidence: boolean;
     onSaved: () => void;
 }) {
     const { t } = useTranslation();
     const isReward = mode === 'reward';
-    const coachRank = coach.rank_master?.code ?? '';
+    const currentRank = person.rank ?? '';
     const [selectedKeys, setSelectedKeys] = useState(() =>
         savedEvidenceKeys(promotion),
     );
     const form = useForm(
         initialFormData(promotion, {
-            from_rank: promotion?.from_rank ?? coachRank,
+            from_rank: promotion?.from_rank ?? currentRank,
             to_rank: promotion?.to_rank ?? '',
         }),
     );
-    const fromRank = form.data.from_rank || coachRank;
+    const fromRank = form.data.from_rank || currentRank;
     const { isSubmitting, save, otherErrors, document } = useSavePromotion({
         form,
         mode,
-        url: promotion
-            ? update.url({ coach: coach.id, promotion: promotion.id })
-            : store.url(coach.id),
+        url: promotion ? person.urls.update(promotion.id) : person.urls.store,
         isEditing: promotion !== null,
         onSaved,
     });
@@ -69,7 +65,9 @@ export function useCoachPromotionForm({
         form.clearErrors();
         form.setError(errors);
 
-        if (Object.keys(errors).length > 0 || selectedKeys.length === 0) {
+        const isEvidenceMissing = needsEvidence && selectedKeys.length === 0;
+
+        if (Object.keys(errors).length > 0 || isEvidenceMissing) {
             return;
         }
 
@@ -77,7 +75,7 @@ export function useCoachPromotionForm({
             ...modeFieldsPayload(form.data, mode),
             from_rank: isReward ? null : fromRank,
             to_rank: isReward ? null : form.data.to_rank || null,
-            evidences: selectedKeys.map(evidenceIds),
+            ...(needsEvidence && { evidences: selectedKeys.map(evidenceIds) }),
             document: document.file,
         };
 

@@ -25,7 +25,7 @@ class ChangeTeamInchargeRequest extends FormRequest
                 'integer',
                 Rule::exists('incharges', 'id')
                     ->where('organization_id', (int) $this->user()->organization_id)
-                    ->where('is_active', true),
+                    ->where('status', 'ACTIVE'),
             ],
             'assigned_at' => ['nullable', 'date'],
             'assignment_reason' => ['nullable', 'string'],

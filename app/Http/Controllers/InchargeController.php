@@ -41,7 +41,7 @@ class InchargeController extends Controller
 
         $incharges = QueryBuilder::for($query)
             ->allowedFilters([
-                AllowedFilter::exact('is_active'),
+                AllowedFilter::exact('status'),
                 AllowedFilter::exact('rank'),
                 AllowedFilter::callback('sport_id', fn ($query, $value): null => null),
                 AllowedFilter::callback('session_id', fn ($query, $value): null => null),
@@ -130,7 +130,6 @@ class InchargeController extends Controller
         $incharge = Incharge::create([
             ...$request->validated(),
             'organization_id' => (int) $request->user()->organization_id,
-            'is_active' => $request->boolean('is_active', true),
         ]);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Incharge created.')]);
@@ -166,10 +165,7 @@ class InchargeController extends Controller
     {
         Gate::authorize('update', $incharge);
 
-        $incharge->update([
-            ...$request->validated(),
-            'is_active' => $request->boolean('is_active'),
-        ]);
+        $incharge->update($request->validated());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Incharge updated.')]);
 

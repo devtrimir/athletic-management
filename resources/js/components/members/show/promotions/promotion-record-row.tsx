@@ -53,13 +53,18 @@ export function PromotionRecordRow({
             fromRankName={rankName(record.from_rank)}
             toRankName={rankName(record.to_rank)}
             amount={formatRupees(record.cash_reward_amount)}
-            evidenceSummary={<EvidenceSummary items={evidenceItems} />}
-            evidenceTable={
-                <EvidenceTable evidences={record.evidences} sources={sources} />
-            }
+            evidence={{
+                summary: <EvidenceSummary items={evidenceItems} />,
+                table: (
+                    <EvidenceTable
+                        evidences={record.evidences}
+                        sources={sources}
+                    />
+                ),
+                isExpanded,
+                onToggle,
+            }}
             recordedBy={record.recorded_by_name}
-            isExpanded={isExpanded}
-            onToggle={onToggle}
             actions={
                 <>
                     <PromotionDialog

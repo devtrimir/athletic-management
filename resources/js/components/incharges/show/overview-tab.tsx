@@ -84,9 +84,7 @@ export function InchargeOverviewTab({
                         label={t('Current status')}
                         value={
                             <Badge variant="outline">
-                                {incharge.is_active
-                                    ? t('Active')
-                                    : t('Inactive')}
+                                {t(incharge.status)}
                             </Badge>
                         }
                     />

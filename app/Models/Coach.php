@@ -107,6 +107,18 @@ class Coach extends Model
     /** @use HasFactory<CoachFactory> */
     use Auditable, HasFactory, HasHomeDistrict, SoftDeletes, Tenanted;
 
+    /** @var list<string> */
+    public const STATUSES = [
+        'ACTIVE',
+        'INACTIVE',
+        'TRANSFERRED',
+        'RETIRED',
+        'RESIGNED',
+        'DISMISSED',
+        'DECEASED',
+        'SUSPENDED',
+    ];
+
     /**
      * @return array<string, string>
      */

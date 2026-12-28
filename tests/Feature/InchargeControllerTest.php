@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Schema;
 test('incharges table exists with required columns', function (): void {
     expect(Schema::hasTable('incharges'))->toBeTrue();
 
-    foreach (['organization_id', 'full_name', 'pno', 'rank', 'designation', 'mobile', 'email', 'is_active', 'remarks', 'deleted_at'] as $column) {
+    foreach (['organization_id', 'full_name', 'pno', 'rank', 'designation', 'mobile', 'email', 'status', 'remarks', 'deleted_at'] as $column) {
         expect(Schema::hasColumn('incharges', $column))->toBeTrue();
     }
 });
@@ -40,7 +40,6 @@ test('can create update and view an incharge profile', function (): void {
             'rank' => 'Inspector',
             'mobile' => '9999999999',
             'email' => 'asha@example.com',
-            'is_active' => true,
             'remarks' => 'Handles multiple teams.',
         ])
         ->assertRedirect();
@@ -57,13 +56,12 @@ test('can create update and view an incharge profile', function (): void {
             'rank' => 'Inspector',
             'mobile' => '8888888888',
             'email' => 'asha.kumari@example.com',
-            'is_active' => false,
             'remarks' => 'Updated.',
         ])
         ->assertRedirect(route('incharges.show', $incharge));
 
     expect($incharge->refresh()->full_name)->toBe('Asha Kumari')
-        ->and($incharge->is_active)->toBeFalse();
+        ->and($incharge->status)->toBe('ACTIVE');
 
     $this->actingAs($user)
         ->get(route('incharges.show', $incharge))
@@ -377,7 +375,6 @@ test('the change log names the districts and the unit of a prabhari', function (
         ->patch(route('incharges.update', $incharge), [
             'full_name' => $incharge->full_name,
             'pno' => $incharge->pno,
-            'is_active' => true,
             'district_id' => $district->id,
         ])
         ->assertSessionHasNoErrors();

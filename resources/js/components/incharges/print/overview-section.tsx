@@ -38,9 +38,7 @@ export function OverviewSection({
                             label: 'Current status',
                             value: (
                                 <Badge variant="outline">
-                                    {incharge.is_active
-                                        ? t('Active')
-                                        : t('Inactive')}
+                                    {t(incharge.status)}
                                 </Badge>
                             ),
                         },

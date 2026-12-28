@@ -21,8 +21,12 @@ export function InchargeIdentityCard({ incharge }: { incharge: Incharge }) {
             }}
             caption={`${t('PNO')}: ${incharge.pno}`}
             badges={
-                <Badge variant={incharge.is_active ? 'default' : 'outline'}>
-                    {incharge.is_active ? t('Active') : t('Inactive')}
+                <Badge
+                    variant={
+                        incharge.status === 'ACTIVE' ? 'default' : 'outline'
+                    }
+                >
+                    {t(incharge.status)}
                 </Badge>
             }
         />

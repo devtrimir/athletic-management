@@ -1,7 +1,6 @@
 import { router } from '@inertiajs/react';
 import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
-import { destroy } from '@/actions/App/Http/Controllers/CoachPromotionController';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -15,25 +14,23 @@ import {
 import { useTranslation } from '@/hooks/use-translation';
 
 export function DeletePromotionDialog({
-    coachId,
-    promotionId,
+    url,
     onClose,
 }: {
-    coachId: number;
-    /** The record to delete; the dialog is closed while this is null. */
-    promotionId: number | null;
+    /** Address that deletes the record; the dialog is closed while this is null. */
+    url: string | null;
     onClose: () => void;
 }) {
     const { t } = useTranslation();
     const [isDeleting, setIsDeleting] = useState(false);
 
     function deletePromotion(): void {
-        if (promotionId === null) {
+        if (url === null) {
             return;
         }
 
         setIsDeleting(true);
-        router.delete(destroy.url({ coach: coachId, promotion: promotionId }), {
+        router.delete(url, {
             onSuccess: onClose,
             onFinish: () => setIsDeleting(false),
         });
@@ -41,7 +38,7 @@ export function DeletePromotionDialog({
 
     return (
         <AlertDialog
-            open={promotionId !== null}
+            open={url !== null}
             onOpenChange={(isOpen) => !isOpen && onClose()}
         >
             <AlertDialogContent>

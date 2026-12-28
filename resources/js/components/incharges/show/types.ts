@@ -1,4 +1,5 @@
 import type { HomeDistrictDetails } from '@/components/shared/home-district';
+import type { PromotionRecordBase } from '@/components/shared/promotions/types';
 
 type NamedItem = { id: number; name: string };
 
@@ -26,9 +27,14 @@ export type Incharge = {
     unit: NamedItem | null;
     district_id: number | null;
     district: NamedItem | null;
-    is_active: boolean;
+    status: string;
     remarks: string | null;
     photo_path: string | null;
+};
+
+/** A promotion or cash reward of the in-charge. */
+export type InchargePromotion = PromotionRecordBase & {
+    recorded_by_name: string | null;
 };
 
 export type InchargeAssignment = {

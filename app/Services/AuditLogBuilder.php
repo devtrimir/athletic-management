@@ -19,8 +19,6 @@ use App\Models\CoachStatusHistory;
 use App\Models\District;
 use App\Models\Event;
 use App\Models\Incharge;
-use App\Models\InchargeAchievement;
-use App\Models\InchargeSpecialAchievement;
 use App\Models\Member;
 use App\Models\MemberPromotion;
 use App\Models\MemberSpecialAchievement;
@@ -30,7 +28,6 @@ use App\Models\Rank;
 use App\Models\Sport;
 use App\Models\SportSession;
 use App\Models\Team;
-use App\Models\TeamInchargeAssignment;
 use App\Models\TeamMember;
 use App\Models\TeamSessionStatus;
 use App\Models\Tournament;
@@ -42,6 +39,30 @@ use Illuminate\Support\Collection;
 
 class AuditLogBuilder
 {
+    private const PROMOTION_FIELD_LABELS = [
+        'promotion_date' => 'Promotion date',
+        'from_rank' => 'From rank',
+        'to_rank' => 'To rank',
+        'cash_reward_amount' => 'Cash reward amount',
+        'cash_reward_date' => 'Cash reward date',
+        'cash_reward_reference' => 'Cash reward reference',
+        'cash_reward_remarks' => 'Cash reward remarks',
+        'reason' => 'Reason',
+        'remarks' => 'Remarks',
+        'recorded_by' => 'Recorded by',
+        'document_path' => 'Document',
+        'document_original_name' => 'Document name',
+        'document_mime_type' => 'Document type',
+        'document_size_bytes' => 'Document size',
+    ];
+
+    private const STATUS_FIELD_LABELS = [
+        'status' => 'Status',
+        'effective_on' => 'Effective on',
+        'reason' => 'Reason',
+        'recorded_by' => 'Recorded by',
+    ];
+
     /**
      * Build the audit timeline for a member.
      *
@@ -520,54 +541,31 @@ class AuditLogBuilder
      */
     public function forIncharge(Incharge $incharge): array
     {
-        $assignmentIds = TeamInchargeAssignment::where('incharge_id', $incharge->id)->pluck('id');
-        $achievementIds = InchargeAchievement::where('incharge_id', $incharge->id)->pluck('id');
-        $specialAchievementIds = InchargeSpecialAchievement::where('incharge_id', $incharge->id)->pluck('id');
+        $recordIds = [
+            'TeamInchargeAssignment' => $incharge->assignments()->pluck('id'),
+            'InchargeAchievement' => $incharge->achievements()->pluck('id'),
+            'InchargeSpecialAchievement' => $incharge->specialAchievements()->pluck('id'),
+            'InchargePromotion' => $incharge->promotions()->pluck('id'),
+            'InchargeStatusHistory' => $incharge->statusHistory()->pluck('id'),
+        ];
 
         $logs = AuditLog::where('entity', 'Incharge')->where('entity_id', $incharge->id)->get();
 
-        $logs = $logs->merge(
-            AuditLog::where('entity', 'TeamInchargeAssignment')
-                ->whereIn('action', ['created', 'deleted'])
-                ->where('diff->incharge_id', $incharge->id)
-                ->get()
-        );
-        $logs = $logs->merge(
-            AuditLog::where('entity', 'InchargeAchievement')
-                ->whereIn('action', ['created', 'deleted'])
-                ->where('diff->incharge_id', $incharge->id)
-                ->get()
-        );
-        $logs = $logs->merge(
-            AuditLog::where('entity', 'InchargeSpecialAchievement')
-                ->whereIn('action', ['created', 'deleted'])
-                ->where('diff->incharge_id', $incharge->id)
-                ->get()
-        );
-
-        if ($assignmentIds->isNotEmpty()) {
-            $logs = $logs->merge(
-                AuditLog::where('entity', 'TeamInchargeAssignment')
-                    ->where('action', 'updated')
-                    ->whereIn('entity_id', $assignmentIds)
-                    ->get()
-            );
-        }
-        if ($achievementIds->isNotEmpty()) {
-            $logs = $logs->merge(
-                AuditLog::where('entity', 'InchargeAchievement')
-                    ->where('action', 'updated')
-                    ->whereIn('entity_id', $achievementIds)
-                    ->get()
-            );
-        }
-        if ($specialAchievementIds->isNotEmpty()) {
-            $logs = $logs->merge(
-                AuditLog::where('entity', 'InchargeSpecialAchievement')
-                    ->where('action', 'updated')
-                    ->whereIn('entity_id', $specialAchievementIds)
-                    ->get()
-            );
+        // The log of an update holds only the changed fields, so those are found by the ID of the record.
+        foreach ($recordIds as $entity => $ids) {
+            $logs = $logs
+                ->merge(
+                    AuditLog::where('entity', $entity)
+                        ->whereIn('action', ['created', 'deleted'])
+                        ->where('diff->incharge_id', $incharge->id)
+                        ->get()
+                )
+                ->merge(
+                    AuditLog::where('entity', $entity)
+                        ->where('action', 'updated')
+                        ->whereIn('entity_id', $ids)
+                        ->get()
+                );
         }
 
         $allLogs = $logs->unique('id')->sortByDesc('at')->values();
@@ -582,6 +580,8 @@ class AuditLogBuilder
             'TeamInchargeAssignment' => 'Team assignment',
             'InchargeAchievement' => 'Achievement',
             'InchargeSpecialAchievement' => 'Special achievement',
+            'InchargePromotion' => 'Promotion',
+            'InchargeStatusHistory' => 'Status',
         ];
 
         $fieldLabelMap = [
@@ -605,9 +605,13 @@ class AuditLogBuilder
                 'joining_date' => 'Joining date',
                 'initial_rank' => 'Initial rank',
                 'promotion_date' => 'Promotion date',
+                'status' => 'Status',
+                // Older entries, saved before the status replaced it.
                 'is_active' => 'Active',
                 'remarks' => 'Remarks',
             ],
+            'InchargePromotion' => self::PROMOTION_FIELD_LABELS,
+            'InchargeStatusHistory' => self::STATUS_FIELD_LABELS,
             'TeamInchargeAssignment' => [
                 'team_id' => 'Team',
                 'incharge_id' => 'Incharge',
@@ -639,6 +643,8 @@ class AuditLogBuilder
             'TeamInchargeAssignment' => ['id', 'current_team_id'],
             'InchargeAchievement' => ['id', 'organization_id', 'incharge_id'],
             'InchargeSpecialAchievement' => ['id', 'organization_id', 'incharge_id'],
+            'InchargePromotion' => ['id', 'organization_id', 'incharge_id', 'recorded_by', 'record_type', 'document_path', 'document_mime_type', 'document_size_bytes'],
+            'InchargeStatusHistory' => ['id', 'incharge_id', 'recorded_by'],
         ];
 
         $resolve = function (string $entity, string $field, mixed $value) use ($teamMap, $unitMap, $districtMap, $incharge): ?string {
@@ -651,6 +657,7 @@ class AuditLogBuilder
                 $field === 'incharge_id' => (int) $value === $incharge->id ? $incharge->full_name : (string) $value,
                 $field === 'unit_id' => $unitMap->get((int) $value) ?? (string) $value,
                 in_array($field, ['home_district_id', 'district_id'], true) => $districtMap->get((int) $value) ?? (string) $value,
+                $field === 'document_path' => 'Attached',
                 is_bool($value) => $value ? 'Yes' : 'No',
                 default => $this->formatAuditValue($value),
             };
@@ -815,18 +822,7 @@ class AuditLogBuilder
                 'expired_at' => 'Expired',
                 'attachment_path' => 'Attachment',
             ],
-            'CoachPromotion' => [
-                'promotion_date' => 'Promotion date',
-                'from_rank' => 'From rank',
-                'to_rank' => 'To rank',
-                'cash_reward_amount' => 'Cash reward amount',
-                'cash_reward_date' => 'Cash reward date',
-                'cash_reward_reference' => 'Cash reward reference',
-                'cash_reward_remarks' => 'Cash reward remarks',
-                'reason' => 'Reason',
-                'remarks' => 'Remarks',
-                'recorded_by' => 'Recorded by',
-            ],
+            'CoachPromotion' => self::PROMOTION_FIELD_LABELS,
             'CoachPromotionEvidence' => [
                 'session_id' => 'Session',
                 'tournament_id' => 'Tournament',
@@ -843,12 +839,7 @@ class AuditLogBuilder
                 'effective_to' => 'To',
                 'notes' => 'Notes',
             ],
-            'CoachStatusHistory' => [
-                'status' => 'Status',
-                'effective_on' => 'Effective on',
-                'reason' => 'Reason',
-                'recorded_by' => 'Recorded by',
-            ],
+            'CoachStatusHistory' => self::STATUS_FIELD_LABELS,
             'CoachSpecialAchievement' => [
                 'achievement_type' => 'Type',
                 'title' => 'Title',
@@ -920,7 +911,7 @@ class AuditLogBuilder
                 $field === 'rank_master_id' => $rankMap->get((int) $value) ?? (string) $value,
                 $field === 'member_id' => $memberMap->get((int) $value) ?? (string) $value,
                 $field === 'recorded_by' => $userMap->get((int) $value) ?? (string) $value,
-                $entity === 'CoachSpecialAchievement' && $field === 'order_document_path' => 'Attached',
+                $field === 'document_path' || $field === 'order_document_path' => 'Attached',
                 $entity === 'CoachSpecialAchievement' && $field === 'order_document_size_bytes' => number_format((int) $value).' bytes',
                 $entity === 'CoachSpecialAchievement' && $field === 'id' => $coachSpecialAchievementLabelMap->get((int) $value) ?? (string) $value,
                 $entity === 'CoachPlayingAchievement' && $field === 'id' => $coachPlayingAchievementLabelMap->get((int) $value) ?? (string) $value,
@@ -932,12 +923,12 @@ class AuditLogBuilder
     }
 
     /**
-     * Decide whether a CoachPromotion audit log entry represents a promotion,
+     * Decide whether the audit log entry of a coach or in-charge promotion represents a promotion,
      * a cash reward, or both.
      *
      * @param  array<string, mixed>  $diff
      */
-    private function coachPromotionSubject(array $diff, string $action): string
+    private function promotionSubject(array $diff, string $action): string
     {
         $values = [];
 
@@ -1015,8 +1006,8 @@ class AuditLogBuilder
             $labels = $fieldLabelMap[$entity] ?? [];
             $hidden = $hiddenFields[$entity] ?? [];
 
-            if ($entity === 'CoachPromotion') {
-                $subject = $this->coachPromotionSubject($diff, $log->action);
+            if (in_array($entity, ['CoachPromotion', 'InchargePromotion'], true)) {
+                $subject = $this->promotionSubject($diff, $log->action);
             }
 
             if ($log->action === 'updated' && isset($diff['old'], $diff['new'])) {

@@ -4,8 +4,7 @@ import { StatusHistoryCard } from '@/components/shared/status-history-card';
 import type { StatusEntry } from '@/components/shared/status-history-card';
 import { Badge } from '@/components/ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
-import { CoachStatusDialog } from './coach-status-dialog';
-import type { Coach } from './types';
+import { ServiceStatusDialog } from './service-status-dialog';
 
 const STATUS_BADGES: Record<string, ComponentProps<typeof Badge>['variant']> = {
     ACTIVE: 'default',
@@ -18,11 +17,14 @@ const STATUS_BADGES: Record<string, ComponentProps<typeof Badge>['variant']> = {
     SUSPENDED: 'destructive',
 };
 
-export function CoachStatusHistoryTab({
-    coach,
+/** Status changes of a coach or team in-charge, with the button that records a new one. */
+export function ServiceStatusTab({
+    currentStatus,
+    saveUrl,
     statusHistory,
 }: {
-    coach: Coach;
+    currentStatus: string;
+    saveUrl: string;
     statusHistory?: StatusEntry[];
 }) {
     const { t } = useTranslation();
@@ -39,8 +41,9 @@ export function CoachStatusHistoryTab({
                 )}
                 onChangeStatus={() => setStatusOpen(true)}
             />
-            <CoachStatusDialog
-                coach={coach}
+            <ServiceStatusDialog
+                currentStatus={currentStatus}
+                saveUrl={saveUrl}
                 open={statusOpen}
                 onOpenChange={setStatusOpen}
             />

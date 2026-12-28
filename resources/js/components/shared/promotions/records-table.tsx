@@ -5,9 +5,11 @@ import type { PromotionMode } from './types';
 /** Lists promotions or cash rewards; the two differ only in their middle columns. */
 export function RecordsTable({
     view,
+    withEvidence = true,
     children,
 }: {
     view: PromotionMode;
+    withEvidence?: boolean;
     children: ReactNode;
 }) {
     const { t } = useTranslation();
@@ -24,7 +26,7 @@ export function RecordsTable({
         t('No.'),
         t('Type'),
         ...viewHeadings,
-        t('Evidence'),
+        ...(withEvidence ? [t('Evidence')] : []),
         t('Recorded by'),
         t('Actions'),
     ];
