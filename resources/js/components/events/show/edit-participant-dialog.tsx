@@ -85,7 +85,7 @@ export function EditParticipantDialog({
                     {!achievement && (
                         <p className="mt-3 text-xs text-muted-foreground">
                             {t(
-                                'After the medal is saved, you can add a record.',
+                                'After the medal is saved, you can add a merit record.',
                             )}
                         </p>
                     )}

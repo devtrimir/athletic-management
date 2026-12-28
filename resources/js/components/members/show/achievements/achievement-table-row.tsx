@@ -122,7 +122,7 @@ export function AchievementTableRow({
                 )}
             </TableCell>
             <TableCell>{eventClassLabel(event.gender_class, t)}</TableCell>
-            <TableCell>
+            <TableCell className="text-center">
                 {achievement?.medal_type ? (
                     <MedalBadge medal={achievement.medal_type} />
                 ) : (achievement?.position ?? participation.position) ? (
@@ -135,7 +135,7 @@ export function AchievementTableRow({
                     </span>
                 )}
             </TableCell>
-            <TableCell>
+            <TableCell className="text-center">
                 {achievement?.medal_type ? (
                     <RecordButton
                         record={participation.event_record}

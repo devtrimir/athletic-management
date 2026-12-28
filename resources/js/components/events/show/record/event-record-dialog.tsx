@@ -84,7 +84,7 @@ export function EventRecordDialog({
                 variant="destructive"
                 open
                 onOpenChange={() => setIsRemoving(false)}
-                title={t('Remove record')}
+                title={t('Remove merit record')}
                 description={t(
                     'This deletes the record. The medal and the participants stay.',
                 )}
@@ -100,7 +100,9 @@ export function EventRecordDialog({
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle>
-                        {record ? t('Edit record') : t('New record')}
+                        {record
+                            ? t('Edit merit record')
+                            : t('Add merit record')}
                     </DialogTitle>
                     <DialogDescription>
                         {isTeamEvent
@@ -121,7 +123,7 @@ export function EventRecordDialog({
                             className="text-destructive hover:text-destructive sm:mr-auto"
                             onClick={() => setIsRemoving(true)}
                         >
-                            {t('Remove record')}
+                            {t('Remove merit record')}
                         </Button>
                     )}
                     <Button variant="outline" type="button" onClick={onClose}>

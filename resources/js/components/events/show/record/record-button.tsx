@@ -23,7 +23,7 @@ export function RecordButton({
                 onClick={onClick}
             >
                 <ColorIcon icon={Trophy} className="size-3.5" />
-                {t('New record')}
+                {t('Add merit record')}
             </Button>
         ) : (
             <span className="text-xs text-muted-foreground">—</span>
@@ -35,15 +35,17 @@ export function RecordButton({
     return (
         <button
             type="button"
-            title={onClick && t('Edit record')}
+            title={onClick && t('Edit merit record')}
             disabled={!onClick}
-            className="block w-full rounded-md border border-amber-300 bg-amber-50 px-2 py-1.5 text-left text-xs text-amber-900 enabled:hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200 dark:enabled:hover:bg-amber-950/60"
+            className="relative block w-full rounded-md border border-amber-300 bg-amber-50 px-6 py-1.5 text-center text-xs text-amber-900 enabled:hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200 dark:enabled:hover:bg-amber-950/60"
             onClick={onClick}
         >
-            <span className="flex items-center gap-1 font-medium">
+            <span className="flex items-center justify-center gap-1 font-medium">
                 <ColorIcon icon={Trophy} className="size-3.5" />
                 {isFirst ? t('First record') : t('Record broken')}
-                {onClick && <Pencil className="ml-auto size-3" />}
+                {onClick && (
+                    <Pencil className="absolute top-2 right-2 size-3" />
+                )}
             </span>
             <span className="mt-0.5 block font-semibold tabular-nums">
                 {isFirst

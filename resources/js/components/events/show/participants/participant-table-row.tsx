@@ -38,28 +38,20 @@ export function ParticipantTableRow({
 function ResultCells({ row, onEdit, onRecord }: ParticipantRowActionsProps) {
     const { result, resultRowSpan } = row;
     const { achievement } = result;
-    const cell = {
-        rowSpan: resultRowSpan,
-        // Beside the first player, so a large team does not hide it further down.
-        className: cn(resultRowSpan > 1 && 'align-top'),
-    };
     const empty = <span className="text-muted-foreground">—</span>;
 
     return (
         <>
-            <Cell
-                {...cell}
-                className={cn(cell.className, 'text-center tabular-nums')}
-            >
+            <Cell rowSpan={resultRowSpan} className="text-center tabular-nums">
                 {result.position ?? empty}
             </Cell>
-            <Cell {...cell}>
+            <Cell rowSpan={resultRowSpan} className="text-center">
                 <MedalControl
                     medal={achievement?.medal_type}
                     onClick={() => onEdit(row)}
                 />
             </Cell>
-            <Cell {...cell}>
+            <Cell rowSpan={resultRowSpan} className="text-center">
                 {achievement?.medal_type ? (
                     <RecordButton
                         record={result.event_record}
@@ -70,11 +62,8 @@ function ResultCells({ row, onEdit, onRecord }: ParticipantRowActionsProps) {
                 )}
             </Cell>
             <Cell
-                {...cell}
-                className={cn(
-                    cell.className,
-                    'max-w-[260px] text-sm text-muted-foreground',
-                )}
+                rowSpan={resultRowSpan}
+                className="max-w-[260px] text-sm text-muted-foreground"
             >
                 <span className="line-clamp-2">
                     {achievement?.remarks || '—'}
@@ -109,7 +98,7 @@ function MedalControl({
     }
 
     return (
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center justify-center gap-1">
             <MedalBadge medal={medal} />
             <ActionButton
                 label={t('Edit medal')}
