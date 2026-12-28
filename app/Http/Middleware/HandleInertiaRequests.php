@@ -6,6 +6,7 @@ use App\Auth\Rbac;
 use App\Models\ServiceStatus;
 use App\Models\User;
 use App\Support\Organisation;
+use App\Support\ProfileTabs;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Lang;
@@ -63,6 +64,7 @@ class HandleInertiaRequests extends Middleware
             'sidebarState' => $this->sidebarState($request),
             'isSectionMenuRail' => $request->cookie('section_menu') === 'rail',
             'tableColumns' => $this->tableColumns($request),
+            'hiddenProfileTabs' => fn (): array => ProfileTabs::hidden(),
             'serviceStatuses' => fn (): array => $this->serviceStatuses()
                 ->map(fn (ServiceStatus $status): array => $status->only(['code', 'modules', 'is_active']))
                 ->all(),

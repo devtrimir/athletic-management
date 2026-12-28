@@ -1,34 +1,22 @@
 import { Link } from '@inertiajs/react';
 import { TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useIsTabShown } from '@/hooks/use-is-tab-shown';
 import { useTranslation } from '@/hooks/use-translation';
-import { COACH_SHOW_TABS, coachTabUrl } from './tab-links';
-import type { CoachShowTab } from './tab-links';
-
-const TAB_LABELS: Record<CoachShowTab, string> = {
-    overview: 'Overview',
-    assignments: 'Teams',
-    sports: 'Sports',
-    certifications: 'Certifications',
-    achievements: 'Achievements',
-    'special-achievements': 'Special achievements',
-    promotions: 'Promotions & Rewards',
-    media: 'Media',
-    changelog: 'Change log',
-    status: 'Status history',
-};
+import { COACH_SHOW_TABS, COACH_TAB_LABELS, coachTabUrl } from './tab-links';
 
 export function CoachTabList({ coachId }: { coachId: number }) {
     const { t } = useTranslation();
+    const isTabShown = useIsTabShown('coaches');
 
     return (
         <TabsList>
-            {COACH_SHOW_TABS.map((tab) => (
+            {COACH_SHOW_TABS.filter(isTabShown).map((tab) => (
                 <TabsTrigger key={tab} value={tab} asChild>
                     <Link
                         href={coachTabUrl(coachId, tab)}
                         prefetch={tab === 'special-achievements'}
                     >
-                        {t(TAB_LABELS[tab])}
+                        {t(COACH_TAB_LABELS[tab])}
                     </Link>
                 </TabsTrigger>
             ))}

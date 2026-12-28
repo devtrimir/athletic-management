@@ -8,14 +8,14 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useIsTabShown } from '@/hooks/use-is-tab-shown';
 import { useTranslation } from '@/hooks/use-translation';
-import { teamTabUrl } from './tab-links';
+import { TEAM_TAB_LABELS, teamTabUrl } from './tab-links';
 import type { TeamProfileTab } from './tab-links';
 import type { Counts } from './types';
 
 type TabItem = {
     value: TeamProfileTab;
-    label: string;
     icon: LucideIcon;
     count?: number;
 };
@@ -30,27 +30,27 @@ export function TeamTabList({
     counts?: Counts;
 }) {
     const { t } = useTranslation();
-    const tabs: TabItem[] = [
-        { value: 'overview', label: t('Overview'), icon: LayoutDashboard },
+    const isTabShown = useIsTabShown('teams');
+    const allTabs: TabItem[] = [
+        { value: 'overview', icon: LayoutDashboard },
         {
             value: 'players',
-            label: t('Players'),
             icon: Users,
             count: counts?.players_count,
         },
         {
             value: 'coaches',
-            label: t('Coaches'),
             icon: UserPlus,
             count: counts?.coaches_count,
         },
-        { value: 'incharge', label: t('Team Prabhari'), icon: ShieldCheck },
-        { value: 'changelog', label: t('Change log'), icon: History },
+        { value: 'incharge', icon: ShieldCheck },
+        { value: 'changelog', icon: History },
     ];
+    const tabs = allTabs.filter(({ value }) => isTabShown(value));
 
     return (
         <TabsList>
-            {tabs.map(({ value, label, icon: Icon, count }) => (
+            {tabs.map(({ value, icon: Icon, count }) => (
                 <TabsTrigger key={value} value={value} asChild>
                     <Link
                         href={teamTabUrl(teamId, value, selectedSessionId)}
@@ -58,7 +58,7 @@ export function TeamTabList({
                         prefetch
                     >
                         <Icon className="h-4 w-4 shrink-0" />
-                        <span>{label}</span>
+                        <span>{t(TEAM_TAB_LABELS[value])}</span>
                         {count !== undefined ? (
                             <span className="rounded-full border border-muted bg-muted/80 px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
                                 {count}
