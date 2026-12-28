@@ -17,6 +17,7 @@ const PERSONAL_FIELDS: FieldName[] = [
     'gender',
     'dob',
     'mobile',
+    'email',
     'blood_group',
     'caste',
     'home_address',

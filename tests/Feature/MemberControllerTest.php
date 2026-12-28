@@ -1092,3 +1092,36 @@ test('show returns other_home_district with is_other flag', function () {
             ->where('member.other_home_district', 'करनाल, हरियाणा')
         );
 });
+
+test('saves, shows and exports the email of an athlete', function (): void {
+    $user = memberUser('members.view', 'members.create', 'members.update');
+    $details = [
+        'full_name' => 'Asha Singh',
+        'pno' => 'PNO-200',
+        'gender' => 'F',
+        'player_category' => 'GD',
+        'player_level' => 'STATE',
+    ];
+
+    $this->actingAs($user)
+        ->post(route('members.store'), [...$details, 'email' => 'not an email'])
+        ->assertSessionHasErrors('email');
+    $this->actingAs($user)
+        ->post(route('members.store'), [...$details, 'email' => 'asha@example.com'])
+        ->assertSessionHasNoErrors();
+
+    $member = Member::query()->where('pno', 'PNO-200')->firstOrFail();
+
+    $this->actingAs($user)
+        ->get(route('members.show', $member))
+        ->assertInertia(fn ($page) => $page->where('member.email', 'asha@example.com'));
+    $this->actingAs($user)
+        ->get(route('members.print', ['ids' => [$member->id], 'columns' => ['email']]))
+        ->assertInertia(fn ($page) => $page->where('rows.0.email', 'asha@example.com'));
+
+    $this->actingAs($user)
+        ->patch(route('members.update', $member), [...$details, 'email' => ''])
+        ->assertSessionHasNoErrors();
+
+    expect($member->refresh()->email)->toBeNull();
+});

@@ -16,6 +16,7 @@ export type Member = {
     full_name: string;
     father_name: string | null;
     mobile: string | null;
+    email: string | null;
     dob: string | null;
     joining_date: string | null;
     home_address: string | null;

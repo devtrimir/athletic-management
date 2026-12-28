@@ -51,6 +51,7 @@ class MemberPreviewController extends Controller
             'dob' => $member->dob?->toDateString(),
             'joining_date' => $member->joining_date?->toDateString(),
             'mobile' => $member->mobile,
+            'email' => $member->email,
             'player_category' => $member->player_category,
             'player_level' => $member->player_level,
             'current_status' => $member->current_status,

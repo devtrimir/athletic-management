@@ -31,6 +31,7 @@ class MemberResource extends JsonResource
             'dob' => $this->dob?->toDateString(),
             'joining_date' => $this->joining_date?->toDateString(),
             'mobile' => $this->mobile,
+            'email' => $this->email,
             'player_category' => $this->player_category,
             'player_level' => $this->player_level,
             'current_status' => $this->current_status,

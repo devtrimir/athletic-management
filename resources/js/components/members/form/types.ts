@@ -32,6 +32,7 @@ export type MemberFormData = {
     dob: string;
     joining_date: string;
     mobile: string;
+    email: string;
     home_district_id: string;
     other_home_district: string;
     posting_district_id: string;
@@ -70,6 +71,7 @@ export type EditableMember = {
     dob: string | null;
     joining_date: string | null;
     mobile: string | null;
+    email: string | null;
     home_district_id: number | null;
     other_home_district: string | null;
     posting_district_id: number | null;

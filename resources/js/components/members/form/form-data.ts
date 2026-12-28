@@ -23,6 +23,7 @@ const EMPTY_MEMBER: MemberFormData = {
     dob: '',
     joining_date: '',
     mobile: '',
+    email: '',
     home_district_id: '',
     other_home_district: '',
     posting_district_id: '',
@@ -77,6 +78,7 @@ export function initialMemberFormData(member?: EditableMember): MemberFormData {
         dob: member.dob ?? '',
         joining_date: member.joining_date ?? '',
         mobile: member.mobile ?? '',
+        email: member.email ?? '',
         // A member has a listed home district or a typed one, never both.
         home_district_id: member.other_home_district
             ? ''
