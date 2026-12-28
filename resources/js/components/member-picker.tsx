@@ -36,7 +36,8 @@ type SearchResponse = {
 };
 
 interface MemberPickerProps {
-    value: MemberOption | null;
+    /** Only what the closed field shows, so a saved athlete can be given without the rest. */
+    value: Pick<MemberOption, 'id' | 'full_name' | 'pno'> | null;
     onChange: (member: MemberOption | null) => void;
     placeholder?: string;
     disabled?: boolean;
@@ -95,7 +96,7 @@ export function MemberPicker({
         [cancel, get, extraFilters],
     );
 
-    const displayValue = (member: MemberOption | null) => {
+    const displayValue = (member: MemberPickerProps['value']) => {
         if (!member) {
             return '';
         }
@@ -110,8 +111,13 @@ export function MemberPicker({
             ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-300'
             : 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/70 dark:bg-amber-950/50 dark:text-amber-300';
 
+    // Everything that can be chosen in the list is a full MemberOption.
     return (
-        <Combobox value={value} onChange={onChange} disabled={disabled}>
+        <Combobox
+            value={value as MemberOption | null}
+            onChange={onChange}
+            disabled={disabled}
+        >
             <div className="relative">
                 <ComboboxInput
                     id={id}

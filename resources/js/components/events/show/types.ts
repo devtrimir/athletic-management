@@ -22,6 +22,15 @@ export type ParticipationMember = {
     sport_profile: PlayerSportProfile | null;
 };
 
+export type EventRecord = {
+    /** Null when this is the first record. */
+    previous_record: string | null;
+    previous_holder_member_id: number | null;
+    previous_holder_name: string | null;
+    new_record: string;
+    remarks: string | null;
+};
+
 export type ParticipationRow = {
     id: number;
     position: number | null;
@@ -33,6 +42,7 @@ export type ParticipationRow = {
         position: number | null;
         remarks: string | null;
     } | null;
+    event_record: EventRecord | null;
 };
 
 /** Someone on a team of this sport who can still be added to the event. */

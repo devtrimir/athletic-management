@@ -461,6 +461,15 @@ The client wants the three records to match. All three get the same personal and
 
 - [x] **One upload for all files:** everything in `resources/js/components/shared/file-upload/`. `FileUpload` is the field for one file of a form: choose or drop it, see its name, size and picture, replace or remove it, and follow the percentage while it is sent. `DropArea` with `FileRow` is for several files, such as photos, `PhotoTile` for profile photos. The `row` fits between form inputs, the `area` is for places where the upload is the main thing; both follow the width of their place, not of the screen. Allowed types and sizes are in `FILE_RULES`, which must match the form request on the server. A wrong or too large file is refused before it is sent. The attendance photo still comes from the camera only.
 
+### Records
+
+A record is kept apart from the medal: an athlete can win gold and break a record with the same result.
+
+- [x] **Records on the event page:** a result with a medal can have a record, with the old record, its holder (an athlete of the system or a typed name) and the new record. An empty old record means a first record. One row in `event_records` is one record; `participations.event_record_id` links everyone who set it, so a team event has one record for all who took part, not for the squad. The medal cannot be removed while the record exists. The migration also adds the missing indexes on `participations.member_id`, `achievements.participation_id` and `events.tournament_id`.
+- [ ] **Records on the athlete profile:** show and change the record from the achievements tab. "Add achievement" must also give a team medal to everyone who took part, not only to that athlete.
+- [ ] **Records report**
+- [ ] **Remove "Merit" from the medal types** for new entries, and correct the medal counts. Old merit medals on the live server need a decision first.
+
 ### Icons
 
 - [x] **Coloured icons:** menus, headings, tiles, tabs, empty lists and uploads show their icons in colour. The colour of each icon is set once in `resources/js/lib/icon-tones.ts`; an icon that is not listed there is grey, so add new menu icons to the list. Use `ColorIcon` for a plain icon and `IconTile` for one in a coloured square (`components/shared/color-icon.tsx`). View, edit, delete, download and print buttons get their icon colour from one rule in `resources/css/app.css`, only in `outline` and `ghost` buttons.
