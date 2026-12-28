@@ -25,7 +25,7 @@ git show origin/main:deploy.sh > /tmp/deploy.sh
 bash /tmp/deploy.sh
 ```
 
-The script checks the server, closes the site, backs up the database and the files to `storage/backups`, gets the new code, installs and builds it, updates the database and the permissions, moves old photos to private storage, refreshes the caches, restarts the workers and opens the site.
+The script checks the server, closes the site, backs up the database and the files to `storage/backups`, gets the new code, installs and builds it, updates the database, the permissions and the list of statuses, moves old photos to private storage, refreshes the caches, restarts the workers and opens the site.
 
 - **"STOPPED"**: a check failed and nothing was changed. Correct it and run the script again.
 - **"FAILED at: …"**: the last line says whether the site is open. Correct the problem and run the script again; every step can be repeated.
