@@ -45,7 +45,7 @@ export function DocumentViewer({
                 size="sm"
                 onClick={() => setOpen(true)}
             >
-                <Eye />
+                <Eye className="text-sky-600 dark:text-sky-400" />
                 {t('View')}
             </Button>
             <Dialog open={open} onOpenChange={setOpen}>

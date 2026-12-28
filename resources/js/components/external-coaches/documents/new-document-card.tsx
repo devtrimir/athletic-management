@@ -14,6 +14,7 @@ import {
 } from '@/lib/external-coach-documents';
 import { fileSizeLabel } from '@/lib/utils';
 import { DocumentBox } from './document-box';
+import { DocumentTypeIcon } from './document-type-icon';
 import type { NewDocument } from './use-documents-form';
 
 /** A chosen file that is not uploaded yet, with the choice of its type. */
@@ -69,6 +70,7 @@ export function NewDocumentCard({
                         options={DOCUMENT_TYPES.map((option) => ({
                             value: option,
                             label: documentTypeLabel(option, t),
+                            icon: <DocumentTypeIcon type={option} />,
                         }))}
                         placeholder={t('Choose the document type')}
                     />

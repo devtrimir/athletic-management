@@ -6,13 +6,13 @@ import {
     show,
 } from '@/actions/App/Http/Controllers/ExternalCoachDocumentController';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
-import { FileTypeBadge } from '@/components/shared/file-upload/file-type-badge';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import { documentTypeLabel } from '@/lib/external-coach-documents';
 import { fileSizeLabel } from '@/lib/utils';
 import { DocumentBox } from './document-box';
+import { DocumentTypeTile } from './document-type-icon';
 import { DocumentViewer } from './document-viewer';
 import type { CoachDocument } from './document-viewer';
 
@@ -41,12 +41,7 @@ export function SavedDocumentCard({
 
     return (
         <DocumentBox
-            picture={
-                <FileTypeBadge
-                    fileName={document.original_name}
-                    className="size-11"
-                />
-            }
+            picture={<DocumentTypeTile type={document.type} />}
             cornerButton={
                 canRemove && (
                     <Button
@@ -66,7 +61,7 @@ export function SavedDocumentCard({
                     <DocumentViewer coachId={coachId} document={document} />
                     <Button asChild variant="ghost" size="sm">
                         <a href={show.url(ids, { query: { download: 1 } })}>
-                            <Download />
+                            <Download className="text-emerald-600 dark:text-emerald-400" />
                             {t('Download')}
                         </a>
                     </Button>
