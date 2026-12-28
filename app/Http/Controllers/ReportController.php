@@ -26,6 +26,7 @@ use App\Services\Reports\ParticipationReport;
 use App\Services\Reports\PlayerPerformanceReport;
 use App\Services\Reports\PromotionsRewardsReport;
 use App\Services\Reports\Report;
+use App\Services\Reports\ServiceStatusReport;
 use App\Services\Reports\SportsCalendarReport;
 use App\Services\Reports\StrengthReport;
 use App\Services\Reports\TeamMovementsReport;
@@ -59,6 +60,7 @@ class ReportController extends Controller
         'team-staffing' => ['name_hi' => 'दल स्टाफ विवरण', 'name_en' => 'Team Staffing', 'class' => TeamStaffingReport::class],
         'team-movements' => ['name_hi' => 'दल परिवर्तन', 'name_en' => 'Team Movements', 'class' => TeamMovementsReport::class],
         'joining-exit-log' => ['name_hi' => 'भर्ती एवं सेवा समाप्ति लॉग', 'name_en' => 'Joining and Exit Log', 'class' => JoiningExitReport::class],
+        'service-status' => ['name_hi' => 'स्थिति रिपोर्ट', 'name_en' => 'Status Report', 'class' => ServiceStatusReport::class],
         'age-service' => ['name_hi' => 'आयु एवं सेवा', 'name_en' => 'Age and Service', 'class' => AgeServiceReport::class],
         'player-performance-ranking' => ['name_hi' => 'खिलाड़ी प्रदर्शन रैंकिंग', 'name_en' => 'Player Performance Ranking', 'class' => PlayerPerformanceReport::class],
         'achievement-history' => ['name_hi' => 'उपलब्धि इतिहास',       'name_en' => 'Achievement History', 'class' => AchievementHistoryReport::class],
@@ -74,7 +76,7 @@ class ReportController extends Controller
      * too much for one page. The others have a row per group, and their charts need all of them.
      */
     private const PAGED_REPORTS = [
-        'medals-by-member', 'missing-details', 'team-roster', 'team-movements', 'joining-exit-log', 'age-service',
+        'medals-by-member', 'missing-details', 'team-roster', 'team-movements', 'joining-exit-log', 'service-status', 'age-service',
         'achievement-history', 'participation', 'promotions-rewards',
     ];
 
@@ -112,7 +114,7 @@ class ReportController extends Controller
             'report' => $this->reportMeta($key),
             'table' => $this->reportTable($key, $orgId, $filters)->forPage(in_array($key, self::PAGED_REPORTS, true) ? $this->perPage($request) : null),
             'filters' => $filters,
-            'postings' => in_array($key, ['strength', 'team-roster', 'team-staffing', 'team-movements', 'joining-exit-log', 'age-service', 'medals-by-member', 'achievement-history', 'participation', 'promotions-rewards', 'external-attendance', 'external-performance'], true) ? Posting::options($orgId) : [],
+            'postings' => in_array($key, ['strength', 'team-roster', 'team-staffing', 'team-movements', 'joining-exit-log', 'service-status', 'age-service', 'medals-by-member', 'achievement-history', 'participation', 'promotions-rewards', 'external-attendance', 'external-performance'], true) ? Posting::options($orgId) : [],
             'teams' => in_array($key, ['team-roster', 'team-movements', 'medals-by-member', 'achievement-history', 'participation'], true) ? TeamPlayersReport::teamOptions($orgId) : [],
             'tournaments' => in_array($key, ['achievement-history', 'participation'], true) ? AchievementHistoryReport::tournamentOptions($orgId) : [],
             'statuses' => match (true) {
@@ -121,6 +123,7 @@ class ReportController extends Controller
                 $key === 'participation' => ParticipationReport::STATUSES,
                 $key === 'promotions-rewards' => PromotionsRewardsReport::STATUSES,
                 $key === 'joining-exit-log' && $filters['group_by'] === JoiningExitReport::LEFT => ServiceStatus::leftCodes(),
+                $key === 'service-status' => ServiceStatusReport::statuses($filters['group_by']),
                 $key === 'sports-calendar' && $filters['group_by'] === SportsCalendarReport::BY_COMPETITION => SportsCalendarReport::STATUSES,
                 default => [],
             },
@@ -320,6 +323,7 @@ class ReportController extends Controller
         $filters = [...$filters, ...$request->validate(match ($key) {
             'team-staffing' => TeamStaffingReport::filterRules(),
             'team-movements' => TeamMovementsReport::filterRules(),
+            'service-status' => ServiceStatusReport::filterRules(),
             'age-service' => AgeServiceReport::filterRules(),
             'medals-by-member' => MedalsByMemberReport::filterRules(),
             'achievement-history' => AchievementHistoryReport::filterRules(),
@@ -360,6 +364,10 @@ class ReportController extends Controller
             $filters['from_date'] = $extra['from_date'] ?? null;
             $filters['to_date'] = $extra['to_date'] ?? null;
             $filters['pno'] = $extra['pno'] ?? null;
+        }
+
+        if ($key === 'service-status') {
+            $filters = ServiceStatusReport::withDefaults($filters);
         }
 
         if ($key === 'achievement-history') {

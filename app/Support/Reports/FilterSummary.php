@@ -29,6 +29,7 @@ class FilterSummary
         'left' => 'Left',
         'athletes' => 'Athletes',
         'coaches' => 'Coaches',
+        'incharges' => 'Team prabharis',
         'teams' => 'Teams',
     ];
 

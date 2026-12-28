@@ -14,7 +14,7 @@ use Illuminate\Support\Arr;
  *
  * @phpstan-type Cells array<string, string|int|float|null>
  * @phpstan-type Spans array<string, int>
- * @phpstan-type Row array{id: int, number: int, section: string|null, member_id: int|null, is_coach: bool, group: string|null, medal: string|null, spans: Spans, cells: Cells}
+ * @phpstan-type Row array{id: int, number: int, section: string|null, member_id: int|null, role: string|null, group: string|null, medal: string|null, spans: Spans, cells: Cells}
  */
 final readonly class ReportTable
 {
@@ -71,8 +71,8 @@ final readonly class ReportTable
                 'number' => $row['number'] ?? $number,
                 'section' => $section,
                 'member_id' => self::memberId($columns, $row),
-                // The id is then the one of a coach.
-                'is_coach' => ($row['role'] ?? null) === Awards::COACH,
+                // Whose id it is: of a COACH, an INCHARGE, or else an athlete.
+                'role' => $row['role'] ?? null,
                 'group' => $row['group'] ?? null,
                 'medal' => $row['medal_type'] ?? null,
                 'spans' => [],

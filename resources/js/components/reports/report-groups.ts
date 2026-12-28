@@ -5,6 +5,7 @@ import {
     CalendarCheck,
     CalendarClock,
     CalendarRange,
+    CircleDot,
     ClipboardList,
     FileWarning,
     IndianRupee,
@@ -49,6 +50,13 @@ export const REPORT_GROUPS: ReportGroup[] = [
                 description:
                     'Who joined and who left the service, with the date and the reason.',
                 icon: ArrowLeftRight,
+            },
+            {
+                key: 'service-status',
+                name: 'Status Report',
+                description:
+                    'Athletes, coaches and team prabharis by status, such as retired or dope positive.',
+                icon: CircleDot,
             },
             {
                 key: 'age-service',

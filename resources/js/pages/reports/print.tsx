@@ -37,7 +37,7 @@ export default function ReportPrint({
                         number: 0,
                         section: null,
                         member_id: null,
-                        is_coach: false,
+                        role: null,
                         group: null,
                         medal: null,
                         spans: {},
