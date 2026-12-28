@@ -1,3 +1,7 @@
+import type {
+    MediaPermissions,
+    PersonMedia,
+} from '@/components/members/media/types';
 import type { AchievementSport } from '@/components/shared/achievements/recorded/types';
 import type { AuditEntry } from '@/components/shared/change-log/types';
 import type { OrderedRankOption } from '@/components/shared/promotions/types';
@@ -23,4 +27,6 @@ export type InchargeShowProps = {
     ranks?: OrderedRankOption[];
     promotions?: InchargePromotion[];
     statusHistory?: StatusEntry[];
+    media?: PersonMedia;
+    mediaPermissions?: MediaPermissions;
 };
