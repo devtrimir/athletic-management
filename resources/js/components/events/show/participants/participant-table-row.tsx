@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { TableCell, TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
+import { RecordButton } from '../record/record-button';
 import type { ParticipationMember } from '../types';
 import { ParticipantRowActions } from './participant-row-actions';
 import type { ParticipantRowActionsProps } from './participant-row-actions';
@@ -35,7 +36,17 @@ export function ParticipantTableRow({
                     </Cell>
                     <Cell rowSpan={resultRowSpan}>
                         {result.achievement?.medal_type ? (
-                            <MedalBadge medal={result.achievement.medal_type} />
+                            <div className="space-y-1.5">
+                                <MedalBadge
+                                    medal={result.achievement.medal_type}
+                                />
+                                <RecordButton
+                                    record={result.event_record}
+                                    onClick={() =>
+                                        actions.onRecord(actions.row)
+                                    }
+                                />
+                            </div>
                         ) : (
                             <span className="text-xs text-muted-foreground">
                                 —

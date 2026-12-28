@@ -11,6 +11,7 @@ export type ParticipantRowActionsProps = {
     canChangePhotos: boolean;
     onShowPhotos: (row: ParticipantRow) => void;
     onEdit: (row: ParticipantRow) => void;
+    onRecord: (row: ParticipantRow) => void;
     onRemove: (row: ParticipantRow) => void;
 };
 
