@@ -1,50 +1,45 @@
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import { store } from '@/actions/App/Http/Controllers/ExternalCoachDocumentController';
-import { FILE_RULES } from '@/components/shared/file-upload/file-rules';
-import type { FileRule } from '@/components/shared/file-upload/file-rules';
 import { useTranslation } from '@/hooks/use-translation';
 
-/** A document that is not uploaded yet. The key tells the rows apart. */
+/** A document that is not uploaded yet. The key tells them apart. */
 export type NewDocument = { key: number; type: string; file: File };
 
 /** The server takes 20 MB for one upload with all its files. */
 const MAX_UPLOAD_BYTES = 17 * 1024 * 1024;
 
-/** "Combined" means all documents in one PDF. */
-export function documentRule(type: string): FileRule {
-    return type === 'combined'
-        ? FILE_RULES.combinedCoachDocument
-        : FILE_RULES.externalCoachDocument;
-}
-
-/** The rows for new documents, and their upload together. */
+/** The new documents, and their upload together. */
 export function useDocumentsForm(coachId: number) {
     const { t } = useTranslation();
     const form = useForm<{ documents: NewDocument[] }>({ documents: [] });
-    const rows = form.data.documents;
+    const documents = form.data.documents;
 
-    function setRows(changed: NewDocument[]): void {
+    function setDocuments(changed: NewDocument[]): void {
         form.clearErrors();
         form.setData('documents', changed);
     }
 
-    /** Adds a row for each file, all with the given document type. */
-    function addFiles(files: File[], type: string): void {
-        const nextKey = Math.max(0, ...rows.map((row) => row.key)) + 1;
+    /** Adds a box for each file, where the user chooses its document type. */
+    function addFiles(files: File[]): void {
+        const nextKey =
+            Math.max(0, ...documents.map((document) => document.key)) + 1;
         const added = files.map((file, index) => ({
             key: nextKey + index,
-            type,
+            type: '',
             file,
         }));
 
-        setRows([...rows, ...added]);
+        setDocuments([...documents, ...added]);
     }
 
     function upload(event: FormEvent): void {
         event.preventDefault();
 
-        const bytes = rows.reduce((total, { file }) => total + file.size, 0);
+        const bytes = documents.reduce(
+            (total, { file }) => total + file.size,
+            0,
+        );
 
         if (bytes > MAX_UPLOAD_BYTES) {
             form.setError(
@@ -67,18 +62,20 @@ export function useDocumentsForm(coachId: number) {
     }
 
     return {
-        rows,
-        // The server names the field of a row as "documents.0.type".
+        documents,
+        // The server names the field of a document as "documents.0.type".
         errors: form.errors as Record<string, string | undefined>,
         isUploading: form.processing,
         progress: form.progress,
         addFiles,
-        changeRow: (changed: NewDocument) =>
-            setRows(
-                rows.map((row) => (row.key === changed.key ? changed : row)),
+        changeDocument: (changed: NewDocument) =>
+            setDocuments(
+                documents.map((document) =>
+                    document.key === changed.key ? changed : document,
+                ),
             ),
-        removeRow: (key: number) =>
-            setRows(rows.filter((row) => row.key !== key)),
+        removeDocument: (key: number) =>
+            setDocuments(documents.filter((document) => document.key !== key)),
         upload,
     };
 }

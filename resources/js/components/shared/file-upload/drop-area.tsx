@@ -18,6 +18,7 @@ export function DropArea({
     variant = 'row',
     multiple = false,
     disabled = false,
+    className,
     onFiles,
 }: {
     title: string;
@@ -26,6 +27,7 @@ export function DropArea({
     variant?: 'row' | 'area';
     multiple?: boolean;
     disabled?: boolean;
+    className?: string;
     onFiles: (files: File[]) => void;
 }) {
     const { t } = useTranslation();
@@ -40,12 +42,14 @@ export function DropArea({
                 isDragging &&
                     'border-primary bg-primary/5 hover:border-primary hover:bg-primary/5',
                 disabled && 'pointer-events-none opacity-50',
+                className,
             )}
         >
             <span
                 className={cn(
                     'flex items-center gap-3 p-3',
-                    isArea && 'flex-col px-4 py-6 text-center',
+                    isArea &&
+                        'h-full flex-col justify-center px-4 py-6 text-center',
                 )}
             >
                 <span
@@ -56,7 +60,9 @@ export function DropArea({
                 >
                     <Upload className={isArea ? 'size-5' : 'size-4'} />
                 </span>
-                <span className="min-w-0 flex-1 space-y-0.5">
+                <span
+                    className={cn('min-w-0 space-y-0.5', !isArea && 'flex-1')}
+                >
                     <span className="block text-sm font-medium break-words">
                         {isDragging ? t('Drop here') : title}
                     </span>

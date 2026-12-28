@@ -1,16 +1,17 @@
 import { FileText, Upload } from 'lucide-react';
 import InputError from '@/components/input-error';
+import { DropArea } from '@/components/shared/file-upload/drop-area';
+import { FILE_RULES } from '@/components/shared/file-upload/file-rules';
 import { UploadProgress } from '@/components/shared/file-upload/upload-progress';
 import { FormCard } from '@/components/shared/form-card';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
-import { AddDocumentsField } from './add-documents-field';
 import type { CoachDocument } from './document-viewer';
-import { NewDocumentRow } from './new-document-row';
-import { SavedDocumentRow } from './saved-document-row';
+import { NewDocumentCard } from './new-document-card';
+import { SavedDocumentCard } from './saved-document-card';
 import { useDocumentsForm } from './use-documents-form';
 
-/** The uploaded documents of a coach, and rows to add new ones. */
+/** Grid with a box to upload, the documents of a coach, and the newly chosen files. */
 export function DocumentsCard({
     coachId,
     documents,
@@ -30,36 +31,47 @@ export function DocumentsCard({
             description={t(
                 'Aadhaar, PAN, certificates and other proofs. PDF or image, up to 17 MB together.',
             )}
-            className="space-y-3"
         >
-            {documents.map((document) => (
-                <SavedDocumentRow
-                    key={document.id}
-                    coachId={coachId}
-                    document={document}
-                    canRemove={canEdit}
-                />
-            ))}
-            {canEdit && (
-                <AddDocumentsField
-                    disabled={form.isUploading}
-                    onAdd={form.addFiles}
-                />
-            )}
-            {form.rows.length > 0 && (
-                <form onSubmit={form.upload} className="space-y-3">
-                    {form.rows.map((row, index) => (
-                        <NewDocumentRow
-                            key={row.key}
-                            row={row}
-                            typeError={form.errors[`documents.${index}.type`]}
-                            fileError={form.errors[`documents.${index}.file`]}
-                            onChange={form.changeRow}
-                            onRemove={() => form.removeRow(row.key)}
-                            isUploading={form.isUploading}
+            <form onSubmit={form.upload} className="space-y-4">
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] gap-4">
+                    {canEdit && (
+                        <li>
+                            <DropArea
+                                title={t('Choose documents or drop them here')}
+                                rule={FILE_RULES.externalCoachDocument}
+                                note={t(
+                                    'You can choose several files. Then set the type of each one.',
+                                )}
+                                variant="area"
+                                multiple
+                                disabled={form.isUploading}
+                                className="h-full"
+                                onFiles={form.addFiles}
+                            />
+                        </li>
+                    )}
+                    {documents.map((document) => (
+                        <SavedDocumentCard
+                            key={document.id}
+                            coachId={coachId}
+                            document={document}
+                            canRemove={canEdit}
                         />
                     ))}
-                    <InputError message={form.errors.documents} />
+                    {form.documents.map((document, index) => (
+                        <NewDocumentCard
+                            key={`new-${document.key}`}
+                            document={document}
+                            typeError={form.errors[`documents.${index}.type`]}
+                            fileError={form.errors[`documents.${index}.file`]}
+                            isUploading={form.isUploading}
+                            onChange={form.changeDocument}
+                            onRemove={() => form.removeDocument(document.key)}
+                        />
+                    ))}
+                </ul>
+                <InputError message={form.errors.documents} />
+                {form.documents.length > 0 && (
                     <div className="flex items-center justify-end gap-4">
                         <UploadProgress
                             progress={form.progress}
@@ -72,9 +84,9 @@ export function DocumentsCard({
                                 : t('Upload documents')}
                         </Button>
                     </div>
-                </form>
-            )}
-            {documents.length === 0 && form.rows.length === 0 && (
+                )}
+            </form>
+            {documents.length === 0 && !canEdit && (
                 <p className="text-sm text-muted-foreground">
                     {t('No documents uploaded yet.')}
                 </p>

@@ -1,40 +1,8 @@
-import { FileSpreadsheet, FileText } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn, fileSizeLabel } from '@/lib/utils';
+import { FileThumbnail } from './file-thumbnail';
 import { UploadProgress } from './upload-progress';
 import type { Progress } from './upload-progress';
-
-/** Small picture of a chosen photo, or an icon for other files. */
-function FileThumbnail({ file }: { file: File }) {
-    if (!file.type.startsWith('image/')) {
-        const Icon = /\.(xlsx?|csv)$/i.test(file.name)
-            ? FileSpreadsheet
-            : FileText;
-
-        return (
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-md border bg-muted text-muted-foreground">
-                <Icon className="size-5" />
-            </span>
-        );
-    }
-
-    return (
-        <img
-            alt=""
-            className="size-10 shrink-0 rounded-md border bg-muted object-cover"
-            ref={(image) => {
-                if (!image) {
-                    return;
-                }
-
-                const url = URL.createObjectURL(file);
-                image.src = url;
-
-                return () => URL.revokeObjectURL(url);
-            }}
-        />
-    );
-}
 
 /** One chosen file with its size, or its progress while it is sent. */
 export function FileRow({
@@ -59,7 +27,7 @@ export function FileRow({
                 className,
             )}
         >
-            <FileThumbnail file={file} />
+            <FileThumbnail file={file} className="size-10 rounded-md border" />
             <div className="min-w-0 flex-1 space-y-0.5">
                 <p className="truncate text-sm font-medium" title={file.name}>
                     {file.name}
