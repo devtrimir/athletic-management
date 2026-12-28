@@ -33,6 +33,16 @@ class InchargePolicy
         return $user->can('incharges.manageSpecialAchievements') || $user->can('incharges.update');
     }
 
+    public function uploadMedia(User $user, mixed $incharge): bool
+    {
+        return $user->can('incharges.update') || $user->can('media.upload');
+    }
+
+    public function deleteMedia(User $user, mixed $incharge): bool
+    {
+        return $user->can('incharges.update') || $user->can('media.delete');
+    }
+
     public function delete(User $user, mixed $incharge): bool
     {
         return $user->can('incharges.delete');

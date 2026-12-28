@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Concerns\Auditable;
 use App\Concerns\HasHomeDistrict;
+use App\Concerns\HasMedia;
 use App\Concerns\Tenanted;
 use App\Observers\AuditObserver;
 use Database\Factories\InchargeFactory;
@@ -54,7 +55,7 @@ use Illuminate\Support\Carbon;
 class Incharge extends Model
 {
     /** @use HasFactory<InchargeFactory> */
-    use Auditable, HasFactory, HasHomeDistrict, SoftDeletes, Tenanted;
+    use Auditable, HasFactory, HasHomeDistrict, HasMedia, SoftDeletes, Tenanted;
 
     /** The same statuses as a coach. */
     public const STATUSES = Coach::STATUSES;
