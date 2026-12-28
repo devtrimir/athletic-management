@@ -20,6 +20,11 @@ const TEAM_COLUMNS = {
 
 /** The same details as in the athletes list. Hidden at first, because the teams need the space. */
 const DETAIL_COLUMNS = {
+    full_name_en: {
+        label: 'English name',
+        group: PERSONAL,
+        hiddenByDefault: true,
+    },
     mobile: { label: 'Mobile', group: PERSONAL, hiddenByDefault: true },
     email: { label: 'Email', group: PERSONAL, hiddenByDefault: true },
     father_name: {
@@ -55,6 +60,7 @@ const DETAIL_COLUMNS = {
         group: SERVICE,
         hiddenByDefault: true,
     },
+    status: { label: 'Status', group: SERVICE, hiddenByDefault: true },
     posting: { label: 'Posting', group: SERVICE, hiddenByDefault: true },
 } satisfies ColumnChoice['columns'];
 
@@ -66,9 +72,10 @@ export const INCHARGES_TABLE = {
     name: 'incharges',
     columns: {
         sno: SERIAL_COLUMN,
-        pno: { label: 'PNO', group: SERVICE, width: 110, pinned: 'left' },
-        rank: { label: 'Rank', group: SERVICE, width: 120, pinned: 'left' },
+        photo: { label: 'Photo', group: PERSONAL, width: 60, pinned: 'left' },
         name: { label: 'Name', pinned: 'left', required: true },
+        pno: { label: 'PNO', group: SERVICE },
+        rank: { label: 'Rank', group: SERVICE },
         ...DETAIL_COLUMNS,
         ...TEAM_COLUMNS,
         actions: ACTIONS_COLUMN,

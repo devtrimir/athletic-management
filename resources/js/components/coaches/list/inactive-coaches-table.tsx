@@ -19,7 +19,6 @@ import { iconValue } from '@/components/data-table/table-primitives';
 import { useTranslation } from '@/hooks/use-translation';
 import { genderLabel } from '@/lib/gender';
 import type { RankOption } from '@/lib/ranks';
-import { statusLabel } from '@/lib/service-status';
 import { CoachTableGrid } from './coach-table-grid';
 import { detailColumns } from './detail-columns';
 import { INACTIVE_COACHES_TABLE } from './table-columns';
@@ -172,14 +171,6 @@ export function InactiveCoachesTable({
                         row.original.nis_master?.name ??
                         row.original.nis_master?.short_name ??
                         '-',
-                }),
-                columnHelper.display({
-                    id: 'status',
-                    header: t(heading('status')),
-                    cell: ({ row }) =>
-                        row.original.coach_status
-                            ? statusLabel(row.original.coach_status, t)
-                            : '-',
                 }),
                 columnHelper.display({
                     id: 'posting',

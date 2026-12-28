@@ -109,6 +109,7 @@ test('index sends the fields of the columns a user can add', function () {
     $user = memberUser('members.view');
     connectMemberToActiveTeam(Member::factory()->create([
         'organization_id' => $user->organization_id,
+        'full_name_normalized' => 'Ravi Kumar',
         'father_name' => 'Ram Singh',
         'mobile' => '9876543210',
         'dob' => '1995-05-01',
@@ -129,6 +130,7 @@ test('index sends the fields of the columns a user can add', function () {
     $this->actingAs($user)
         ->get(route('members.index'))
         ->assertInertia(fn ($page) => $page
+            ->where('members.data.0.full_name_normalized', 'Ravi Kumar')
             ->where('members.data.0.father_name', 'Ram Singh')
             ->where('members.data.0.mobile', '9876543210')
             ->where('members.data.0.dob', '1995-05-01')

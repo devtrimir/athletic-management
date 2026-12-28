@@ -32,7 +32,7 @@ class InchargePhotoController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Photo updated.')]);
 
-        return to_route('incharges.show', $incharge);
+        return back(fallback: route('incharges.show', $incharge));
     }
 
     public function destroy(Incharge $incharge): RedirectResponse
@@ -46,6 +46,6 @@ class InchargePhotoController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Photo removed.')]);
 
-        return to_route('incharges.show', $incharge);
+        return back(fallback: route('incharges.show', $incharge));
     }
 }
