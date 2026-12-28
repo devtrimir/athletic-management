@@ -9,6 +9,7 @@ use App\Support\Members\JoiningDate;
 use App\Support\Members\PlayerCategory;
 use App\Support\RankLabels;
 use App\Support\Reports\Athletes;
+use App\Support\Reports\LastStatusChange;
 use App\Support\Reports\ReportColumn;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
@@ -94,16 +95,7 @@ class JoiningExitReport implements Report
      */
     private function onlyExits(Builder $query, ?string $status): void
     {
-        $query
-            ->leftJoin('member_status_history as h', fn ($join) => $join->where('h.id', '=', fn (Builder $last): Builder => $last
-                ->select('last.id')
-                ->from('member_status_history as last')
-                ->whereColumn('last.member_id', 'm.id')
-                ->whereColumn('last.status', 'm.current_status')
-                ->orderByDesc('last.effective_on')
-                ->orderByDesc('last.id')
-                ->limit(1)))
-            ->addSelect(['h.effective_on', 'h.reason'])
+        LastStatusChange::join($query, 'member_status_history', 'member_id', 'm', 'current_status')
             ->whereIn('m.current_status', $status === null ? ServiceStatus::leftCodes() : [$status]);
     }
 

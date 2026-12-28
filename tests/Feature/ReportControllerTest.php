@@ -114,6 +114,7 @@ test('each valid report key returns 200', function (string $key): void {
     'team-movements',
     'age-service',
     'joining-exit-log',
+    'service-status',
     'strength',
     'missing-details',
     'player-performance-ranking',
@@ -178,6 +179,6 @@ test('a report with a row per athlete or event comes in pages', function (string
         ->get(route('reports.show', $key))
         ->assertInertia(fn ($page) => $page->where('table.pagination.per_page', 25));
 })->with([
-    'medals-by-member', 'missing-details', 'team-roster', 'team-movements', 'joining-exit-log', 'age-service',
+    'medals-by-member', 'missing-details', 'team-roster', 'team-movements', 'joining-exit-log', 'service-status', 'age-service',
     'achievement-history', 'participation', 'promotions-rewards',
 ]);

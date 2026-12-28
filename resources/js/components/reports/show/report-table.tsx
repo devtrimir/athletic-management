@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import * as CoachController from '@/actions/App/Http/Controllers/CoachController';
+import * as InchargeController from '@/actions/App/Http/Controllers/InchargeController';
 import * as MemberController from '@/actions/App/Http/Controllers/MemberController';
 import {
     EmptyRow,
@@ -18,6 +19,12 @@ import { TableBody, TableHeader, TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { cellText } from './cell-text';
 import type { ReportColumn, ReportRow, ReportTableData } from './types';
+
+/** Where the profile of a person is, by role. An athlete has the default one. */
+const PROFILES: Record<
+    string,
+    typeof CoachController | typeof InchargeController | undefined
+> = { COACH: CoachController, INCHARGE: InchargeController };
 
 type OpenActions = {
     /** Opens what a number counts; the total row has no group. */
@@ -152,7 +159,7 @@ function CellContent({
 
     if (column.type === 'profile' && row.member_id !== null) {
         const memberId = row.member_id;
-        const profile = row.is_coach ? CoachController : MemberController;
+        const profile = PROFILES[row.role ?? ''] ?? MemberController;
 
         if (onOpenMember) {
             return (

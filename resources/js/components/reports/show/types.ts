@@ -39,9 +39,10 @@ export type ReportRow = {
     number: number;
     /** Heading above the rows that belong together, such as a team. */
     section: string | null;
-    /** The athlete, or the coach, the `profile` column opens. */
+    /** The person the `profile` column opens. */
     member_id: number | null;
-    is_coach: boolean;
+    /** COACH or INCHARGE; any other person is an athlete. */
+    role: string | null;
     /** Id of the group an `athletes` or `results` column counts. */
     group: string | null;
     /** Code of the medal, for its colour. */
@@ -82,6 +83,7 @@ export type ReportFilterLists = {
 export const STRENGTH = 'strength';
 export const ACHIEVEMENT_HISTORY = 'achievement-history';
 export const JOINING_EXIT_LOG = 'joining-exit-log';
+export const SERVICE_STATUS = 'service-status';
 export const MISSING_DETAILS = 'missing-details';
 export const PARTICIPATION = 'participation';
 export const PROMOTIONS_REWARDS = 'promotions-rewards';
