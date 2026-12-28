@@ -281,6 +281,8 @@ return [
         'gender' => 'लिंग',
         'gender_class' => 'लिंग वर्ग',
         'has_left' => 'सेवा छोड़ चुके हैं',
+        'hidden_profile_tabs' => 'छिपे हुए टैब',
+        'hidden_profile_tabs.*' => 'टैब',
         'home_address' => 'घर का पता',
         'home_district_id' => 'गृह जिला',
         'id' => 'रिकॉर्ड',
