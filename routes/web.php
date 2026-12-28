@@ -111,6 +111,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
     Route::get('external-coaches/{externalCoach}/assignments', [ExternalCoachController::class, 'assignments'])->name('external-coaches.assignments');
     Route::get('external-coaches/{externalCoach}/members/{member}/assignments', [ExternalCoachController::class, 'playerAssignments'])->name('external-coaches.player-assignments');
+    Route::get('external-coaches/{externalCoach}/documents', [ExternalCoachController::class, 'documents'])->name('external-coaches.documents');
+    Route::post('external-coaches/{externalCoach}/documents', [ExternalCoachDocumentController::class, 'store'])->name('external-coaches.documents.store');
     Route::get('external-coaches/{externalCoach}/documents/{document}', [ExternalCoachDocumentController::class, 'show'])->name('external-coaches.documents.show');
     Route::delete('external-coaches/{externalCoach}/documents/{document}', [ExternalCoachDocumentController::class, 'destroy'])->name('external-coaches.documents.destroy');
     Route::post('external-coaches/{externalCoach}/photo', [ExternalCoachPhotoController::class, 'store'])->name('external-coaches.photo.store');

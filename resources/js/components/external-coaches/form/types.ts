@@ -1,5 +1,3 @@
-import type { CoachDocument } from '@/components/external-coaches/document-viewer';
-
 type NamedOption = { id: number; name: string };
 
 export type ExternalCoachFormOptions = {
@@ -27,11 +25,7 @@ export type EditableExternalCoach = {
     photo_path: string | null;
     sport_ids: string[];
     training_venue_ids: string[];
-    documents: CoachDocument[];
 };
-
-/** A document that is added with the form. The key tells the rows apart. */
-export type NewDocument = { key: number; type: string; file: File | null };
 
 export type ExternalCoachFormData = {
     name: string;
@@ -53,5 +47,4 @@ export type ExternalCoachFormData = {
     remove_photo: boolean;
     sport_ids: string[];
     training_venue_ids: string[];
-    documents: NewDocument[];
 };

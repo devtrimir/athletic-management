@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Coach;
+use App\Models\ExternalCoach;
 use App\Models\Incharge;
 use App\Models\Member;
 use App\Models\Team;
@@ -82,6 +83,7 @@ test('the address of a hidden tab opens the overview', function (string $permiss
     'athlete' => ['members.view', 'members.media', fn (int $org) => Member::factory()->create(['organization_id' => $org])],
     'coach' => ['coaches.view', 'coaches.media', fn (int $org) => Coach::factory()->create(['organization_id' => $org])],
     'prabhari' => ['incharges.view', 'incharges.achievements', fn (int $org) => Incharge::factory()->create(['organization_id' => $org])],
+    'external coach' => ['external-coaches.view', 'external-coaches.documents', fn (int $org) => ExternalCoach::factory()->create(['organization_id' => $org])],
     'team' => ['teams.view', 'teams.changelog', fn (int $org) => Team::factory()->create(['organization_id' => $org])],
 ]);
 

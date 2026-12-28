@@ -26,6 +26,7 @@ class RedirectHiddenProfileTab
             return $next($request);
         }
 
-        return to_route(Str::before($tab, '.').'.show', [...$route->originalParameters(), ...$request->query()]);
+        // By position, because the overview can have another name for the same record.
+        return to_route(Str::before($tab, '.').'.show', [...array_values($route->originalParameters()), ...$request->query()]);
     }
 }
