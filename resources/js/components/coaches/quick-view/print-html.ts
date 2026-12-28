@@ -130,7 +130,12 @@ export function buildPrintHtml(data: CoachPreview, t: Translate): string {
     ${printRow(t('Mobile'), data.mobile)}
     ${printRow(t('Date of birth'), formatDate(data.date_of_birth))}
     ${printRow(t('Gender'), genderLabel(data.gender, t))}
+    ${printRow(t("Father's name"), data.father_name)}
+    ${printRow(t('Home district'), data.home_district?.name)}
     ${printRow(t('Address'), data.address)}
+    ${printRow(t('Joining date'), formatDate(data.joining_date))}
+    ${printRow(t('Initial rank'), data.initial_rank)}
+    ${printRow(t('Promotion date'), formatDate(data.promotion_date))}
     ${printRow(t('Bio'), data.bio)}
     ${certificationsTable(data, t)}
     ${sportsTable(data, t)}

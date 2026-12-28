@@ -28,6 +28,7 @@ function toTeamCoach(
         posting: [coach.unit?.name, coach.district?.name]
             .filter(Boolean)
             .join(' - '),
+        details: coach,
         team,
         role,
         roleOrder: order,

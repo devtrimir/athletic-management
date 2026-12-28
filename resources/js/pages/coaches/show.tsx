@@ -57,7 +57,7 @@ export default function CoachesShow({
                     <CoachTabList coachId={coach.id} />
 
                     <TabsContent value="overview">
-                        <CoachOverviewTab coach={coach} />
+                        <CoachOverviewTab coach={coach} ranks={ranks} />
                     </TabsContent>
                     <TabsContent value="assignments">
                         <CoachAssignmentsTab assignments={coachTeams} />

@@ -12,6 +12,8 @@ import type { CoachTableFeatures } from '@/components/coaches/coach-table-featur
 import { iconValue } from '@/components/data-table/table-primitives';
 import { useTranslation } from '@/hooks/use-translation';
 import { genderLabel } from '@/lib/gender';
+import type { RankOption } from '@/lib/ranks';
+import { detailColumns } from './detail-columns';
 import { ACTIVE_COACHES_TABLE } from './table-columns';
 import type { TeamCoachRow } from './types';
 
@@ -31,7 +33,7 @@ function sameGroup({
     return row.original.groupKey === previousRow.original.groupKey;
 }
 
-export function useActiveCoachColumns() {
+export function useActiveCoachColumns(ranks: RankOption[]) {
     const { t } = useTranslation();
 
     return useMemo(
@@ -149,6 +151,11 @@ export function useActiveCoachColumns() {
                             row.original.blood_group,
                         ),
                 }),
+                ...detailColumns<TeamCoachRow>(
+                    (coach) => coach.details,
+                    ranks,
+                    t,
+                ),
                 columnHelper.accessor('role', {
                     id: 'role',
                     enableSorting: false,
@@ -171,6 +178,6 @@ export function useActiveCoachColumns() {
                         ),
                 }),
             ]),
-        [t],
+        [t, ranks],
     );
 }

@@ -1,10 +1,23 @@
+import type { RankOption } from '@/lib/ranks';
+
 export type PaginationLink = {
     url: string | null;
     label: string;
     active: boolean;
 };
 
-export type Coach = {
+/** Shown in the columns that are hidden at first. */
+export type CoachDetails = {
+    father_name: string | null;
+    date_of_birth: string | null;
+    resolved_home_district: string | null;
+    address: string | null;
+    joining_date: string | null;
+    initial_rank: string | null;
+    promotion_date: string | null;
+};
+
+export type Coach = CoachDetails & {
     id: number;
     full_name: string;
     pno: string | null;
@@ -90,6 +103,7 @@ export type TeamCoach = {
     gender?: string | null;
     blood_group?: string | null;
     posting: string;
+    details: CoachDetails;
     /** Translated. */
     role: string;
     /** Head coaches first; from the untranslated role. */
@@ -164,6 +178,7 @@ export type CoachesIndexProps = CoachFilterLists & {
     activeCoachCount: number;
     inactiveCoachCount: number;
     playerCoachCount: number;
+    ranks: RankOption[];
     perPage: number;
     /** S. No. of the first team on this page of the active tab. */
     firstTeamNumber: number;
