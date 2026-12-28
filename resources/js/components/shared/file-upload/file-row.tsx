@@ -27,7 +27,7 @@ export function FileRow({
                 className,
             )}
         >
-            <FileThumbnail file={file} className="size-10 rounded-md border" />
+            <FileThumbnail file={file} className="size-10" />
             <div className="min-w-0 flex-1 space-y-0.5">
                 <p className="truncate text-sm font-medium" title={file.name}>
                     {file.name}

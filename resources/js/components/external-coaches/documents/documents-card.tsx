@@ -33,7 +33,7 @@ export function DocumentsCard({
             )}
         >
             <form onSubmit={form.upload} className="space-y-4">
-                <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] gap-4">
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4">
                     {canEdit && (
                         <li>
                             <DropArea

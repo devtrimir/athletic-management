@@ -43,40 +43,54 @@ export function NewDocumentCard({
 
     return (
         <DocumentBox
-            picture={<FileThumbnail file={file} className="h-28 w-full" />}
+            isNew
+            picture={<FileThumbnail file={file} className="size-11" />}
+            cornerButton={
+                !isUploading && (
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="size-7 text-muted-foreground"
+                        title={t('Remove chosen file')}
+                        onClick={onRemove}
+                    >
+                        <X />
+                    </Button>
+                )
+            }
+            footer={
+                <div className="grid gap-1.5 [&_button]:bg-background">
+                    <ClearableSelect
+                        value={type}
+                        onValueChange={(changed) =>
+                            onChange({ ...document, type: changed })
+                        }
+                        options={DOCUMENT_TYPES.map((option) => ({
+                            value: option,
+                            label: documentTypeLabel(option, t),
+                        }))}
+                        placeholder={t('Choose the document type')}
+                    />
+                    <InputError message={typeError} />
+                </div>
+            }
         >
-            <ClearableSelect
-                value={type}
-                onValueChange={(changed) =>
-                    onChange({ ...document, type: changed })
-                }
-                options={DOCUMENT_TYPES.map((option) => ({
-                    value: option,
-                    label: documentTypeLabel(option, t),
-                }))}
-                placeholder={t('Document type')}
-            />
-            <InputError message={typeError} />
-            <div className="min-w-0">
-                <p className="truncate" title={file.name}>
-                    {file.name}
+            <p
+                className="truncate text-sm leading-snug font-semibold"
+                title={file.name}
+            >
+                {file.name}
+            </p>
+            <p className="text-xs text-muted-foreground">
+                {fileSizeLabel(file.size)}
+            </p>
+            {problem ? (
+                <InputError message={problem} className="text-xs" />
+            ) : (
+                <p className="text-xs font-medium text-primary">
+                    {t('Not uploaded yet')}
                 </p>
-                <p className="text-xs text-muted-foreground">
-                    {fileSizeLabel(file.size)}
-                </p>
-            </div>
-            <InputError message={problem ?? undefined} />
-            {!isUploading && (
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    className="absolute top-2 right-2 size-7 rounded-full"
-                    title={t('Remove chosen file')}
-                    onClick={onRemove}
-                >
-                    <X />
-                </Button>
             )}
         </DocumentBox>
     );

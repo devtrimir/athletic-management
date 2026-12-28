@@ -1,35 +1,26 @@
-import { FileSpreadsheet, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { FileTypeBadge } from './file-type-badge';
 
-/** Picture of a chosen photo, or an icon for other files. The className sets its size. */
+/** Small picture of a chosen photo, or a badge for other files. */
 export function FileThumbnail({
     file,
     className,
 }: {
     file: File;
+    /** Sets the size. */
     className: string;
 }) {
     if (!file.type.startsWith('image/')) {
-        const Icon = /\.(xlsx?|csv)$/i.test(file.name)
-            ? FileSpreadsheet
-            : FileText;
-
-        return (
-            <span
-                className={cn(
-                    'flex shrink-0 items-center justify-center bg-muted text-muted-foreground',
-                    className,
-                )}
-            >
-                <Icon className="size-1/2 max-h-9 max-w-9" strokeWidth={1.5} />
-            </span>
-        );
+        return <FileTypeBadge fileName={file.name} className={className} />;
     }
 
     return (
         <img
             alt=""
-            className={cn('shrink-0 bg-muted object-cover', className)}
+            className={cn(
+                'shrink-0 rounded-lg border bg-muted object-cover',
+                className,
+            )}
             ref={(image) => {
                 if (!image) {
                     return;

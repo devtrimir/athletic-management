@@ -39,6 +39,7 @@ export function DropArea({
             {...dropProps}
             className={cn(
                 '@container relative block min-w-0 cursor-pointer rounded-lg border border-dashed border-input bg-muted/30 transition-colors hover:border-muted-foreground/50 hover:bg-muted/50 has-focus-visible:border-ring has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50',
+                isArea && 'rounded-xl border-2',
                 isDragging &&
                     'border-primary bg-primary/5 hover:border-primary hover:bg-primary/5',
                 disabled && 'pointer-events-none opacity-50',
@@ -54,7 +55,10 @@ export function DropArea({
             >
                 <span
                     className={cn(
-                        'shrink-0 rounded-md bg-background p-2 text-muted-foreground shadow-sm transition-transform',
+                        'shrink-0 transition-transform',
+                        isArea
+                            ? 'rounded-full bg-primary/10 p-3 text-primary'
+                            : 'rounded-md bg-background p-2 text-muted-foreground shadow-sm',
                         isDragging && 'scale-110 text-primary',
                     )}
                 >
