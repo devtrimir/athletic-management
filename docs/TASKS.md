@@ -467,7 +467,7 @@ A record is kept apart from the medal: an athlete can win gold and break a recor
 
 - [x] **Records on the event page:** a result with a medal can have a record, with the old record, its holder (an athlete of the system or a typed name) and the new record. An empty old record means a first record. One row in `event_records` is one record; `participations.event_record_id` links everyone who set it, so a team event has one record for all who took part, not for the squad. The medal cannot be removed while the record exists. The migration also adds the missing indexes on `participations.member_id`, `achievements.participation_id` and `events.tournament_id`.
 - [x] **Records on the athlete profile:** the achievements tab shows the record beside the medal. Adding or changing it needs `tournaments.update`, as on the event page. A team in a team event has one result: "Add achievement" and "Add participant" both save it with `SaveTeamResult`, which gives the medal, position and record to everyone who took part. On the event page, the medal and the record are added and changed in their own columns; the row actions are only about the player. A record needs a medal, so a result without one shows only "Add medal". The pages call it "Merit record", the client's word for it; it is not the "Merit" medal type.
-- [ ] **Records report**
+- [x] **Merit Records report** (`MeritRecordsReport`): one row per record with the names of everyone who set it, the medal, the old and the new record and the old holder. The filters choose the records, so a search for one player still shows the whole team.
 - [ ] **Remove "Merit" from the medal types** for new entries, and correct the medal counts. Old merit medals on the live server need a decision first.
 
 ### Icons

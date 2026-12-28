@@ -14,6 +14,7 @@ import {
     Shuffle,
     Star,
     TrendingUp,
+    Trophy,
     UserCog,
     Users,
 } from 'lucide-react';
@@ -129,6 +130,13 @@ export const REPORT_GROUPS: ReportGroup[] = [
                 description:
                     'Every achievement, by date or as the full record of each athlete.',
                 icon: Star,
+            },
+            {
+                key: 'merit-records',
+                name: 'Merit Records',
+                description:
+                    'Records set with a medal: the old and the new record, and who held the old one.',
+                icon: Trophy,
             },
             {
                 key: 'participation',

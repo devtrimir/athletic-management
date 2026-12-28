@@ -33,6 +33,18 @@ const REPORT_FILTERS: Record<string, string[]> = {
         'member_name',
         'event_name',
     ],
+    'merit-records': [
+        'session_id',
+        'tournament_id',
+        'sport_id',
+        'team_id',
+        'tier_id',
+        'status',
+        'member_name',
+        'event_name',
+        'from_date',
+        'to_date',
+    ],
     [PARTICIPATION]: [
         'group_by',
         'session_id',
