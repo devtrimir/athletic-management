@@ -24,6 +24,11 @@ export const MEMBER_COLUMNS = {
         group: SERVICE,
         hiddenByDefault: true,
     },
+    full_name_normalized: {
+        label: 'English name',
+        group: PERSONAL,
+        hiddenByDefault: true,
+    },
     father_name: {
         label: "Father's name",
         group: PERSONAL,
