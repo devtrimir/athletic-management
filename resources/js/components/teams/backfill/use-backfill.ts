@@ -1,6 +1,5 @@
 import { router, useForm, useHttp } from '@inertiajs/react';
 import { useState } from 'react';
-import { toast } from 'sonner';
 import {
     backfill,
     previewBackfill,
@@ -8,6 +7,7 @@ import {
 import type { RosterTeam } from '@/components/teams/show/types';
 import { useMemberSelection } from '@/components/teams/use-member-selection';
 import { useTranslation } from '@/hooks/use-translation';
+import { toast } from '@/lib/toast';
 import type { BackfillData, BackfillPreview } from './types';
 
 /** Choosing or pasting is enough, so these messages come and go together. */

@@ -1,9 +1,9 @@
 import { router, useForm } from '@inertiajs/react';
 import { useEcho } from '@laravel/echo-react';
 import { useEffect, useRef, useState } from 'react';
-import { toast } from 'sonner';
 import MemberImportController from '@/actions/App/Http/Controllers/MemberImportController';
 import { useTranslation } from '@/hooks/use-translation';
+import { toast } from '@/lib/toast';
 import { showImportToast } from './import-toast';
 import type { FinishedEvent, ImportSession, RowEvent } from './types';
 

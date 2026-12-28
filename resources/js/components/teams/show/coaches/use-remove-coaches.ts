@@ -1,12 +1,12 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
-import { toast } from 'sonner';
 import {
     bulkDestroy,
     destroy,
 } from '@/actions/App/Http/Controllers/TeamCoachController';
 import type { IdSelection } from '@/hooks/use-id-selection';
 import { useTranslation } from '@/hooks/use-translation';
+import { toast } from '@/lib/toast';
 
 type RemovalRequest = {
     coachIds: number[];

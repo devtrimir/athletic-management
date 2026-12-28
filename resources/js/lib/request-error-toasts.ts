@@ -1,6 +1,6 @@
 import type { GlobalEvent } from '@inertiajs/core';
 import { router } from '@inertiajs/react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const MESSAGES: Record<number, string> = {
     403: 'You do not have permission to do this.',

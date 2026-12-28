@@ -1,8 +1,8 @@
 import { router, usePage } from '@inertiajs/react';
-import { toast } from 'sonner';
 import { PointsUpdatesListener } from '@/components/points/points-updates-listener';
 import type { TournamentScoringFinished } from '@/components/points/points-updates-listener';
 import { useTranslation } from '@/hooks/use-translation';
+import { toast } from '@/lib/toast';
 
 /** Reloads the page when the points of this tournament have been counted again. */
 export function TournamentPointsListener({

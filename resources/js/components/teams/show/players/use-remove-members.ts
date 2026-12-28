@@ -1,6 +1,5 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
-import { toast } from 'sonner';
 import {
     bulkDestroy,
     destroy,
@@ -8,6 +7,7 @@ import {
 } from '@/actions/App/Http/Controllers/TeamMemberController';
 import { useTranslation } from '@/hooks/use-translation';
 import { todayIsoDate } from '@/lib/dates';
+import { toast } from '@/lib/toast';
 import type { RosterMember, TeamMemberRow } from '../types';
 import type { PlayersTabState } from './use-players-tab';
 
