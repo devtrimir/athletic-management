@@ -71,9 +71,6 @@ export function ParticipantsList({
             )}
             <ParticipantsTable
                 rows={toRows(participations, role)}
-                editLabel={
-                    isTeamEvent ? t('Edit medal') : t('Edit participant')
-                }
                 canChangePhotos={canUpload || canDelete}
                 onShowPhotos={setPhotosOf}
                 onEdit={({ result }) => setEditing(result)}
@@ -92,6 +89,7 @@ export function ParticipantsList({
             {recordOf && (
                 <EventRecordDialog
                     participation={recordOf}
+                    athleteName={recordOf.member?.full_name}
                     tournamentId={tournamentId}
                     event={event}
                     onClose={() => setRecordOf(null)}

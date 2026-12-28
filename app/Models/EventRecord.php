@@ -54,6 +54,22 @@ class EventRecord extends Model
         return $this->belongsTo(Event::class);
     }
 
+    /**
+     * What the pages show and the record form edits.
+     *
+     * @return array<string, mixed>
+     */
+    public function details(): array
+    {
+        return $this->only([
+            'previous_record',
+            'previous_holder_member_id',
+            'previous_holder_name',
+            'new_record',
+            'remarks',
+        ]);
+    }
+
     /** @return HasMany<Participation, $this> Those who set the record. */
     public function participations(): HasMany
     {

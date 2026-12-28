@@ -15,9 +15,10 @@ const COLUMNS = [
     { label: 'S.No.', className: 'w-12 text-center' },
     { label: 'Participant name', className: 'min-w-56' },
     { label: 'Position', className: 'w-24 text-center' },
-    { label: 'Medal', className: 'w-52' },
+    { label: 'Medal', className: 'w-40 text-center' },
+    { label: 'Merit record', className: 'w-56 text-center' },
     { label: 'Remarks', className: 'min-w-48' },
-    { label: 'Actions', className: 'w-28 border-r-0 text-right' },
+    { label: 'Actions', className: 'w-24 border-r-0 text-right' },
 ];
 
 export function ParticipantsTable({

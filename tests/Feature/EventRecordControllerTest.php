@@ -228,6 +228,19 @@ it('sends the record to the event page', function (): void {
             ->where('participations.0.event_record.previous_record', '46.25 s')));
 });
 
+it('sends the record to the achievements tab of everyone who set it', function (): void {
+    $this->actingAs($this->user = rcUser('tournaments.update', 'members.view'));
+    $participations = eventWithMedals($this->user, 'team', 2)->participations;
+    $this->put(recordRoute('save', $participations->first()), recordInput());
+
+    foreach ($participations as $participation) {
+        $this->get(route('members.events', $participation->member_id))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('participations.0.participations.0.event_record.new_record', '46.15 s')
+                ->where('participations.0.participations.0.event_record.previous_holder_name', 'CRPF relay team'));
+    }
+});
+
 it('has an index on every column that records are searched by', function (string $table, string $column): void {
     expect(Schema::hasIndex($table, [$column]))->toBeTrue();
 })->with([

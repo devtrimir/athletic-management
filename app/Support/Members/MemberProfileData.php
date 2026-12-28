@@ -434,6 +434,7 @@ class MemberProfileData
                 'event.tournament.tier:id,code,weight',
                 'achievement:id,participation_id,medal_type,position,remarks',
                 'achievement.benefits',
+                'eventRecord',
             ])
             ->withCount('media')
             ->orderByDesc('session_id')
@@ -487,6 +488,7 @@ class MemberProfileData
                             'remarks' => $participation->achievement->remarks,
                             'benefits' => $this->achievementBenefitsPayload($participation->achievement->benefits),
                         ] : null,
+                        'event_record' => $participation->eventRecord?->details(),
                     ])
                     ->values()
                     ->all(),

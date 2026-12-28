@@ -1,20 +1,22 @@
-import { GraduationCap } from 'lucide-react';
+import { GraduationCap, Medal, Pencil } from 'lucide-react';
 import type { ComponentProps } from 'react';
+import { ColorIcon } from '@/components/shared/color-icon';
 import { MedalBadge } from '@/components/shared/medal-badge';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { TableCell, TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { RecordButton } from '../record/record-button';
 import type { ParticipationMember } from '../types';
-import { ParticipantRowActions } from './participant-row-actions';
+import { ActionButton, ParticipantRowActions } from './participant-row-actions';
 import type { ParticipantRowActionsProps } from './participant-row-actions';
 
 export function ParticipantTableRow({
     serial,
     ...actions
 }: { serial: number } & ParticipantRowActionsProps) {
-    const { member, result, resultRowSpan } = actions.row;
+    const { member, resultRowSpan } = actions.row;
 
     return (
         <TableRow className="border-slate-200 dark:border-slate-800">
@@ -24,49 +26,88 @@ export function ParticipantTableRow({
             <Cell>
                 <Participant member={member} />
             </Cell>
-            {resultRowSpan > 0 && (
-                <>
-                    <Cell
-                        rowSpan={resultRowSpan}
-                        className="text-center tabular-nums"
-                    >
-                        {result.position ?? (
-                            <span className="text-muted-foreground">—</span>
-                        )}
-                    </Cell>
-                    <Cell rowSpan={resultRowSpan}>
-                        {result.achievement?.medal_type ? (
-                            <div className="space-y-1.5">
-                                <MedalBadge
-                                    medal={result.achievement.medal_type}
-                                />
-                                <RecordButton
-                                    record={result.event_record}
-                                    onClick={() =>
-                                        actions.onRecord(actions.row)
-                                    }
-                                />
-                            </div>
-                        ) : (
-                            <span className="text-xs text-muted-foreground">
-                                —
-                            </span>
-                        )}
-                    </Cell>
-                    <Cell
-                        rowSpan={resultRowSpan}
-                        className="max-w-[260px] text-sm text-muted-foreground"
-                    >
-                        <span className="line-clamp-2">
-                            {result.achievement?.remarks || '—'}
-                        </span>
-                    </Cell>
-                </>
-            )}
+            {resultRowSpan > 0 && <ResultCells {...actions} />}
             <TableCell className="py-2 text-right">
                 <ParticipantRowActions {...actions} />
             </TableCell>
         </TableRow>
+    );
+}
+
+/** The result: of one athlete, or of the whole team across the rows of its players. */
+function ResultCells({ row, onEdit, onRecord }: ParticipantRowActionsProps) {
+    const { result, resultRowSpan } = row;
+    const { achievement } = result;
+    const empty = <span className="text-muted-foreground">—</span>;
+
+    return (
+        <>
+            <Cell rowSpan={resultRowSpan} className="text-center tabular-nums">
+                {result.position ?? empty}
+            </Cell>
+            <Cell rowSpan={resultRowSpan} className="text-center">
+                <MedalControl
+                    medal={achievement?.medal_type}
+                    onClick={() => onEdit(row)}
+                />
+            </Cell>
+            <Cell rowSpan={resultRowSpan} className="text-center">
+                {achievement?.medal_type ? (
+                    <RecordButton
+                        record={result.event_record}
+                        onClick={() => onRecord(row)}
+                    />
+                ) : (
+                    empty
+                )}
+            </Cell>
+            <Cell
+                rowSpan={resultRowSpan}
+                className="max-w-[260px] text-sm text-muted-foreground"
+            >
+                <span className="line-clamp-2">
+                    {achievement?.remarks || '—'}
+                </span>
+            </Cell>
+        </>
+    );
+}
+
+/** The only place that opens the medal form: to add a medal, or to change the one shown. */
+function MedalControl({
+    medal,
+    onClick,
+}: {
+    medal: string | null | undefined;
+    onClick: () => void;
+}) {
+    const { t } = useTranslation();
+
+    if (!medal) {
+        return (
+            <Button
+                variant="outline"
+                size="sm"
+                className="h-7 px-2 text-xs"
+                onClick={onClick}
+            >
+                <ColorIcon icon={Medal} className="size-3.5" />
+                {t('Add medal')}
+            </Button>
+        );
+    }
+
+    return (
+        <div className="flex items-center justify-center gap-1">
+            <MedalBadge medal={medal} />
+            <ActionButton
+                label={t('Edit medal')}
+                className="h-7 w-7"
+                onClick={onClick}
+            >
+                <Pencil className="h-3.5 w-3.5" />
+            </ActionButton>
+        </div>
     );
 }
 

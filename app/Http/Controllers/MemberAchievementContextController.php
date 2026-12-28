@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\Participations\SaveTeamResult;
 use App\Http\Requests\Members\StoreMemberAchievementFromContextRequest;
 use App\Models\Achievement;
+use App\Models\Event;
 use App\Models\Member;
 use App\Models\Participation;
 use App\Models\Team;
@@ -24,6 +26,7 @@ class MemberAchievementContextController extends Controller
         private readonly TournamentEventContextResolver $resolver,
         private readonly ParticipationTeamResolver $participationTeamResolver,
         private readonly TeamRosterService $roster,
+        private readonly SaveTeamResult $saveTeamResult,
     ) {}
 
     public function store(StoreMemberAchievementFromContextRequest $request, Member $member): RedirectResponse
@@ -100,28 +103,26 @@ class MemberAchievementContextController extends Controller
                 ]);
             }
 
-            $memberId = $member->id;
-            $teamIdForEnrollment = $teamId;
             $teamAutoResolved = (bool) (
                 $validated['team_auto_resolved'] ?? false
             ) || ((int) ($validated['team_id'] ?? 0) === 0 && $teamId > 0);
-            $team = $teamIdForEnrollment > 0 ? Team::query()->find($teamIdForEnrollment) : null;
+            $team = $teamId > 0 ? Team::query()->find($teamId) : null;
 
-            $lookup = [
-                'event_id' => $event->id,
-                'member_id' => $memberId,
-            ];
+            $remarks = $validated['remarks'] ?? null;
 
-            $participation = Participation::updateOrCreate(
-                $lookup,
-                [
-                    'session_id' => $sessionId,
-                    'position' => $position,
-                    'member_id' => $memberId,
-                    'team_id' => $teamId > 0 ? $teamId : null,
-                    'lineup_member_ids' => null,
-                ],
-            );
+            if ($event->event_type === 'team' && $team !== null) {
+                ($this->saveTeamResult)(
+                    event: $event,
+                    teamId: $team->id,
+                    sessionId: $sessionId,
+                    memberIds: [$member->id],
+                    medalType: $medalType,
+                    position: $position,
+                    remarks: $remarks,
+                );
+            } else {
+                $this->saveOwnResult($member, $event, $sessionId, $team, $medalType, $position, $remarks);
+            }
 
             if ($team !== null) {
                 $this->roster->ensurePlayer(
@@ -132,25 +133,6 @@ class MemberAchievementContextController extends Controller
                     userId: $userId,
                 );
             }
-
-            if (! empty($medalType)) {
-                Achievement::updateOrCreate(
-                    ['participation_id' => $participation->id],
-                    [
-                        'medal_type' => $medalType,
-                        'position' => $position,
-                        'remarks' => $validated['remarks'] ?? null,
-                    ],
-                );
-
-                return [
-                    'created_context' => $createdContext,
-                    'team' => $team,
-                    'team_auto_resolved' => $teamAutoResolved,
-                ];
-            }
-
-            $participation->achievement?->delete();
 
             return [
                 'created_context' => $createdContext,
@@ -178,6 +160,38 @@ class MemberAchievementContextController extends Controller
         ]);
 
         return to_route('members.events', $member);
+    }
+
+    /** The result of an athlete who did not take part with a team. Without a medal, an earlier medal is removed. */
+    private function saveOwnResult(
+        Member $member,
+        Event $event,
+        int $sessionId,
+        ?Team $team,
+        string $medalType,
+        ?int $position,
+        ?string $remarks,
+    ): void {
+        $participation = Participation::updateOrCreate(
+            ['event_id' => $event->id, 'member_id' => $member->id],
+            [
+                'session_id' => $sessionId,
+                'position' => $position,
+                'team_id' => $team?->id,
+                'lineup_member_ids' => null,
+            ],
+        );
+
+        if ($medalType === '') {
+            $participation->achievement?->delete();
+
+            return;
+        }
+
+        Achievement::updateOrCreate(
+            ['participation_id' => $participation->id],
+            ['medal_type' => $medalType, 'position' => $position, 'remarks' => $remarks],
+        );
     }
 
     private function resolveTeamForContext(Member $member, mixed $event, bool $isHistorical): int
