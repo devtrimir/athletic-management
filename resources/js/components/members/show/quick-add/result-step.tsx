@@ -22,6 +22,13 @@ export function ResultStep({ quickAdd }: { quickAdd: QuickAddAchievement }) {
                             'Record the medal or position after participation is resolved.',
                         )}
                     </p>
+                    {form.event_type === 'team' && (
+                        <p className="text-xs text-muted-foreground">
+                            {t(
+                                'In a team event, everyone who took part with the team gets the same medal, position and record.',
+                            )}
+                        </p>
+                    )}
                 </div>
                 <Badge variant="outline">{t('Result')}</Badge>
             </div>

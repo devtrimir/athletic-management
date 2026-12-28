@@ -158,13 +158,7 @@ class EventController extends Controller
                             'position' => $p->achievement->position,
                             'remarks' => $p->achievement->remarks,
                         ] : null,
-                        'event_record' => $p->eventRecord?->only([
-                            'previous_record',
-                            'previous_holder_member_id',
-                            'previous_holder_name',
-                            'new_record',
-                            'remarks',
-                        ]),
+                        'event_record' => $p->eventRecord?->details(),
                     ])
                     ->all();
             }),

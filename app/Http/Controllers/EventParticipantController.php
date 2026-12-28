@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\Participations\SaveTeamResult;
 use App\Http\Requests\EventParticipants\StoreEventParticipantsRequest;
 use App\Http\Requests\EventParticipants\UpdateParticipantRequest;
 use App\Models\Achievement;
@@ -24,6 +25,7 @@ class EventParticipantController extends Controller
 {
     public function __construct(
         private readonly ParticipationTeamResolver $participationTeamResolver,
+        private readonly SaveTeamResult $saveTeamResult,
     ) {}
 
     public function store(StoreEventParticipantsRequest $request, Tournament $tournament, Event $event): RedirectResponse
@@ -46,47 +48,17 @@ class EventParticipantController extends Controller
                 }
 
                 if ($isTeamEvent) {
-                    $teamId = $row['team_id'] ?? null;
                     $playerIds = array_values(array_filter(array_map('intval', (array) ($row['player_ids'] ?? [])), static fn (int $id): bool => $id > 0));
 
-                    $existingTeamParticipation = Participation::query()
-                        ->where('event_id', $event->id)
-                        ->where('team_id', $teamId)
-                        ->with('achievement')
-                        ->first();
-
-                    $effectivePosition = $position ?? $existingTeamParticipation?->position;
-                    $effectiveMedalType = ! empty($medalType)
-                        ? $medalType
-                        : ($existingTeamParticipation?->achievement?->medal_type ?? null);
-                    $effectiveRemarks = $remarks ?? $existingTeamParticipation?->achievement?->remarks;
-
-                    foreach ($playerIds as $pId) {
-                        $participation = Participation::updateOrCreate(
-                            [
-                                'event_id' => $event->id,
-                                'member_id' => $pId,
-                            ],
-                            [
-                                'session_id' => $tournament->session_id,
-                                'team_id' => $teamId,
-                                'position' => $effectivePosition,
-                                'event_record_id' => $existingTeamParticipation?->event_record_id,
-                                'lineup_member_ids' => null,
-                            ],
-                        );
-
-                        if (! empty($effectiveMedalType)) {
-                            Achievement::updateOrCreate(
-                                ['participation_id' => $participation->id],
-                                [
-                                    'medal_type' => $effectiveMedalType,
-                                    'position' => $effectivePosition,
-                                    'remarks' => $effectiveRemarks,
-                                ],
-                            );
-                        }
-                    }
+                    ($this->saveTeamResult)(
+                        event: $event,
+                        teamId: (int) $row['team_id'],
+                        sessionId: (int) $tournament->session_id,
+                        memberIds: $playerIds,
+                        medalType: $medalType,
+                        position: $position === null ? null : (int) $position,
+                        remarks: $remarks,
+                    );
                 } else {
                     $memberId = $row['member_id'] ?? null;
                     $teamId = $this->participationTeamResolver->resolveTeamId(
