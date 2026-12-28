@@ -71,6 +71,7 @@ class EventParticipantController extends Controller
                                 'session_id' => $tournament->session_id,
                                 'team_id' => $teamId,
                                 'position' => $effectivePosition,
+                                'event_record_id' => $existingTeamParticipation?->event_record_id,
                                 'lineup_member_ids' => null,
                             ],
                         );
@@ -161,16 +162,7 @@ class EventParticipantController extends Controller
             $position = $positionMap[$medalType];
         }
 
-        $participationsToUpdate = $event->event_type === 'team' && $participation->team_id !== null
-            ? Participation::query()
-                ->where('event_id', $event->id)
-                ->where('team_id', $participation->team_id)
-                ->get()
-            : collect([$participation]);
-
-        foreach ($participationsToUpdate as $p) {
-            $p->update(['position' => $position]);
-
+        foreach ($participation->sharingResult()->get() as $p) {
             if (! empty($validated['medal_type'])) {
                 Achievement::updateOrCreate(
                     ['participation_id' => $p->id],
@@ -198,6 +190,9 @@ class EventParticipantController extends Controller
                     $achievement->delete();
                 }
             }
+
+            // After the medal, which may not be removable.
+            $p->update(['position' => $position]);
         }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Participant updated.')]);
@@ -229,6 +224,12 @@ class EventParticipantController extends Controller
                 'type' => 'error',
                 'message' => $this->dependencyMessage($dependents),
             ]);
+
+            return back();
+        }
+
+        if ($participation->event_record_id !== null && $participation->eventRecord->participations()->count() === 1) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('Remove the record of this result first.')]);
 
             return back();
         }

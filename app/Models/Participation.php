@@ -28,6 +28,7 @@ use Illuminate\Support\Carbon;
  * @property array<int, int>|null $lineup_member_ids
  * @property int $session_id
  * @property int|null $position
+ * @property int|null $event_record_id
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property-read Event $event
@@ -36,6 +37,7 @@ use Illuminate\Support\Carbon;
  * @property-read SportSession $session
  * @property-read Achievement|null $achievement
  * @property-read ParticipationScore|null $score
+ * @property-read EventRecord|null $eventRecord
  * @property-read Collection<int, ParticipationAward> $participationAwards
  */
 #[Fillable([
@@ -45,6 +47,7 @@ use Illuminate\Support\Carbon;
     'lineup_member_ids',
     'session_id',
     'position',
+    'event_record_id',
 ])]
 #[ObservedBy([AuditObserver::class])]
 class Participation extends Model
@@ -102,6 +105,29 @@ class Participation extends Model
     public function achievement(): HasOne
     {
         return $this->hasOne(Achievement::class);
+    }
+
+    /** @return BelongsTo<EventRecord, $this> */
+    public function eventRecord(): BelongsTo
+    {
+        return $this->belongsTo(EventRecord::class);
+    }
+
+    /**
+     * Those who have the same result: in a team event everyone who took part together,
+     * otherwise only this participation.
+     *
+     * @return Builder<Participation>
+     */
+    public function sharingResult(): Builder
+    {
+        if ($this->event->event_type !== 'team' || $this->team_id === null) {
+            return self::query()->whereKey($this->id);
+        }
+
+        return self::query()
+            ->where('event_id', $this->event_id)
+            ->where('team_id', $this->team_id);
     }
 
     /** @return HasMany<ParticipationAward, $this> */

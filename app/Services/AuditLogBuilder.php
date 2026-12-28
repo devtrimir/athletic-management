@@ -337,7 +337,7 @@ class AuditLogBuilder
             'MemberStatusHistory' => ['id', 'member_id'],
             'NameAlias' => ['id', 'member_id', 'alias_normalized'],
             'TeamMember' => ['id', 'member_id'],
-            'Participation' => ['id', 'member_id'],
+            'Participation' => ['id', 'member_id', 'event_record_id'],
             'Achievement' => ['id'],
             'MemberSpecialAchievement' => ['id', 'organization_id', 'member_id', 'order_document_path'],
             'MemberPromotion' => ['id', 'organization_id', 'member_id', 'recorded_by'],

@@ -18,6 +18,7 @@ use App\Http\Controllers\CoachStatusController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventParticipantController;
+use App\Http\Controllers\EventRecordController;
 use App\Http\Controllers\ExternalCoach\AthleteController as ExternalCoachAthleteController;
 use App\Http\Controllers\ExternalCoach\Auth\ExternalCoachLoginController;
 use App\Http\Controllers\ExternalCoach\DashboardController as ExternalCoachDashboardController;
@@ -282,6 +283,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('tournaments.events.participants.update')->scopeBindings();
     Route::delete('tournaments/{tournament}/events/{event}/participants/{participation}', [EventParticipantController::class, 'destroy'])
         ->name('tournaments.events.participants.destroy')->scopeBindings();
+    Route::put('tournaments/{tournament}/events/{event}/participants/{participation}/record', [EventRecordController::class, 'save'])
+        ->name('tournaments.events.participants.record.save')->scopeBindings();
+    Route::delete('tournaments/{tournament}/events/{event}/participants/{participation}/record', [EventRecordController::class, 'destroy'])
+        ->name('tournaments.events.participants.record.destroy')->scopeBindings();
     Route::get('teams/{team}/members/available', [TeamMemberController::class, 'available'])->name('teams.members.available');
     Route::post('teams/{team}/members/backfill/preview', [TeamMemberController::class, 'previewBackfill'])->name('teams.members.backfill.preview');
     Route::post('teams/{team}/members/backfill', [TeamMemberController::class, 'backfill'])->name('teams.members.backfill');

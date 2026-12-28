@@ -129,6 +129,7 @@ class EventController extends Controller
                             ->with(['coach:id,member_id', 'playableSports' => $playableSport]),
                         'team:id,name',
                         'achievement',
+                        'eventRecord',
                     ])
                     ->withCount('media')
                     ->orderBy('position')
@@ -157,6 +158,13 @@ class EventController extends Controller
                             'position' => $p->achievement->position,
                             'remarks' => $p->achievement->remarks,
                         ] : null,
+                        'event_record' => $p->eventRecord?->only([
+                            'previous_record',
+                            'previous_holder_member_id',
+                            'previous_holder_name',
+                            'new_record',
+                            'remarks',
+                        ]),
                     ])
                     ->all();
             }),
