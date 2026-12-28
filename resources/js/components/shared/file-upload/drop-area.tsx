@@ -1,11 +1,54 @@
 import { Upload } from 'lucide-react';
+import { IconTile } from '@/components/shared/color-icon';
 import { buttonVariants } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { FileInput } from './file-input';
+import { acceptedKinds } from './file-kinds';
 import { fileRuleLabel } from './file-rules';
 import type { FileRule } from './file-rules';
 import { useFileDrop } from './use-file-drop';
+
+/** Coloured icons of the files the field takes. The area has no button, so it shows the arrow too. */
+function DropIcons({
+    rule,
+    isArea,
+    isDragging,
+}: {
+    rule: FileRule;
+    isArea: boolean;
+    isDragging: boolean;
+}) {
+    const size = isArea ? 'size-11' : 'size-9';
+
+    return (
+        <span
+            className={cn(
+                'flex shrink-0 gap-1.5 transition-transform',
+                isDragging && 'scale-110',
+            )}
+        >
+            {isArea && (
+                <span
+                    className={cn(
+                        'flex items-center justify-center rounded-lg bg-primary text-primary-foreground',
+                        size,
+                    )}
+                >
+                    <Upload className="size-1/2" />
+                </span>
+            )}
+            {acceptedKinds(rule).map(({ icon, tone }) => (
+                <IconTile
+                    key={tone.text}
+                    icon={icon}
+                    tone={tone}
+                    className={size}
+                />
+            ))}
+        </span>
+    );
+}
 
 /**
  * Field to choose files or drop them on. The "row" fits between the inputs of a
@@ -53,17 +96,11 @@ export function DropArea({
                         'h-full flex-col justify-center px-4 py-6 text-center',
                 )}
             >
-                <span
-                    className={cn(
-                        'shrink-0 transition-transform',
-                        isArea
-                            ? 'rounded-full bg-primary/10 p-3 text-primary'
-                            : 'rounded-md bg-background p-2 text-muted-foreground shadow-sm',
-                        isDragging && 'scale-110 text-primary',
-                    )}
-                >
-                    <Upload className={isArea ? 'size-5' : 'size-4'} />
-                </span>
+                <DropIcons
+                    rule={rule}
+                    isArea={isArea}
+                    isDragging={isDragging}
+                />
                 <span
                     className={cn('min-w-0 space-y-0.5', !isArea && 'flex-1')}
                 >
@@ -88,6 +125,7 @@ export function DropArea({
                             'hidden @sm:inline-flex',
                         )}
                     >
+                        <Upload className="text-primary" />
                         {t('Choose file')}
                     </span>
                 )}

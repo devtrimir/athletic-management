@@ -3,6 +3,7 @@ import { Shield, Trophy, Users, UsersRound } from 'lucide-react';
 import MemberController from '@/actions/App/Http/Controllers/MemberController';
 import TeamController from '@/actions/App/Http/Controllers/TeamController';
 import TournamentController from '@/actions/App/Http/Controllers/TournamentController';
+import { ColorIcon } from '@/components/shared/color-icon';
 import { Separator } from '@/components/ui/separator';
 import { useTranslation } from '@/hooks/use-translation';
 import { coachesUrl } from './helpers';
@@ -49,13 +50,13 @@ export function QuickLinks({
                 {t('Quick Links')}
             </p>
             <div className="flex flex-wrap gap-2">
-                {links.map(({ label, href, icon: Icon }) => (
+                {links.map(({ label, href, icon }) => (
                     <Link
                         key={label}
                         href={href}
                         className="inline-flex items-center gap-1.5 rounded-lg border bg-card px-3 py-1.5 text-sm font-medium transition-colors hover:bg-accent"
                     >
-                        <Icon className="h-3.5 w-3.5" />
+                        <ColorIcon icon={icon} className="size-4" />
                         {label}
                     </Link>
                 ))}

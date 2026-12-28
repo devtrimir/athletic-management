@@ -1,4 +1,5 @@
 import { Images } from 'lucide-react';
+import { IconTile } from '@/components/shared/color-icon';
 import { useTranslation } from '@/hooks/use-translation';
 
 export function NoMedia({
@@ -19,7 +20,7 @@ export function NoMedia({
 
     return (
         <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-dashed py-16 text-center">
-            <Images className="size-10 text-muted-foreground/40" />
+            <IconTile icon={Images} className="size-14 rounded-full" />
             <p className="text-sm text-muted-foreground">
                 {filtered
                     ? t('No photos match the current filters.')

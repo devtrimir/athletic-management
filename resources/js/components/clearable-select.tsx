@@ -1,5 +1,6 @@
 import { CheckIcon, ChevronsUpDownIcon, XIcon } from 'lucide-react';
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     Command,
@@ -20,7 +21,7 @@ import { cn } from '@/lib/utils';
 type Props = {
     value: string;
     onValueChange: (value: string) => void;
-    options: { value: string; label: string }[];
+    options: { value: string; label: string; icon?: ReactNode }[];
     placeholder: string;
     id?: string;
     className?: string;
@@ -58,8 +59,11 @@ export function ClearableSelect({
                         className,
                     )}
                 >
-                    <span className="truncate">
-                        {selected?.label ?? placeholder}
+                    <span className="flex min-w-0 items-center gap-2">
+                        {selected?.icon}
+                        <span className="truncate">
+                            {selected?.label ?? placeholder}
+                        </span>
                     </span>
                     <span className="ml-2 flex shrink-0 items-center gap-1">
                         {selected && (
@@ -122,6 +126,7 @@ export function ClearableSelect({
                                                 : 'opacity-0',
                                         )}
                                     />
+                                    {option.icon}
                                     <span className="truncate">
                                         {option.label}
                                     </span>

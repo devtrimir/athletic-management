@@ -1,12 +1,13 @@
 import { ListTree, Medal, Ruler } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { IconTile } from '@/components/shared/color-icon';
 import { useTranslation } from '@/hooks/use-translation';
 import type { Sport } from './types';
 
 function CountCard({
     label,
     value,
-    icon: Icon,
+    icon,
 }: {
     label: string;
     value: number;
@@ -21,7 +22,7 @@ function CountCard({
                         {value}
                     </p>
                 </div>
-                <Icon className="h-5 w-5 text-muted-foreground" />
+                <IconTile icon={icon} />
             </div>
         </div>
     );

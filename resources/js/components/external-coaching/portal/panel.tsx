@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { IconTile } from '@/components/shared/color-icon';
 import { cn } from '@/lib/utils';
 
 /** Card with a heading. */
@@ -47,7 +48,7 @@ export function Panel({
 
 /** Takes the place of the records when there are none. */
 export function EmptyNote({
-    icon: Icon,
+    icon,
     title,
     description,
 }: {
@@ -57,9 +58,7 @@ export function EmptyNote({
 }) {
     return (
         <div className="px-4 py-10 text-center sm:px-5">
-            <div className="mx-auto flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                <Icon className="size-5" />
-            </div>
+            <IconTile icon={icon} className="mx-auto size-11 rounded-full" />
             <h3 className="mt-3 text-sm font-medium">{title}</h3>
             {description && (
                 <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">

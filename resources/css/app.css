@@ -360,6 +360,39 @@
     }
 }
 
+/*
+ * The icons of common actions have the same colour on every page. Only in buttons
+ * without a colour of their own. Lucide gives each icon a class with its name.
+ */
+@layer components {
+    [data-slot='button']:is([data-variant='outline'], [data-variant='ghost']) {
+        .lucide-eye,
+        .lucide-camera {
+            @apply text-sky-600 dark:text-sky-400;
+        }
+
+        .lucide-pencil,
+        .lucide-square-pen,
+        .lucide-rotate-ccw {
+            @apply text-amber-600 dark:text-amber-400;
+        }
+
+        .lucide-trash2 {
+            @apply text-red-600 dark:text-red-400;
+        }
+
+        .lucide-download,
+        .lucide-file-down,
+        .lucide-archive-restore {
+            @apply text-emerald-600 dark:text-emerald-400;
+        }
+
+        .lucide-printer {
+            @apply text-violet-600 dark:text-violet-400;
+        }
+    }
+}
+
 /* ── Print styles ────────────────────────────────────────────────────────── */
 @media print {
     /* When a sheet is reparented to <body> for printing (see handlePrint in

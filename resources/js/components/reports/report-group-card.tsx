@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
 import * as ReportController from '@/actions/App/Http/Controllers/ReportController';
+import { IconTile } from '@/components/shared/color-icon';
 import { useTranslation } from '@/hooks/use-translation';
 import type { ReportEntry, ReportGroup } from './report-groups';
 
@@ -14,9 +15,10 @@ function ReportRow({ report }: { report: ReportEntry }) {
                 prefetch
                 className="group flex items-center gap-3 px-4 py-3 transition-colors outline-none hover:bg-muted/50 focus-visible:bg-muted"
             >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                    <report.icon className="size-4" />
-                </span>
+                <IconTile
+                    icon={report.icon}
+                    className="transition-transform motion-safe:group-hover:scale-110"
+                />
                 <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium">
                         {t(report.name)}

@@ -461,6 +461,10 @@ The client wants the three records to match. All three get the same personal and
 
 - [x] **One upload for all files:** everything in `resources/js/components/shared/file-upload/`. `FileUpload` is the field for one file of a form: choose or drop it, see its name, size and picture, replace or remove it, and follow the percentage while it is sent. `DropArea` with `FileRow` is for several files, such as photos, `PhotoTile` for profile photos. The `row` fits between form inputs, the `area` is for places where the upload is the main thing; both follow the width of their place, not of the screen. Allowed types and sizes are in `FILE_RULES`, which must match the form request on the server. A wrong or too large file is refused before it is sent. The attendance photo still comes from the camera only.
 
+### Icons
+
+- [x] **Coloured icons:** menus, headings, tiles, tabs, empty lists and uploads show their icons in colour. The colour of each icon is set once in `resources/js/lib/icon-tones.ts`; an icon that is not listed there is grey, so add new menu icons to the list. Use `ColorIcon` for a plain icon and `IconTile` for one in a coloured square (`components/shared/color-icon.tsx`). View, edit, delete, download and print buttons get their icon colour from one rule in `resources/css/app.css`, only in `outline` and `ghost` buttons.
+
 ### Toast messages
 
 - [x] **Own toast:** at the bottom center of the page, just above the save bar. A round icon pops up, moves to the left while it opens into the message, and closes the same way backwards after 4 seconds (8 with a button such as "Undo"). It waits while the mouse is on it or another browser tab is open. Use `toast` from `@/lib/toast`; the server sends `Inertia::flash('toast', …)` as before. Replaces `sonner`, which removes a toast too early for the closing animation; the package is no longer used.

@@ -6,13 +6,14 @@ import {
     show,
 } from '@/actions/App/Http/Controllers/ExternalCoachDocumentController';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
-import { FileTypeBadge } from '@/components/shared/file-upload/file-type-badge';
+import { IconTile } from '@/components/shared/color-icon';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import { documentTypeLabel } from '@/lib/external-coach-documents';
 import { fileSizeLabel } from '@/lib/utils';
 import { DocumentBox } from './document-box';
+import { documentTypeIcon } from './document-type-icon';
 import { DocumentViewer } from './document-viewer';
 import type { CoachDocument } from './document-viewer';
 
@@ -42,8 +43,8 @@ export function SavedDocumentCard({
     return (
         <DocumentBox
             picture={
-                <FileTypeBadge
-                    fileName={document.original_name}
+                <IconTile
+                    icon={documentTypeIcon(document.type)}
                     className="size-11"
                 />
             }

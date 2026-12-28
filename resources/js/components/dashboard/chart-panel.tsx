@@ -28,7 +28,9 @@ export function ChartPanel({
         <Card>
             <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-                    <Icon className={cn('h-4 w-4', iconClassName)} />
+                    <Icon
+                        className={cn('h-4 w-4 fill-current/20', iconClassName)}
+                    />
                     {title}
                 </CardTitle>
                 <p className="text-xs text-muted-foreground">{description}</p>
