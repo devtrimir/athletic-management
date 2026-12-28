@@ -101,16 +101,8 @@ class MemberController extends Controller
         $linked = $linkedRecords->forMembers($members->getCollection(), (int) $request->user()->organization_id);
 
         $members->getCollection()->transform(function (Member $member) use ($linked): array {
-            $homeDistrict = $member->homeDistrict ? [
-                'id' => $member->homeDistrict->id,
-                'name' => $member->homeDistrict->name,
-            ] : ($member->other_home_district ? [
-                'id' => null,
-                'name' => $member->other_home_district,
-            ] : null);
-
             return array_merge($member->toArray(), [
-                'home_district' => $homeDistrict,
+                'home_district' => $member->homeDistrictDetails(),
                 'playable_sports' => $member->playableSports->map(fn ($sport): array => [
                     'id' => $sport->id,
                     'name' => $sport->name,

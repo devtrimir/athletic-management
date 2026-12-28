@@ -60,15 +60,7 @@ class MemberResource extends JsonResource
             'home_district_id' => $this->home_district_id,
             'other_home_district' => $this->other_home_district,
             'resolved_home_district' => $this->resolved_home_district,
-            'home_district' => $this->relationLoaded('homeDistrict') ? ($this->homeDistrict ? [
-                'id' => $this->homeDistrict->id,
-                'name' => $this->homeDistrict->name,
-                'is_other' => false,
-            ] : ($this->other_home_district ? [
-                'id' => null,
-                'name' => $this->other_home_district,
-                'is_other' => true,
-            ] : null)) : null,
+            'home_district' => $this->relationLoaded('homeDistrict') ? $this->homeDistrictDetails() : null,
             'posting_district' => $this->whenLoaded('postingDistrict', fn () => $this->postingDistrict ? [
                 'id' => $this->postingDistrict->id,
                 'name' => $this->postingDistrict->name,

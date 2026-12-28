@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Concerns\Auditable;
+use App\Concerns\HasHomeDistrict;
 use App\Concerns\HasMedia;
 use App\Concerns\Tenanted;
 use App\Observers\AuditObserver;
@@ -104,7 +105,7 @@ use Illuminate\Support\Carbon;
 class Member extends Model
 {
     /** @use HasFactory<MemberFactory> */
-    use Auditable, HasFactory, HasMedia, SoftDeletes, Tenanted;
+    use Auditable, HasFactory, HasHomeDistrict, HasMedia, SoftDeletes, Tenanted;
 
     /** @var list<string> */
     public const STATUSES = [
@@ -141,14 +142,6 @@ class Member extends Model
         );
     }
 
-    /** @return Attribute<string|null, never> */
-    protected function resolvedHomeDistrict(): Attribute
-    {
-        return Attribute::make(
-            get: fn (): ?string => $this->homeDistrict?->name ?? $this->other_home_district,
-        );
-    }
-
     /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
@@ -167,12 +160,6 @@ class Member extends Model
     public function sport(): BelongsTo
     {
         return $this->belongsTo(Sport::class);
-    }
-
-    /** @return BelongsTo<District, $this> */
-    public function homeDistrict(): BelongsTo
-    {
-        return $this->belongsTo(District::class, 'home_district_id');
     }
 
     /** @return BelongsTo<District, $this> */

@@ -4,13 +4,12 @@ import {
     update as updateMember,
 } from '@/actions/App/Http/Controllers/MemberController';
 import { initialMemberFormData, memberPayload } from './form-data';
-import { OTHER_VALUE } from './options';
 import type {
     EditableMember,
     MemberFormData,
     MemberFormOptions,
 } from './types';
-import { useOtherChoice, useRankChoice } from './use-other-choice';
+import { useHomeDistrictChoice, useRankChoice } from './use-other-choice';
 
 export type MemberForm = ReturnType<typeof useMemberForm>;
 
@@ -29,10 +28,8 @@ export function useMemberForm(
         initialData.initial_rank,
         options.ranks,
     );
-    const homeDistrictChoice = useOtherChoice(
-        initialData.other_home_district
-            ? OTHER_VALUE
-            : initialData.home_district_id,
+    const homeDistrictChoice = useHomeDistrictChoice(
+        initialData.home_district_id,
         initialData.other_home_district,
     );
 
