@@ -11,9 +11,12 @@ import { FormActionBar } from '@/components/shared/form-action-bar';
 import { FormPage } from '@/components/shared/form-page';
 import { useTranslation } from '@/hooks/use-translation';
 
-export default function InchargesEdit({ incharge, ranks }: InchargeEditProps) {
+export default function InchargesEdit({
+    incharge,
+    ...options
+}: InchargeEditProps) {
     const { t } = useTranslation();
-    const inchargeForm = useInchargeForm(ranks, incharge);
+    const inchargeForm = useInchargeForm(options, incharge);
     const { data, processing } = inchargeForm.form;
     const profileUrl = InchargeController.show.url(incharge.id);
 
