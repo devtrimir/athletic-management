@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Models\MemberStatusHistory;
-use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -20,9 +19,10 @@ test('member_status_history table has all required columns', function () {
     }
 });
 
-test('member_status_history status rejects invalid values', function () {
+test('member_status_history status holds any status that is added in Settings', function () {
     $history = MemberStatusHistory::factory()->create();
 
-    expect(fn () => DB::table('member_status_history')->where('id', $history->id)->update(['status' => 'INVALID']))
-        ->toThrow(QueryException::class);
+    DB::table('member_status_history')->where('id', $history->id)->update(['status' => 'ON_LEAVE']);
+
+    expect($history->refresh()->status)->toBe('ON_LEAVE');
 });

@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate, formatTimeRange } from '@/lib/dates';
 import { athleteStatusBadgeClass } from '@/lib/external-coaching';
+import { statusLabel } from '@/lib/service-status';
 import { Tag } from '../portal/tag';
 import type { DashboardAssignment } from './types';
 
@@ -40,7 +41,8 @@ function AssignedAthlete({ assignment }: { assignment: DashboardAssignment }) {
                         member.current_status ?? 'unknown',
                     )}
                 >
-                    {t(member.current_status ?? 'Unknown status')}
+                    {statusLabel(member.current_status, t) ||
+                        t('Unknown status')}
                 </Badge>
             </div>
             <div className="mt-1 text-sm text-muted-foreground">

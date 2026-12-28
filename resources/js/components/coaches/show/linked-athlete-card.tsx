@@ -4,6 +4,7 @@ import { show as memberShow } from '@/actions/App/Http/Controllers/MemberControl
 import PlayerCoachBadge from '@/components/player-coach-badge';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
+import { statusLabel } from '@/lib/service-status';
 import type { LinkedMember } from './types';
 
 function AthleteDetail({ label, value }: { label: string; value: string }) {
@@ -65,7 +66,7 @@ export function LinkedAthleteCard({ member }: { member: LinkedMember }) {
                 <AthleteDetail label={t('PNO')} value={member.pno || '—'} />
                 <AthleteDetail
                     label={t('Current Status')}
-                    value={member.current_status || t('Active')}
+                    value={statusLabel(member.current_status ?? 'ACTIVE', t)}
                 />
             </div>
         </div>

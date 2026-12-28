@@ -5,12 +5,12 @@ import {
     playerCategoryItems,
     playerLevelItems,
 } from '@/components/members/form/options';
+import { useStatusOptions } from '@/hooks/use-status-options';
 import { useTranslation } from '@/hooks/use-translation';
 import { GENDER_CLASSES, genderClassLabel } from '@/lib/events';
 import { MEDAL_TYPES } from '@/lib/medals';
 import type { MedalFilterLists, Tier } from './types';
 
-const STATUSES = ['ACTIVE', 'RESIGNED', 'DISMISSED', 'DECEASED', 'RETIRED'];
 const BENEFIT_TYPES = [
     'PROMOTION',
     'OUT_OF_TURN_PROMOTION',
@@ -33,6 +33,7 @@ function textOptions(values: string[]) {
 /** The choices of every filter of the medals report. */
 export function useMedalFilterOptions(lists: MedalFilterLists) {
     const { t } = useTranslation();
+    const statusOptions = useStatusOptions('members');
     const { locale = 'en' } = usePage().props as { locale?: string };
 
     function codeOptions(codes: readonly string[]) {
@@ -59,7 +60,7 @@ export function useMedalFilterOptions(lists: MedalFilterLists) {
         genders: genderItems(t),
         playerCategories: playerCategoryItems(t),
         playerLevels: playerLevelItems(t),
-        statuses: codeOptions(STATUSES),
+        statuses: statusOptions.forFilter,
         genderClasses: GENDER_CLASSES.map((value) => ({
             value,
             label: genderClassLabel(value, t),

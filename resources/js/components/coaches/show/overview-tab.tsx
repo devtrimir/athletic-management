@@ -12,6 +12,7 @@ import { formatDate } from '@/lib/dates';
 import { genderLabel } from '@/lib/gender';
 import { rankLabel } from '@/lib/ranks';
 import type { RankOption } from '@/lib/ranks';
+import { statusLabel } from '@/lib/service-status';
 import { LinkedAthleteCard } from './linked-athlete-card';
 import type { Coach } from './types';
 
@@ -34,7 +35,9 @@ function ServiceDetails({ coach, ranks }: OverviewProps) {
                 label={t('Profile status')}
                 value={
                     coach.coach_status && (
-                        <Badge variant="outline">{t(coach.coach_status)}</Badge>
+                        <Badge variant="outline">
+                            {statusLabel(coach.coach_status, t)}
+                        </Badge>
                     )
                 }
             />

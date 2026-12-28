@@ -160,6 +160,7 @@ install_new_code() {
     step 'Update the database'
     artisan migrate --force
     artisan rbac:sync
+    artisan statuses:sync
 
     step 'Move old photos to private storage'
     artisan media:move-to-private || warn 'Some photos were not moved. They are listed above and stay where they are.'

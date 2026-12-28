@@ -28,6 +28,7 @@ use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
@@ -107,18 +108,6 @@ class Coach extends Model
 {
     /** @use HasFactory<CoachFactory> */
     use Auditable, HasFactory, HasHomeDistrict, HasMedia, SoftDeletes, Tenanted;
-
-    /** @var list<string> */
-    public const STATUSES = [
-        'ACTIVE',
-        'INACTIVE',
-        'TRANSFERRED',
-        'RETIRED',
-        'RESIGNED',
-        'DISMISSED',
-        'DECEASED',
-        'SUSPENDED',
-    ];
 
     /**
      * @return array<string, string>
@@ -248,19 +237,10 @@ class Coach extends Model
         return ($this->attributes['display_name'] ?? null) ?: $this->full_name;
     }
 
+    /** English words for the API, such as "Transferred". */
     public function getProfileStatusBadgeAttribute(): string
     {
-        return match ($this->coach_status) {
-            'ACTIVE' => 'Active',
-            'INACTIVE' => 'Inactive',
-            'RETIRED' => 'Retired',
-            'TRANSFERRED' => 'Transferred',
-            'RESIGNED' => 'Resigned',
-            'DISMISSED' => 'Dismissed',
-            'DECEASED' => 'Deceased',
-            'SUSPENDED' => 'Suspended',
-            default => 'Unknown',
-        };
+        return $this->coach_status ? Str::headline(Str::lower($this->coach_status)) : 'Unknown';
     }
 
     public function getActiveAssignmentAttribute(): ?CoachAssignment

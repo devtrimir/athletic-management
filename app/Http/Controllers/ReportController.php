@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Models\District;
 use App\Models\Member;
 use App\Models\Rank;
+use App\Models\ServiceStatus;
 use App\Models\Sport;
 use App\Models\SportSession;
 use App\Models\TournamentTier;
@@ -119,7 +120,7 @@ class ReportController extends Controller
                 $key === 'team-movements' => TeamMovementsReport::STATUSES,
                 $key === 'participation' => ParticipationReport::STATUSES,
                 $key === 'promotions-rewards' => PromotionsRewardsReport::STATUSES,
-                $key === 'joining-exit-log' && $filters['group_by'] === JoiningExitReport::LEFT => JoiningExitReport::EXIT_STATUSES,
+                $key === 'joining-exit-log' && $filters['group_by'] === JoiningExitReport::LEFT => ServiceStatus::leftCodes(),
                 $key === 'sports-calendar' && $filters['group_by'] === SportsCalendarReport::BY_COMPETITION => SportsCalendarReport::STATUSES,
                 default => [],
             },
@@ -346,7 +347,7 @@ class ReportController extends Controller
         if ($key === 'joining-exit-log') {
             $extra = $request->validate([
                 'group_by' => ['nullable', 'string', Rule::in([JoiningExitReport::JOINED, JoiningExitReport::LEFT])],
-                'status' => ['nullable', 'string', Rule::in(JoiningExitReport::EXIT_STATUSES)],
+                'status' => ['nullable', 'string', Rule::in(ServiceStatus::leftCodes())],
                 'posting' => ['nullable', 'string', Posting::RULE],
                 'from_date' => ['nullable', 'date'],
                 'to_date' => ['nullable', 'date'],

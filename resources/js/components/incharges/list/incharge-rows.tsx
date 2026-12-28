@@ -15,6 +15,7 @@ import { formatDate } from '@/lib/dates';
 import { genderLabel } from '@/lib/gender';
 import { rankLabel } from '@/lib/ranks';
 import type { RankOption } from '@/lib/ranks';
+import { statusLabel } from '@/lib/service-status';
 import { cn } from '@/lib/utils';
 import { InchargePhoto } from './incharge-photo';
 import { TEAM_COLUMN_IDS } from './table-columns';
@@ -96,7 +97,7 @@ function detailValues(
         joining_date: formatDate(incharge.joining_date),
         initial_rank: rankLabel(incharge.initial_rank, ranks),
         promotion_date: formatDate(incharge.promotion_date),
-        status: t(incharge.status),
+        status: statusLabel(incharge.status, t),
         posting: incharge.unit?.name ?? incharge.district?.name ?? null,
     };
 }

@@ -57,9 +57,6 @@ class Incharge extends Model
     /** @use HasFactory<InchargeFactory> */
     use Auditable, HasFactory, HasHomeDistrict, HasMedia, SoftDeletes, Tenanted;
 
-    /** The same statuses as a coach. */
-    public const STATUSES = Coach::STATUSES;
-
     /** @var array<string, mixed> */
     protected $attributes = ['status' => 'ACTIVE'];
 

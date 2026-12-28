@@ -18,27 +18,19 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useStatusOptions } from '@/hooks/use-status-options';
 import { useTranslation } from '@/hooks/use-translation';
 import { todayIsoDate } from '@/lib/dates';
-
-/** Statuses of coaches and team in-charges; the server accepts the same list. */
-export const SERVICE_STATUSES = [
-    'ACTIVE',
-    'INACTIVE',
-    'TRANSFERRED',
-    'RETIRED',
-    'RESIGNED',
-    'DISMISSED',
-    'DECEASED',
-    'SUSPENDED',
-] as const;
+import type { StatusModule } from '@/lib/service-status';
 
 export function ServiceStatusDialog({
+    module,
     currentStatus,
     saveUrl,
     open,
     onOpenChange,
 }: {
+    module: StatusModule;
     currentStatus: string;
     /** Address that records the change. */
     saveUrl: string;
@@ -46,6 +38,7 @@ export function ServiceStatusDialog({
     onOpenChange: (open: boolean) => void;
 }) {
     const { t } = useTranslation();
+    const statusOptions = useStatusOptions(module);
     const form = useForm({
         status: currentStatus,
         effective_on: todayIsoDate(),
@@ -96,11 +89,16 @@ export function ServiceStatusDialog({
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    {SERVICE_STATUSES.map((option) => (
-                                        <SelectItem key={option} value={option}>
-                                            {t(option)}
-                                        </SelectItem>
-                                    ))}
+                                    {statusOptions.forForm.map(
+                                        ({ value, label }) => (
+                                            <SelectItem
+                                                key={value}
+                                                value={value}
+                                            >
+                                                {label}
+                                            </SelectItem>
+                                        ),
+                                    )}
                                 </SelectContent>
                             </Select>
                         </FormField>

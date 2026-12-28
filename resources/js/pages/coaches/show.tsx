@@ -174,6 +174,7 @@ export default function CoachesShow({
                     </TabsContent>
                     <TabsContent value="status">
                         <ServiceStatusTab
+                            module="coaches"
                             currentStatus={coach.coach_status ?? 'ACTIVE'}
                             saveUrl={storeCoachStatus.url(coach)}
                             statusHistory={statusHistory}

@@ -22,7 +22,7 @@ class MemberStatusHistoryFactory extends Factory
     {
         return [
             'member_id' => Member::factory(),
-            'status' => fake()->randomElement(Member::STATUSES),
+            'status' => fake()->randomElement(['ACTIVE', 'INACTIVE']),
             'effective_on' => fake()->dateTimeBetween('-5 years', 'now'),
             'reason' => fake()->optional(0.6)->sentence(),
             'recorded_by' => null,

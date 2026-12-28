@@ -19,6 +19,11 @@ declare module '@inertiajs/core' {
             sidebarState: SidebarState;
             isSectionMenuRail: boolean;
             tableColumns: string | null;
+            serviceStatuses: {
+                code: string;
+                modules: string[];
+                is_active: boolean;
+            }[];
             organisation: { name: string };
             [key: string]: unknown;
         };

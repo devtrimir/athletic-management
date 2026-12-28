@@ -3,6 +3,7 @@ import type { CoachTableFeatures } from '@/components/coaches/coach-table-featur
 import { formatDate } from '@/lib/dates';
 import { rankLabel } from '@/lib/ranks';
 import type { RankOption } from '@/lib/ranks';
+import { statusLabel } from '@/lib/service-status';
 import { DETAIL_COLUMNS } from './table-columns';
 import type { DetailColumnId } from './table-columns';
 import type { CoachDetails } from './types';
@@ -21,7 +22,7 @@ function detailValues(
         joining_date: formatDate(details.joining_date),
         initial_rank: rankLabel(details.initial_rank, ranks),
         promotion_date: formatDate(details.promotion_date),
-        status: details.coach_status && t(details.coach_status),
+        status: details.coach_status && statusLabel(details.coach_status, t),
     };
 }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Coaches;
 
 use App\Models\Coach;
+use App\Models\ServiceStatus;
 use App\Rules\UniquePnoAcrossPeople;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -47,7 +48,8 @@ class UpdateCoachRequest extends FormRequest
             'email' => ['sometimes', 'nullable', 'email', 'max:255'],
             'gender' => ['sometimes', 'nullable', Rule::in(['M', 'F', 'O'])],
             'date_of_birth' => ['sometimes', 'nullable', 'date'],
-            'coach_status' => ['sometimes', 'nullable', Rule::in(Coach::STATUSES)],
+            // The coach may keep a status that is no longer offered.
+            'coach_status' => ['sometimes', 'nullable', Rule::in([...ServiceStatus::offeredCodes('coaches'), $coach?->coach_status])],
             'bio' => ['sometimes', 'nullable', 'string', 'max:4000'],
             'address' => ['sometimes', 'nullable', 'string', 'max:4000'],
 

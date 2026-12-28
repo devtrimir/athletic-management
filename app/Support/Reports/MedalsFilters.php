@@ -8,6 +8,7 @@ use App\Models\Achievement;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Validation\Rule;
 
 class MedalsFilters
 {
@@ -44,7 +45,7 @@ class MedalsFilters
             'player_levels' => ['nullable', 'array'],
             'player_levels.*' => ['string', 'in:ZONAL,NATIONAL,INTERNATIONAL,AIPSC'],
             'statuses' => ['nullable', 'array'],
-            'statuses.*' => ['string', 'in:ACTIVE,RESIGNED,DISMISSED,DECEASED,RETIRED'],
+            'statuses.*' => ['string', Rule::exists('service_statuses', 'code')],
             'member_name' => ['nullable', 'string', 'max:100'],
             'pno' => ['nullable', 'string', 'max:20'],
             'team_id' => ['nullable', 'integer', 'exists:teams,id'],

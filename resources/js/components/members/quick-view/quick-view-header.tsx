@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { SheetTitle } from '@/components/ui/sheet';
 import { useTranslation } from '@/hooks/use-translation';
 import { resolveRankLabel } from '@/lib/ranks';
+import { statusLabel } from '@/lib/service-status';
 import type { MemberPreview } from './types';
 
 const STATUS_VARIANT: Record<
@@ -38,7 +39,7 @@ export function QuickViewHeader({ data }: { data: MemberPreview }) {
                     variant={STATUS_VARIANT[data.current_status] ?? 'outline'}
                     className="ml-auto"
                 >
-                    {t(data.current_status)}
+                    {statusLabel(data.current_status, t)}
                 </Badge>
             </div>
         </>

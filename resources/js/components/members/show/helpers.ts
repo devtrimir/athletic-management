@@ -1,4 +1,3 @@
-import { humanizeCode } from '@/lib/print-values';
 import type { Member } from './types';
 
 export function displayPostingLocation(member: Member): string | null {
@@ -19,17 +18,4 @@ export function eventClassLabel(
         default:
             return value ?? '—';
     }
-}
-
-export function statusLabel(
-    value: string | null | undefined,
-    t: (key: string) => string,
-): string {
-    if (!value) {
-        return '';
-    }
-
-    const translated = t(value);
-
-    return translated === value ? humanizeCode(value) : translated;
 }

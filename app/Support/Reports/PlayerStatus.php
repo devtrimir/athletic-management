@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Reports;
 
-use App\Services\Reports\JoiningExitReport;
+use App\Models\ServiceStatus;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Validation\Rule;
 
@@ -48,7 +48,7 @@ class PlayerStatus
     /** Leaves out those who resigned, retired and so on. They are in the Joining and Exit Log. */
     public static function withoutLeavers(Builder $query, string $people = 'm'): Builder
     {
-        return $query->whereNotIn("{$people}.current_status", JoiningExitReport::EXIT_STATUSES);
+        return $query->whereNotIn("{$people}.current_status", ServiceStatus::leftCodes());
     }
 
     public static function column(): ReportColumn

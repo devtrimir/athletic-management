@@ -7,6 +7,7 @@ namespace App\Support\Reports;
 use App\Models\District;
 use App\Models\ExternalCoach;
 use App\Models\Member;
+use App\Models\ServiceStatus;
 use App\Models\Sport;
 use App\Models\SportSession;
 use App\Models\Team;
@@ -56,7 +57,7 @@ class FilterSummary
             'Role' => isset($filters['role']) ? __(Awards::ROLES[$filters['role']]) : null,
             'Rank' => isset($filters['rank']) ? app(RankLabels::class)->label($filters['rank']) : null,
             'Problem' => isset($filters['detail']) ? MissingDetailsReport::details($filters['group_by'])[$filters['detail']] : null,
-            'Status' => isset($filters['status']) ? __($filters['status']) : null,
+            'Status' => isset($filters['status']) ? ServiceStatus::labels()[$filters['status']] ?? __($filters['status']) : null,
             'Athletes' => isset($filters['player_status']) ? __($filters['player_status']) : null,
             'Members' => self::namesInOrganisation(Member::class, $orgId, $filters, 'member_id', 'full_name'),
             'Name or PNO' => $filters['member_name'] ?? null,

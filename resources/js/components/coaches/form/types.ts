@@ -19,7 +19,6 @@ export type CoachFormOptions = {
     ranks: RankOrNisOption[];
     tiers: TierOption[];
     nisMasters: RankOrNisOption[];
-    coachStatuses: string[];
     genders: string[];
 };
 

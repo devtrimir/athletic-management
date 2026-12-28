@@ -14,7 +14,7 @@ import { genderLabel } from '@/lib/gender';
 import { playerCategoryLabel } from '@/lib/player-category';
 import { resolveRankLabel } from '@/lib/ranks';
 import type { RankOption } from '@/lib/ranks';
-import { statusLabel } from './helpers';
+import { statusLabel } from '@/lib/service-status';
 import type { Member } from './types';
 
 function ServiceDetails({

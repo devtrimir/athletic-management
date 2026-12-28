@@ -3,6 +3,7 @@ import {
     BriefcaseIcon,
     Building2,
     CalendarDays,
+    CircleDot,
     ChevronsUp,
     GraduationCap,
     Landmark,
@@ -38,6 +39,7 @@ import { edit } from '@/routes/profile';
 import { index as ranksIndex } from '@/routes/ranks';
 import { index as rolesIndex } from '@/routes/roles';
 import { edit as editSecurity } from '@/routes/security';
+import { index as serviceStatusesIndex } from '@/routes/service-statuses';
 import { index as sessionsIndex } from '@/routes/sessions';
 import { index as sportsIndex } from '@/routes/sports';
 import { index as tournamentTiersIndex } from '@/routes/tournament-tiers';
@@ -69,6 +71,11 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
             title: t('Unit Types'),
             href: unitTypesIndex(),
             icon: Tags,
+        },
+        {
+            title: t('Statuses'),
+            href: serviceStatusesIndex(),
+            icon: CircleDot,
         },
         { title: t('Districts'), href: districtsIndex(), icon: LocateIcon },
         { title: t('Ranks'), href: ranksIndex(), icon: ChevronsUp },
