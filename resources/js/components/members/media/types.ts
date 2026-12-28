@@ -37,14 +37,22 @@ export type TournamentMedia = {
     total: number;
 };
 
-/** Photos uploaded straight to the member, outside any tournament. */
+/** Photos uploaded straight to the person, outside any tournament. */
 export type TaggedMedia = {
     tag: string;
     media: MediaFile[];
     count: number;
 };
 
-export type MemberMedia = {
+/** Addresses for the photos of one member, coach or team prabhari. */
+export type MediaUrls = {
+    list: string;
+    upload: string;
+    download: (ids: number[]) => string;
+};
+
+/** The photos of one member, coach or team prabhari. */
+export type PersonMedia = {
     data: TournamentMedia[];
     tagged: TaggedMedia[];
     total: number;
@@ -56,6 +64,9 @@ export type MemberMedia = {
         tags: string[];
     };
 };
+
+/** What the user may do with the photos of a coach or team prabhari. */
+export type MediaPermissions = { upload: boolean; delete: boolean };
 
 export type MediaViewMode = 'grid' | 'list' | 'large';
 

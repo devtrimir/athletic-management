@@ -1,5 +1,7 @@
 import { Head, setLayoutProps } from '@inertiajs/react';
+import InchargeMediaListController from '@/actions/App/Http/Controllers/Api/V1/InchargeMediaController';
 import InchargeController from '@/actions/App/Http/Controllers/InchargeController';
+import InchargeMediaController from '@/actions/App/Http/Controllers/InchargeMediaController';
 import InchargePromotionController from '@/actions/App/Http/Controllers/InchargePromotionController';
 import { store as storeInchargeStatus } from '@/actions/App/Http/Controllers/InchargeStatusController';
 import { PromotionsTab } from '@/components/coaches/show/promotions/promotions-tab';
@@ -11,6 +13,7 @@ import { InchargeOverviewTab } from '@/components/incharges/show/overview-tab';
 import type { InchargeShowProps } from '@/components/incharges/show/page-props';
 import { InchargeSpecialAchievementsTab } from '@/components/incharges/show/special-achievements-tab';
 import { InchargeTeamsTab } from '@/components/incharges/show/teams-tab';
+import { MediaTab } from '@/components/members/media/media-tab';
 import { ChangeLog } from '@/components/shared/change-log/change-log';
 import { ServiceStatusTab } from '@/components/shared/service-status/service-status-tab';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
@@ -30,6 +33,8 @@ export default function InchargesShow({
     ranks = [],
     promotions = [],
     statusHistory,
+    media,
+    mediaPermissions,
 }: InchargeShowProps) {
     const { t } = useTranslation();
 
@@ -102,6 +107,29 @@ export default function InchargesShow({
                             ranks={ranks}
                             promotions={promotions}
                         />
+                    </TabsContent>
+                    <TabsContent value="media">
+                        {media && (
+                            <MediaTab
+                                key={incharge.id}
+                                urls={{
+                                    list: InchargeMediaListController.url(
+                                        incharge.id,
+                                    ),
+                                    upload: InchargeMediaController.store.url(
+                                        incharge.id,
+                                    ),
+                                    download: (ids) =>
+                                        InchargeMediaController.download.url(
+                                            incharge.id,
+                                            { query: { ids } },
+                                        ),
+                                }}
+                                canUpload={mediaPermissions?.upload ?? false}
+                                canDelete={mediaPermissions?.delete ?? false}
+                                initialMedia={media}
+                            />
+                        )}
                     </TabsContent>
                     <TabsContent value="status">
                         <ServiceStatusTab

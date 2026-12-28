@@ -56,6 +56,14 @@ class AuditLogBuilder
         'document_size_bytes' => 'Document size',
     ];
 
+    private const PHOTO_FIELD_LABELS = [
+        'original_name' => 'File name',
+        'tag' => 'Tag',
+        'caption' => 'Caption',
+    ];
+
+    private const PHOTO_HIDDEN_FIELDS = ['id', 'organization_id', 'mediable_type', 'disk', 'path', 'mime_type', 'size_bytes', 'uploaded_by'];
+
     private const STATUS_FIELD_LABELS = [
         'status' => 'Status',
         'effective_on' => 'Effective on',
@@ -143,7 +151,7 @@ class AuditLogBuilder
             }
         }
 
-        $logs = $logs->merge($this->memberPhotoLogs($member, $participationIds));
+        $logs = $logs->merge($this->photoLogs($member, $participationIds));
 
         $allLogs = $logs->unique('id')->sortByDesc('at')->values();
 
@@ -317,12 +325,7 @@ class AuditLogBuilder
                 'member_id' => 'Member',
                 'sport_id' => 'Sport',
             ],
-            'MediaFile' => [
-                'original_name' => 'File name',
-                'tag' => 'Tag',
-                'caption' => 'Caption',
-                'mediable_id' => 'Event',
-            ],
+            'MediaFile' => [...self::PHOTO_FIELD_LABELS, 'mediable_id' => 'Event'],
         ];
 
         $hiddenFields = [
@@ -336,7 +339,7 @@ class AuditLogBuilder
             'MemberPromotion' => ['id', 'organization_id', 'member_id', 'recorded_by'],
             'PromotionEvidence' => ['id', 'organization_id', 'member_promotion_id'],
             'MemberSport' => ['id', 'member_id'],
-            'MediaFile' => ['id', 'organization_id', 'mediable_type', 'disk', 'path', 'mime_type', 'size_bytes', 'uploaded_by'],
+            'MediaFile' => self::PHOTO_HIDDEN_FIELDS,
         ];
 
         $resolve = function (string $entity, string $field, mixed $value, array $diff = []) use (
@@ -378,22 +381,22 @@ class AuditLogBuilder
     }
 
     /**
-     * Uploads, downloads and deletions of the member's photos.
+     * Uploads, downloads and deletions of the person's photos.
      *
-     * @param  Collection<int, int>  $participationIds
+     * @param  Collection<int, int>|null  $participationIds  The participations of a member, which have photos too
      * @return Collection<int, AuditLog>
      */
-    private function memberPhotoLogs(Member $member, Collection $participationIds): Collection
+    private function photoLogs(Member|Coach|Incharge $person, ?Collection $participationIds = null): Collection
     {
         return AuditLog::where('entity', 'MediaFile')
-            ->where('organization_id', $member->organization_id)
+            ->where('organization_id', $person->organization_id)
             ->where(fn (Builder $query) => $query
                 ->where(fn (Builder $direct) => $direct
-                    ->where('diff->mediable_type', Member::class)
-                    ->where('diff->mediable_id', $member->id))
+                    ->where('diff->mediable_type', $person::class)
+                    ->where('diff->mediable_id', $person->id))
                 ->orWhere(fn (Builder $participations) => $participations
                     ->where('diff->mediable_type', Participation::class)
-                    ->whereIn('diff->mediable_id', $participationIds)))
+                    ->whereIn('diff->mediable_id', $participationIds ?? [])))
             ->get();
     }
 
@@ -568,6 +571,8 @@ class AuditLogBuilder
                 );
         }
 
+        $logs = $logs->merge($this->photoLogs($incharge));
+
         $allLogs = $logs->unique('id')->sortByDesc('at')->values();
 
         $teamMap = Team::withoutGlobalScopes()->pluck('name', 'id');
@@ -582,6 +587,7 @@ class AuditLogBuilder
             'InchargeSpecialAchievement' => 'Special achievement',
             'InchargePromotion' => 'Promotion',
             'InchargeStatusHistory' => 'Status',
+            'MediaFile' => 'Photo',
         ];
 
         $fieldLabelMap = [
@@ -612,6 +618,7 @@ class AuditLogBuilder
             ],
             'InchargePromotion' => self::PROMOTION_FIELD_LABELS,
             'InchargeStatusHistory' => self::STATUS_FIELD_LABELS,
+            'MediaFile' => self::PHOTO_FIELD_LABELS,
             'TeamInchargeAssignment' => [
                 'team_id' => 'Team',
                 'incharge_id' => 'Incharge',
@@ -645,6 +652,7 @@ class AuditLogBuilder
             'InchargeSpecialAchievement' => ['id', 'organization_id', 'incharge_id'],
             'InchargePromotion' => ['id', 'organization_id', 'incharge_id', 'recorded_by', 'record_type', 'document_path', 'document_mime_type', 'document_size_bytes'],
             'InchargeStatusHistory' => ['id', 'incharge_id', 'recorded_by'],
+            'MediaFile' => [...self::PHOTO_HIDDEN_FIELDS, 'mediable_id'],
         ];
 
         $resolve = function (string $entity, string $field, mixed $value) use ($teamMap, $unitMap, $districtMap, $incharge): ?string {
@@ -739,6 +747,8 @@ class AuditLogBuilder
             );
         }
 
+        $logs = $logs->merge($this->photoLogs($coach));
+
         $allLogs = $logs->unique('id')->sortByDesc('at')->values();
 
         $sessionMap = SportSession::pluck('name', 'id');
@@ -784,6 +794,7 @@ class AuditLogBuilder
             'CoachSpecialAchievement' => 'Special achievement',
             'CoachPlayingAchievement' => 'Playing career achievement',
             'CoachAssignment' => 'Team assignment',
+            'MediaFile' => 'Photo',
         ];
 
         $fieldLabelMap = [
@@ -840,6 +851,7 @@ class AuditLogBuilder
                 'notes' => 'Notes',
             ],
             'CoachStatusHistory' => self::STATUS_FIELD_LABELS,
+            'MediaFile' => self::PHOTO_FIELD_LABELS,
             'CoachSpecialAchievement' => [
                 'achievement_type' => 'Type',
                 'title' => 'Title',
@@ -889,6 +901,7 @@ class AuditLogBuilder
             'CoachSpecialAchievement' => ['id', 'organization_id', 'coach_id', 'order_document_path'],
             'CoachPlayingAchievement' => ['id', 'organization_id', 'coach_id'],
             'CoachAssignment' => ['id', 'coach_id'],
+            'MediaFile' => [...self::PHOTO_HIDDEN_FIELDS, 'mediable_id'],
         ];
 
         $resolve = function (string $entity, string $field, mixed $value, array $diff = []) use (

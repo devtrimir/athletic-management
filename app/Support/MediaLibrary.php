@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Support\Members;
+namespace App\Support;
 
 use App\Http\Resources\MediaFileResource;
+use App\Models\Coach;
+use App\Models\Incharge;
 use App\Models\MediaFile;
 use App\Models\Member;
 use App\Models\Participation;
@@ -13,26 +15,29 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
 /**
- * Every photo of a member: the ones from their participations, grouped by tournament
- * and event, and the ones uploaded straight to the member, grouped by tag.
+ * Every photo of a member, coach or team prabhari: the ones uploaded straight to the person,
+ * grouped by tag, and for a member also the ones from their participations, grouped by
+ * tournament and event.
  */
-class MemberMediaLibrary
+class MediaLibrary
 {
     /**
      * @return Builder<MediaFile>
      */
-    public function query(Member $member): Builder
+    public function query(Member|Coach|Incharge $person): Builder
     {
         return MediaFile::query()
-            ->where('organization_id', $member->organization_id)
-            ->where(function (Builder $query) use ($member): void {
-                $query
-                    ->where(fn (Builder $direct) => $direct
-                        ->where('mediable_type', Member::class)
-                        ->where('mediable_id', $member->id))
-                    ->orWhere(fn (Builder $participations) => $participations
+            ->where('organization_id', $person->organization_id)
+            ->where(function (Builder $query) use ($person): void {
+                $query->where(fn (Builder $direct) => $direct
+                    ->where('mediable_type', $person::class)
+                    ->where('mediable_id', $person->id));
+
+                if ($person instanceof Member) {
+                    $query->orWhere(fn (Builder $participations) => $participations
                         ->where('mediable_type', Participation::class)
-                        ->whereIn('mediable_id', Participation::forMember($member)->select('id')));
+                        ->whereIn('mediable_id', Participation::forMember($person)->select('id')));
+                }
             });
     }
 
@@ -42,9 +47,9 @@ class MemberMediaLibrary
      * @param  array{tournament_id?: ?string, sport_id?: ?string, session_id?: ?string, medal_type?: ?string, tag?: ?string}  $filters
      * @return array{data: list<array<string, mixed>>, tagged: list<array<string, mixed>>, total: int, options: array<string, list<mixed>>}
      */
-    public function forMember(Member $member, array $filters = []): array
+    public function forPerson(Member|Coach|Incharge $person, array $filters = []): array
     {
-        $files = $this->query($member)
+        $files = $this->query($person)
             ->with(['uploader:id,name', 'mediable'])
             ->latest()
             ->latest('id')

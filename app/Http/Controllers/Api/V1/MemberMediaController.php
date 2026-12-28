@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Member;
-use App\Support\Members\MemberMediaLibrary;
+use App\Support\MediaLibrary;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Gate;
  */
 class MemberMediaController extends Controller
 {
-    public function __invoke(Request $request, Member $member, MemberMediaLibrary $library): JsonResponse
+    public function __invoke(Request $request, Member $member, MediaLibrary $library): JsonResponse
     {
         Gate::authorize('view', $member);
 
@@ -27,6 +27,6 @@ class MemberMediaController extends Controller
             'filter.*' => ['nullable', 'string'],
         ])['filter'] ?? [];
 
-        return response()->json($library->forMember($member, $filters));
+        return response()->json($library->forPerson($member, $filters));
     }
 }
