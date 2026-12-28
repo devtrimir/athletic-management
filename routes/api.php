@@ -2,11 +2,13 @@
 
 use App\Http\Controllers\Api\V1\AchievementHistoryController;
 use App\Http\Controllers\Api\V1\CoachAuditLogController;
+use App\Http\Controllers\Api\V1\CoachMediaController;
 use App\Http\Controllers\Api\V1\CoachPreviewController;
 use App\Http\Controllers\Api\V1\CoachSearchController;
 use App\Http\Controllers\Api\V1\CoachTeamsController;
 use App\Http\Controllers\Api\V1\EventSearchController;
 use App\Http\Controllers\Api\V1\InchargeAuditLogController;
+use App\Http\Controllers\Api\V1\InchargeMediaController;
 use App\Http\Controllers\Api\V1\MedalsByMemberController;
 use App\Http\Controllers\Api\V1\MedalsDetailController;
 use App\Http\Controllers\Api\V1\MedalsPivotController;
@@ -41,7 +43,9 @@ Route::middleware(['auth', SetLocale::class])->prefix('v1')->name('v1.')->group(
     Route::get('members/{member}/media', MemberMediaController::class)->withTrashed()->name('members.media.index');
     Route::get('coaches/{coach}/preview', CoachPreviewController::class)->name('coaches.preview');
     Route::get('coaches/{coach}/teams', CoachTeamsController::class)->name('coaches.teams.index');
+    Route::get('coaches/{coach}/media', CoachMediaController::class)->name('coaches.media.index');
     Route::get('coaches/{coach}/audit-log', CoachAuditLogController::class)->name('coaches.audit-log.index');
+    Route::get('incharges/{incharge}/media', InchargeMediaController::class)->name('incharges.media.index');
     Route::get('incharges/{incharge}/audit-log', InchargeAuditLogController::class)->name('incharges.audit-log.index');
     Route::get('teams/{team}/preview', TeamPreviewController::class)->name('teams.preview');
     Route::get('tournament-tiers', [ReferenceDataController::class, 'tournamentTiers'])

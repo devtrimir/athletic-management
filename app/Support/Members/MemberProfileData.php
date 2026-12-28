@@ -26,6 +26,7 @@ use App\Models\TournamentTier;
 use App\Models\Unit;
 use App\Services\AuditLogBuilder;
 use App\Services\Performance\MemberPerformanceService;
+use App\Support\MediaLibrary;
 use App\Support\Points\GameLevelOptions;
 use Illuminate\Support\Collection;
 
@@ -34,7 +35,7 @@ class MemberProfileData
     public function __construct(
         private readonly AuditLogBuilder $auditLogBuilder,
         private readonly MemberPerformanceService $memberPerformance,
-        private readonly MemberMediaLibrary $mediaLibrary,
+        private readonly MediaLibrary $mediaLibrary,
         private readonly MemberExternalCoaching $externalCoaching,
     ) {}
 
@@ -133,7 +134,7 @@ class MemberProfileData
         return [
             ...$this->shell($member),
             'activeTab' => 'media',
-            'media' => $this->mediaLibrary->forMember($member),
+            'media' => $this->mediaLibrary->forPerson($member),
         ];
     }
 

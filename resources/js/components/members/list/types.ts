@@ -14,6 +14,8 @@ export type Member = {
     pno: string | null;
     photo_path?: string | null;
     full_name: string;
+    /** The English name. */
+    full_name_normalized: string | null;
     father_name: string | null;
     mobile: string | null;
     email: string | null;

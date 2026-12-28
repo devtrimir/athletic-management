@@ -266,6 +266,7 @@ See [phases/P02-members.md](phases/P02-members.md) for the full breakdown.
 ### Member media library `feat/member-media-library`
 - [~] **P5M-T06** Upload photos straight to a member with a required tag; private storage for all member photos; select and download several photos as a ZIP; uploads, downloads and deletions in the member change log; gallery modal. After deploying, run `php artisan media:move-to-private` once (try `--dry-run` first) to move older photos off the public disk
 - [~] **P5M-T07** Small WebP thumbnails (640 px) for grids and lists, made on upload or on first view
+- [x] **P5M-T08** The same Media tab for coaches and team prabharis: upload with a tag, view, download as ZIP, delete, and the change log. Files are in `coaches/{id}` and `incharges/{id}`. Photos follow the permissions of the person: `coaches.*` and `incharges.*`, or `media.upload` and `media.delete` together with the view permission
 
 ---
 
@@ -447,6 +448,8 @@ The client wants the three records to match. All three get the same personal and
 - [x] **Team prabhari details:** English name, father's name, gender, date of birth, blood group, address, home district, posting, joining date, initial rank and promotion date in the form, the profile, the list columns, the print and the change log. All optional.
 - [x] **Coach and athlete details:** English name, father's name, home district, joining date, initial rank and promotion date for coaches; email for athletes. In the form, the profile, the list columns, the quick view, the print and the change log. All optional. The coach form has the same two parts as the form of a team prabhari. A recorded promotion also sets the promotion date of the coach. The athlete import template has no email column.
 - [x] **Team prabhari tabs:** "Promotions & rewards" with a private document, and "Status history" with the eight statuses of a coach, each change with date and reason. Both are also in the print and the change log. The status replaces the active switch of the form and can be filtered in the list; only active prabharis can be assigned to a team. A recorded promotion sets the rank and promotion date. Records of a prabhari need no tournament events as evidence, as a prabhari has none.
+- [x] **List columns:** "English name" and "Status" can be added in all three lists. Both are hidden at first.
+- [x] **Team prabhari list:** the profile photo comes first, then name, PNO and rank. Name and PNO open the profile. Without a photo, users who may edit can upload one from the list.
 - [x] **Statuses as master data:** the statuses of athletes, coaches and team prabharis are managed in Settings › Reference Data › Statuses (`service_statuses`) instead of fixed lists in the code. Each status has a name in both languages, the modules it is offered in, whether the person has left the service (this decides who is in the Joining and Exit Log), and an order. The code of a status never changes. A status in use can only be switched off; Active and Inactive can only be renamed and moved, because the app uses them. `php artisan statuses:sync` adds statuses that people have but the list does not, and shows how many people have each; `deploy.sh` runs it. External coaches keep their own fixed statuses, which control their invitation and login.
 
 ---
