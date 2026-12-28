@@ -436,3 +436,45 @@ test('a coach reward refuses a wrong document', function (UploadedFile $file): v
     'too large' => fn () => UploadedFile::fake()->create('order.pdf', 5121, 'application/pdf'),
     'wrong type' => fn () => UploadedFile::fake()->create('order.exe', 10, 'application/x-msdownload'),
 ]);
+
+test('a promotion sets the rank and promotion date of a coach, and removing it goes back to the initial rank', function (): void {
+    $user = rcUser('coaches.view', 'coaches.managePromotions');
+    $initialRank = promotionRank('CONSTABLE', 10);
+    $newRank = promotionRank('HEAD_CONSTABLE', 20);
+    $coach = Coach::factory()->create([
+        'organization_id' => $user->organization_id,
+        'rank_master_id' => $initialRank->id,
+        'initial_rank' => 'CONSTABLE',
+    ]);
+    $evidence = promotionEvidence($user);
+    CoachAssignment::factory()->create([
+        'coach_id' => $coach->id,
+        'team_id' => $evidence['team']->id,
+        'session_id' => $evidence['session']->id,
+        'is_current' => true,
+    ]);
+
+    $this->actingAs($user)
+        ->post(route('coaches.promotions.store', $coach), [
+            'promotion_date' => '2026-09-05',
+            'to_rank' => 'HEAD_CONSTABLE',
+            'evidences' => [
+                [
+                    'session_id' => $evidence['session']->id,
+                    'tournament_id' => $evidence['tournament']->id,
+                    'team_id' => $evidence['team']->id,
+                ],
+            ],
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($coach->refresh()->rank_master_id)->toBe($newRank->id)
+        ->and($coach->promotion_date->toDateString())->toBe('2026-09-05');
+
+    $this->actingAs($user)
+        ->delete(route('coaches.promotions.destroy', [$coach, $coach->promotions()->firstOrFail()]))
+        ->assertRedirect();
+
+    expect($coach->refresh()->rank_master_id)->toBe($initialRank->id)
+        ->and($coach->promotion_date)->toBeNull();
+});

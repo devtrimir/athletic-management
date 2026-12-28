@@ -36,6 +36,7 @@ class CoachProfileData
         return [
             ...$this->shell($coach),
             'activeTab' => 'overview',
+            'ranks' => Rank::active()->ordered()->get(['code', 'name', 'short_name', 'rank_order']),
         ];
     }
 
@@ -251,6 +252,7 @@ class CoachProfileData
     private function shell(Coach $coach): array
     {
         $coach->loadMissing([
+            'homeDistrict:id,name',
             'district:id,name',
             'unit:id,name,district_id',
             'nisMaster:id,kind,code,name,short_name',
