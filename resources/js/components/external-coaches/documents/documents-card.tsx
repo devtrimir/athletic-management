@@ -1,11 +1,10 @@
 import { FileText, Upload } from 'lucide-react';
 import InputError from '@/components/input-error';
-import { DropArea } from '@/components/shared/file-upload/drop-area';
-import { FILE_RULES } from '@/components/shared/file-upload/file-rules';
 import { UploadProgress } from '@/components/shared/file-upload/upload-progress';
 import { FormCard } from '@/components/shared/form-card';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
+import { AddDocumentsField } from './add-documents-field';
 import type { CoachDocument } from './document-viewer';
 import { NewDocumentRow } from './new-document-row';
 import { SavedDocumentRow } from './saved-document-row';
@@ -42,13 +41,9 @@ export function DocumentsCard({
                 />
             ))}
             {canEdit && (
-                <DropArea
-                    title={t('Choose documents or drop them here')}
-                    rule={FILE_RULES.externalCoachDocument}
-                    note={t('You can choose several files at once.')}
-                    multiple
+                <AddDocumentsField
                     disabled={form.isUploading}
-                    onFiles={form.addFiles}
+                    onAdd={form.addFiles}
                 />
             )}
             {form.rows.length > 0 && (

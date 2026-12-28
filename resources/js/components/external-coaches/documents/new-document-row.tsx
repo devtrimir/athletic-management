@@ -1,17 +1,11 @@
 import { X } from 'lucide-react';
-import { ClearableSelect } from '@/components/clearable-select';
 import InputError from '@/components/input-error';
 import { FileRow } from '@/components/shared/file-upload/file-row';
-import {
-    FILE_RULES,
-    fileProblem,
-} from '@/components/shared/file-upload/file-rules';
+import { fileProblem } from '@/components/shared/file-upload/file-rules';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
-import {
-    DOCUMENT_TYPES,
-    documentTypeLabel,
-} from '@/lib/external-coach-documents';
+import { DocumentTypeSelect } from './document-type-select';
+import { documentRule } from './use-documents-form';
 import type { NewDocument } from './use-documents-form';
 
 export function NewDocumentRow({
@@ -30,24 +24,15 @@ export function NewDocumentRow({
     onRemove: () => void;
 }) {
     const { t } = useTranslation();
-    // "Combined" means all documents in one PDF.
-    const rule =
-        row.type === 'combined'
-            ? FILE_RULES.combinedCoachDocument
-            : FILE_RULES.externalCoachDocument;
-    const problem = fileError ?? fileProblem(row.file, rule, t);
+    const problem =
+        fileError ?? fileProblem(row.file, documentRule(row.type), t);
 
     return (
         <div className="grid items-start gap-3 sm:grid-cols-[200px_minmax(0,1fr)]">
             <div className="grid gap-1">
-                <ClearableSelect
+                <DocumentTypeSelect
                     value={row.type}
-                    onValueChange={(type) => onChange({ ...row, type })}
-                    options={DOCUMENT_TYPES.map((type) => ({
-                        value: type,
-                        label: documentTypeLabel(type, t),
-                    }))}
-                    placeholder={t('Document type')}
+                    onChange={(type) => onChange({ ...row, type })}
                 />
                 <InputError message={typeError} />
             </div>

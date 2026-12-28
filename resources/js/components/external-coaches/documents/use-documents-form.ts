@@ -1,6 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import { store } from '@/actions/App/Http/Controllers/ExternalCoachDocumentController';
+import { FILE_RULES } from '@/components/shared/file-upload/file-rules';
+import type { FileRule } from '@/components/shared/file-upload/file-rules';
 import { useTranslation } from '@/hooks/use-translation';
 
 /** A document that is not uploaded yet. The key tells the rows apart. */
@@ -8,6 +10,13 @@ export type NewDocument = { key: number; type: string; file: File };
 
 /** The server takes 20 MB for one upload with all its files. */
 const MAX_UPLOAD_BYTES = 17 * 1024 * 1024;
+
+/** "Combined" means all documents in one PDF. */
+export function documentRule(type: string): FileRule {
+    return type === 'combined'
+        ? FILE_RULES.combinedCoachDocument
+        : FILE_RULES.externalCoachDocument;
+}
 
 /** The rows for new documents, and their upload together. */
 export function useDocumentsForm(coachId: number) {
@@ -20,12 +29,12 @@ export function useDocumentsForm(coachId: number) {
         form.setData('documents', changed);
     }
 
-    /** Adds a row for each file. The user then chooses its document type. */
-    function addFiles(files: File[]): void {
+    /** Adds a row for each file, all with the given document type. */
+    function addFiles(files: File[], type: string): void {
         const nextKey = Math.max(0, ...rows.map((row) => row.key)) + 1;
         const added = files.map((file, index) => ({
             key: nextKey + index,
-            type: '',
+            type,
             file,
         }));
 
