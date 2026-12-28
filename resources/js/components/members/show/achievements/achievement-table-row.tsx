@@ -124,15 +124,7 @@ export function AchievementTableRow({
             <TableCell>{eventClassLabel(event.gender_class, t)}</TableCell>
             <TableCell>
                 {achievement?.medal_type ? (
-                    <div className="space-y-1.5">
-                        <MedalBadge medal={achievement.medal_type} />
-                        <RecordButton
-                            record={participation.event_record}
-                            onClick={
-                                onRecord && (() => onRecord(participation))
-                            }
-                        />
-                    </div>
+                    <MedalBadge medal={achievement.medal_type} />
                 ) : (achievement?.position ?? participation.position) ? (
                     <span className={eventBadgeClass('medal')}>
                         #{achievement?.position ?? participation.position}
@@ -141,6 +133,16 @@ export function AchievementTableRow({
                     <span className={eventBadgeClass('medal')}>
                         {t('No medal')}
                     </span>
+                )}
+            </TableCell>
+            <TableCell>
+                {achievement?.medal_type ? (
+                    <RecordButton
+                        record={participation.event_record}
+                        onClick={onRecord && (() => onRecord(participation))}
+                    />
+                ) : (
+                    <span className="text-xs text-muted-foreground">—</span>
                 )}
             </TableCell>
             <TableCell>

@@ -63,7 +63,7 @@ export function EditParticipantDialog({
                     <DialogTitle>
                         {isTeamEvent
                             ? t('Team medal result')
-                            : t('Edit participant')}
+                            : t('Medal result')}
                     </DialogTitle>
                     <DialogDescription>
                         {isTeamEvent
@@ -85,7 +85,7 @@ export function EditParticipantDialog({
                     {!achievement && (
                         <p className="mt-3 text-xs text-muted-foreground">
                             {t(
-                                'After the medal is saved, you can add a record below it.',
+                                'After the medal is saved, you can add a record.',
                             )}
                         </p>
                     )}

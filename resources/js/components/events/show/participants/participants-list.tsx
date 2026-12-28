@@ -71,9 +71,6 @@ export function ParticipantsList({
             )}
             <ParticipantsTable
                 rows={toRows(participations, role)}
-                editLabel={
-                    isTeamEvent ? t('Edit medal') : t('Edit participant')
-                }
                 canChangePhotos={canUpload || canDelete}
                 onShowPhotos={setPhotosOf}
                 onEdit={({ result }) => setEditing(result)}

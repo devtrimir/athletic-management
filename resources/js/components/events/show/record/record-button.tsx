@@ -1,10 +1,10 @@
-import { Trophy } from 'lucide-react';
+import { Pencil, Trophy } from 'lucide-react';
 import { ColorIcon } from '@/components/shared/color-icon';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import type { EventRecord } from '../types';
 
-/** Below the medal: adds a record, or shows the one that was set and opens it. Without onClick it only shows it. */
+/** Adds a record, or shows the one that was set and opens it. Without onClick it only shows it. */
 export function RecordButton({
     record,
     onClick,
@@ -17,15 +17,17 @@ export function RecordButton({
     if (!record) {
         return onClick ? (
             <Button
-                variant="ghost"
+                variant="outline"
                 size="sm"
-                className="h-7 px-2 text-xs text-muted-foreground"
+                className="h-7 px-2 text-xs"
                 onClick={onClick}
             >
                 <ColorIcon icon={Trophy} className="size-3.5" />
                 {t('New record')}
             </Button>
-        ) : null;
+        ) : (
+            <span className="text-xs text-muted-foreground">—</span>
+        );
     }
 
     const isFirst = record.previous_record === null;
@@ -41,6 +43,7 @@ export function RecordButton({
             <span className="flex items-center gap-1 font-medium">
                 <ColorIcon icon={Trophy} className="size-3.5" />
                 {isFirst ? t('First record') : t('Record broken')}
+                {onClick && <Pencil className="ml-auto size-3" />}
             </span>
             <span className="mt-0.5 block font-semibold tabular-nums">
                 {isFirst

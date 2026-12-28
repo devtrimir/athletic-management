@@ -90,6 +90,9 @@ export function AchievementTierTable({
                         <TableHead>{t('Date')}</TableHead>
                         <TableHead>{t('Gender')}</TableHead>
                         <TableHead>{t('Medal')}</TableHead>
+                        <TableHead className="min-w-44">
+                            {t('Record')}
+                        </TableHead>
                         <TableHead>{t('Reward')}</TableHead>
                     </TableRow>
                 </TableHeader>

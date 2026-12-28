@@ -1,4 +1,4 @@
-import { Camera, Images, Pencil, Trash2 } from 'lucide-react';
+import { Camera, Images, Trash2 } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
@@ -7,7 +7,6 @@ import type { ParticipantRow } from './participant-rows';
 
 export type ParticipantRowActionsProps = {
     row: ParticipantRow;
-    editLabel: string;
     canChangePhotos: boolean;
     onShowPhotos: (row: ParticipantRow) => void;
     onEdit: (row: ParticipantRow) => void;
@@ -15,12 +14,11 @@ export type ParticipantRowActionsProps = {
     onRemove: (row: ParticipantRow) => void;
 };
 
+/** What can be done with the player. The result is changed in its own cells. */
 export function ParticipantRowActions({
     row,
-    editLabel,
     canChangePhotos,
     onShowPhotos,
-    onEdit,
     onRemove,
 }: ParticipantRowActionsProps) {
     const { t } = useTranslation();
@@ -36,12 +34,6 @@ export function ParticipantRowActions({
                 <PhotosIcon className="h-4 w-4" />
                 <PhotoCount count={row.participation.media_files_count} />
             </ActionButton>
-            {/* A team has one result, so only its first row can change it. */}
-            {row.resultRowSpan > 0 && (
-                <ActionButton label={editLabel} onClick={() => onEdit(row)}>
-                    <Pencil className="h-4 w-4" />
-                </ActionButton>
-            )}
             <ActionButton
                 label={t('Remove participant')}
                 className="text-destructive hover:text-destructive"
@@ -53,7 +45,7 @@ export function ParticipantRowActions({
     );
 }
 
-function ActionButton({
+export function ActionButton({
     label,
     className,
     children,
