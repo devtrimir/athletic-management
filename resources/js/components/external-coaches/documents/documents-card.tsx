@@ -1,5 +1,8 @@
-import { FileText, Plus, Upload } from 'lucide-react';
+import { FileText, Upload } from 'lucide-react';
 import InputError from '@/components/input-error';
+import { DropArea } from '@/components/shared/file-upload/drop-area';
+import { FILE_RULES } from '@/components/shared/file-upload/file-rules';
+import { UploadProgress } from '@/components/shared/file-upload/upload-progress';
 import { FormCard } from '@/components/shared/form-card';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
@@ -28,19 +31,6 @@ export function DocumentsCard({
             description={t(
                 'Aadhaar, PAN, certificates and other proofs. PDF or image, up to 17 MB together.',
             )}
-            aside={
-                canEdit && (
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={form.addRow}
-                    >
-                        <Plus className="size-4" />
-                        {t('Add document')}
-                    </Button>
-                )
-            }
             className="space-y-3"
         >
             {documents.map((document) => (
@@ -51,6 +41,16 @@ export function DocumentsCard({
                     canRemove={canEdit}
                 />
             ))}
+            {canEdit && (
+                <DropArea
+                    title={t('Choose documents or drop them here')}
+                    rule={FILE_RULES.externalCoachDocument}
+                    note={t('You can choose several files at once.')}
+                    multiple
+                    disabled={form.isUploading}
+                    onFiles={form.addFiles}
+                />
+            )}
             {form.rows.length > 0 && (
                 <form onSubmit={form.upload} className="space-y-3">
                     {form.rows.map((row, index) => (
@@ -61,10 +61,15 @@ export function DocumentsCard({
                             fileError={form.errors[`documents.${index}.file`]}
                             onChange={form.changeRow}
                             onRemove={() => form.removeRow(row.key)}
+                            isUploading={form.isUploading}
                         />
                     ))}
                     <InputError message={form.errors.documents} />
-                    <div className="flex justify-end">
+                    <div className="flex items-center justify-end gap-4">
+                        <UploadProgress
+                            progress={form.progress}
+                            className="min-w-0 flex-1"
+                        />
                         <Button type="submit" disabled={form.isUploading}>
                             <Upload className="size-4" />
                             {form.isUploading

@@ -1,69 +1,73 @@
 import { Camera, UserRound } from 'lucide-react';
-import { useRef, useState } from 'react';
-import type { ChangeEvent } from 'react';
+import { useState } from 'react';
 import InputError from '@/components/input-error';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { FileButton } from '@/components/shared/file-upload/file-button';
+import {
+    FILE_RULES,
+    fileProblem,
+    fileRuleLabel,
+} from '@/components/shared/file-upload/file-rules';
+import { PhotoTile } from '@/components/shared/file-upload/photo-tile';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import type { ExternalCoachFormState } from './use-external-coach-form';
 
 /** The photo is uploaded or removed together with the form. */
 export function PhotoField({
-    form: { errors, setData },
+    form: { data, errors, progress, setData },
     savedPath,
 }: {
     form: ExternalCoachFormState;
     savedPath: string | null;
 }) {
     const { t } = useTranslation();
-    const fileInput = useRef<HTMLInputElement>(null);
+    const [problem, setProblem] = useState<string | null>(null);
     const [preview, setPreview] = useState(
         savedPath ? `/storage/${savedPath}` : null,
     );
 
-    function choosePhoto(event: ChangeEvent<HTMLInputElement>): void {
-        const photo = event.target.files?.[0];
-
+    function choosePhoto([photo]: File[]): void {
         if (!photo) {
             return;
         }
 
+        const photoProblem = fileProblem(photo, FILE_RULES.profilePhoto, t);
+        setProblem(photoProblem);
+
+        if (photoProblem) {
+            return;
+        }
+
         setPreview(URL.createObjectURL(photo));
-        setData((data) => ({ ...data, photo, remove_photo: false }));
+        setData((current) => ({ ...current, photo, remove_photo: false }));
     }
 
     function removePhoto(): void {
+        setProblem(null);
         setPreview(null);
-        setData((data) => ({ ...data, photo: null, remove_photo: true }));
-
-        // Otherwise choosing the same file again would not count as a change.
-        if (fileInput.current) {
-            fileInput.current.value = '';
-        }
+        setData((current) => ({ ...current, photo: null, remove_photo: true }));
     }
 
     return (
         <div className="flex items-center gap-4">
-            <Avatar className="size-20 border">
-                {preview && (
-                    <AvatarImage
-                        src={preview}
-                        alt=""
-                        className="object-cover"
-                    />
-                )}
-                <AvatarFallback>
-                    <UserRound className="size-8 text-muted-foreground/60" />
-                </AvatarFallback>
-            </Avatar>
-            <div className="relative grid gap-1.5">
+            <PhotoTile
+                name={data.name}
+                photoUrl={preview}
+                progress={data.photo ? progress : null}
+                className="size-20 rounded-full"
+                onFiles={choosePhoto}
+            >
+                <UserRound className="size-8" />
+            </PhotoTile>
+            <div className="grid gap-1.5">
                 <div className="flex flex-wrap gap-2">
-                    <Button asChild type="button" variant="outline" size="sm">
-                        <label htmlFor="photo" className="cursor-pointer">
-                            <Camera className="size-4" />
-                            {t('Upload photo')}
-                        </label>
-                    </Button>
+                    <FileButton
+                        rule={FILE_RULES.profilePhoto}
+                        onFiles={choosePhoto}
+                    >
+                        <Camera />
+                        {t('Upload photo')}
+                    </FileButton>
                     {preview && (
                         <Button
                             type="button"
@@ -76,17 +80,9 @@ export function PhotoField({
                     )}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                    {t('JPG, PNG or WebP, up to 2 MB.')}
+                    {fileRuleLabel(FILE_RULES.profilePhoto, t)}
                 </p>
-                <input
-                    ref={fileInput}
-                    id="photo"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    className="sr-only"
-                    onChange={choosePhoto}
-                />
-                <InputError message={errors.photo} />
+                <InputError message={problem ?? errors.photo} />
             </div>
         </div>
     );

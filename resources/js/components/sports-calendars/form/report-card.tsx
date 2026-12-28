@@ -1,12 +1,10 @@
 import { FileText } from 'lucide-react';
-import InputError from '@/components/input-error';
 import type { ConfidentialDocument } from '@/components/shared/confidential-document-preview';
-import { ConfidentialDocumentUpload } from '@/components/shared/confidential-document-upload';
+import { FILE_RULES } from '@/components/shared/file-upload/file-rules';
+import { FileUpload } from '@/components/shared/file-upload/file-upload';
 import { FormCard } from '@/components/shared/form-card';
 import { StoredDocument } from '@/components/shared/stored-document';
-import { UploadProgress } from '@/components/shared/upload-progress';
 import { useTranslation } from '@/hooks/use-translation';
-import { fileSizeLabel } from '@/lib/utils';
 import type { CalendarFormState } from './use-calendar-form';
 
 export function ReportCard({
@@ -33,17 +31,14 @@ export function ReportCard({
                     unnamedLabel={t('Current report')}
                 />
             )}
-            <ConfidentialDocumentUpload
-                title={file?.name ?? t('Upload report PDF')}
-                description={t('PDF up to 10 MB.')}
-                note={fileSizeLabel(file?.size ?? null) ?? undefined}
-                accept="application/pdf"
-                onChange={(event) =>
-                    setField('report_pdf', event.target.files?.[0] ?? null)
-                }
+            <FileUpload
+                title={t('Upload report PDF')}
+                rule={FILE_RULES.report}
+                file={file}
+                onChange={(chosen) => setField('report_pdf', chosen)}
+                progress={progress}
+                error={errors.report_pdf}
             />
-            <UploadProgress progress={progress} />
-            <InputError message={errors.report_pdf} />
         </FormCard>
     );
 }

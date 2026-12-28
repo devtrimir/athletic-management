@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { DropArea } from '@/components/shared/file-upload/drop-area';
+import { FILE_RULES } from '@/components/shared/file-upload/file-rules';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -12,7 +14,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useTranslation } from '@/hooks/use-translation';
 import { toast } from '@/lib/toast';
-import { PhotoDropzone } from './photo-dropzone';
 import { UploadQueue } from './upload-queue';
 import { usePhotoUploads } from './use-photo-uploads';
 
@@ -85,7 +86,14 @@ export function UploadPhotosDialog({
                     </datalist>
                 </div>
 
-                <PhotoDropzone onFiles={addFiles} />
+                <DropArea
+                    title={t('Choose photos or drop them here')}
+                    rule={FILE_RULES.photo}
+                    variant="area"
+                    multiple
+                    disabled={uploading}
+                    onFiles={addFiles}
+                />
                 <UploadQueue items={items} onRemove={removeItem} />
 
                 <DialogFooter className="items-center">

@@ -2,6 +2,11 @@ import { Form } from '@inertiajs/react';
 import { Save } from 'lucide-react';
 import { useState } from 'react';
 import { store } from '@/actions/App/Http/Controllers/ExternalCoach/ExternalTrainingAttendanceController';
+import {
+    FILE_RULES,
+    fileProblem,
+} from '@/components/shared/file-upload/file-rules';
+import type { Progress } from '@/components/shared/file-upload/upload-progress';
 import { FormField } from '@/components/shared/form-field';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -11,7 +16,6 @@ import { useToday } from '../../portal/use-today';
 import { AthleteField } from './athlete-field';
 import { LocationField } from './location-field';
 import { PhotoField } from './photo-field';
-import { photoProblem } from './photo-problem';
 import { StatusButtons } from './status-buttons';
 import type { CoachAssignment } from './types';
 import { useCurrentLocation } from './use-current-location';
@@ -42,7 +46,7 @@ export function AttendanceForm(props: AttendanceFormProps) {
                     {...props}
                     errors={errors}
                     processing={processing}
-                    uploadPercentage={progress?.percentage}
+                    progress={progress}
                 />
             )}
         </Form>
@@ -55,11 +59,11 @@ function AttendanceFields({
     attendanceStatuses,
     errors,
     processing,
-    uploadPercentage,
+    progress,
 }: AttendanceFormProps & {
     errors: Record<string, string>;
     processing: boolean;
-    uploadPercentage?: number;
+    progress: Progress;
 }) {
     const { t } = useTranslation();
     const [assignmentId, setAssignmentId] = useState(
@@ -73,7 +77,7 @@ function AttendanceFields({
     const hasProof =
         currentLocation.location !== null &&
         photo !== null &&
-        photoProblem(photo) === null;
+        fileProblem(photo, FILE_RULES.photo, t) === null;
     const today = useToday();
     // The server accepts one record per athlete and day.
     const sentTodayIds = assignments
@@ -125,7 +129,7 @@ function AttendanceFields({
                     photo={photo}
                     onChange={setPhoto}
                     required={proofRequired}
-                    uploadPercentage={uploadPercentage}
+                    progress={progress}
                     error={errors.submitted_photo}
                 />
             </div>

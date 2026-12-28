@@ -1,5 +1,7 @@
 import { store } from '@/actions/App/Http/Controllers/MediaFileController';
-import { PhotoDropzone } from './photo-dropzone';
+import { DropArea } from '@/components/shared/file-upload/drop-area';
+import { FILE_RULES } from '@/components/shared/file-upload/file-rules';
+import { useTranslation } from '@/hooks/use-translation';
 import type { MediaFile } from './types';
 import { UploadQueue } from './upload-queue';
 import { usePhotoUploads } from './use-photo-uploads';
@@ -12,6 +14,7 @@ export function PhotoUploader({
     participationId: number;
     onUploaded: (files: MediaFile[]) => void;
 }) {
+    const { t } = useTranslation();
     const { items, addFiles, removeItem, uploadItems } = usePhotoUploads(
         store.url(participationId),
     );
@@ -22,7 +25,13 @@ export function PhotoUploader({
 
     return (
         <div className="space-y-3">
-            <PhotoDropzone onFiles={(files) => void handleFiles(files)} />
+            <DropArea
+                title={t('Choose photos or drop them here')}
+                rule={FILE_RULES.photo}
+                variant="area"
+                multiple
+                onFiles={(files) => void handleFiles(files)}
+            />
             <UploadQueue items={items} onRemove={removeItem} />
         </div>
     );

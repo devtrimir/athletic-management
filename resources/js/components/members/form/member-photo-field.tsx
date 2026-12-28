@@ -15,10 +15,12 @@ export function MemberPhotoField({ member }: { member: EditableMember }) {
             photoPath={member.photo_path}
             uploadUrl={store.url(member)}
             removeUrl={destroy.url(member)}
-            className="size-20 rounded-xl border bg-muted"
-            emptyClassName="size-20 rounded-xl border-2 border-dashed bg-muted hover:bg-muted/80"
+            removeQuestion={t(
+                "Are you sure you want to remove this member's photo?",
+            )}
+            className="size-20 rounded-xl"
         >
-            <span className="px-1 text-center text-xs leading-tight text-muted-foreground">
+            <span className="px-1 text-center text-xs leading-tight">
                 {t('Upload photo')}
             </span>
         </PhotoField>

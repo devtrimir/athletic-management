@@ -17,7 +17,6 @@ import type { FinishedEvent, ImportSession, RowEvent } from './types';
 export function useMemberImport(organizationId: number, open: boolean) {
     const { t } = useTranslation();
     const importForm = useForm<{ file: File | null }>({ file: null });
-    const fileInputRef = useRef<HTMLInputElement>(null);
     const [session, setSession] = useState<ImportSession | null>(null);
     const sessionRef = useRef<ImportSession | null>(null);
     const openRef = useRef(open);
@@ -92,10 +91,6 @@ export function useMemberImport(organizationId: number, open: boolean) {
     function resetSession() {
         setSession(null);
         importForm.setData('file', null);
-
-        if (fileInputRef.current) {
-            fileInputRef.current.value = '';
-        }
     }
 
     function submit() {
@@ -116,13 +111,9 @@ export function useMemberImport(organizationId: number, open: boolean) {
                     result: null,
                 });
                 importForm.setData('file', null);
-
-                if (fileInputRef.current) {
-                    fileInputRef.current.value = '';
-                }
             },
         });
     }
 
-    return { session, importForm, fileInputRef, submit, resetSession };
+    return { session, importForm, submit, resetSession };
 }

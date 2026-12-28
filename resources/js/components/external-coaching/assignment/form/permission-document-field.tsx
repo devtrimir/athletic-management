@@ -1,17 +1,14 @@
-import type { ChangeEvent } from 'react';
 import type { ConfidentialDocument } from '@/components/shared/confidential-document-preview';
-import { ConfidentialDocumentUpload } from '@/components/shared/confidential-document-upload';
-import { documentProblem } from '@/components/shared/document-problem';
+import { FILE_RULES } from '@/components/shared/file-upload/file-rules';
+import { FileUpload } from '@/components/shared/file-upload/file-upload';
 import { FormField } from '@/components/shared/form-field';
 import { StoredDocument } from '@/components/shared/stored-document';
-import { UploadProgress } from '@/components/shared/upload-progress';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
-import { fileSizeLabel } from '@/lib/utils';
 import type { AssignmentFormState } from './use-assignment-form';
 
 export function PermissionDocumentField({
-    form: { data, errors, progress, setField, setError },
+    form: { data, errors, progress, setField },
     storedDocument,
 }: {
     form: AssignmentFormState;
@@ -22,33 +19,8 @@ export function PermissionDocumentField({
     const file = data.permission_document;
     const isRemoved = data.remove_permission_document;
 
-    function chooseFile(event: ChangeEvent<HTMLInputElement>): void {
-        const chosen = event.target.files?.[0];
-        // The form keeps the file, so the input can be emptied. Otherwise
-        // choosing the same file again would not count as a change.
-        event.target.value = '';
-
-        if (!chosen) {
-            return;
-        }
-
-        const problem = documentProblem(chosen, t);
-
-        if (problem) {
-            setError('permission_document', problem);
-
-            return;
-        }
-
-        setField('permission_document', chosen);
-    }
-
     return (
-        <FormField
-            label={t('Document file')}
-            wide
-            error={errors.permission_document}
-        >
+        <FormField label={t('Document file')} wide>
             {storedDocument && !file && !isRemoved && (
                 <StoredDocument
                     document={storedDocument}
@@ -73,24 +45,14 @@ export function PermissionDocumentField({
                     </Button>
                 </div>
             )}
-            <ConfidentialDocumentUpload
-                title={file?.name ?? t('Upload permission document')}
-                description={t('PDF, JPG, PNG, or WEBP up to 5 MB.')}
-                note={fileSizeLabel(file?.size ?? null) ?? undefined}
-                onChange={chooseFile}
+            <FileUpload
+                title={t('Upload permission document')}
+                rule={FILE_RULES.document}
+                file={file}
+                onChange={(chosen) => setField('permission_document', chosen)}
+                progress={progress}
+                error={errors.permission_document}
             />
-            {file && (
-                <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="w-fit"
-                    onClick={() => setField('permission_document', null)}
-                >
-                    {t('Remove chosen file')}
-                </Button>
-            )}
-            <UploadProgress progress={progress} />
         </FormField>
     );
 }

@@ -1,7 +1,10 @@
 import { DatePicker } from '@/components/date-picker';
-import InputError from '@/components/input-error';
 import type { ConfidentialDocument } from '@/components/shared/confidential-document-preview';
-import { ConfidentialDocumentUpload } from '@/components/shared/confidential-document-upload';
+import {
+    FILE_RULES,
+    PRIVATE_FILE_NOTE,
+} from '@/components/shared/file-upload/file-rules';
+import { FileUpload } from '@/components/shared/file-upload/file-upload';
 import { FormField } from '@/components/shared/form-field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -9,31 +12,29 @@ import { useTranslation } from '@/hooks/use-translation';
 import type { CertificationForm } from './use-certification-form';
 
 function AttachmentField({
-    form: { data, setData, errors },
+    form: { data, setData, errors, progress },
     currentFile,
 }: {
     form: CertificationForm;
     currentFile: ConfidentialDocument | null;
 }) {
     const { t } = useTranslation();
-    const currentFileNote =
-        currentFile &&
-        t('Current file: :name — choose a file to replace').replace(
-            ':name',
-            currentFile.original_name ?? t('Document'),
-        );
 
     return (
         <div className="grid gap-2 sm:col-span-2">
             <Label>{t('Attachment')}</Label>
-            <ConfidentialDocumentUpload
-                title={data.attachment?.name ?? t('Upload attachment')}
-                note={currentFileNote ?? undefined}
-                onChange={(event) =>
-                    setData('attachment', event.target.files?.[0] ?? null)
+            <FileUpload
+                title={t('Upload attachment')}
+                rule={FILE_RULES.document}
+                note={t(PRIVATE_FILE_NOTE)}
+                savedName={
+                    currentFile && (currentFile.original_name ?? t('Document'))
                 }
+                file={data.attachment}
+                onChange={(chosen) => setData('attachment', chosen)}
+                progress={progress}
+                error={errors.attachment}
             />
-            <InputError message={errors.attachment} />
         </div>
     );
 }

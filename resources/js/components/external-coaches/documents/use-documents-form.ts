@@ -4,7 +4,7 @@ import { store } from '@/actions/App/Http/Controllers/ExternalCoachDocumentContr
 import { useTranslation } from '@/hooks/use-translation';
 
 /** A document that is not uploaded yet. The key tells the rows apart. */
-export type NewDocument = { key: number; type: string; file: File | null };
+export type NewDocument = { key: number; type: string; file: File };
 
 /** The server takes 20 MB for one upload with all its files. */
 const MAX_UPLOAD_BYTES = 17 * 1024 * 1024;
@@ -20,13 +20,22 @@ export function useDocumentsForm(coachId: number) {
         form.setData('documents', changed);
     }
 
+    /** Adds a row for each file. The user then chooses its document type. */
+    function addFiles(files: File[]): void {
+        const nextKey = Math.max(0, ...rows.map((row) => row.key)) + 1;
+        const added = files.map((file, index) => ({
+            key: nextKey + index,
+            type: '',
+            file,
+        }));
+
+        setRows([...rows, ...added]);
+    }
+
     function upload(event: FormEvent): void {
         event.preventDefault();
 
-        const bytes = rows.reduce(
-            (total, { file }) => total + (file?.size ?? 0),
-            0,
-        );
+        const bytes = rows.reduce((total, { file }) => total + file.size, 0);
 
         if (bytes > MAX_UPLOAD_BYTES) {
             form.setError(
@@ -53,8 +62,8 @@ export function useDocumentsForm(coachId: number) {
         // The server names the field of a row as "documents.0.type".
         errors: form.errors as Record<string, string | undefined>,
         isUploading: form.processing,
-        addRow: () =>
-            setRows([...rows, { key: Date.now(), type: '', file: null }]),
+        progress: form.progress,
+        addFiles,
         changeRow: (changed: NewDocument) =>
             setRows(
                 rows.map((row) => (row.key === changed.key ? changed : row)),

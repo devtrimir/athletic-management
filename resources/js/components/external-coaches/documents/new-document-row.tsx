@@ -1,8 +1,12 @@
-import { Trash2 } from 'lucide-react';
+import { X } from 'lucide-react';
 import { ClearableSelect } from '@/components/clearable-select';
 import InputError from '@/components/input-error';
+import { FileRow } from '@/components/shared/file-upload/file-row';
+import {
+    FILE_RULES,
+    fileProblem,
+} from '@/components/shared/file-upload/file-rules';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/hooks/use-translation';
 import {
     DOCUMENT_TYPES,
@@ -14,24 +18,27 @@ export function NewDocumentRow({
     row,
     typeError,
     fileError,
+    isUploading,
     onChange,
     onRemove,
 }: {
     row: NewDocument;
     typeError?: string;
     fileError?: string;
+    isUploading: boolean;
     onChange: (row: NewDocument) => void;
     onRemove: () => void;
 }) {
     const { t } = useTranslation();
     // "Combined" means all documents in one PDF.
-    const accept =
+    const rule =
         row.type === 'combined'
-            ? '.pdf,application/pdf'
-            : '.pdf,image/jpeg,image/png,image/webp';
+            ? FILE_RULES.combinedCoachDocument
+            : FILE_RULES.externalCoachDocument;
+    const problem = fileError ?? fileProblem(row.file, rule, t);
 
     return (
-        <div className="grid items-start gap-3 sm:grid-cols-[200px_1fr_auto]">
+        <div className="grid items-start gap-3 sm:grid-cols-[200px_minmax(0,1fr)]">
             <div className="grid gap-1">
                 <ClearableSelect
                     value={row.type}
@@ -44,29 +51,20 @@ export function NewDocumentRow({
                 />
                 <InputError message={typeError} />
             </div>
-            <div className="grid gap-1">
-                <Input
-                    type="file"
-                    accept={accept}
-                    onChange={(event) =>
-                        onChange({
-                            ...row,
-                            file: event.target.files?.[0] ?? null,
-                        })
-                    }
-                    required
-                />
-                <InputError message={fileError} />
-            </div>
-            <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                title={t('Remove')}
-                onClick={onRemove}
-            >
-                <Trash2 className="size-4" />
-            </Button>
+            <FileRow file={row.file} error={problem ?? undefined}>
+                {!isUploading && (
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="size-8"
+                        title={t('Remove')}
+                        onClick={onRemove}
+                    >
+                        <X />
+                    </Button>
+                )}
+            </FileRow>
         </div>
     );
 }

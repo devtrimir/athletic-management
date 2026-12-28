@@ -1,6 +1,8 @@
-import InputError from '@/components/input-error';
-import { ConfidentialDocumentUpload } from '@/components/shared/confidential-document-upload';
-import { documentProblem } from '@/components/shared/document-problem';
+import {
+    FILE_RULES,
+    PRIVATE_FILE_NOTE,
+} from '@/components/shared/file-upload/file-rules';
+import { FileUpload } from '@/components/shared/file-upload/file-upload';
 import { useTranslation } from '@/hooks/use-translation';
 import type { PromotionDocument } from './use-save-promotion';
 
@@ -15,19 +17,8 @@ export function DocumentField({
 }) {
     const { t } = useTranslation();
 
-    function changeFile(event: React.ChangeEvent<HTMLInputElement>): void {
-        const file = event.target.files?.[0] ?? null;
-        const problem = file && documentProblem(file, t);
-
-        document.setError(problem);
-
-        if (problem) {
-            // Cleared so that choosing the same file again is still noticed.
-            event.target.value = '';
-
-            return;
-        }
-
+    function changeFile(file: File | null): void {
+        document.setError(null);
         document.setFile(file);
     }
 
@@ -38,15 +29,16 @@ export function DocumentField({
                     {t('Supporting document')}
                 </span>
             </div>
-            <ConfidentialDocumentUpload
-                title={
-                    document.file?.name ??
-                    savedName ??
-                    t('Upload supporting document')
-                }
+            <FileUpload
+                title={t('Upload supporting document')}
+                rule={FILE_RULES.document}
+                note={t(PRIVATE_FILE_NOTE)}
+                savedName={savedName}
+                file={document.file}
                 onChange={changeFile}
+                progress={document.progress}
+                error={document.error ?? undefined}
             />
-            <InputError message={document.error ?? undefined} />
         </div>
     );
 }

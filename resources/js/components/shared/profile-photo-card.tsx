@@ -1,8 +1,8 @@
 import { Camera } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
+import type { PhotoActions } from '@/components/shared/file-upload/use-instant-photo';
 import { ProfilePhotoActions } from '@/components/shared/profile-photo-actions';
-import type { PhotoActions } from '@/components/shared/profile-photo-actions';
 import { ProfilePhotoLightbox } from '@/components/shared/profile-photo-lightbox';
 import { useTranslation } from '@/hooks/use-translation';
 
