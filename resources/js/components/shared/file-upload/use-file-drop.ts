@@ -27,12 +27,15 @@ export function useFileDrop({
     const [isDragging, setIsDragging] = useState(false);
 
     useEffect(() => {
-        window.addEventListener('dragover', ignoreFile);
-        window.addEventListener('drop', ignoreFile);
+        // An own function per field: removing it must not affect other fields.
+        const ignore = (event: globalThis.DragEvent) => ignoreFile(event);
+
+        window.addEventListener('dragover', ignore);
+        window.addEventListener('drop', ignore);
 
         return () => {
-            window.removeEventListener('dragover', ignoreFile);
-            window.removeEventListener('drop', ignoreFile);
+            window.removeEventListener('dragover', ignore);
+            window.removeEventListener('drop', ignore);
         };
     }, []);
 

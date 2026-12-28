@@ -71,6 +71,7 @@ export function PhotoTile({
 }) {
     const { t } = useTranslation();
     const isSending = progress !== null;
+    const label = photoUrl ? t('Update photo') : t('Upload photo');
     const { isDragging, dropProps } = useFileDrop({
         onFiles,
         disabled: isSending,
@@ -80,7 +81,7 @@ export function PhotoTile({
         <div className="relative w-fit shrink-0">
             <label
                 {...dropProps}
-                title={photoUrl ? t('Update photo') : t('Upload photo')}
+                title={label}
                 className={cn(
                     'group relative flex cursor-pointer items-center justify-center overflow-hidden border bg-muted text-muted-foreground transition-colors has-focus-visible:border-ring has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50',
                     !photoUrl &&
@@ -91,7 +92,7 @@ export function PhotoTile({
                 )}
             >
                 <span className="sr-only">
-                    {photoUrl ? t('Update photo') : t('Upload photo')}
+                    {name ? `${label}: ${name}` : label}
                 </span>
                 {photoUrl ? (
                     <img
