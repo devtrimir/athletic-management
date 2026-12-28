@@ -1,3 +1,4 @@
+import type { EventRecord } from '@/components/events/show/types';
 import type { ConfidentialDocument } from '@/components/shared/confidential-document-preview';
 
 export type ParticipationEntry = {
@@ -33,6 +34,7 @@ export type ParticipationEntry = {
         remarks: string | null;
         benefits?: AchievementBenefitRow[];
     } | null;
+    event_record: EventRecord | null;
 };
 
 export type ParticipationGroup = {

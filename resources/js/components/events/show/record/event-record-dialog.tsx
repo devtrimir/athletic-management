@@ -16,25 +16,30 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { useTranslation } from '@/hooks/use-translation';
-import type { EventDetails, ParticipationRow } from '../types';
+import type { EventRecord } from '../types';
 import { EventRecordFields } from './event-record-fields';
 import type { EventRecordForm } from './event-record-fields';
 
 const FORM_ID = 'event-record-form';
 
-/** Without it the list is unmounted while it loads again, which closes this dialog and hides the errors. */
+/**
+ * Without it the list is unmounted while it loads again, which closes this dialog and hides the errors.
+ * The athlete profile has no "event", which is fine: the server leaves out what a page does not have.
+ */
 const RELOADED_PROPS = ['event', 'participations'];
 
 /** The record set with one result: by one athlete, or by all who took part in a team event. */
 export function EventRecordDialog({
     participation,
+    athleteName,
     tournamentId,
     event,
     onClose,
 }: {
-    participation: ParticipationRow;
+    participation: { id: number; event_record: EventRecord | null };
+    athleteName: string | undefined;
     tournamentId: number;
-    event: EventDetails;
+    event: { id: number; event_type?: string | null };
     onClose: () => void;
 }) {
     const { t } = useTranslation();
@@ -102,7 +107,7 @@ export function EventRecordDialog({
                             ? t(
                                   'Saved once for all players who took part in this team event.',
                               )
-                            : participation.member?.full_name}
+                            : athleteName}
                     </DialogDescription>
                 </DialogHeader>
                 <form id={FORM_ID} onSubmit={submit}>

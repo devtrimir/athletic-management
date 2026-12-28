@@ -82,6 +82,13 @@ export function EditParticipantDialog({
                         }
                         isTeamEvent={isTeamEvent}
                     />
+                    {!achievement && (
+                        <p className="mt-3 text-xs text-muted-foreground">
+                            {t(
+                                'After the medal is saved, you can add a record below it.',
+                            )}
+                        </p>
+                    )}
                 </form>
                 <DialogFooter>
                     <Button variant="outline" type="button" onClick={onClose}>

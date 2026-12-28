@@ -92,6 +92,7 @@ export function ParticipantsList({
             {recordOf && (
                 <EventRecordDialog
                     participation={recordOf}
+                    athleteName={recordOf.member?.full_name}
                     tournamentId={tournamentId}
                     event={event}
                     onClose={() => setRecordOf(null)}

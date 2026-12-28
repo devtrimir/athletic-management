@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { EventRecordDialog } from '@/components/events/show/record/event-record-dialog';
 import { MedalBadge } from '@/components/shared/medal-badge';
 import { TabSkeleton } from '@/components/shared/tab-skeleton';
 import { Button } from '@/components/ui/button';
@@ -21,6 +22,7 @@ import type {
     AchievementPreviewTarget,
     AchievementsData,
     HighlightedAchievement,
+    ParticipationEntry,
     ParticipationGroup,
     PromotionRow,
 } from './types';
@@ -68,11 +70,15 @@ function MedalSummary({ data }: { data: AchievementsData }) {
 }
 
 function AchievementsList({
+    member,
     participations,
     promotions,
+    canEditRecords,
 }: {
+    member: Member;
     participations: ParticipationGroup[];
     promotions: PromotionRow[];
+    canEditRecords: boolean;
 }) {
     const { t } = useTranslation();
     const { url } = usePage();
@@ -80,6 +86,7 @@ function AchievementsList({
     const [preview, setPreview] = useState<AchievementPreviewTarget | null>(
         null,
     );
+    const [recordOf, setRecordOf] = useState<ParticipationEntry | null>(null);
     const { filters } = filterState;
     const chips = activeFilterChips(filters, t);
     const promotionLookup = buildPromotionLookup(promotions);
@@ -116,6 +123,7 @@ function AchievementsList({
                             promotionsOnce={promotionsOnce}
                             highlight={highlightFromUrl(url)}
                             onPreview={setPreview}
+                            onRecord={canEditRecords ? setRecordOf : undefined}
                         />
                     ))}
                 </div>
@@ -125,6 +133,15 @@ function AchievementsList({
                 target={preview}
                 onClose={() => setPreview(null)}
             />
+            {recordOf && (
+                <EventRecordDialog
+                    participation={recordOf}
+                    athleteName={member.full_name}
+                    tournamentId={recordOf.tournament.id}
+                    event={recordOf.event}
+                    onClose={() => setRecordOf(null)}
+                />
+            )}
             <AchievementFiltersDialog
                 state={filterState}
                 participations={participations}
@@ -140,6 +157,7 @@ export function AchievementsTab({
     achievementsData,
     promotions = [],
     canAddAchievement,
+    canEditRecords,
     quickAddOptions,
 }: {
     member: Member;
@@ -147,6 +165,7 @@ export function AchievementsTab({
     achievementsData: AchievementsData | undefined;
     promotions?: PromotionRow[];
     canAddAchievement: boolean;
+    canEditRecords: boolean;
     quickAddOptions: QuickAddOptions;
 }) {
     const { t } = useTranslation();
@@ -178,8 +197,10 @@ export function AchievementsTab({
                 <>
                     <MedalSummary data={achievementsData} />
                     <AchievementsList
+                        member={member}
                         participations={participations}
                         promotions={promotions}
+                        canEditRecords={canEditRecords}
                     />
                 </>
             ) : (

@@ -134,6 +134,10 @@ export default function MembersShow({
                             canAddAchievement={permissions.includes(
                                 'members.manageBenefits',
                             )}
+                            canEditRecords={
+                                !isArchived &&
+                                permissions.includes('tournaments.update')
+                            }
                             quickAddOptions={{
                                 sessions,
                                 sports,

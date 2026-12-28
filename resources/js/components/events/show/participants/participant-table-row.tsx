@@ -1,7 +1,9 @@
-import { GraduationCap } from 'lucide-react';
+import { GraduationCap, Medal } from 'lucide-react';
 import type { ComponentProps } from 'react';
+import { ColorIcon } from '@/components/shared/color-icon';
 import { MedalBadge } from '@/components/shared/medal-badge';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { TableCell, TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
@@ -14,6 +16,7 @@ export function ParticipantTableRow({
     serial,
     ...actions
 }: { serial: number } & ParticipantRowActionsProps) {
+    const { t } = useTranslation();
     const { member, result, resultRowSpan } = actions.row;
 
     return (
@@ -48,9 +51,15 @@ export function ParticipantTableRow({
                                 />
                             </div>
                         ) : (
-                            <span className="text-xs text-muted-foreground">
-                                —
-                            </span>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-7 px-2 text-xs"
+                                onClick={() => actions.onEdit(actions.row)}
+                            >
+                                <ColorIcon icon={Medal} className="size-3.5" />
+                                {t('Add medal')}
+                            </Button>
                         )}
                     </Cell>
                     <Cell

@@ -38,12 +38,14 @@ export function AchievementTierTable({
     promotionsOnce,
     highlight,
     onPreview,
+    onRecord,
 }: {
     group: AchievementTierGroup;
     promotionLookup: PromotionLookup;
     promotionsOnce: Map<number, PromotionRow[]>;
     highlight: HighlightedAchievement;
     onPreview: (target: AchievementPreviewTarget) => void;
+    onRecord?: (participation: ParticipationEntry) => void;
 }) {
     const { t } = useTranslation();
     const { tier, rows } = group;
@@ -110,6 +112,7 @@ export function AchievementTierTable({
                                 highlight,
                             )}
                             onPreview={onPreview}
+                            onRecord={onRecord}
                         />
                     ))}
                 </TableBody>
