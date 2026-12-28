@@ -18,7 +18,9 @@ import { SortableHeaderLabel } from '@/components/coaches/coach-table-toolbar';
 import { iconValue } from '@/components/data-table/table-primitives';
 import { useTranslation } from '@/hooks/use-translation';
 import { genderLabel } from '@/lib/gender';
+import type { RankOption } from '@/lib/ranks';
 import { CoachTableGrid } from './coach-table-grid';
+import { detailColumns } from './detail-columns';
 import { INACTIVE_COACHES_TABLE } from './table-columns';
 import type { Coach, PaginatedCoaches } from './types';
 
@@ -29,6 +31,7 @@ const heading = (id: keyof typeof INACTIVE_COACHES_TABLE.columns) =>
 
 export function InactiveCoachesTable({
     coaches,
+    ranks,
     hasActiveFilters,
     sorting,
     onSortingChange,
@@ -36,6 +39,7 @@ export function InactiveCoachesTable({
     onRowSelectionChange,
 }: {
     coaches: PaginatedCoaches;
+    ranks: RankOption[];
     hasActiveFilters: boolean;
     sorting: SortingState;
     onSortingChange: OnChangeFn<SortingState>;
@@ -154,6 +158,7 @@ export function InactiveCoachesTable({
                             row.original.blood_group,
                         ),
                 }),
+                ...detailColumns<Coach>((coach) => coach, ranks, t),
                 columnHelper.display({
                     id: 'sports',
                     header: t(heading('sports')),
@@ -194,7 +199,7 @@ export function InactiveCoachesTable({
                     },
                 }),
             ]),
-        [t, coaches.from],
+        [t, coaches.from, ranks],
     );
 
     const table = useTable({

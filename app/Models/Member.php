@@ -40,6 +40,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $dob
  * @property Carbon|null $joining_date
  * @property string|null $mobile
+ * @property string|null $email
  * @property int|null $home_district_id
  * @property string|null $other_home_district
  * @property int|null $posting_district_id
@@ -92,6 +93,7 @@ use Illuminate\Support\Carbon;
     'dob',
     'joining_date',
     'mobile',
+    'email',
     'home_district_id',
     'other_home_district',
     'posting_district_id',

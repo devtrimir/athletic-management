@@ -15,6 +15,7 @@ const EXPORT_COLUMNS = [
     { key: 'dob', label: 'Date of birth' },
     { key: 'rank', label: 'Rank' },
     { key: 'mobile', label: 'Mobile' },
+    { key: 'email', label: 'Email' },
     { key: 'player_category', label: 'Category' },
     { key: 'player_level', label: 'Level' },
     { key: 'home_district', label: 'Home district' },
@@ -28,7 +29,7 @@ const EXPORT_COLUMNS = [
     { key: 'team_since', label: 'Team since' },
 ];
 
-// Core set pre-selected for export/print — all 18 columns squeeze an A4
+// Core set pre-selected for export/print — all columns together squeeze an A4
 // page; users can widen the selection in the column picker.
 const DEFAULT_COLUMNS = [
     'pno',

@@ -1,129 +1,46 @@
-import type { ReactNode } from 'react';
 import { Combobox } from '@/components/combobox';
 import { DatePicker } from '@/components/date-picker';
+import { HomeDistrictField } from '@/components/members/form/home-district-field';
 import { bloodGroupItems } from '@/components/members/form/options';
+import { useHomeDistrictChoice } from '@/components/members/form/use-other-choice';
 import { FormField } from '@/components/shared/form-field';
-import { Input } from '@/components/ui/input';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import { LongTextField, TextField } from '@/components/shared/text-fields';
 import { useTranslation } from '@/hooks/use-translation';
 import { genderLabel } from '@/lib/gender';
 import type { CoachFormState } from './coach-form';
+import { OptionSelect } from './option-select';
 import type { CoachFormOptions } from './types';
 
-function OptionSelect({
-    id,
-    value,
-    placeholder,
-    options,
-    onChange,
-}: {
-    id: string;
-    value: string;
-    placeholder: string;
-    options: { value: string; label: string }[];
-    onChange: (value: string) => void;
-}) {
-    return (
-        <Select value={value} onValueChange={onChange}>
-            <SelectTrigger id={id} className="w-full">
-                <SelectValue placeholder={placeholder} />
-            </SelectTrigger>
-            <SelectContent>
-                {options.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                    </SelectItem>
-                ))}
-            </SelectContent>
-        </Select>
-    );
-}
+type FieldsProps = { form: CoachFormState; options: CoachFormOptions };
 
-export function IdentityFields({
-    form: { data, setData, errors },
-    options,
-    isLinkedToPlayer,
-    pnoNotice,
-}: {
-    form: CoachFormState;
-    options: CoachFormOptions;
-    isLinkedToPlayer: boolean;
-    pnoNotice: ReactNode;
-}) {
+export function IdentityFields({ form, options }: FieldsProps) {
     const { t } = useTranslation();
+    const { data, setData, errors } = form;
 
     return (
         <>
-            <FormField
+            <TextField
+                form={form}
+                name="full_name"
                 label={t('Name')}
-                htmlFor="full_name"
-                required
+                maxLength={255}
                 wide
-                error={errors.full_name}
-            >
-                <Input
-                    id="full_name"
-                    value={data.full_name}
-                    onChange={(event) =>
-                        setData('full_name', event.target.value)
-                    }
-                    maxLength={255}
-                    required
-                />
-            </FormField>
-            <FormField label={t('PNO')} htmlFor="pno" error={errors.pno}>
-                <Input
-                    id="pno"
-                    value={data.pno}
-                    onChange={(event) => setData('pno', event.target.value)}
-                    maxLength={20}
-                    readOnly={isLinkedToPlayer}
-                    className="font-mono"
-                />
-                {isLinkedToPlayer && (
-                    <p className="text-xs text-muted-foreground">
-                        {t('PNO is locked to the linked player profile.')}
-                    </p>
-                )}
-            </FormField>
-            <FormField
-                label={t('Status')}
-                htmlFor="coach_status"
-                error={errors.coach_status}
-            >
-                <OptionSelect
-                    id="coach_status"
-                    value={data.coach_status}
-                    placeholder={t('Select status')}
-                    options={options.coachStatuses.map((status) => ({
-                        value: status,
-                        label: t(status),
-                    }))}
-                    onChange={(value) => setData('coach_status', value)}
-                />
-            </FormField>
-            {pnoNotice}
-        </>
-    );
-}
-
-export function PersonalFields({
-    form: { data, setData, errors },
-    options,
-}: {
-    form: CoachFormState;
-    options: CoachFormOptions;
-}) {
-    const { t } = useTranslation();
-
-    return (
-        <>
+                required
+            />
+            <TextField
+                form={form}
+                name="full_name_en"
+                label={t('English name')}
+                maxLength={255}
+                wide
+            />
+            <TextField
+                form={form}
+                name="father_name"
+                label={t("Father's name")}
+                maxLength={255}
+                wide
+            />
             <FormField
                 label={t('Gender')}
                 htmlFor="gender"
@@ -141,17 +58,6 @@ export function PersonalFields({
                 />
             </FormField>
             <FormField
-                label={t('Date of birth')}
-                htmlFor="date_of_birth"
-                error={errors.date_of_birth}
-            >
-                <DatePicker
-                    id="date_of_birth"
-                    value={data.date_of_birth}
-                    onChange={(value) => setData('date_of_birth', value)}
-                />
-            </FormField>
-            <FormField
                 label={t('Blood group')}
                 htmlFor="blood_group"
                 error={errors.blood_group}
@@ -166,31 +72,61 @@ export function PersonalFields({
                 />
             </FormField>
             <FormField
+                label={t('Date of birth')}
+                htmlFor="date_of_birth"
+                error={errors.date_of_birth}
+            >
+                <DatePicker
+                    id="date_of_birth"
+                    value={data.date_of_birth}
+                    onChange={(value) => setData('date_of_birth', value)}
+                />
+            </FormField>
+        </>
+    );
+}
+
+export function ContactFields({ form, options }: FieldsProps) {
+    const { t } = useTranslation();
+    const homeDistrictChoice = useHomeDistrictChoice(
+        form.data.home_district_id,
+        form.data.other_home_district,
+    );
+
+    return (
+        <>
+            <TextField
+                form={form}
+                name="mobile"
                 label={t('Mobile')}
-                htmlFor="mobile"
-                error={errors.mobile}
-            >
-                <Input
-                    id="mobile"
-                    value={data.mobile}
-                    onChange={(event) => setData('mobile', event.target.value)}
-                    maxLength={20}
-                />
-            </FormField>
-            <FormField
+                maxLength={20}
+            />
+            <TextField
+                form={form}
+                name="email"
                 label={t('Email')}
-                htmlFor="email"
+                type="email"
+                maxLength={255}
                 wide
-                error={errors.email}
-            >
-                <Input
-                    id="email"
-                    value={data.email}
-                    onChange={(event) => setData('email', event.target.value)}
-                    maxLength={255}
-                    type="email"
-                />
-            </FormField>
+            />
+            <HomeDistrictField
+                districts={options.districts}
+                choice={homeDistrictChoice}
+                errors={form.errors}
+                onChange={(districtId, otherDistrict) =>
+                    form.setData((current) => ({
+                        ...current,
+                        home_district_id: districtId,
+                        other_home_district: otherDistrict,
+                    }))
+                }
+            />
+            <LongTextField
+                form={form}
+                name="address"
+                label={t('Address')}
+                wide
+            />
         </>
     );
 }

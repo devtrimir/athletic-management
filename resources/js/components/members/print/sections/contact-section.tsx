@@ -11,6 +11,7 @@ export function ContactSection({ member }: { member: Member }) {
             <DetailsTable
                 rows={[
                     { label: 'Mobile', value: member.mobile },
+                    { label: 'Email', value: member.email },
                     { label: 'Home address', value: member.home_address },
                     { label: 'Blood group', value: member.blood_group },
                     { label: 'Caste', value: member.caste },

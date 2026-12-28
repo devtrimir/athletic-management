@@ -13,6 +13,7 @@ export function ProfileSections({ data }: { data: CoachPreview }) {
         <>
             <QuickViewSection title={t('Profile')}>
                 <InfoRow label={t('Display name')} value={data.display_name} />
+                <InfoRow label={t("Father's name")} value={data.father_name} />
                 <InfoRow label={t('Email')} value={data.email} />
                 <InfoRow
                     label={t('Gender')}
@@ -30,7 +31,20 @@ export function ProfileSections({ data }: { data: CoachPreview }) {
                     label={t('Profile status')}
                     value={data.coach_status && t(data.coach_status)}
                 />
+                <InfoRow
+                    label={t('Home district')}
+                    value={data.home_district?.name}
+                />
                 <InfoRow label={t('Address')} value={data.address} />
+                <InfoRow
+                    label={t('Joining date')}
+                    value={formatDate(data.joining_date)}
+                />
+                <InfoRow label={t('Initial rank')} value={data.initial_rank} />
+                <InfoRow
+                    label={t('Promotion date')}
+                    value={formatDate(data.promotion_date)}
+                />
                 <InfoRow label={t('Bio')} value={data.bio} />
             </QuickViewSection>
 

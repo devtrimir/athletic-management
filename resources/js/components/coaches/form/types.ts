@@ -1,6 +1,9 @@
 type NamedOption = { id: number; name: string };
 
-type RankOrNisOption = NamedOption & { short_name: string | null };
+type RankOrNisOption = NamedOption & {
+    code: string;
+    short_name: string | null;
+};
 
 type TierOption = {
     id: number;
@@ -24,10 +27,17 @@ export type CoachFormData = {
     /** Sent only for a new coach; the link cannot be changed later. */
     member_id?: number | null;
     full_name: string;
+    full_name_en: string;
+    father_name: string;
     pno: string;
     mobile: string;
     blood_group: string;
+    home_district_id: string;
+    other_home_district: string;
     rank_master_id: string;
+    initial_rank: string;
+    joining_date: string;
+    promotion_date: string;
     tier_master_id: string;
     nis_master_id: string;
     district_id: string;
@@ -40,12 +50,21 @@ export type CoachFormData = {
     address: string;
 };
 
-type PersonDetails = {
+export type PersonDetails = {
     full_name: string;
+    full_name_en: string | null;
+    father_name: string | null;
     pno: string | null;
     mobile: string | null;
+    email: string | null;
+    address: string | null;
     blood_group: string | null;
+    home_district_id: number | null;
+    other_home_district: string | null;
     rank_master_id: number | null;
+    initial_rank: string | null;
+    joining_date: string | null;
+    promotion_date: string | null;
     district_id: number | null;
     unit_id: number | null;
     gender: string | null;
@@ -61,11 +80,9 @@ export type EditableCoach = PersonDetails & {
     member_id: number | null;
     nis_master_id: number | null;
     tier_master_id: number | null;
-    email: string | null;
     coach_status: string;
     photo_path: string | null;
     bio: string | null;
-    address: string | null;
 };
 
 export type CoachCreateProps = CoachFormOptions & {

@@ -25,8 +25,16 @@ export function CoachProfileSection({
                             ) : null,
                         },
                         {
+                            label: 'Status',
+                            value: humanize(coach.coach_status),
+                        },
+                        {
                             label: 'Rank',
                             value: rankLabel(coach),
+                        },
+                        {
+                            label: "Father's name",
+                            value: coach.father_name,
                         },
                         {
                             label: 'Gender',
@@ -39,10 +47,6 @@ export function CoachProfileSection({
                         {
                             label: 'Blood group',
                             value: coach.blood_group,
-                        },
-                        {
-                            label: 'Status',
-                            value: humanize(coach.coach_status),
                         },
                     ]}
                 />

@@ -13,6 +13,7 @@ export type Member = {
     dob: string | null;
     joining_date: string | null;
     mobile: string | null;
+    email: string | null;
     player_category: string;
     player_level: string;
     current_status: string;

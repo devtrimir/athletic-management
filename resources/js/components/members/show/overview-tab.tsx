@@ -120,6 +120,7 @@ export function OverviewTab({
             <DetailSection title={t('Contact')}>
                 <DetailGrid>
                     <DetailItem label={t('Mobile')} value={member.mobile} />
+                    <DetailItem label={t('Email')} value={member.email} />
                     <DetailItem
                         label={t('Home district')}
                         value={<HomeDistrict district={member.home_district} />}

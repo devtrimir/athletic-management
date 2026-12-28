@@ -309,7 +309,8 @@ class CoachController extends Controller
         $coaches = $this->listingQuery($statusScope)
             ->withCount(['assignmentHistory as assignments_count' => fn ($q) => $q->current()])
             ->paginate($this->perPage($request, 100))
-            ->withQueryString();
+            ->withQueryString()
+            ->through(fn (Coach $coach): Coach => $coach->append('resolved_home_district'));
 
         return Inertia::render('coaches/index', [
             'coaches' => $coaches,
@@ -472,6 +473,7 @@ class CoachController extends Controller
             ->defaultSort('full_name')
             ->with([
                 'member:id,full_name,pno',
+                'homeDistrict:id,name',
                 'district:id,name',
                 'unit:id,name',
                 'rankMaster:id,code,name,short_name',
@@ -811,15 +813,24 @@ class CoachController extends Controller
             'member_id' => $member->id,
             'member_code' => $member->member_code,
             'full_name' => $member->full_name,
+            'full_name_en' => $member->full_name_normalized,
+            'father_name' => $member->father_name,
             'pno' => $member->pno,
             'rank_master_id' => $member->rank ? (Rank::where('code', $member->rank)->orWhere('name', $member->rank)->orWhere('short_name', $member->rank)->value('id')) : null,
             'district_id' => $member->current_unit_id
                 ? null // A coach is posted at a unit or in a district, not both.
                 : ($member->posting_district_id ?? $member->home_district_id),
             'unit_id' => $member->current_unit_id,
+            'home_district_id' => $member->home_district_id,
+            'other_home_district' => $member->other_home_district,
+            'joining_date' => $member->joining_date?->toDateString(),
+            'initial_rank' => $member->initial_rank,
+            'promotion_date' => $member->promotion_date?->toDateString(),
             'gender' => $member->gender,
             'date_of_birth' => $member->dob?->toDateString(),
             'mobile' => $member->mobile,
+            'email' => $member->email,
+            'address' => $member->home_address,
             'blood_group' => $member->blood_group,
             'photo_path' => $member->photo_path,
         ] : null;

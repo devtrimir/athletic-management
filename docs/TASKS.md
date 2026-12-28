@@ -444,7 +444,7 @@ The tab "External coaching" on the page of an athlete, for athletes with years o
 The client wants the three records to match. All three get the same personal and service details, with the same names and in the same order. Details that belong to one role stay there: category, level and playable sports for athletes; NIS info, tier and certifications for coaches. Caste stays with athletes. Nothing is copied between the records of one person; that is P6-T41.
 
 - [x] **Team prabhari details:** English name, father's name, gender, date of birth, blood group, address, home district, posting, joining date, initial rank and promotion date in the form, the profile, the list columns, the print and the change log. All optional.
-- [ ] **Coach and athlete details:** English name, father's name, home district, joining date, initial rank and promotion date for coaches; email for athletes.
+- [x] **Coach and athlete details:** English name, father's name, home district, joining date, initial rank and promotion date for coaches; email for athletes. In the form, the profile, the list columns, the quick view, the print and the change log. All optional. The coach form has the same two parts as the form of a team prabhari. A recorded promotion also sets the promotion date of the coach. The athlete import template has no email column.
 - [ ] **Team prabhari tabs:** promotions and rewards, and status history with more statuses than active and inactive.
 
 ---

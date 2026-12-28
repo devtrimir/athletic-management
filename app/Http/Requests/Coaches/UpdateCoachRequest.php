@@ -27,9 +27,16 @@ class UpdateCoachRequest extends FormRequest
 
         return [
             'full_name' => ['sometimes', 'required', 'string', 'max:255'],
+            'full_name_en' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'father_name' => ['sometimes', 'nullable', 'string', 'max:255'],
             'pno' => ['sometimes', 'nullable', 'string', 'max:20', new UniquePnoAcrossPeople($orgId, 'coaches', $coachId, ignoreMemberId: $memberId)],
             'mobile' => ['sometimes', 'nullable', 'string', 'max:20'],
             'blood_group' => ['sometimes', 'nullable', Rule::in(['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'])],
+            'home_district_id' => ['sometimes', 'nullable', 'integer', Rule::exists('districts', 'id'), 'prohibits:other_home_district'],
+            'other_home_district' => ['sometimes', 'nullable', 'string', 'max:255', 'prohibits:home_district_id'],
+            'joining_date' => ['sometimes', 'nullable', 'date'],
+            'initial_rank' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'promotion_date' => ['sometimes', 'nullable', 'date'],
             'district_id' => ['sometimes', 'nullable', 'integer', Rule::exists('districts', 'id'), 'prohibits:unit_id'],
             'unit_id' => ['sometimes', 'nullable', 'integer', Rule::exists('units', 'id'), 'prohibits:district_id'],
             'nis_master_id' => ['sometimes', 'nullable', 'integer', Rule::exists('nis_masters', 'id')->where('kind', 'nis')],

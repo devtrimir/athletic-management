@@ -1,10 +1,16 @@
+import type { ReactNode } from 'react';
 import { Combobox } from '@/components/combobox';
 import type { ComboboxItem } from '@/components/combobox';
+import { DatePicker } from '@/components/date-picker';
+import { RankField } from '@/components/members/form/rank-field';
+import { useRankChoice } from '@/components/members/form/use-other-choice';
 import { FormField } from '@/components/shared/form-field';
 import { PostingFields } from '@/components/shared/posting-fields';
-import { Textarea } from '@/components/ui/textarea';
+import { LongTextField } from '@/components/shared/text-fields';
+import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/hooks/use-translation';
 import type { CoachFormState } from './coach-form';
+import { OptionSelect } from './option-select';
 import type { CoachFormOptions } from './types';
 
 function rankOrNisItems(options: CoachFormOptions['ranks']): ComboboxItem[] {
@@ -24,14 +30,34 @@ function tierItems(tiers: CoachFormOptions['tiers']): ComboboxItem[] {
 export function ServiceFields({
     form: { data, setData, errors },
     options,
+    isLinkedToPlayer,
+    pnoNotice,
 }: {
     form: CoachFormState;
     options: CoachFormOptions;
+    isLinkedToPlayer: boolean;
+    pnoNotice: ReactNode;
 }) {
     const { t } = useTranslation();
+    const initialRankChoice = useRankChoice(data.initial_rank, options.ranks);
 
     return (
         <>
+            <FormField label={t('PNO')} htmlFor="pno" error={errors.pno}>
+                <Input
+                    id="pno"
+                    value={data.pno}
+                    onChange={(event) => setData('pno', event.target.value)}
+                    maxLength={20}
+                    readOnly={isLinkedToPlayer}
+                    className="font-mono"
+                />
+                {isLinkedToPlayer && (
+                    <p className="text-xs text-muted-foreground">
+                        {t('PNO is locked to the linked player profile.')}
+                    </p>
+                )}
+            </FormField>
             <FormField
                 label={t('Rank')}
                 htmlFor="rank_master_id"
@@ -47,19 +73,37 @@ export function ServiceFields({
                 />
             </FormField>
             <FormField
-                label={t('Tier / level')}
-                htmlFor="tier_master_id"
-                error={errors.tier_master_id}
+                label={t('Joining date')}
+                htmlFor="joining_date"
+                error={errors.joining_date}
             >
-                <Combobox
-                    id="tier_master_id"
-                    value={data.tier_master_id}
-                    onValueChange={(value) => setData('tier_master_id', value)}
-                    items={tierItems(options.tiers)}
-                    placeholder={t('Select tier / level')}
-                    searchPlaceholder={t('Search tiers…')}
+                <DatePicker
+                    id="joining_date"
+                    value={data.joining_date}
+                    onChange={(value) => setData('joining_date', value)}
                 />
             </FormField>
+            <FormField
+                label={t('Promotion date')}
+                htmlFor="promotion_date"
+                error={errors.promotion_date}
+            >
+                <DatePicker
+                    id="promotion_date"
+                    value={data.promotion_date}
+                    onChange={(value) => setData('promotion_date', value)}
+                />
+            </FormField>
+            {pnoNotice}
+            <RankField
+                id="initial_rank"
+                label={t('Initial rank')}
+                hint={t('(rank at hiring)')}
+                ranks={options.ranks}
+                choice={initialRankChoice}
+                onChange={(value) => setData('initial_rank', value)}
+                error={errors.initial_rank}
+            />
             <PostingFields
                 unit={{
                     id: 'unit_id',
@@ -84,6 +128,37 @@ export function ServiceFields({
                     }))
                 }
             />
+        </>
+    );
+}
+
+/** The level, certificate and status that only a coach has. */
+export function CoachingFields({
+    form,
+    options,
+}: {
+    form: CoachFormState;
+    options: CoachFormOptions;
+}) {
+    const { t } = useTranslation();
+    const { data, setData, errors } = form;
+
+    return (
+        <>
+            <FormField
+                label={t('Tier / level')}
+                htmlFor="tier_master_id"
+                error={errors.tier_master_id}
+            >
+                <Combobox
+                    id="tier_master_id"
+                    value={data.tier_master_id}
+                    onValueChange={(value) => setData('tier_master_id', value)}
+                    items={tierItems(options.tiers)}
+                    placeholder={t('Select tier / level')}
+                    searchPlaceholder={t('Search tiers…')}
+                />
+            </FormField>
             <FormField
                 label={t('NIS info')}
                 htmlFor="nis_master_id"
@@ -98,40 +173,23 @@ export function ServiceFields({
                     searchPlaceholder={t('Search NIS info…')}
                 />
             </FormField>
-        </>
-    );
-}
-
-export function NoteFields({
-    form: { data, setData, errors },
-}: {
-    form: CoachFormState;
-}) {
-    const { t } = useTranslation();
-
-    return (
-        <>
             <FormField
-                label={t('Address')}
-                htmlFor="address"
-                wide
-                error={errors.address}
+                label={t('Status')}
+                htmlFor="coach_status"
+                error={errors.coach_status}
             >
-                <Textarea
-                    id="address"
-                    value={data.address}
-                    onChange={(event) => setData('address', event.target.value)}
-                    rows={3}
+                <OptionSelect
+                    id="coach_status"
+                    value={data.coach_status}
+                    placeholder={t('Select status')}
+                    options={options.coachStatuses.map((status) => ({
+                        value: status,
+                        label: t(status),
+                    }))}
+                    onChange={(value) => setData('coach_status', value)}
                 />
             </FormField>
-            <FormField label={t('Bio')} htmlFor="bio" wide error={errors.bio}>
-                <Textarea
-                    id="bio"
-                    value={data.bio}
-                    onChange={(event) => setData('bio', event.target.value)}
-                    rows={3}
-                />
-            </FormField>
+            <LongTextField form={form} name="bio" label={t('Bio')} wide />
         </>
     );
 }

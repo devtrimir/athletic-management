@@ -87,6 +87,7 @@ ${PRINT_STYLES}
     ${printRow(t('Blood group'), data.blood_group)}
     ${printRow(t('Caste'), data.caste)}
     ${printRow(t('Mobile'), data.mobile)}
+    ${printRow(t('Email'), data.email)}
     ${printRow(t('Home district'), data.home_district?.name)}
     <h2>${t('Service')}</h2>
     ${printRow(t('Rank'), data.rank ? resolveRankLabel(data.rank, ranks, locale) : null)}

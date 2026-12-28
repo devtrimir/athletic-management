@@ -49,6 +49,7 @@ function textColumn(
         | 'member_code'
         | 'father_name'
         | 'mobile'
+        | 'email'
         | 'caste'
         | 'appointment'
         | 'home_address'
@@ -161,6 +162,7 @@ export function useMemberColumns({
         textColumn('member_code', heading('member_code')),
         textColumn('father_name', heading('father_name')),
         textColumn('mobile', heading('mobile')),
+        textColumn('email', heading('email')),
         dateColumn('dob', heading('dob')),
         columnHelper.display({
             id: 'blood_group',

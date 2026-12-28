@@ -72,7 +72,7 @@ export default function CoachPrintPreview({
                 )}
 
                 {enabled('service') && (
-                    <CoachServiceSection coach={coach} t={t} />
+                    <CoachServiceSection coach={coach} ranks={ranks} t={t} />
                 )}
 
                 {enabled('sports') && sports.length > 0 && (

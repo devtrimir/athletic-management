@@ -1,12 +1,17 @@
 import { DetailsTable } from '@/components/print/profile/details-table';
 import { PrintSection } from '@/components/print/profile/print-section';
+import { rankLabel } from '@/lib/ranks';
+import type { RankOption } from '@/lib/ranks';
+import { formatDate } from '../helpers';
 import type { Coach } from '../types';
 
 export function CoachServiceSection({
     coach,
+    ranks,
     t,
 }: {
     coach: Coach;
+    ranks: RankOption[];
     t: (key: string) => string;
 }) {
     return (
@@ -23,6 +28,14 @@ export function CoachServiceSection({
                         value: coach.email,
                     },
                     {
+                        label: 'Address',
+                        value: coach.address,
+                    },
+                    {
+                        label: 'Home district',
+                        value: coach.home_district?.name,
+                    },
+                    {
                         label: 'Unit',
                         value: coach.unit?.name,
                     },
@@ -31,8 +44,16 @@ export function CoachServiceSection({
                         value: coach.district?.name,
                     },
                     {
-                        label: 'Address',
-                        value: coach.address,
+                        label: 'Joining date',
+                        value: formatDate(coach.joining_date),
+                    },
+                    {
+                        label: 'Initial rank',
+                        value: rankLabel(coach.initial_rank, ranks),
+                    },
+                    {
+                        label: 'Promotion date',
+                        value: formatDate(coach.promotion_date),
                     },
                     {
                         label: 'Bio',

@@ -1,3 +1,4 @@
+import type { HomeDistrictDetails } from '@/components/shared/home-district';
 import type { CoachCertification } from './certifications/types';
 import type { CoachPromotion } from './promotions/types';
 import type { CoachSport } from './sports/types';
@@ -33,6 +34,12 @@ type MasterOption = {
 export type Coach = {
     id: number;
     full_name: string;
+    full_name_en: string | null;
+    father_name: string | null;
+    home_district: HomeDistrictDetails | null;
+    joining_date: string | null;
+    initial_rank: string | null;
+    promotion_date: string | null;
     display_name: string | null;
     email: string | null;
     gender: string | null;

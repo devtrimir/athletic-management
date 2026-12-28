@@ -26,6 +26,7 @@ use App\Models\MemberPromotion;
 use App\Models\MemberSpecialAchievement;
 use App\Models\Participation;
 use App\Models\PromotionEvidence;
+use App\Models\Rank;
 use App\Models\Sport;
 use App\Models\SportSession;
 use App\Models\Team;
@@ -212,6 +213,7 @@ class AuditLogBuilder
                 'gender' => 'Gender',
                 'dob' => 'Date of birth',
                 'mobile' => 'Mobile',
+                'email' => 'Email',
                 'current_status' => 'Status',
                 'player_category' => 'Category',
                 'player_level' => 'Level',
@@ -739,6 +741,9 @@ class AuditLogBuilder
         $eventMap = Event::pluck('name', 'id');
         $memberMap = Member::withoutGlobalScopes()->pluck('full_name', 'id');
         $sportMap = Sport::pluck('name', 'id');
+        $unitMap = Unit::pluck('name', 'id');
+        $districtMap = District::pluck('name', 'id');
+        $rankMap = Rank::pluck('name', 'id');
         $coachSpecialAchievementLabelMap = $coachSpecialAchievementIds->isNotEmpty()
             ? CoachSpecialAchievement::whereIn('id', $coachSpecialAchievementIds)
                 ->get()
@@ -777,8 +782,23 @@ class AuditLogBuilder
         $fieldLabelMap = [
             'Coach' => [
                 'full_name' => 'Name',
+                'full_name_en' => 'English name',
+                'father_name' => "Father's name",
+                'gender' => 'Gender',
+                'date_of_birth' => 'Date of birth',
+                'blood_group' => 'Blood group',
                 'pno' => 'PNO',
                 'mobile' => 'Mobile',
+                'email' => 'Email',
+                'address' => 'Address',
+                'home_district_id' => 'Home district',
+                'other_home_district' => 'Other home district',
+                'unit_id' => 'Unit',
+                'district_id' => 'Posting district',
+                'rank_master_id' => 'Rank',
+                'joining_date' => 'Joining date',
+                'initial_rank' => 'Initial rank',
+                'promotion_date' => 'Promotion date',
                 'member_id' => 'Linked member',
                 'coach_status' => 'Status',
                 'photo_path' => 'Photo',
@@ -882,6 +902,7 @@ class AuditLogBuilder
 
         $resolve = function (string $entity, string $field, mixed $value, array $diff = []) use (
             $sessionMap, $sportMap, $teamMap, $tournamentMap, $eventMap, $memberMap, $userMap,
+            $unitMap, $districtMap, $rankMap,
             $coachSpecialAchievementLabelMap, $coachPlayingAchievementLabelMap,
         ): ?string {
             if ($value === null) {
@@ -894,6 +915,9 @@ class AuditLogBuilder
                 $field === 'team_id' => $teamMap->get((int) $value) ?? (string) $value,
                 $field === 'tournament_id' => $tournamentMap->get((int) $value) ?? (string) $value,
                 $field === 'event_id' => $eventMap->get((int) $value) ?? (string) $value,
+                $field === 'unit_id' => $unitMap->get((int) $value) ?? (string) $value,
+                in_array($field, ['home_district_id', 'district_id'], true) => $districtMap->get((int) $value) ?? (string) $value,
+                $field === 'rank_master_id' => $rankMap->get((int) $value) ?? (string) $value,
                 $field === 'member_id' => $memberMap->get((int) $value) ?? (string) $value,
                 $field === 'recorded_by' => $userMap->get((int) $value) ?? (string) $value,
                 $entity === 'CoachSpecialAchievement' && $field === 'order_document_path' => 'Attached',

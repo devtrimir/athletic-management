@@ -1005,3 +1005,70 @@ test('without permission to restore athletes, an archived athlete record of a co
         ->and($coach->refresh()->member_id)->toBeNull()
         ->and($event->participations()->exists())->toBeFalse();
 })->with(['individual', 'team']);
+
+test('the personal and service details go along when an athlete becomes a coach', function (): void {
+    $user = lifecycleUser('coaches.create');
+    $member = Member::factory()->create([
+        'organization_id' => $user->organization_id,
+        'full_name_normalized' => 'Asha Singh',
+        'father_name' => 'Ram Singh',
+        'email' => 'asha@example.com',
+        'home_address' => 'Civil Lines',
+        'home_district_id' => null,
+        'other_home_district' => 'Rohtak',
+        'joining_date' => '2006-07-01',
+        'initial_rank' => 'CONSTABLE',
+        'promotion_date' => '2018-01-15',
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('coaches.create', ['member_id' => $member->id]))
+        ->assertInertia(fn ($page) => $page
+            ->where('prefill.full_name_en', 'Asha Singh')
+            ->where('prefill.father_name', 'Ram Singh')
+            ->where('prefill.email', 'asha@example.com')
+            ->where('prefill.address', 'Civil Lines')
+            ->where('prefill.home_district_id', null)
+            ->where('prefill.other_home_district', 'Rohtak')
+            ->where('prefill.joining_date', '2006-07-01')
+            ->where('prefill.initial_rank', 'CONSTABLE')
+            ->where('prefill.promotion_date', '2018-01-15'));
+});
+
+test('the personal and service details go along when a coach becomes an athlete', function (): void {
+    $user = lifecycleUser('coaches.update', 'members.create');
+    $posting = District::factory()->create();
+    $coach = Coach::factory()->create([
+        'organization_id' => $user->organization_id,
+        'pno' => 'PNO-500',
+        'full_name_en' => 'Asha Singh',
+        'father_name' => 'Ram Singh',
+        'email' => 'asha@example.com',
+        'address' => 'Civil Lines',
+        'district_id' => $posting->id,
+        'other_home_district' => 'Rohtak',
+        'rank_master_id' => lifecycleRank('SUB_INSPECTOR', 2)->id,
+        'initial_rank' => 'CONSTABLE',
+        'joining_date' => '2006-07-01',
+        'promotion_date' => '2018-01-15',
+    ]);
+
+    $this->actingAs($user)
+        ->post(route('coaches.generate-athlete-profile', $coach))
+        ->assertRedirect();
+
+    $member = $coach->refresh()->member;
+
+    expect($member->full_name_normalized)->toBe('Asha Singh')
+        ->and($member->father_name)->toBe('Ram Singh')
+        ->and($member->email)->toBe('asha@example.com')
+        ->and($member->home_address)->toBe('Civil Lines')
+        ->and($member->home_district_id)->toBeNull()
+        ->and($member->other_home_district)->toBe('Rohtak')
+        ->and($member->posting_district_id)->toBe($posting->id)
+        ->and($member->rank)->toBe('SUB_INSPECTOR')
+        ->and($member->initial_rank)->toBe('CONSTABLE')
+        ->and($member->joining_date->toDateString())->toBe('2006-07-01')
+        ->and($member->promotion_date->toDateString())->toBe('2018-01-15')
+        ->and($coach->promotion_date->toDateString())->toBe('2018-01-15');
+});

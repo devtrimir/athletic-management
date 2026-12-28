@@ -252,6 +252,10 @@ class MemberPromotionController extends Controller
             'rank' => $newRank,
         ]);
 
+        Coach::query()
+            ->where('member_id', $member->id)
+            ->update(['promotion_date' => $latestPromotionDate?->promotion_date]);
+
         if ($newRank) {
             $rankModel = Rank::query()
                 ->where('code', $newRank)

@@ -438,6 +438,11 @@ class PromotionSyncService
             $promotionDate = $latestDatePromotion?->promotion_date;
         }
 
+        // A date entered by hand on the coach stays until a promotion is recorded.
+        if ($rankValue !== null || $isRankPromotionRemoved) {
+            $coach->update(['promotion_date' => $promotionDate]);
+        }
+
         if ($rankValue === null && ! $isRankPromotionRemoved) {
             $rankValue = $member->rank;
             $promotionDate = $member->promotion_date;

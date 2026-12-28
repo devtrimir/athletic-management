@@ -7,13 +7,14 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\Achievement;
 use App\Models\Coach;
+use App\Support\RankLabels;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 class CoachPreviewController extends Controller
 {
-    public function __invoke(Request $request, Coach $coach): JsonResponse
+    public function __invoke(Request $request, Coach $coach, RankLabels $ranks): JsonResponse
     {
         Gate::authorize('view', $coach);
 
@@ -138,6 +139,7 @@ class CoachPreviewController extends Controller
         return response()->json([
             'id' => $coach->id,
             'full_name' => $coach->full_name,
+            'father_name' => $coach->father_name,
             'display_name' => $coach->display_name,
             'pno' => $coach->pno,
             'mobile' => $coach->mobile,
@@ -148,6 +150,10 @@ class CoachPreviewController extends Controller
             'team_activity_status' => $coach->hasActiveCurrentSessionTeamAssignment() ? 'active' : 'inactive',
             'bio' => $coach->bio,
             'address' => $coach->address,
+            'home_district' => $coach->homeDistrictDetails(),
+            'joining_date' => $coach->joining_date?->toDateString(),
+            'initial_rank' => $ranks->label($coach->initial_rank),
+            'promotion_date' => $coach->promotion_date?->toDateString(),
             'photo_path' => $coach->photo_path,
             'profile_status_badge' => $coach->profile_status_badge,
             'certifications' => $certifications,

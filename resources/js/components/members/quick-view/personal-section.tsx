@@ -19,6 +19,7 @@ export function PersonalSection({ data }: { data: MemberPreview }) {
             <InfoRow label={t('Blood group')} value={data.blood_group} />
             <InfoRow label={t('Caste')} value={data.caste} />
             <InfoRow label={t('Mobile')} value={data.mobile} />
+            <InfoRow label={t('Email')} value={data.email} />
             <InfoRow
                 label={t('Home district')}
                 value={data.home_district?.name}

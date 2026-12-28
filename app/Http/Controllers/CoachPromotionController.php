@@ -172,7 +172,7 @@ class CoachPromotionController extends Controller
     }
 
     /**
-     * Set the rank from the recorded promotions, or back to the joining rank when none is left.
+     * Set the rank and promotion date from the recorded promotions, or back to the joining rank when none is left.
      * Only call this after a change to a rank promotion, so that a reward never resets a rank.
      */
     private function syncCoachPromotionState(Coach $coach): void
@@ -186,7 +186,9 @@ class CoachPromotionController extends Controller
             ->first();
 
         $member = $coach->member ?? ($coach->member_id ? Member::find($coach->member_id) : null);
-        $rankCode = $latestPromotion?->to_rank ?? $member?->initial_rank;
+        $rankCode = $latestPromotion?->to_rank ?? $coach->initial_rank ?? $member?->initial_rank;
+
+        $coach->update(['promotion_date' => $latestPromotion?->promotion_date]);
 
         if ($rankCode === null) {
             return;
@@ -203,7 +205,7 @@ class CoachPromotionController extends Controller
             if ($coach->member_id !== null) {
                 Member::query()
                     ->where('id', $coach->member_id)
-                    ->update(['rank' => $rank->code]);
+                    ->update(['rank' => $rank->code, 'promotion_date' => $latestPromotion?->promotion_date]);
             }
         }
     }

@@ -191,7 +191,8 @@ test('creating a promotion in member module automatically synchronizes to coach 
 
     // Assert Member and Coach ranks updated in tandem
     expect($member->fresh()->rank)->toBe('HEAD_CONSTABLE')
-        ->and($coach->fresh()->rank_master_id)->toBe($hc->id);
+        ->and($coach->fresh()->rank_master_id)->toBe($hc->id)
+        ->and($coach->fresh()->promotion_date->toDateString())->toBe('2026-06-15');
 });
 
 test('creating a promotion in coach module automatically synchronizes to member promotion and member evidences', function () {
@@ -418,7 +419,8 @@ test('deleting a promotion in member module deletes the linked coach promotion a
 
     // Assert ranks reverted to initial CONSTABLE
     expect($member->fresh()->rank)->toBe('CONSTABLE')
-        ->and($coach->fresh()->rank_master_id)->toBe($ct->id);
+        ->and($coach->fresh()->rank_master_id)->toBe($ct->id)
+        ->and($coach->fresh()->promotion_date)->toBeNull();
 });
 
 test('deleting a promotion in coach module deletes the linked member promotion and reverts rank', function () {
@@ -468,6 +470,8 @@ test('deleting a promotion in coach module deletes the linked member promotion a
 
     // Assert ranks reverted to initial CONSTABLE
     expect($member->fresh()->rank)->toBe('CONSTABLE')
+        ->and($member->fresh()->promotion_date)->toBeNull()
+        ->and($coach->fresh()->promotion_date)->toBeNull()
         ->and($coach->fresh()->rank_master_id)->toBe($ct->id);
 });
 
