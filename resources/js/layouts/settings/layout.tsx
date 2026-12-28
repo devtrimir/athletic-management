@@ -12,6 +12,7 @@ import {
     Lock,
     Medal,
     Monitor,
+    PanelTop,
     Shield,
     Star,
     Tags,
@@ -36,6 +37,7 @@ import { index as nisMastersIndex } from '@/routes/nis-masters';
 import { edit as editOrganisation } from '@/routes/organisation';
 import { index as pointSchemesIndex } from '@/routes/point-schemes';
 import { edit } from '@/routes/profile';
+import { edit as editProfileTabs } from '@/routes/profile-tabs';
 import { index as ranksIndex } from '@/routes/ranks';
 import { index as rolesIndex } from '@/routes/roles';
 import { edit as editSecurity } from '@/routes/security';
@@ -76,6 +78,11 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
             title: t('Statuses'),
             href: serviceStatusesIndex(),
             icon: CircleDot,
+        },
+        {
+            title: t('Profile tabs'),
+            href: editProfileTabs(),
+            icon: PanelTop,
         },
         { title: t('Districts'), href: districtsIndex(), icon: LocateIcon },
         { title: t('Ranks'), href: ranksIndex(), icon: ChevronsUp },

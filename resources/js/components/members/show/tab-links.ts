@@ -27,6 +27,19 @@ export const MEMBER_SHOW_TABS = [
 
 export type MemberShowTab = (typeof MEMBER_SHOW_TABS)[number];
 
+export const MEMBER_TAB_LABELS: Record<MemberShowTab, string> = {
+    overview: 'Overview',
+    teams: 'Teams',
+    events: 'Achievements',
+    performance: 'Performance',
+    'external-coaching': 'External coaching',
+    'special-achievements': 'Special achievements',
+    promotions: 'Promotions and Reward',
+    changelog: 'Change log',
+    media: 'Media',
+    status: 'Status history',
+};
+
 /** Tab URLs that keep the list scope, so Back returns to the same list. */
 export function memberTabLinks(
     member: Member,

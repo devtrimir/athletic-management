@@ -26,6 +26,19 @@ export const COACH_SHOW_TABS = [
 
 export type CoachShowTab = (typeof COACH_SHOW_TABS)[number];
 
+export const COACH_TAB_LABELS: Record<CoachShowTab, string> = {
+    overview: 'Overview',
+    assignments: 'Teams',
+    sports: 'Sports',
+    certifications: 'Certifications',
+    achievements: 'Achievements',
+    'special-achievements': 'Special achievements',
+    promotions: 'Promotions & Rewards',
+    media: 'Media',
+    changelog: 'Change log',
+    status: 'Status history',
+};
+
 export function coachTabUrl(coachId: number, tab: CoachShowTab): string {
     const routes = {
         overview: show,
