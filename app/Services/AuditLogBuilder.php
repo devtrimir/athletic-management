@@ -572,6 +572,8 @@ class AuditLogBuilder
 
         $teamMap = Team::withoutGlobalScopes()->pluck('name', 'id');
         $userMap = User::pluck('name', 'id');
+        $unitMap = Unit::pluck('name', 'id');
+        $districtMap = District::pluck('name', 'id');
 
         $subjectMap = [
             'Incharge' => 'Incharge',
@@ -583,11 +585,24 @@ class AuditLogBuilder
         $fieldLabelMap = [
             'Incharge' => [
                 'full_name' => 'Name',
+                'full_name_en' => 'English name',
+                'father_name' => "Father's name",
+                'gender' => 'Gender',
+                'date_of_birth' => 'Date of birth',
+                'blood_group' => 'Blood group',
                 'pno' => 'PNO',
                 'rank' => 'Rank',
                 'designation' => 'Designation',
                 'mobile' => 'Mobile',
                 'email' => 'Email',
+                'address' => 'Address',
+                'home_district_id' => 'Home district',
+                'other_home_district' => 'Other home district',
+                'unit_id' => 'Unit',
+                'district_id' => 'Posting district',
+                'joining_date' => 'Joining date',
+                'initial_rank' => 'Initial rank',
+                'promotion_date' => 'Promotion date',
                 'is_active' => 'Active',
                 'remarks' => 'Remarks',
             ],
@@ -624,7 +639,7 @@ class AuditLogBuilder
             'InchargeSpecialAchievement' => ['id', 'organization_id', 'incharge_id'],
         ];
 
-        $resolve = function (string $entity, string $field, mixed $value) use ($teamMap, $incharge): ?string {
+        $resolve = function (string $entity, string $field, mixed $value) use ($teamMap, $unitMap, $districtMap, $incharge): ?string {
             if ($value === null) {
                 return null;
             }
@@ -632,6 +647,8 @@ class AuditLogBuilder
             return match (true) {
                 $field === 'team_id' => $teamMap->get((int) $value) ?? (string) $value,
                 $field === 'incharge_id' => (int) $value === $incharge->id ? $incharge->full_name : (string) $value,
+                $field === 'unit_id' => $unitMap->get((int) $value) ?? (string) $value,
+                in_array($field, ['home_district_id', 'district_id'], true) => $districtMap->get((int) $value) ?? (string) $value,
                 is_bool($value) => $value ? 'Yes' : 'No',
                 default => $this->formatAuditValue($value),
             };

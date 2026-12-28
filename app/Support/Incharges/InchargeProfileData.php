@@ -107,23 +107,51 @@ class InchargeProfileData
             'auditLogEndpoint' => Route::has('v1.incharges.audit-log.index')
                 ? route('v1.incharges.audit-log.index', $incharge)
                 : null,
-            'incharge' => [
-                'id' => $incharge->id,
-                'full_name' => $incharge->full_name,
-                'pno' => $incharge->pno,
-                'rank' => $incharge->rank,
-                'mobile' => $incharge->mobile,
-                'email' => $incharge->email,
-                'is_active' => $incharge->is_active,
-                'remarks' => $incharge->remarks,
-                'photo_path' => $incharge->photo_path,
-            ],
+            'incharge' => $this->details($incharge),
             'sports' => Sport::query()
                 ->where('organization_id', $incharge->organization_id)
                 ->orderBy('name')
                 ->get(['id', 'name', 'category']),
             'achievement_levels' => $this->achievementLevels(),
             'ranks' => Rank::active()->ordered()->get(['code', 'name', 'short_name']),
+        ];
+    }
+
+    /**
+     * The in-charge as sent to the profile, the print and the edit form.
+     *
+     * @return array<string, mixed>
+     */
+    public function details(Incharge $incharge): array
+    {
+        $incharge->loadMissing(['homeDistrict:id,name', 'unit:id,name', 'district:id,name']);
+
+        return [
+            'id' => $incharge->id,
+            'full_name' => $incharge->full_name,
+            'full_name_en' => $incharge->full_name_en,
+            'father_name' => $incharge->father_name,
+            'gender' => $incharge->gender,
+            'date_of_birth' => $incharge->date_of_birth?->toDateString(),
+            'blood_group' => $incharge->blood_group,
+            'mobile' => $incharge->mobile,
+            'email' => $incharge->email,
+            'address' => $incharge->address,
+            'home_district_id' => $incharge->home_district_id,
+            'other_home_district' => $incharge->other_home_district,
+            'home_district' => $incharge->homeDistrictDetails(),
+            'pno' => $incharge->pno,
+            'rank' => $incharge->rank,
+            'initial_rank' => $incharge->initial_rank,
+            'joining_date' => $incharge->joining_date?->toDateString(),
+            'promotion_date' => $incharge->promotion_date?->toDateString(),
+            'unit_id' => $incharge->unit_id,
+            'unit' => $incharge->unit?->only(['id', 'name']),
+            'district_id' => $incharge->district_id,
+            'district' => $incharge->district?->only(['id', 'name']),
+            'is_active' => $incharge->is_active,
+            'remarks' => $incharge->remarks,
+            'photo_path' => $incharge->photo_path,
         ];
     }
 
