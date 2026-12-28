@@ -6,18 +6,20 @@ import {
     show,
 } from '@/actions/App/Http/Controllers/ExternalCoachDocumentController';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
-import { DocumentViewer } from '@/components/external-coaches/document-viewer';
-import type { CoachDocument } from '@/components/external-coaches/document-viewer';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import { documentTypeLabel } from '@/lib/external-coach-documents';
+import { DocumentViewer } from './document-viewer';
+import type { CoachDocument } from './document-viewer';
 
 export function SavedDocumentRow({
     coachId,
     document,
+    canRemove,
 }: {
     coachId: number;
     document: CoachDocument;
+    canRemove: boolean;
 }) {
     const { t } = useTranslation();
     const [isConfirming, setIsConfirming] = useState(false);
@@ -55,25 +57,29 @@ export function SavedDocumentRow({
                     <Download className="size-4" />
                 </a>
             </Button>
-            <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                title={t('Remove')}
-                onClick={() => setIsConfirming(true)}
-            >
-                <Trash2 className="size-4" />
-            </Button>
-            <ConfirmationDialog
-                open={isConfirming}
-                onOpenChange={setIsConfirming}
-                variant="destructive"
-                title={t('Remove document?')}
-                description={`${documentTypeLabel(document.type, t)}: ${document.original_name}. ${t('It is deleted straight away, without saving the form.')}`}
-                confirmLabel={t('Remove')}
-                processing={isRemoving}
-                onConfirm={remove}
-            />
+            {canRemove && (
+                <>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        title={t('Remove')}
+                        onClick={() => setIsConfirming(true)}
+                    >
+                        <Trash2 className="size-4" />
+                    </Button>
+                    <ConfirmationDialog
+                        open={isConfirming}
+                        onOpenChange={setIsConfirming}
+                        variant="destructive"
+                        title={t('Remove document?')}
+                        description={`${documentTypeLabel(document.type, t)}: ${document.original_name}. ${t('This cannot be undone.')}`}
+                        confirmLabel={t('Remove')}
+                        processing={isRemoving}
+                        onConfirm={remove}
+                    />
+                </>
+            )}
         </div>
     );
 }

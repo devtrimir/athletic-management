@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Actions\ExternalCoaches;
 
-use App\Jobs\CompressExternalCoachDocument;
 use App\Models\ExternalCoach;
 use App\Models\User;
-use App\Services\AuditLogger;
 use App\Services\FileCompressor;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
@@ -18,14 +16,13 @@ class SaveExternalCoach
 {
     public function __construct(
         private readonly FileCompressor $compressor,
-        private readonly AuditLogger $audit,
     ) {}
 
-    private const EXTRA_KEYS = ['photo', 'remove_photo', 'sport_ids', 'training_venue_ids', 'documents', 'status_reason'];
+    private const EXTRA_KEYS = ['photo', 'remove_photo', 'sport_ids', 'training_venue_ids', 'status_reason'];
 
     /**
      * Create (when $externalCoach is null) or update an external coach together with
-     * status history, photo, sports, training venues and documents.
+     * status history, photo, sports and training venues.
      *
      * @param  array<string, mixed>  $validated
      */
@@ -66,8 +63,6 @@ class SaveExternalCoach
                 $this->replacePhoto($externalCoach, $validated['photo'] ?? null);
             }
 
-            $this->saveDocuments($externalCoach, $validated['documents'] ?? [], $user);
-
             return $externalCoach;
         });
     }
@@ -86,32 +81,5 @@ class SaveExternalCoach
         }
 
         $externalCoach->update(['photo_path' => $path]);
-    }
-
-    /**
-     * @param  array<int, array{type: string, file: UploadedFile}>  $documents
-     */
-    private function saveDocuments(ExternalCoach $externalCoach, array $documents, User $user): void
-    {
-        foreach ($documents as $document) {
-            $file = $document['file'];
-
-            $stored = $externalCoach->documents()->create([
-                'type' => $document['type'],
-                'path' => $file->store("external-coach-documents/{$externalCoach->id}", 'local'),
-                'original_name' => $file->getClientOriginalName(),
-                'mime_type' => (string) $file->getMimeType(),
-                'size_bytes' => $file->getSize(),
-                'uploaded_by' => $user->id,
-            ]);
-
-            $this->audit->log('document_uploaded', $externalCoach, [
-                'document_id' => $stored->id,
-                'type' => $stored->type,
-                'original_name' => $stored->original_name,
-            ]);
-
-            CompressExternalCoachDocument::dispatch($stored)->afterCommit();
-        }
     }
 }

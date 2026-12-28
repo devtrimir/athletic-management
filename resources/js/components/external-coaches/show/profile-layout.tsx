@@ -1,10 +1,8 @@
 import { Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import {
-    assignments,
     edit,
     index,
-    show,
 } from '@/actions/App/Http/Controllers/ExternalCoachController';
 import {
     destroy as destroyPhoto,
@@ -15,7 +13,10 @@ import { ProfilePhotoCard } from '@/components/shared/profile-photo-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useIsTabShown } from '@/hooks/use-is-tab-shown';
 import { useTranslation } from '@/hooks/use-translation';
+import { EXTERNAL_COACH_TABS } from './tab-links';
+import type { ExternalCoachTab } from './tab-links';
 import type { ExternalCoachProfile } from './types';
 
 /** Header, photo and tabs of an external coach. Each tab is a page of its own. */
@@ -25,10 +26,12 @@ export function ExternalCoachProfileLayout({
     children,
 }: {
     coach: ExternalCoachProfile;
-    current: 'overview' | 'assignments';
+    current: ExternalCoachTab;
     children: ReactNode;
 }) {
     const { t } = useTranslation();
+    const isTabShown = useIsTabShown('external-coaches');
+    const tabs = EXTERNAL_COACH_TABS.filter(({ value }) => isTabShown(value));
 
     return (
         <div className="space-y-6">
@@ -70,16 +73,13 @@ export function ExternalCoachProfileLayout({
 
             <Tabs value={current}>
                 <TabsList>
-                    <TabsTrigger value="overview" asChild>
-                        <Link href={show.url(coach.id)} prefetch>
-                            {t('Overview')}
-                        </Link>
-                    </TabsTrigger>
-                    <TabsTrigger value="assignments" asChild>
-                        <Link href={assignments.url(coach.id)} prefetch>
-                            {t('Assignments')}
-                        </Link>
-                    </TabsTrigger>
+                    {tabs.map(({ value, label, route }) => (
+                        <TabsTrigger key={value} value={value} asChild>
+                            <Link href={route.url(coach.id)} prefetch>
+                                {t(label)}
+                            </Link>
+                        </TabsTrigger>
+                    ))}
                 </TabsList>
 
                 <TabsContent value={current} className="space-y-4">

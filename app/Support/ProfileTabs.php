@@ -18,6 +18,7 @@ class ProfileTabs
         'members' => ['teams', 'events', 'performance', 'external-coaching', 'special-achievements', 'promotions', 'changelog', 'media', 'status'],
         'coaches' => ['assignments', 'sports', 'certifications', 'achievements', 'special-achievements', 'promotions', 'media', 'changelog', 'status'],
         'incharges' => ['achievements', 'teams', 'special-achievements', 'promotions', 'media', 'status', 'changelog'],
+        'external-coaches' => ['documents', 'assignments'],
         'teams' => ['coaches', 'incharge', 'changelog'],
     ];
 

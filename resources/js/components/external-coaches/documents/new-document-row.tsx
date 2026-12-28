@@ -8,7 +8,7 @@ import {
     DOCUMENT_TYPES,
     documentTypeLabel,
 } from '@/lib/external-coach-documents';
-import type { NewDocument } from './types';
+import type { NewDocument } from './use-documents-form';
 
 export function NewDocumentRow({
     row,

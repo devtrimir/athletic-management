@@ -45,7 +45,7 @@ export default function ExternalCoachesCreate(
                     formId={EXTERNAL_COACH_FORM_ID}
                     title={form.data.name || t('Create external coach')}
                     note={t(
-                        'Training can be assigned to the coach after saving.',
+                        'Documents and training can be added after saving.',
                     )}
                     submitLabel={t('Save coach')}
                     isSaving={form.processing}

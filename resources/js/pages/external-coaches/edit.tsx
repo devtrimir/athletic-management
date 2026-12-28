@@ -56,9 +56,7 @@ export default function ExternalCoachesEdit({
                 <FormActionBar
                     formId={EXTERNAL_COACH_FORM_ID}
                     title={form.data.name || coach.name}
-                    note={t(
-                        'Saves the profile, sports, venues and new documents together.',
-                    )}
+                    note={t('Saves the profile, sports and venues together.')}
                     submitLabel={t('Save coach')}
                     isSaving={form.processing}
                     cancelUrl={ExternalCoachController.show.url(coach.id)}

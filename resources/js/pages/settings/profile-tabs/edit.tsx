@@ -22,7 +22,7 @@ export default function Edit({ modules }: { modules: ModuleTabs }) {
                     variant="small"
                     title={t('Profile tabs')}
                     description={t(
-                        'Choose which tabs are shown on the pages of athletes, coaches, team prabharis and teams.',
+                        'Choose which tabs are shown on the pages of athletes, coaches, team prabharis, external coaches and teams.',
                     )}
                 />
                 <ProfileTabsForm modules={modules} />

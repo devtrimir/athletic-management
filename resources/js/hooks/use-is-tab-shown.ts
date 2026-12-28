@@ -1,6 +1,11 @@
 import { usePage } from '@inertiajs/react';
 
-export type ProfileModule = 'members' | 'coaches' | 'incharges' | 'teams';
+export type ProfileModule =
+    | 'members'
+    | 'coaches'
+    | 'incharges'
+    | 'external-coaches'
+    | 'teams';
 
 /** Tells which tabs of a profile page are shown. The admin can hide tabs in Settings. */
 export function useIsTabShown(module: ProfileModule): (tab: string) => boolean {
