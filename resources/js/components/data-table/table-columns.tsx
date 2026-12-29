@@ -16,6 +16,8 @@ export type ListingColumn = {
     required?: boolean;
     /** Shown only after the user chooses it. */
     hiddenByDefault?: boolean;
+    /** For text of different lengths, so that every row starts at the same place. Other columns are centered. */
+    align?: 'left';
     headClass?: string;
 };
 
@@ -123,6 +125,7 @@ export function useTableColumn(columnId: string | undefined) {
         isShown: shownIds.includes(columnId),
         phase: phaseOf(columnId),
         pinned: column.pinned,
+        align: column.align,
         pinStyle:
             column.pinned === 'left'
                 ? pinnedStyle(offsets[columnId], column.width)

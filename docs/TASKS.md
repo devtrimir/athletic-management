@@ -474,6 +474,10 @@ A record is kept apart from the medal: an athlete can win gold and break a recor
 
 - [x] **Coloured icons:** menus, headings, tiles, tabs, empty lists and uploads show their icons in colour. The colour of each icon is set once in `resources/js/lib/icon-tones.ts`; an icon that is not listed there is grey, so add new menu icons to the list. Use `ColorIcon` for a plain icon and `IconTile` for one in a coloured square (`components/shared/color-icon.tsx`). View, edit, delete, download and print buttons get their icon colour from one rule in `resources/css/app.css`, only in `outline` and `ghost` buttons.
 
+### List tables
+
+- [x] **Coaches list lined up:** text columns start at the left and the rank stands below the name. Set `align: 'left'` on a column in `table-columns.ts` for text of different lengths; all other columns stay centered.
+
 ### Toast messages
 
 - [x] **Own toast:** at the bottom center of the page, just above the save bar. A round icon pops up, moves to the left while it opens into the message, and closes the same way backwards after 4 seconds (8 with a button such as "Undo"). It waits while the mouse is on it or another browser tab is open. Use `toast` from `@/lib/toast`; the server sends `Inertia::flash('toast', …)` as before. Replaces `sonner`, which removes a toast too early for the closing animation; the package is removed.
