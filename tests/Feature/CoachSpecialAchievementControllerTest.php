@@ -61,7 +61,13 @@ test('user with coaches.manageSpecialAchievements can store a record', function 
         ])
         ->assertRedirect(route('coaches.special-achievements', $coach));
 
-    expect(CoachSpecialAchievement::where('coach_id', $coach->id)->exists())->toBeTrue();
+    $this->assertDatabaseHas('coach_special_achievements', [
+        'coach_id' => $coach->id,
+        'issuing_authority' => 'DGP UP',
+        'order_reference' => 'UPP/SA/1234',
+        'place' => 'Lucknow',
+        'remarks' => 'Excellent service',
+    ]);
 });
 
 test('store validates required fields', function (): void {
@@ -294,7 +300,8 @@ test('special achievement mutations return to the special achievements tab with 
         ])
         ->assertRedirect(route('coaches.special-achievements', $coach));
 
-    expect($achievement->refresh()->achievement_type)->toBe('SPECIAL_RECOGNITION');
+    expect($achievement->refresh()->achievement_type)->toBe('SPECIAL_RECOGNITION')
+        ->and($achievement->issuing_authority)->toBe('ADG Sports');
 
     $this->actingAs($user)
         ->delete(route('coaches.special-achievements.destroy', [$coach, $achievement]))
