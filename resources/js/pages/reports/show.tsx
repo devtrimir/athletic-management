@@ -5,7 +5,6 @@ import { ListingPagination } from '@/components/listing-pagination';
 import { ReportChart } from '@/components/reports/report-chart';
 import { ReportViewTabs } from '@/components/reports/report-view-tabs';
 import { reportColumnChoice } from '@/components/reports/show/column-choice';
-import { LevelNumbers } from '@/components/reports/show/level-numbers';
 import { OutputButtons } from '@/components/reports/show/output-buttons';
 import { REPORT_CHARTS } from '@/components/reports/show/report-charts';
 import { ReportFilterPills } from '@/components/reports/show/report-filter-pills';
@@ -13,6 +12,7 @@ import { REPORT_GROUPINGS } from '@/components/reports/show/report-groupings';
 import { ReportTable } from '@/components/reports/show/report-table';
 import { ReportTabs } from '@/components/reports/show/report-tabs';
 import { StrengthBackButton } from '@/components/reports/show/strength-back-button';
+import { StrengthNumbers } from '@/components/reports/show/strength-numbers';
 import {
     strengthAthletesUrl,
     strengthReportUrl,
@@ -118,9 +118,8 @@ export default function ReportShow({
                 onClearFilters={filterState.clearAll}
                 banner={
                     report.key === STRENGTH && (
-                        <LevelNumbers
-                            levels={lists.levels}
-                            totals={table.totals}
+                        <StrengthNumbers
+                            table={table}
                             filters={filterState.values}
                         />
                     )

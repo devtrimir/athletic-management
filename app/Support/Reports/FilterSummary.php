@@ -59,6 +59,7 @@ class FilterSummary
             'Age group' => isset($filters['age_group']) ? Age::groups()[$filters['age_group']] : null,
             'Level' => isset($filters['player_level']) ? __($filters['player_level']) : null,
             'Category' => PlayerCategory::label($filters['player_category'] ?? null),
+            'Medal' => isset($filters['medal']) ? __(StrengthReport::MEDAL_WINNERS[$filters['medal']]) : null,
             'Gender' => GenderLabel::for($filters['gender'] ?? null),
             'Posting' => isset($filters['posting']) ? Posting::name($orgId, $filters['posting']) : null,
             'Role' => isset($filters['role']) ? __(Awards::ROLES[$filters['role']]) : null,

@@ -80,6 +80,8 @@ export type ReportFilterLists = {
     playerStatuses: string[];
     /** The levels of an athlete, highest first. */
     levels: string[];
+    /** Who is counted by medals: all winners, those of one medal, or athletes without one. */
+    medalWinners: FilterOption[];
     /** The groups of the tab whose names are listed, such as teams, when no other filter covers them. */
     groups: FilterOption[];
 };

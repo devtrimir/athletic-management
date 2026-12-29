@@ -143,6 +143,7 @@ class ReportController extends Controller
             },
             'playerStatuses' => $this->hasPlayerStatus($key, $filters) ? PlayerStatus::STATUSES : [],
             'levels' => in_array($key, self::STRENGTH_REPORTS, true) ? StrengthReport::LEVELS : [],
+            'medalWinners' => in_array($key, self::STRENGTH_REPORTS, true) ? StrengthReport::medalOptions() : [],
             'groups' => $key === 'strength-athletes' ? app(StrengthAthletesReport::class)->groupOptions($orgId, $filters) : [],
             'externalCoaches' => in_array($key, ['external-attendance', 'external-performance'], true) ? ExternalAttendanceReport::coachOptions($orgId) : [],
             'trainingVenues' => $key === 'external-attendance' ? ExternalAttendanceReport::venueOptions($orgId) : [],

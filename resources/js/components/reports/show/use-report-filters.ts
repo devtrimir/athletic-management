@@ -19,6 +19,7 @@ const STRENGTH_FILTERS = [
     'player_level',
     'player_category',
     'gender',
+    'medal',
     'rank',
     'player_status',
     'sport_id',

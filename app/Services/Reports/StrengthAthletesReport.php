@@ -94,6 +94,7 @@ class StrengthAthletesReport implements Report
             ...(array) $details,
             'age' => Age::years($athlete->dob),
             'service' => JoiningDate::yearsOfService($details->joining_date, today()->toDateString()),
+            'medal_total' => array_sum($athlete->medal_counts) ?: null,
             'sports' => $sports,
             'teams' => $teams,
             // The group chose the athletes; the names are one plain list.
@@ -107,6 +108,7 @@ class StrengthAthletesReport implements Report
         $service = __('Service');
         $sport = __('Sport');
         $person = __('Personal details');
+        $medals = __('Medals');
 
         return [
             new ReportColumn('photo', __('Photo'), 'photo_path', hiddenByDefault: true, type: ReportColumn::PHOTO),
@@ -123,6 +125,10 @@ class StrengthAthletesReport implements Report
             new ReportColumn('team', __('Team'), 'teams', group: $sport),
             new ReportColumn('player_level', __('Level'), group: $sport, format: ReportColumn::codeName(...)),
             new ReportColumn('player_category', __('Category'), group: $sport, format: PlayerCategory::label(...)),
+            new ReportColumn('gold', __('GOLD'), 'medal_counts.GOLD', group: $medals),
+            new ReportColumn('silver', __('SILVER'), 'medal_counts.SILVER', group: $medals),
+            new ReportColumn('bronze', __('BRONZE'), 'medal_counts.BRONZE', group: $medals),
+            new ReportColumn('medal_total', __('Total medals'), group: $medals, hiddenByDefault: true),
             new ReportColumn('gender', __('Gender'), group: $person, format: GenderLabel::for(...)),
             new ReportColumn('age', __('Age'), group: $person, hiddenByDefault: true),
             new ReportColumn('dob', __('Date of birth'), group: $person, hiddenByDefault: true, permission: 'members.view', format: ReportColumn::dateText(...)),

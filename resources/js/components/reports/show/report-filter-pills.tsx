@@ -60,6 +60,11 @@ export function ReportFilterPills({
             options: genderItems(t),
         },
         {
+            key: 'medal',
+            label: t('Medal'),
+            options: lists.medalWinners,
+        },
+        {
             key: 'year',
             label: t('Year'),
             options: lists.years,

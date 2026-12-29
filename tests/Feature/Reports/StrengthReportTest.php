@@ -2,13 +2,17 @@
 
 declare(strict_types=1);
 
+use App\Models\Achievement;
 use App\Models\District;
+use App\Models\Event;
 use App\Models\Member;
 use App\Models\Organization;
+use App\Models\Participation;
 use App\Models\Rank;
 use App\Models\Sport;
 use App\Models\Team;
 use App\Models\TeamMember;
+use App\Models\Tournament;
 use App\Models\Unit;
 use App\Models\User;
 use App\Services\Reports\StrengthAthletesReport;
@@ -224,7 +228,7 @@ test('every number has as many names as it says', function (string $groupBy): vo
     $columns = array_column(app(StrengthReport::class)->columns(['group_by' => $groupBy]), 'key');
 
     foreach (strengthRows($org, $groupBy) as $row) {
-        foreach (array_intersect(['total', 'women', 'gd', 'level_international'], $columns) as $count) {
+        foreach (array_intersect(['total', 'women', 'gd', 'level_international', 'medal_any', 'medal_none'], $columns) as $count) {
             $this->actingAs($user)
                 ->get(route('reports.show', array_filter(['key' => 'strength-athletes', 'group_by' => $groupBy, 'group' => $row['group'] ?? null, 'count' => $count])))
                 ->assertInertia(fn ($page) => $page->has('table.rows', $row[$count]));
@@ -252,6 +256,55 @@ test('the filter bar shows the number, and a group without a filter gets one', f
 
     $this->get($url('reports.print', ['group_by' => 'team', 'group' => $team->id]))
         ->assertInertia(fn ($page) => $page->where('filterLines', ['Team: Judo A', 'Gender: Male']));
+});
+
+/** @param  list<string>  $medals */
+function strengthWinner(Organization $org, array $medals, array $values = []): Member
+{
+    $member = strengthMember($org, $values);
+
+    foreach ($medals as $medal) {
+        $tournament = Tournament::factory()->create(['organization_id' => $org->id]);
+        $event = Event::factory()->create(['tournament_id' => $tournament->id]);
+        $participation = Participation::factory()->create(['event_id' => $event->id, 'member_id' => $member->id]);
+        Achievement::factory()->create(['participation_id' => $participation->id, 'medal_type' => $medal]);
+    }
+
+    return $member;
+}
+
+test('medal winners are counted once, whatever number of medals they have', function (): void {
+    $org = Organization::factory()->create();
+    strengthWinner($org, ['GOLD', 'GOLD', 'SILVER'], ['player_level' => 'INTERNATIONAL']);
+    strengthWinner($org, ['BRONZE']);
+    strengthMember($org);
+
+    $rows = strengthRows($org, 'level');
+
+    expect($rows['Total'])->toMatchArray(['medal_any' => 2, 'medal_gold' => 1, 'medal_silver' => 1, 'medal_bronze' => 1, 'medal_none' => 1])
+        ->and($rows->first())->toMatchArray(['group' => 'INTERNATIONAL', 'medal_any' => 1, 'medal_none' => 0])
+        ->and(strengthRows($org, 'level', ['medal' => 'GOLD'])['Total']['total'])->toBe(1)
+        ->and(strengthRows($org, 'level', ['medal' => 'NONE'])['Total']['total'])->toBe(1);
+});
+
+test('the names behind a medal have the medals of each athlete', function (): void {
+    [$user, $org] = strengthUser();
+    strengthWinner($org, ['GOLD', 'GOLD', 'SILVER'], ['full_name' => 'Winner']);
+    strengthMember($org);
+
+    $this->actingAs($user)
+        ->get(route('reports.show', ['key' => 'strength-athletes', 'count' => 'medal_gold']))
+        ->assertInertia(fn ($page) => $page
+            ->where('filters.medal', 'GOLD')
+            ->has('table.rows', 1)
+            ->where('table.rows.0.cells.member', 'Winner')
+            ->where('table.rows.0.cells.gold', 2)
+            ->where('table.rows.0.cells.silver', 1)
+            ->where('table.rows.0.cells.bronze', null)
+            ->where('table.rows.0.cells.medal_total', 3));
+
+    $this->get(route('reports.print', ['key' => 'strength-athletes', 'medal' => 'GOLD']))
+        ->assertInertia(fn ($page) => $page->where('filterLines', ['Medal: Gold winners']));
 });
 
 test('the names have the sports and teams of each athlete', function (): void {
