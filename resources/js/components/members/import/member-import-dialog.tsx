@@ -28,8 +28,10 @@ export function MemberImportDialog({
     organizationId: number;
 }) {
     const { t } = useTranslation();
-    const { session, importForm, fileInputRef, submit, resetSession } =
-        useMemberImport(organizationId, open);
+    const { session, importForm, submit, resetSession } = useMemberImport(
+        organizationId,
+        open,
+    );
     const listRef = useRef<HTMLDivElement>(null);
     const [templateType, setTemplateType] = useState<TemplateType>('standard');
 
@@ -80,10 +82,11 @@ export function MemberImportDialog({
                     <ImportUploadForm
                         templateType={templateType}
                         onTemplateTypeChange={setTemplateType}
-                        fileInputRef={fileInputRef}
+                        file={importForm.data.file}
                         onFileChange={(file) =>
                             importForm.setData('file', file)
                         }
+                        progress={importForm.progress}
                         fileError={importForm.errors.file}
                     />
                 )}

@@ -5,6 +5,7 @@ import {
     MISSING_DETAILS,
     PARTICIPATION,
     PROMOTIONS_REWARDS,
+    SERVICE_STATUS,
     SPORTS_CALENDAR,
     STRENGTH,
 } from './types';
@@ -50,6 +51,11 @@ export const REPORT_GROUPINGS: Record<
     [SPORTS_CALENDAR]: {
         competition: 'All competitions',
         year: 'By year',
+    },
+    [SERVICE_STATUS]: {
+        athletes: 'Athletes',
+        coaches: 'Coaches',
+        incharges: 'Team prabharis',
     },
     [JOINING_EXIT_LOG]: {
         joined: 'Joined',

@@ -1,3 +1,4 @@
+import { RecordButton } from '@/components/events/show/record/record-button';
 import { MedalBadge } from '@/components/shared/medal-badge';
 import { TableCell, TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
@@ -8,6 +9,7 @@ import { benefitTypes, prizeMoney } from './achievement-groups';
 import type {
     AchievementPreviewTarget,
     AchievementRow,
+    ParticipationEntry,
     PromotionRow,
 } from './types';
 
@@ -19,6 +21,7 @@ export function AchievementTableRow({
     paidPromotions,
     highlighted,
     onPreview,
+    onRecord,
 }: AchievementRow & {
     serial: number;
     promotions: PromotionRow[];
@@ -26,6 +29,8 @@ export function AchievementTableRow({
     paidPromotions: PromotionRow[];
     highlighted: boolean;
     onPreview: (target: AchievementPreviewTarget) => void;
+    /** Left out for those who may only see records. */
+    onRecord?: (participation: ParticipationEntry) => void;
 }) {
     const { t } = useTranslation();
     const { tournament, event, team, achievement } = participation;
@@ -117,7 +122,7 @@ export function AchievementTableRow({
                 )}
             </TableCell>
             <TableCell>{eventClassLabel(event.gender_class, t)}</TableCell>
-            <TableCell>
+            <TableCell className="text-center">
                 {achievement?.medal_type ? (
                     <MedalBadge medal={achievement.medal_type} />
                 ) : (achievement?.position ?? participation.position) ? (
@@ -128,6 +133,16 @@ export function AchievementTableRow({
                     <span className={eventBadgeClass('medal')}>
                         {t('No medal')}
                     </span>
+                )}
+            </TableCell>
+            <TableCell className="text-center">
+                {achievement?.medal_type ? (
+                    <RecordButton
+                        record={participation.event_record}
+                        onClick={onRecord && (() => onRecord(participation))}
+                    />
+                ) : (
+                    <span className="text-xs text-muted-foreground">—</span>
                 )}
             </TableCell>
             <TableCell>

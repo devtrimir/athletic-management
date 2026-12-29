@@ -1,5 +1,3 @@
-import type { CoachDocument } from '@/components/external-coaches/document-viewer';
-
 type Named = { id: number; name: string };
 
 /** What the header and the photo card show on every tab. */
@@ -26,7 +24,6 @@ export type ExternalCoach = ExternalCoachProfile & {
     active_assignments_count: number;
     sports: Named[];
     training_venues: Named[];
-    documents: CoachDocument[];
     status_history: {
         id: number;
         status: string;

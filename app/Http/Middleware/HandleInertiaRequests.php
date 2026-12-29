@@ -3,8 +3,11 @@
 namespace App\Http\Middleware;
 
 use App\Auth\Rbac;
+use App\Models\ServiceStatus;
 use App\Models\User;
 use App\Support\Organisation;
+use App\Support\ProfileTabs;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Lang;
 use Inertia\Inertia;
@@ -61,12 +64,17 @@ class HandleInertiaRequests extends Middleware
             'sidebarState' => $this->sidebarState($request),
             'isSectionMenuRail' => $request->cookie('section_menu') === 'rail',
             'tableColumns' => $this->tableColumns($request),
+            'hiddenProfileTabs' => fn (): array => ProfileTabs::hidden(),
+            'serviceStatuses' => fn (): array => $this->serviceStatuses()
+                ->map(fn (ServiceStatus $status): array => $status->only(['code', 'modules', 'is_active']))
+                ->all(),
         ];
     }
 
     /**
      * The texts are large, so the browser gets them once and keeps them. The key holds the
-     * language, because the browser needs the other texts after a change of language.
+     * language, because the browser needs the other texts after a change of language. It also
+     * holds the names of the statuses, which are part of the texts and can change in Settings.
      *
      * @return array<string, OnceProp>
      */
@@ -74,8 +82,8 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::shareOnce($request),
-            'translations' => Inertia::once(fn (): array => $this->loadTranslations())
-                ->as('translations-'.app()->getLocale()),
+            'translations' => Inertia::once(fn (): array => [...$this->loadTranslations(), ...$this->statusNames()])
+                ->as('translations-'.app()->getLocale().'-'.md5(serialize($this->statusNames()))),
         ];
     }
 
@@ -110,5 +118,19 @@ class HandleInertiaRequests extends Middleware
     private function loadTranslations(): array
     {
         return Lang::getLoader()->load(app()->getLocale(), '*', '*');
+    }
+
+    /** @return array<string, string> Such as "service_status.RETIRED"; the browser finds them with `statusLabel()`. */
+    private function statusNames(): array
+    {
+        return $this->serviceStatuses()
+            ->mapWithKeys(fn (ServiceStatus $status): array => ["service_status.{$status->code}" => $status->label])
+            ->all();
+    }
+
+    /** @return Collection<int, ServiceStatus> */
+    private function serviceStatuses(): Collection
+    {
+        return once(fn (): Collection => ServiceStatus::ordered()->get());
     }
 }

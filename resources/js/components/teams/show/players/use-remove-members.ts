@@ -1,6 +1,5 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
-import { toast } from 'sonner';
 import {
     bulkDestroy,
     destroy,
@@ -8,6 +7,7 @@ import {
 } from '@/actions/App/Http/Controllers/TeamMemberController';
 import { useTranslation } from '@/hooks/use-translation';
 import { todayIsoDate } from '@/lib/dates';
+import { toast } from '@/lib/toast';
 import type { RosterMember, TeamMemberRow } from '../types';
 import type { PlayersTabState } from './use-players-tab';
 
@@ -28,12 +28,14 @@ export function useRemoveMembers(
     const [rows, setRows] = useState<MemberRow[]>([]);
     const [leftOn, setLeftOn] = useState(todayIsoDate);
     const [reason, setReason] = useState('');
+    const [errors, setErrors] = useState<Record<string, string>>({});
     const canSubmit = leftOn !== '' && reason.trim() !== '';
 
     function start(rowsToRemove: TeamMemberRow[]) {
         setRows(rowsToRemove.filter(hasMember));
         setLeftOn(todayIsoDate());
         setReason('');
+        setErrors({});
         setOpen(true);
     }
 
@@ -104,6 +106,7 @@ export function useRemoveMembers(
             router.delete(destroy.url([teamId, memberIds[0]]), {
                 data: payload,
                 preserveScroll: true,
+                onError: setErrors,
                 onSuccess: () => {
                     selection.remove(memberIds[0]);
                     showUndoToast(rows);
@@ -117,6 +120,7 @@ export function useRemoveMembers(
         router.delete(bulkDestroy.url(teamId), {
             data: { ...payload, member_ids: memberIds },
             preserveScroll: true,
+            onError: setErrors,
             onSuccess: () => {
                 selection.clear();
                 showUndoToast(rows);
@@ -132,6 +136,7 @@ export function useRemoveMembers(
         setLeftOn,
         reason,
         setReason,
+        errors,
         canSubmit,
         start,
         cancel,

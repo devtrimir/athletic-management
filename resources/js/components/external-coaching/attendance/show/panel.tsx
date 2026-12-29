@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { IconTile } from '@/components/shared/color-icon';
 import { cn } from '@/lib/utils';
 
 type HeadingProps = {
@@ -9,16 +10,14 @@ type HeadingProps = {
 };
 
 export function PanelHeading({
-    icon: Icon,
+    icon,
     title,
     description,
     className,
 }: HeadingProps & { className?: string }) {
     return (
         <div className={cn('flex items-center gap-3 border-b', className)}>
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
-                <Icon className="size-4" />
-            </div>
+            <IconTile icon={icon} />
             <div className="min-w-0">
                 <h2 className="text-sm font-semibold">{title}</h2>
                 <p className="text-xs text-muted-foreground">{description}</p>

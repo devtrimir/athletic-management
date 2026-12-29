@@ -5,6 +5,7 @@ import {
     DetailGrid,
     DetailSection,
 } from '@/components/shared/detail-section';
+import { HomeDistrict } from '@/components/shared/home-district';
 import { SportCards } from '@/components/shared/sport-cards';
 import { Badge } from '@/components/ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
@@ -13,30 +14,8 @@ import { genderLabel } from '@/lib/gender';
 import { playerCategoryLabel } from '@/lib/player-category';
 import { resolveRankLabel } from '@/lib/ranks';
 import type { RankOption } from '@/lib/ranks';
-import { statusLabel } from './helpers';
+import { statusLabel } from '@/lib/service-status';
 import type { Member } from './types';
-
-function HomeDistrict({ district }: { district: Member['home_district'] }) {
-    const { t } = useTranslation();
-
-    if (!district?.name) {
-        return '—';
-    }
-
-    return (
-        <span className="inline-flex items-center gap-1.5">
-            <span>{district.name}</span>
-            {district.is_other && (
-                <Badge
-                    variant="outline"
-                    className="border-muted-foreground/30 px-1.5 py-0 text-[10px] font-normal text-muted-foreground"
-                >
-                    {t('Out of State')}
-                </Badge>
-            )}
-        </span>
-    );
-}
 
 function ServiceDetails({
     member,
@@ -141,6 +120,7 @@ export function OverviewTab({
             <DetailSection title={t('Contact')}>
                 <DetailGrid>
                     <DetailItem label={t('Mobile')} value={member.mobile} />
+                    <DetailItem label={t('Email')} value={member.email} />
                     <DetailItem
                         label={t('Home district')}
                         value={<HomeDistrict district={member.home_district} />}

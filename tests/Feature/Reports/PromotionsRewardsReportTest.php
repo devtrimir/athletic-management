@@ -428,7 +428,7 @@ test('a promotion and a cash reward of a coach for the same event are one row, w
     $table = ReportTable::build(app(PromotionsRewardsReport::class), $org->id, []);
 
     expect($table->rows)->toHaveCount(1)
-        ->and($table->rows[0])->toMatchArray(['member_id' => $coach->id, 'is_coach' => true])
+        ->and($table->rows[0])->toMatchArray(['member_id' => $coach->id, 'role' => 'COACH'])
         ->and($table->rows[0]['cells'])->toMatchArray([
             'name' => 'Chetan',
             'role' => __('Coach'),
@@ -496,12 +496,12 @@ test('the role filter separates athletes and coaches with the same id', function
 
     $table = ReportTable::build(app(PromotionsRewardsReport::class), $org->id, ['role' => $role]);
 
-    expect(array_column($table->rows, 'is_coach'))->toBe($names)
+    expect(array_column($table->rows, 'role'))->toBe($names)
         ->and(array_column(array_column($table->rows, 'spans'), 'name'))->each->toBe(1);
 })->with([
-    'both' => [null, [false, true]],
-    'athletes' => ['ATHLETE', [false]],
-    'coaches' => ['COACH', [true]],
+    'both' => [null, ['ATHLETE', 'COACH']],
+    'athletes' => ['ATHLETE', ['ATHLETE']],
+    'coaches' => ['COACH', ['COACH']],
 ]);
 
 test('someone who is an athlete and a coach has each award once and counts as one person', function (): void {

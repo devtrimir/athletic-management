@@ -78,5 +78,7 @@
     "User": "उपयोगकर्ता",
     "Value": "मान",
     "When": "समय",
-    "Who changed or accessed what, when and from where.": "किसने, कब और कहां से क्या बदला या देखा।"
+    "Who changed or accessed what, when and from where.": "किसने, कब और कहां से क्या बदला या देखा।",
+    "Document name": "दस्तावेज़ का नाम",
+    "Document size": "दस्तावेज़ का आकार"
 }

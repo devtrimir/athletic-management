@@ -1,12 +1,12 @@
 import { router } from '@inertiajs/react';
 import { ArchiveRestore } from 'lucide-react';
-import { toast } from 'sonner';
 import { activate } from '@/actions/App/Http/Controllers/TeamSessionStatusController';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { IdSelection } from '@/hooks/use-id-selection';
 import { useTranslation } from '@/hooks/use-translation';
 import type { RankOption } from '@/lib/ranks';
+import { toast } from '@/lib/toast';
 import { firstErrorMessage } from '../helpers';
 import type { TeamMemberRow } from '../types';
 import { RemovedPlayersTable } from './removed-players-table';

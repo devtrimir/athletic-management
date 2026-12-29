@@ -7,6 +7,7 @@ import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import { athleteStatusBadgeClass } from '@/lib/external-coaching';
 import { playerCategoryLabel } from '@/lib/player-category';
+import { statusLabel } from '@/lib/service-status';
 import { dashboard } from '@/routes/external-coach';
 import { index as attendanceForm } from '@/routes/external-coach/attendance';
 import { index as performanceForm } from '@/routes/external-coach/performance';
@@ -62,7 +63,7 @@ function AthleteTags({ athlete }: { athlete: Athlete }) {
                     variant="outline"
                     className={athleteStatusBadgeClass(athlete.current_status)}
                 >
-                    {t(athlete.current_status)}
+                    {statusLabel(athlete.current_status, t)}
                 </Badge>
             )}
             {athlete.player_level && <Tag>{t(athlete.player_level)}</Tag>}

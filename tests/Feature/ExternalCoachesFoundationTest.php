@@ -585,7 +585,7 @@ test('inactive external coaches cannot login', function () {
     $this->assertGuest('external_coach');
 });
 
-test('external coach profile saves photo, sports, venues and documents', function () {
+test('external coach profile saves photo, sports and venues, and documents have their own tab', function () {
     Storage::fake('public');
     Storage::fake('local');
 
@@ -602,18 +602,25 @@ test('external coach profile saves photo, sports, venues and documents', functio
             'photo' => UploadedFile::fake()->image('me.jpg'),
             'sport_ids' => [$sport->id],
             'training_venue_ids' => [$venue->id],
-            'documents' => [['type' => 'aadhaar', 'file' => UploadedFile::fake()->create('aadhaar.pdf', 100, 'application/pdf')]],
         ])
         ->assertSessionHasNoErrors();
 
     $coach = ExternalCoach::query()->where('email', 'photo.coach@example.test')->firstOrFail();
 
+    $this->actingAs($user)
+        ->post(route('external-coaches.documents.store', $coach), ['documents' => [
+            ['type' => 'aadhaar', 'file' => UploadedFile::fake()->create('aadhaar.pdf', 100, 'application/pdf')],
+            ['type' => 'pan', 'file' => UploadedFile::fake()->image('pan.jpg')],
+        ]])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('external-coaches.documents', $coach));
+
     Storage::disk('public')->assertExists($coach->photo_path);
     expect($coach->sports()->pluck('sports.id')->all())->toBe([$sport->id])
         ->and($coach->trainingVenues()->pluck('training_venues.id')->all())->toBe([$venue->id])
-        ->and($coach->documents)->toHaveCount(1);
+        ->and($coach->documents()->pluck('type')->all())->toEqualCanonicalizing(['aadhaar', 'pan']);
 
-    $document = $coach->documents->first();
+    $document = $coach->documents()->where('type', 'aadhaar')->firstOrFail();
     Storage::disk('local')->assertExists($document->path);
 
     $this->actingAs($user)
@@ -646,7 +653,7 @@ test('external coach profile saves photo, sports, venues and documents', functio
         ->delete(route('external-coaches.documents.destroy', [$coach, $document]))
         ->assertRedirect();
 
-    expect($coach->documents()->count())->toBe(0)
+    expect($coach->documents()->pluck('type')->all())->toBe(['pan'])
         ->and(AuditLog::query()->where('entity_id', $coach->id)->where('action', 'document_deleted')->exists())->toBeTrue();
     Storage::disk('local')->assertMissing($document->path);
 });
@@ -792,34 +799,53 @@ test('the assignments show the name of the rank, not its code', function () {
         ->assertInertia(fn (Assert $page) => $page->where('member.rank', $rank->name));
 });
 
-test('a combined document must be a pdf', function () {
-    $user = rcUser('external-coaches.view', 'external-coaches.create');
-    $payload = fn (string $type, UploadedFile $file) => [
-        'name' => 'C',
-        'email' => 'combined.coach@example.test',
-        'password' => 'password',
-        'status' => 'active',
-        'documents' => [['type' => $type, 'file' => $file]],
-    ];
-
-    $this->actingAs($user)
-        ->post(route('external-coaches.store'), $payload('combined', UploadedFile::fake()->image('scan.jpg')))
-        ->assertSessionHasErrors('documents.0.file');
-
-    $this->actingAs($user)
-        ->post(route('external-coaches.store'), $payload('combined', UploadedFile::fake()->create('all.pdf', 100, 'application/pdf')))
-        ->assertSessionHasNoErrors();
-});
-
-test('external coach edit and show pages expose the document mime type for the viewer', function () {
+test('a wrong document is refused', function (string $type, UploadedFile $file, string $field): void {
+    Storage::fake('local');
     $user = rcUser('external-coaches.view', 'external-coaches.update');
+    $coach = ExternalCoach::factory()->create(['organization_id' => $user->organization_id]);
+
+    $this->actingAs($user)
+        ->post(route('external-coaches.documents.store', $coach), ['documents' => [['type' => $type, 'file' => $file]]])
+        ->assertSessionHasErrors("documents.0.{$field}");
+
+    expect($coach->documents()->count())->toBe(0);
+})->with([
+    'a combined document that is no pdf' => ['combined', fn () => UploadedFile::fake()->image('scan.jpg'), 'file'],
+    'over 17 MB, as the server takes 20 MB for one upload' => ['aadhaar', fn () => UploadedFile::fake()->create('all.pdf', 17409, 'application/pdf'), 'file'],
+    'an unknown type' => ['passport', fn () => UploadedFile::fake()->create('a.pdf', 10, 'application/pdf'), 'type'],
+]);
+
+test('the documents tab lists the documents with the type of the file for the viewer', function (): void {
+    $user = rcUser('external-coaches.view');
     $coach = ExternalCoach::factory()->create(['organization_id' => $user->organization_id]);
     ExternalCoachDocument::factory()->create(['external_coach_id' => $coach->id]);
 
-    foreach (['external-coaches.show', 'external-coaches.edit'] as $route) {
-        $this->actingAs($user)->get(route($route, $coach))
-            ->assertInertia(fn (Assert $page) => $page->where('externalCoach.documents.0.mime_type', 'application/pdf'));
-    }
+    $this->actingAs($user)->get(route('external-coaches.documents', $coach))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('external-coaches/documents')
+            ->where('externalCoach.name', $coach->name)
+            ->has('documents', 1)
+            ->where('documents.0.mime_type', 'application/pdf')
+            ->has('documents.0.size_bytes')
+            ->has('documents.0.created_at')
+            ->missing('documents.0.path'));
+});
+
+test('documents need the update permission and the same organization', function (): void {
+    Storage::fake('local');
+    $viewer = rcUser('external-coaches.view');
+    $coach = ExternalCoach::factory()->create(['organization_id' => $viewer->organization_id]);
+    $document = ExternalCoachDocument::factory()->create(['external_coach_id' => $coach->id]);
+    $new = ['documents' => [['type' => 'pan', 'file' => UploadedFile::fake()->create('pan.pdf', 10, 'application/pdf')]]];
+
+    $this->actingAs($viewer)->post(route('external-coaches.documents.store', $coach), $new)->assertForbidden();
+    $this->actingAs($viewer)->delete(route('external-coaches.documents.destroy', [$coach, $document]))->assertForbidden();
+
+    $stranger = rcUser('external-coaches.view', 'external-coaches.update');
+    $this->actingAs($stranger)->get(route('external-coaches.documents', $coach))->assertNotFound();
+    $this->actingAs($stranger)->post(route('external-coaches.documents.store', $coach), $new)->assertNotFound();
+
+    expect($coach->documents()->count())->toBe(1);
 });
 
 test('external coach overview includes all details and the newest status first', function () {
@@ -1076,18 +1102,4 @@ test('the month picker only offers months the athlete trains in, in one payload'
             ->get(route('external-coach.athletes.attendance', ['member' => $member, 'month' => $case['month']]))
             ->assertInertia(fn (Assert $page) => $page->where('attendanceFilters.month', $case['expect'])->etc());
     }
-});
-
-test('a document over 17 MB is refused, because all files share the upload limit of the form', function () {
-    $user = rcUser('external-coaches.view', 'external-coaches.create');
-
-    $this->actingAs($user)
-        ->post(route('external-coaches.store'), [
-            'name' => 'C',
-            'email' => 'large.document@example.test',
-            'password' => 'password',
-            'status' => 'active',
-            'documents' => [['type' => 'combined', 'file' => UploadedFile::fake()->create('all.pdf', 17409, 'application/pdf')]],
-        ])
-        ->assertSessionHasErrors('documents.0.file');
 });

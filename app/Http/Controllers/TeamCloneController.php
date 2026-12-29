@@ -75,6 +75,7 @@ class TeamCloneController extends Controller
                 source: TeamSessionClosureService::SOURCE_CARRIED_FORWARD,
                 markSessionInactive: false,
                 exceptTeamMemberIds: $carriedSourceTeamMemberIds,
+                dateField: 'session_id',
             );
 
             if (! empty($coachRowIds)) {

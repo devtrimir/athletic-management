@@ -11,6 +11,7 @@ const FILTER_KEYS = [
     'sport_id',
     'session_id',
     'assignment',
+    'status',
 ] as const;
 
 /** Filters of the in-charge list. Changing one reloads the list from the first page. */

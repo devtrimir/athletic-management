@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { formatRupees } from '@/components/shared/promotions/format-rupees';
 import { formatDate, hasAnyValue } from '../../helpers';
 import { HeadCell, PrintTable, SerialCell, TextCell } from '../../print-table';
 import type { CoachPromotion } from '../../types';
@@ -24,14 +25,17 @@ export function RewardsTable({
             return row.cash_reward_reference;
         }
 
-        return row.cash_reward_amount ? `₹${row.cash_reward_amount}` : null;
+        return formatRupees(row.cash_reward_amount);
     }
 
     return (
         <PrintTable
             head={
                 <>
-                    <HeadCell className="w-10">{t('S. No.')}</HeadCell>
+                    {/* A share of the width; a fixed one would take all that is left over. */}
+                    <HeadCell className="w-[1%] whitespace-nowrap">
+                        {t('S. No.')}
+                    </HeadCell>
                     {showAmount ? (
                         <HeadCell className="w-[35%]">
                             {t('Cash reward amount')}

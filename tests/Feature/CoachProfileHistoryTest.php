@@ -72,7 +72,7 @@ test('coach alias can be added and searched', function () {
         ->assertJsonPath('data.0.id', $coach->id);
 });
 
-test('coach status change writes history and updates current status', function () {
+test('coach status change writes history and updates current status', function (string $status) {
     $user = coachProfileUser('coaches.view', 'coaches.manageStatus');
     $coach = Coach::factory()->create([
         'organization_id' => $user->organization_id,
@@ -81,7 +81,7 @@ test('coach status change writes history and updates current status', function (
 
     $this->actingAs($user)
         ->post(route('coaches.status.store', $coach), [
-            'status' => 'RETIRED',
+            'status' => $status,
             'effective_on' => '2026-06-17',
             'reason' => 'Pending inquiry',
         ])
@@ -89,13 +89,13 @@ test('coach status change writes history and updates current status', function (
 
     $this->assertDatabaseHas('coach_status_histories', [
         'coach_id' => $coach->id,
-        'status' => 'RETIRED',
+        'status' => $status,
         'reason' => 'Pending inquiry',
         'recorded_by' => $user->id,
     ]);
 
-    expect($coach->refresh()->coach_status)->toBe('RETIRED');
-});
+    expect($coach->refresh()->coach_status)->toBe($status);
+})->with(['ACTIVE', 'INACTIVE', 'TRANSFERRED', 'RETIRED', 'RESIGNED', 'DISMISSED', 'DECEASED', 'SUSPENDED']);
 
 test('coach photo can be uploaded and removed', function () {
     Storage::fake('public');

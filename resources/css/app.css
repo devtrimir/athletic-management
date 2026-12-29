@@ -146,6 +146,40 @@
         }
     }
 
+    /* A toast: the icon pops up, then opens into the message. It closes backwards. */
+    --animate-toast-pop: toast-pop 400ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    --animate-toast-open: toast-open 500ms var(--ease-apple) 300ms both;
+    --animate-toast-close: toast-close 400ms var(--ease-apple) forwards;
+    --animate-toast-pop-out: toast-pop-out 300ms ease-in 400ms forwards;
+
+    @keyframes toast-pop {
+        from {
+            opacity: 0;
+            transform: translateY(1rem) scale(0.3);
+        }
+    }
+
+    @keyframes toast-open {
+        from {
+            opacity: 0;
+            grid-template: 0fr / 0fr;
+        }
+    }
+
+    @keyframes toast-close {
+        to {
+            opacity: 0;
+            grid-template: 0fr / 0fr;
+        }
+    }
+
+    @keyframes toast-pop-out {
+        to {
+            opacity: 0;
+            transform: translateY(1rem) scale(0.3);
+        }
+    }
+
     --font-sans:
         'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
         'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
@@ -324,22 +358,37 @@
         max-width: 100%;
         overflow-x: hidden;
     }
+}
 
-    [data-sonner-toaster] {
-        max-width: calc(100vw - 1rem) !important;
-    }
-
-    [data-sonner-toast] {
-        max-width: 100% !important;
-    }
-
-    @media (max-width: 600px) {
-        [data-sonner-toaster] {
-            width: auto !important;
+/*
+ * The icons of common actions have the same colour on every page. Only in buttons
+ * without a colour of their own. Lucide gives each icon a class with its name.
+ */
+@layer components {
+    [data-slot='button']:is([data-variant='outline'], [data-variant='ghost']) {
+        .lucide-eye,
+        .lucide-camera {
+            @apply text-sky-600 dark:text-sky-400;
         }
 
-        [data-sonner-toaster] [data-sonner-toast] {
-            width: 100% !important;
+        .lucide-pencil,
+        .lucide-square-pen,
+        .lucide-rotate-ccw {
+            @apply text-amber-600 dark:text-amber-400;
+        }
+
+        .lucide-trash2 {
+            @apply text-red-600 dark:text-red-400;
+        }
+
+        .lucide-download,
+        .lucide-file-down,
+        .lucide-archive-restore {
+            @apply text-emerald-600 dark:text-emerald-400;
+        }
+
+        .lucide-printer {
+            @apply text-violet-600 dark:text-violet-400;
         }
     }
 }

@@ -17,8 +17,15 @@ export function ServiceTab({
     pnoNotice?: React.ReactNode;
 }) {
     const { t } = useTranslation();
-    const { options, data, setData, errors, rankChoice, initialRankChoice } =
-        memberForm;
+    const {
+        options,
+        data,
+        setData,
+        errors,
+        rankChoice,
+        initialRankChoice,
+        homeDistrictChoice,
+    } = memberForm;
 
     return (
         <FormGrid>
@@ -94,7 +101,18 @@ export function ServiceTab({
                     }))
                 }
             />
-            <HomeDistrictField memberForm={memberForm} />
+            <HomeDistrictField
+                districts={options.districts}
+                choice={homeDistrictChoice}
+                errors={errors}
+                onChange={(districtId, otherDistrict) =>
+                    setData((current) => ({
+                        ...current,
+                        home_district_id: districtId,
+                        other_home_district: otherDistrict,
+                    }))
+                }
+            />
         </FormGrid>
     );
 }

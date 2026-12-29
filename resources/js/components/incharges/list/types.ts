@@ -18,10 +18,25 @@ export type ListedTeamAssignment = {
 export type ListedIncharge = {
     id: number;
     full_name: string;
+    full_name_en: string | null;
+    photo_path: string | null;
     pno: string;
     rank: string | null;
     mobile: string | null;
     email: string | null;
+    father_name: string | null;
+    date_of_birth: string | null;
+    blood_group: string | null;
+    gender: string | null;
+    /** Name of the picked or typed home district. */
+    resolved_home_district: string | null;
+    address: string | null;
+    joining_date: string | null;
+    initial_rank: string | null;
+    promotion_date: string | null;
+    status: string;
+    unit: NamedItem | null;
+    district: NamedItem | null;
     current_team_assignments: ListedTeamAssignment[];
 };
 
@@ -33,7 +48,7 @@ export type InchargeFilters = {
     sport_id?: string;
     session_id?: string;
     assignment?: string;
-    is_active?: string;
+    status?: string;
 };
 
 /** Choices of the filters, sent by the server. */

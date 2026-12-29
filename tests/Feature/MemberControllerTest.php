@@ -7,10 +7,12 @@ use App\Models\AuditLog;
 use App\Models\Coach;
 use App\Models\District;
 use App\Models\Event;
+use App\Models\EventRecord;
 use App\Models\ExternalCoachingAssignment;
 use App\Models\ExternalCoachPerformanceUpdate;
 use App\Models\ExternalTrainingAttendance;
 use App\Models\Member;
+use App\Models\MemberPromotion;
 use App\Models\MemberSpecialAchievement;
 use App\Models\Organization;
 use App\Models\Participation;
@@ -109,6 +111,7 @@ test('index sends the fields of the columns a user can add', function () {
     $user = memberUser('members.view');
     connectMemberToActiveTeam(Member::factory()->create([
         'organization_id' => $user->organization_id,
+        'full_name_normalized' => 'Ravi Kumar',
         'father_name' => 'Ram Singh',
         'mobile' => '9876543210',
         'dob' => '1995-05-01',
@@ -129,6 +132,7 @@ test('index sends the fields of the columns a user can add', function () {
     $this->actingAs($user)
         ->get(route('members.index'))
         ->assertInertia(fn ($page) => $page
+            ->where('members.data.0.full_name_normalized', 'Ravi Kumar')
             ->where('members.data.0.father_name', 'Ram Singh')
             ->where('members.data.0.mobile', '9876543210')
             ->where('members.data.0.dob', '1995-05-01')
@@ -655,8 +659,16 @@ test('preview includes achievement data for the member record', function () {
     $event = Event::factory()->forTournament($tournament)->create([
         'name' => '100 मीटर दौड़',
     ]);
+    $record = EventRecord::factory()->create([
+        'organization_id' => $organization->id,
+        'event_id' => $event->id,
+        'previous_record' => '10.62 s',
+        'previous_holder_name' => 'Old Holder',
+        'new_record' => '10.48 s',
+    ]);
     $participation = Participation::factory()->forEvent($event)->create([
         'member_id' => $member->id,
+        'event_record_id' => $record->id,
     ]);
     Achievement::factory()->forParticipation($participation)->create([
         'medal_type' => 'GOLD',
@@ -673,7 +685,34 @@ test('preview includes achievement data for the member record', function () {
             ->where('achievements.0.participation_position', null)
             ->where('achievements.0.tournament.name', 'राष्ट्रीय खेल')
             ->where('achievements.0.event.name', '100 मीटर दौड़')
+            ->where('achievements.0.event_record.new_record', '10.48 s')
+            ->where('achievements.0.event_record.previous_record', '10.62 s')
+            ->where('achievements.0.event_record.previous_holder_name', 'Old Holder')
         );
+});
+
+test('preview timeline names the document of a promotion without its file path', function () {
+    $user = memberUser('members.view');
+    $member = Member::factory()->create(['organization_id' => $user->organization_id]);
+    $promotion = MemberPromotion::create([
+        'organization_id' => $user->organization_id,
+        'member_id' => $member->id,
+        'to_rank' => 'HEAD_CONSTABLE_CP',
+        'document_path' => 'member-promotions/1/first.pdf',
+        'document_original_name' => 'order.pdf',
+    ]);
+    $promotion->update(['document_path' => 'member-promotions/1/second.pdf']);
+
+    $this->actingAs($user)
+        ->get(route('members.preview', $member))
+        ->assertOk()
+        ->assertInertia(function ($page) {
+            $changes = collect($page->toArray()['props']['auditLog'])->flatMap(fn (array $entry) => $entry['changes']);
+
+            expect($changes)->toContain(['field' => 'Document name', 'old' => null, 'new' => 'order.pdf'])
+                ->toContain(['field' => 'Document', 'old' => 'Attached', 'new' => 'Attached'])
+                ->and($changes->toJson(JSON_UNESCAPED_SLASHES))->not->toContain('member-promotions/');
+        });
 });
 
 test('preview includes special achievement and external coaching tab data', function () {
@@ -1091,4 +1130,37 @@ test('show returns other_home_district with is_other flag', function () {
             ->where('member.home_district.is_other', true)
             ->where('member.other_home_district', 'करनाल, हरियाणा')
         );
+});
+
+test('saves, shows and exports the email of an athlete', function (): void {
+    $user = memberUser('members.view', 'members.create', 'members.update');
+    $details = [
+        'full_name' => 'Asha Singh',
+        'pno' => 'PNO-200',
+        'gender' => 'F',
+        'player_category' => 'GD',
+        'player_level' => 'STATE',
+    ];
+
+    $this->actingAs($user)
+        ->post(route('members.store'), [...$details, 'email' => 'not an email'])
+        ->assertSessionHasErrors('email');
+    $this->actingAs($user)
+        ->post(route('members.store'), [...$details, 'email' => 'asha@example.com'])
+        ->assertSessionHasNoErrors();
+
+    $member = Member::query()->where('pno', 'PNO-200')->firstOrFail();
+
+    $this->actingAs($user)
+        ->get(route('members.show', $member))
+        ->assertInertia(fn ($page) => $page->where('member.email', 'asha@example.com'));
+    $this->actingAs($user)
+        ->get(route('members.print', ['ids' => [$member->id], 'columns' => ['email']]))
+        ->assertInertia(fn ($page) => $page->where('rows.0.email', 'asha@example.com'));
+
+    $this->actingAs($user)
+        ->patch(route('members.update', $member), [...$details, 'email' => ''])
+        ->assertSessionHasNoErrors();
+
+    expect($member->refresh()->email)->toBeNull();
 });

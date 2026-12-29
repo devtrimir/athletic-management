@@ -11,9 +11,9 @@ import { FormActionBar } from '@/components/shared/form-action-bar';
 import { FormPage } from '@/components/shared/form-page';
 import { useTranslation } from '@/hooks/use-translation';
 
-export default function InchargesCreate({ ranks }: InchargeCreateProps) {
+export default function InchargesCreate(options: InchargeCreateProps) {
     const { t } = useTranslation();
-    const inchargeForm = useInchargeForm(ranks);
+    const inchargeForm = useInchargeForm(options);
     const { data, processing } = inchargeForm.form;
 
     setLayoutProps({
@@ -32,7 +32,9 @@ export default function InchargesCreate({ ranks }: InchargeCreateProps) {
                 <Heading
                     variant="small"
                     title={t('Add team prabhari')}
-                    description={t('Create a compact team prabhari profile.')}
+                    description={t(
+                        'Personal and service details of the team prabhari.',
+                    )}
                 />
                 <InchargeForm inchargeForm={inchargeForm} />
                 <FormActionBar

@@ -19,12 +19,12 @@ import {
     SportCell,
     postingLocation,
 } from '@/components/members/member-table-cells';
-import { statusLabel } from '@/components/members/show/helpers';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import { genderLabel } from '@/lib/gender';
 import { normalizePlayerCategory } from '@/lib/player-category';
 import { resolveRankLabel } from '@/lib/ranks';
+import { statusLabel } from '@/lib/service-status';
 import { levelLabel, memberProfileUrl } from './helpers';
 import { MedalsCell, TeamCell } from './linked-record-cells';
 import { MemberRowActions } from './member-row-actions';
@@ -47,8 +47,10 @@ const columnHelper = createColumnHelper<typeof membersTableFeatures, Member>();
 function textColumn(
     id:
         | 'member_code'
+        | 'full_name_normalized'
         | 'father_name'
         | 'mobile'
+        | 'email'
         | 'caste'
         | 'appointment'
         | 'home_address'
@@ -159,8 +161,10 @@ export function useMemberColumns({
                 ),
         }),
         textColumn('member_code', heading('member_code')),
+        textColumn('full_name_normalized', heading('full_name_normalized')),
         textColumn('father_name', heading('father_name')),
         textColumn('mobile', heading('mobile')),
+        textColumn('email', heading('email')),
         dateColumn('dob', heading('dob')),
         columnHelper.display({
             id: 'blood_group',

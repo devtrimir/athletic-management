@@ -2,6 +2,7 @@ import { formatDate } from '@/lib/dates';
 import { escapeHtml } from '@/lib/escape-html';
 import { genderLabel } from '@/lib/gender';
 import { printRow, printTable, printTableRow } from '@/lib/print-window';
+import { statusLabel } from '@/lib/service-status';
 import { teamStatusLabel } from './helpers';
 import type { CoachPreview, Translate } from './types';
 
@@ -105,7 +106,7 @@ function printHeader(data: CoachPreview, t: Translate): string {
             ? ` <small>(${escapeHtml(data.display_name)})</small>`
             : '';
     const profileStatus = data.coach_status
-        ? `<p>${t('Profile status')}: ${escapeHtml(t(data.coach_status))}</p>`
+        ? `<p>${t('Profile status')}: ${escapeHtml(statusLabel(data.coach_status, t))}</p>`
         : '';
     const email = data.email
         ? `<p>${t('Email')}: ${escapeHtml(data.email)}</p>`
@@ -130,7 +131,12 @@ export function buildPrintHtml(data: CoachPreview, t: Translate): string {
     ${printRow(t('Mobile'), data.mobile)}
     ${printRow(t('Date of birth'), formatDate(data.date_of_birth))}
     ${printRow(t('Gender'), genderLabel(data.gender, t))}
+    ${printRow(t("Father's name"), data.father_name)}
+    ${printRow(t('Home district'), data.home_district?.name)}
     ${printRow(t('Address'), data.address)}
+    ${printRow(t('Joining date'), formatDate(data.joining_date))}
+    ${printRow(t('Initial rank'), data.initial_rank)}
+    ${printRow(t('Promotion date'), formatDate(data.promotion_date))}
     ${printRow(t('Bio'), data.bio)}
     ${certificationsTable(data, t)}
     ${sportsTable(data, t)}

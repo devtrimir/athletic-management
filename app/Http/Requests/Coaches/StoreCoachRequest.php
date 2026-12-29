@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Coaches;
 
 use App\Models\Member;
+use App\Models\ServiceStatus;
 use App\Rules\UniquePnoAcrossPeople;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
@@ -28,9 +29,16 @@ class StoreCoachRequest extends FormRequest
         return [
             'member_id' => ['nullable', 'integer', Rule::exists('members', 'id')->where('organization_id', $orgId)],
             'full_name' => ['required', 'string', 'max:255'],
+            'full_name_en' => ['nullable', 'string', 'max:255'],
+            'father_name' => ['nullable', 'string', 'max:255'],
             'pno' => ['nullable', 'string', 'max:20', new UniquePnoAcrossPeople($orgId, ignoreMemberId: $memberId)],
             'mobile' => ['nullable', 'string', 'max:20'],
             'blood_group' => ['nullable', Rule::in(['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'])],
+            'home_district_id' => ['nullable', 'integer', Rule::exists('districts', 'id'), 'prohibits:other_home_district'],
+            'other_home_district' => ['nullable', 'string', 'max:255', 'prohibits:home_district_id'],
+            'joining_date' => ['nullable', 'date'],
+            'initial_rank' => ['nullable', 'string', 'max:100'],
+            'promotion_date' => ['nullable', 'date'],
             'district_id' => ['nullable', 'integer', Rule::exists('districts', 'id'), 'prohibits:unit_id'],
             'unit_id' => ['nullable', 'integer', Rule::exists('units', 'id'), 'prohibits:district_id'],
             'nis_master_id' => ['nullable', 'integer', Rule::exists('nis_masters', 'id')->where('kind', 'nis')],
@@ -40,7 +48,7 @@ class StoreCoachRequest extends FormRequest
             'email' => ['nullable', 'email', 'max:255'],
             'gender' => ['nullable', Rule::in(['M', 'F', 'O'])],
             'date_of_birth' => ['nullable', 'date'],
-            'coach_status' => ['nullable', Rule::in(['ACTIVE', 'INACTIVE', 'TRANSFERRED', 'RETIRED', 'RESIGNED', 'DISMISSED', 'DECEASED', 'SUSPENDED'])],
+            'coach_status' => ['nullable', Rule::in(ServiceStatus::offeredCodes('coaches'))],
             'bio' => ['nullable', 'string', 'max:4000'],
             'address' => ['nullable', 'string', 'max:4000'],
             'photo_path' => ['nullable', 'string', 'max:255'],

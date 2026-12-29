@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\Achievement;
 use App\Models\Event;
+use App\Models\EventRecord;
 use App\Models\GameLevel;
 use App\Models\Member;
 use App\Models\Organization;
@@ -523,3 +524,82 @@ it('keeps the role in the team when a result is recorded', function (string $rol
     expect(Participation::withoutGlobalScopes()->sole()->team_id)->toBe($setup['team']->id)
         ->and($teamMember->refresh()->role)->toBe($role);
 })->with(['CAPTAIN', 'RESERVE']);
+
+/**
+ * A relay where a teammate and another team already took part.
+ *
+ * @return array<string, mixed>
+ */
+function achievementContextRelay(User $user, string $eventType = 'team'): array
+{
+    $setup = achievementContextTournamentSetup($user);
+    $event = Event::factory()->create([
+        'tournament_id' => $setup['tournament']->id,
+        'sport_id' => $setup['sport']->id,
+        'event_type' => $eventType,
+    ]);
+    $participations = Participation::factory()->forEvent($event);
+
+    return [
+        ...$setup,
+        'event' => $event,
+        'teammate' => $participations->create(['team_id' => $setup['team']->id, 'position' => null]),
+        'otherTeam' => $participations->create(['position' => null]),
+        'payload' => achievementContextPayload([
+            'tournament_id' => (string) $setup['tournament']->id,
+            'event_id' => (string) $event->id,
+            'event_name' => $event->name,
+            'event_type' => $eventType,
+            'sport_id' => (string) $setup['sport']->id,
+            'event_sport_id' => (string) $setup['sport']->id,
+            'team_id' => (string) $setup['team']->id,
+        ]),
+    ];
+}
+
+it('gives a team medal to everyone who took part with the team', function (): void {
+    $user = achievementContextUser('members.manageBenefits');
+    $relay = achievementContextRelay($user);
+
+    $this->actingAs($user)
+        ->post(route('members.achievements.resolve-and-store', $relay['member']), $relay['payload'])
+        ->assertSessionHasNoErrors();
+
+    $withMedal = Achievement::where('medal_type', 'GOLD')->with('participation')->get()->pluck('participation');
+
+    expect($withMedal->pluck('member_id')->all())->toEqualCanonicalizing([$relay['member']->id, $relay['teammate']->member_id])
+        ->and($withMedal->pluck('position')->unique()->all())->toBe([1])
+        ->and($relay['otherTeam']->refresh()->achievement)->toBeNull();
+});
+
+it('gives the medal and record of the team to an athlete who is added later', function (): void {
+    $user = achievementContextUser('members.manageBenefits');
+    $relay = achievementContextRelay($user);
+    $record = EventRecord::factory()->create(['organization_id' => $user->organization_id, 'event_id' => $relay['event']->id]);
+    $relay['teammate']->update(['position' => 2, 'event_record_id' => $record->id]);
+    Achievement::factory()->forParticipation($relay['teammate'])->create(['medal_type' => 'SILVER', 'position' => 2, 'remarks' => 'Photo finish']);
+
+    $this->actingAs($user)
+        ->post(route('members.achievements.resolve-and-store', $relay['member']), [...$relay['payload'], 'medal_type' => ''])
+        ->assertSessionHasNoErrors();
+
+    $added = Participation::where('member_id', $relay['member']->id)->sole();
+
+    expect($added)
+        ->position->toBe(2)
+        ->event_record_id->toBe($record->id)
+        ->and($added->achievement)
+        ->medal_type->toBe('SILVER')
+        ->remarks->toBe('Photo finish');
+});
+
+it('gives the medal of an individual event only to that athlete', function (): void {
+    $user = achievementContextUser('members.manageBenefits');
+    $relay = achievementContextRelay($user, 'individual');
+
+    $this->actingAs($user)
+        ->post(route('members.achievements.resolve-and-store', $relay['member']), $relay['payload'])
+        ->assertSessionHasNoErrors();
+
+    expect(Achievement::sole()->participation->member_id)->toBe($relay['member']->id);
+});

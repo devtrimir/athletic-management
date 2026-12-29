@@ -1,4 +1,5 @@
 import type { CoachAchievementsData } from '@/components/coaches/show/achievements/types';
+import type { HomeDistrictDetails } from '@/components/shared/home-district';
 import type { RankOption } from '@/lib/ranks';
 
 export type {
@@ -18,6 +19,12 @@ export type TournamentTierInfo = {
 export type Coach = {
     id: number;
     full_name: string;
+    full_name_en: string | null;
+    father_name: string | null;
+    home_district: HomeDistrictDetails | null;
+    joining_date: string | null;
+    initial_rank: string | null;
+    promotion_date: string | null;
     display_name: string | null;
     blood_group: string | null;
     email: string | null;
@@ -37,6 +44,8 @@ export type Coach = {
         name: string | null;
         short_name: string | null;
     } | null;
+    tier_master?: { id: number; label: string | null } | null;
+    nis_master?: { id: number; name: string | null } | null;
     sports?: CoachSport[];
     certifications?: CoachCertification[];
     promotions?: CoachPromotion[];

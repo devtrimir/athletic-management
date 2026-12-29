@@ -7,6 +7,14 @@ export type TeamProfileTab =
     | 'incharge'
     | 'changelog';
 
+export const TEAM_TAB_LABELS: Record<TeamProfileTab, string> = {
+    overview: 'Overview',
+    players: 'Players',
+    coaches: 'Coaches',
+    incharge: 'Team Prabhari',
+    changelog: 'Change log',
+};
+
 /** Tab URLs that keep the selected session. */
 export function teamTabUrl(
     teamId: number,

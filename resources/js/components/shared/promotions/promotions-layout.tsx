@@ -19,6 +19,7 @@ export function PromotionsLayout({
     view,
     onViewChange,
     addButton,
+    withEvidence = true,
     isEmpty,
     children,
 }: {
@@ -26,6 +27,7 @@ export function PromotionsLayout({
     view: PromotionMode;
     onViewChange: (view: PromotionMode) => void;
     addButton: ReactNode;
+    withEvidence?: boolean;
     isEmpty: boolean;
     children: ReactNode;
 }) {
@@ -43,11 +45,13 @@ export function PromotionsLayout({
                     <p className="text-xs text-muted-foreground">
                         {t('Current rank')}: {currentRankName}
                     </p>
-                    <p className="text-xs text-muted-foreground">
-                        {t(
-                            'Promotion decisions based on multiple achievements and performance evidence.',
-                        )}
-                    </p>
+                    {withEvidence && (
+                        <p className="text-xs text-muted-foreground">
+                            {t(
+                                'Promotion decisions based on multiple achievements and performance evidence.',
+                            )}
+                        </p>
+                    )}
                 </div>
                 <div className="flex flex-wrap gap-2">{addButton}</div>
             </div>

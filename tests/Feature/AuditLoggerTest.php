@@ -2,6 +2,7 @@
 
 use App\Models\AuditLog;
 use App\Models\District;
+use App\Models\TeamMember;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -125,4 +126,15 @@ test('authenticated user id is stored in audit log', function (): void {
     $log = AuditLog::where('action', 'created')->first();
 
     expect($log->user_id)->toBe($user->id);
+});
+
+test('old dates are logged as the stored day, not shifted to UTC', function (): void {
+    $membership = TeamMember::factory()->create(['joined_on' => '2026-04-01', 'left_on' => null]);
+
+    $membership->update(['joined_on' => '2026-07-01']);
+
+    $diff = AuditLog::where('entity', 'TeamMember')->where('action', 'updated')->sole()->diff;
+
+    expect($diff['old']['joined_on'])->toStartWith('2026-04-01')
+        ->and($diff['new']['joined_on'])->toStartWith('2026-07-01');
 });

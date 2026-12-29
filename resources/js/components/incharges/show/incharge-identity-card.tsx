@@ -5,6 +5,7 @@ import {
 import { ProfilePhotoCard } from '@/components/shared/profile-photo-card';
 import { Badge } from '@/components/ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
+import { statusLabel } from '@/lib/service-status';
 import type { Incharge } from './types';
 
 export function InchargeIdentityCard({ incharge }: { incharge: Incharge }) {
@@ -21,8 +22,12 @@ export function InchargeIdentityCard({ incharge }: { incharge: Incharge }) {
             }}
             caption={`${t('PNO')}: ${incharge.pno}`}
             badges={
-                <Badge variant={incharge.is_active ? 'default' : 'outline'}>
-                    {incharge.is_active ? t('Active') : t('Inactive')}
+                <Badge
+                    variant={
+                        incharge.status === 'ACTIVE' ? 'default' : 'outline'
+                    }
+                >
+                    {statusLabel(incharge.status, t)}
                 </Badge>
             }
         />

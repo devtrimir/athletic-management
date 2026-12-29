@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import type { LucideIcon } from 'lucide-react';
 import { ArrowLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { ColorIcon } from '@/components/shared/color-icon';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
@@ -9,7 +10,7 @@ import { dashboard } from '@/routes/external-coach';
 
 /** Heading of a page in the external coach portal, with the way back to the dashboard. */
 export function PortalHeader({
-    icon: Icon,
+    icon,
     title,
     description,
     actions,
@@ -34,7 +35,7 @@ export function PortalHeader({
             >
                 <div className="min-w-0">
                     <div className="flex items-center gap-2 text-xs font-medium tracking-normal text-muted-foreground uppercase">
-                        <Icon className="size-3.5" />
+                        <ColorIcon icon={icon} className="size-4" />
                         {t('External training portal')}
                     </div>
                     <h1 className="mt-1 text-xl font-semibold tracking-tight">

@@ -4,7 +4,8 @@ import { playerCategoryLabel } from '@/lib/player-category';
 import { openHtmlWindow } from '@/lib/print-window';
 import { resolveRankLabel } from '@/lib/ranks';
 import type { RankOption } from '@/lib/ranks';
-import { displayPostingLocation, statusLabel } from './helpers';
+import { statusLabel } from '@/lib/service-status';
+import { displayPostingLocation } from './helpers';
 import type { Member } from './types';
 
 export const EXPORT_COLUMNS: { key: string; label: string }[] = [
@@ -16,6 +17,7 @@ export const EXPORT_COLUMNS: { key: string; label: string }[] = [
     { key: 'dob', label: 'Date of birth' },
     { key: 'rank', label: 'Rank' },
     { key: 'mobile', label: 'Mobile' },
+    { key: 'email', label: 'Email' },
     { key: 'current_status', label: 'Status' },
     { key: 'player_category', label: 'Category' },
     { key: 'player_level', label: 'Level' },
@@ -62,6 +64,8 @@ function columnValue(
                 : '';
         case 'mobile':
             return member.mobile ?? '';
+        case 'email':
+            return member.email ?? '';
         case 'current_status':
             return statusLabel(member.current_status, t);
         case 'player_category':

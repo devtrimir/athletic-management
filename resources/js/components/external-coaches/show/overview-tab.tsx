@@ -10,7 +10,6 @@ import { Badge } from '@/components/ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate, formatDateTime, isoDate } from '@/lib/dates';
 import { genderLabel } from '@/lib/gender';
-import { DocumentList } from './document-list';
 import type { ExternalCoach } from './types';
 
 function ServiceDetails({ coach }: { coach: ExternalCoach }) {
@@ -97,13 +96,6 @@ export function ExternalCoachOverviewTab({ coach }: { coach: ExternalCoach }) {
 
                 <DetailSection title={t('Sports')}>
                     <SportCards sports={coach.sports} />
-                </DetailSection>
-
-                <DetailSection title={t('Documents')}>
-                    <DocumentList
-                        coachId={coach.id}
-                        documents={coach.documents}
-                    />
                 </DetailSection>
 
                 <DetailSection title={t('Notes')}>

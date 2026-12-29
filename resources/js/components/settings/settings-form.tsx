@@ -13,6 +13,7 @@ export function SettingsForm({
     title,
     description,
     recordName,
+    note,
     submitLabel,
     cancelUrl,
     isSaving,
@@ -24,6 +25,8 @@ export function SettingsForm({
     description: string;
     /** Shown in the save bar. */
     recordName: string;
+    /** Shown below it, instead of the text about required fields. */
+    note?: string;
     submitLabel: string;
     cancelUrl: string;
     isSaving: boolean;
@@ -47,7 +50,7 @@ export function SettingsForm({
             <FormActionBar
                 formId={FORM_ID}
                 title={recordName}
-                note={t('Fields marked with * are required.')}
+                note={note ?? t('Fields marked with * are required.')}
                 submitLabel={submitLabel}
                 isSaving={isSaving}
                 cancelUrl={cancelUrl}

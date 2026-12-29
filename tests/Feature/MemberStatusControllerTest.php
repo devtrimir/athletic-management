@@ -91,7 +91,7 @@ test('valid status change writes history and updates member', function () {
     expect($member->fresh()->current_status)->toBe('RETIRED');
 });
 
-test('doping disqualification status can be recorded', function () {
+test('dope positive status can be recorded', function () {
     $user = statusUser('members.changeStatus');
     $member = Member::factory()->create([
         'organization_id' => $user->organization_id,
@@ -100,7 +100,7 @@ test('doping disqualification status can be recorded', function () {
 
     $this->actingAs($user)
         ->post(route('members.status.store', $member), [
-            'status' => 'DOPING_DISQUALIFIED',
+            'status' => 'DOPE_POSITIVE',
             'effective_on' => '2026-06-30',
             'reason' => 'Positive doping test',
         ])
@@ -108,10 +108,10 @@ test('doping disqualification status can be recorded', function () {
 
     $history = MemberStatusHistory::where('member_id', $member->id)->latest()->first();
     expect($history)->not->toBeNull()
-        ->and($history->status)->toBe('DOPING_DISQUALIFIED')
+        ->and($history->status)->toBe('DOPE_POSITIVE')
         ->and($history->reason)->toBe('Positive doping test');
 
-    expect($member->fresh()->current_status)->toBe('DOPING_DISQUALIFIED');
+    expect($member->fresh()->current_status)->toBe('DOPE_POSITIVE');
 });
 
 test('invalid payload returns validation errors', function () {
@@ -241,4 +241,61 @@ test('toast reflects closed memberships count', function () {
             'type' => 'success',
             'message' => __('Status updated and :count team membership(s) closed.', ['count' => 1]),
         ]);
+});
+
+test('a status change cannot close a team membership before its joining date', function () {
+    $user = statusUser('members.changeStatus');
+    $organization = Organization::findOrFail($user->organization_id);
+    $member = Member::factory()->create([
+        'organization_id' => $organization->id,
+        'current_status' => 'ACTIVE',
+    ]);
+    $team = Team::factory()->forOrganization($organization)->create();
+    $teamMember = TeamMember::factory()->create([
+        'team_id' => $team->id,
+        'member_id' => $member->id,
+        'session_id' => $team->session_id,
+        'joined_on' => '2026-04-01',
+        'left_on' => null,
+    ]);
+    $changeStatusOn = fn (string $date) => $this->actingAs($user)
+        ->post(route('members.status.store', $member), [
+            'status' => 'INACTIVE',
+            'effective_on' => $date,
+            'reason' => 'Injury',
+        ]);
+
+    $changeStatusOn('2026-03-31')->assertSessionHasErrors([
+        'effective_on' => __(':name joined :team on :date and cannot leave before that day.', [
+            'name' => $member->full_name,
+            'team' => $team->name,
+            'date' => '01/04/2026',
+        ]),
+    ]);
+    expect($teamMember->fresh()->left_on)->toBeNull()
+        ->and($member->fresh()->current_status)->toBe('ACTIVE');
+
+    $changeStatusOn('2026-04-01')->assertSessionHasNoErrors();
+    expect($teamMember->fresh()->left_on?->toDateString())->toBe('2026-04-01');
+});
+
+test('an active status may be dated before the joining date of a team', function () {
+    $user = statusUser('members.changeStatus');
+    $organization = Organization::findOrFail($user->organization_id);
+    $member = Member::factory()->create(['organization_id' => $organization->id]);
+    $team = Team::factory()->forOrganization($organization)->create();
+    TeamMember::factory()->create([
+        'team_id' => $team->id,
+        'member_id' => $member->id,
+        'session_id' => $team->session_id,
+        'joined_on' => '2026-04-01',
+        'left_on' => null,
+    ]);
+
+    $this->actingAs($user)
+        ->post(route('members.status.store', $member), [
+            'status' => 'ACTIVE',
+            'effective_on' => '2026-03-01',
+        ])
+        ->assertSessionHasNoErrors();
 });

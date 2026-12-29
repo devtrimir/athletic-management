@@ -4,24 +4,28 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useTranslation } from '@/hooks/use-translation';
 import { namedItems, OTHER_VALUE } from './options';
-import type { MemberForm } from './use-member-form';
+import type { OtherChoice } from './use-other-choice';
 
 /** Picks a home district, or lets the user type one from outside the state. */
-export function HomeDistrictField({ memberForm }: { memberForm: MemberForm }) {
+export function HomeDistrictField({
+    districts,
+    choice: { selection, setSelection, otherText, setOtherText, isOther },
+    errors,
+    onChange,
+}: {
+    districts: { id: number; name: string }[];
+    choice: OtherChoice;
+    errors: { home_district_id?: string; other_home_district?: string };
+    /** Only one of the two has a value, never both. */
+    onChange: (districtId: string, otherDistrict: string) => void;
+}) {
     const { t } = useTranslation();
-    const { options, setData, errors, homeDistrictChoice } = memberForm;
-    const { selection, setSelection, otherText, setOtherText, isOther } =
-        homeDistrictChoice;
 
     function changeSelection(value: string): void {
         const isOtherChosen = value === OTHER_VALUE;
 
         setSelection(value);
-        setData((current) => ({
-            ...current,
-            home_district_id: isOtherChosen ? '' : value,
-            other_home_district: isOtherChosen ? otherText : '',
-        }));
+        onChange(isOtherChosen ? '' : value, isOtherChosen ? otherText : '');
     }
 
     return (
@@ -32,7 +36,7 @@ export function HomeDistrictField({ memberForm }: { memberForm: MemberForm }) {
                 value={selection}
                 onValueChange={changeSelection}
                 items={[
-                    ...namedItems(options.districts),
+                    ...namedItems(districts),
                     { value: OTHER_VALUE, label: t('Other / Out of State') },
                 ]}
                 placeholder={t('Select district')}
@@ -54,7 +58,7 @@ export function HomeDistrictField({ memberForm }: { memberForm: MemberForm }) {
                         value={otherText}
                         onChange={(e) => {
                             setOtherText(e.target.value);
-                            setData('other_home_district', e.target.value);
+                            onChange('', e.target.value);
                         }}
                     />
                     <InputError message={errors.other_home_district} />

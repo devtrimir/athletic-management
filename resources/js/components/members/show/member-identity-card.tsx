@@ -8,7 +8,7 @@ import {
 import { ProfilePhotoCard } from '@/components/shared/profile-photo-card';
 import { Badge } from '@/components/ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
-import { statusLabel } from './helpers';
+import { statusLabel } from '@/lib/service-status';
 import type { LinkedCoach, Member } from './types';
 
 export function MemberIdentityCard({

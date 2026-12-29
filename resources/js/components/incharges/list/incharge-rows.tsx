@@ -12,8 +12,14 @@ import { Button } from '@/components/ui/button';
 import { TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
+import { genderLabel } from '@/lib/gender';
+import { rankLabel } from '@/lib/ranks';
+import type { RankOption } from '@/lib/ranks';
+import { statusLabel } from '@/lib/service-status';
 import { cn } from '@/lib/utils';
+import { InchargePhoto } from './incharge-photo';
 import { TEAM_COLUMN_IDS } from './table-columns';
+import type { DetailColumnId } from './table-columns';
 import type { ListedIncharge, ListedTeamAssignment } from './types';
 
 /**
@@ -23,11 +29,11 @@ import type { ListedIncharge, ListedTeamAssignment } from './types';
 export function InchargeRows({
     incharge,
     serialNumber,
-    rank,
+    ranks,
 }: {
     incharge: ListedIncharge;
     serialNumber: number;
-    rank: string;
+    ranks: RankOption[];
 }) {
     const { t } = useTranslation();
     const { shownIds } = useTableColumns();
@@ -40,7 +46,7 @@ export function InchargeRows({
         <IdentityCells
             incharge={incharge}
             serialNumber={serialNumber}
-            rank={rank}
+            ranks={ranks}
             rowSpan={rowSpan}
         />
     );
@@ -72,17 +78,43 @@ export function InchargeRows({
     ));
 }
 
+/** In the order of the columns, as the cells follow the headings. */
+function detailValues(
+    incharge: ListedIncharge,
+    ranks: RankOption[],
+    t: (key: string) => string,
+): Record<DetailColumnId, string | null> {
+    return {
+        full_name_en: incharge.full_name_en,
+        mobile: incharge.mobile,
+        email: incharge.email,
+        father_name: incharge.father_name,
+        dob: formatDate(incharge.date_of_birth),
+        blood_group: incharge.blood_group,
+        gender: genderLabel(incharge.gender, t),
+        home_district: incharge.resolved_home_district,
+        address: incharge.address,
+        joining_date: formatDate(incharge.joining_date),
+        initial_rank: rankLabel(incharge.initial_rank, ranks),
+        promotion_date: formatDate(incharge.promotion_date),
+        status: statusLabel(incharge.status, t),
+        posting: incharge.unit?.name ?? incharge.district?.name ?? null,
+    };
+}
+
 function IdentityCells({
     incharge,
     serialNumber,
-    rank,
+    ranks,
     rowSpan,
 }: {
     incharge: ListedIncharge;
     serialNumber: number;
-    rank: string;
+    ranks: RankOption[];
     rowSpan: number;
 }) {
+    const { t } = useTranslation();
+
     return (
         <>
             <ListingCell
@@ -92,25 +124,31 @@ function IdentityCells({
             >
                 {serialNumber}
             </ListingCell>
-            <ListingCell column="pno" rowSpan={rowSpan}>
-                <ProfileLink inchargeId={incharge.id}>
-                    {incharge.pno}
-                </ProfileLink>
-            </ListingCell>
-            <ListingCell column="rank" rowSpan={rowSpan}>
-                {rank}
+            <ListingCell column="photo" rowSpan={rowSpan}>
+                <div className="flex justify-center">
+                    <InchargePhoto incharge={incharge} />
+                </div>
             </ListingCell>
             <ListingCell column="name" rowSpan={rowSpan}>
                 <ProfileLink inchargeId={incharge.id} className="font-medium">
                     {incharge.full_name}
                 </ProfileLink>
             </ListingCell>
-            <ListingCell column="mobile" rowSpan={rowSpan}>
-                {incharge.mobile || '-'}
+            <ListingCell column="pno" rowSpan={rowSpan}>
+                <ProfileLink inchargeId={incharge.id}>
+                    {incharge.pno}
+                </ProfileLink>
             </ListingCell>
-            <ListingCell column="email" rowSpan={rowSpan}>
-                {incharge.email || '-'}
+            <ListingCell column="rank" rowSpan={rowSpan}>
+                {rankLabel(incharge.rank, ranks)}
             </ListingCell>
+            {Object.entries(detailValues(incharge, ranks, t)).map(
+                ([column, value]) => (
+                    <ListingCell key={column} column={column} rowSpan={rowSpan}>
+                        {value || '-'}
+                    </ListingCell>
+                ),
+            )}
         </>
     );
 }
@@ -130,7 +168,7 @@ function ProfileLink({
             href={InchargeController.show.url(inchargeId)}
             target="_blank"
             rel="noopener noreferrer"
-            className={cn('hover:underline', className)}
+            className={cn('text-primary hover:underline', className)}
         >
             {children}
         </a>

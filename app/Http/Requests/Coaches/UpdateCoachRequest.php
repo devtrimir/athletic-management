@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Coaches;
 
+use App\Models\Coach;
+use App\Models\ServiceStatus;
 use App\Rules\UniquePnoAcrossPeople;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -27,9 +29,16 @@ class UpdateCoachRequest extends FormRequest
 
         return [
             'full_name' => ['sometimes', 'required', 'string', 'max:255'],
+            'full_name_en' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'father_name' => ['sometimes', 'nullable', 'string', 'max:255'],
             'pno' => ['sometimes', 'nullable', 'string', 'max:20', new UniquePnoAcrossPeople($orgId, 'coaches', $coachId, ignoreMemberId: $memberId)],
             'mobile' => ['sometimes', 'nullable', 'string', 'max:20'],
             'blood_group' => ['sometimes', 'nullable', Rule::in(['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'])],
+            'home_district_id' => ['sometimes', 'nullable', 'integer', Rule::exists('districts', 'id'), 'prohibits:other_home_district'],
+            'other_home_district' => ['sometimes', 'nullable', 'string', 'max:255', 'prohibits:home_district_id'],
+            'joining_date' => ['sometimes', 'nullable', 'date'],
+            'initial_rank' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'promotion_date' => ['sometimes', 'nullable', 'date'],
             'district_id' => ['sometimes', 'nullable', 'integer', Rule::exists('districts', 'id'), 'prohibits:unit_id'],
             'unit_id' => ['sometimes', 'nullable', 'integer', Rule::exists('units', 'id'), 'prohibits:district_id'],
             'nis_master_id' => ['sometimes', 'nullable', 'integer', Rule::exists('nis_masters', 'id')->where('kind', 'nis')],
@@ -39,7 +48,8 @@ class UpdateCoachRequest extends FormRequest
             'email' => ['sometimes', 'nullable', 'email', 'max:255'],
             'gender' => ['sometimes', 'nullable', Rule::in(['M', 'F', 'O'])],
             'date_of_birth' => ['sometimes', 'nullable', 'date'],
-            'coach_status' => ['sometimes', 'nullable', Rule::in(['ACTIVE', 'INACTIVE', 'TRANSFERRED', 'RETIRED', 'RESIGNED', 'DISMISSED', 'DECEASED', 'SUSPENDED'])],
+            // The coach may keep a status that is no longer offered.
+            'coach_status' => ['sometimes', 'nullable', Rule::in([...ServiceStatus::offeredCodes('coaches'), $coach?->coach_status])],
             'bio' => ['sometimes', 'nullable', 'string', 'max:4000'],
             'address' => ['sometimes', 'nullable', 'string', 'max:4000'],
 

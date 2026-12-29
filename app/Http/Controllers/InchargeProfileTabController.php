@@ -33,6 +33,27 @@ class InchargeProfileTabController extends Controller
         return Inertia::render('incharges/show', $profileData->specialAchievements($incharge));
     }
 
+    public function promotions(Incharge $incharge, InchargeProfileData $profileData): Response
+    {
+        Gate::authorize('view', $incharge);
+
+        return Inertia::render('incharges/show', $profileData->promotions($incharge));
+    }
+
+    public function status(Incharge $incharge, InchargeProfileData $profileData): Response
+    {
+        Gate::authorize('view', $incharge);
+
+        return Inertia::render('incharges/show', $profileData->status($incharge));
+    }
+
+    public function media(Incharge $incharge, InchargeProfileData $profileData): Response
+    {
+        Gate::authorize('view', $incharge);
+
+        return Inertia::render('incharges/show', $profileData->media($incharge));
+    }
+
     public function teams(Incharge $incharge, InchargeProfileData $profileData): Response
     {
         Gate::authorize('view', $incharge);

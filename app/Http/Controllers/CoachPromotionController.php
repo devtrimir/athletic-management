@@ -16,10 +16,8 @@ use App\Services\PromotionSyncService;
 use App\Support\PrivateDocument;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
-use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CoachPromotionController extends Controller
@@ -108,9 +106,7 @@ class CoachPromotionController extends Controller
 
         abort_if($promotion->coach_id !== $coach->id, 404);
 
-        if ($promotion->document_path !== null) {
-            $this->deleteDocument($promotion->document_path);
-        }
+        $this->documents->delete($promotion);
 
         $this->promotionSyncService->deleteForCoach($promotion);
         $promotion->delete();
@@ -128,29 +124,14 @@ class CoachPromotionController extends Controller
     {
         $this->authorizeDocumentAccess($coach, $promotion);
 
-        return Storage::disk('local')->download(
-            $promotion->document_path,
-            $promotion->document_original_name,
-        );
+        return $this->documents->download($promotion);
     }
 
     public function previewDocument(Coach $coach, CoachPromotion $promotion): BinaryFileResponse
     {
         $this->authorizeDocumentAccess($coach, $promotion);
 
-        $response = response()->file(
-            Storage::disk('local')->path($promotion->document_path),
-            array_filter([
-                'Content-Type' => $promotion->document_mime_type,
-            ]),
-        );
-
-        $response->setContentDisposition(
-            ResponseHeaderBag::DISPOSITION_INLINE,
-            $promotion->document_original_name ?? 'promotion-document',
-        );
-
-        return $response;
+        return $this->documents->preview($promotion);
     }
 
     private function documentFolder(Coach $coach): string
@@ -158,21 +139,14 @@ class CoachPromotionController extends Controller
         return "coach-promotions/{$coach->organization_id}";
     }
 
-    private function deleteDocument(string $path): void
-    {
-        Storage::disk('local')->delete($path);
-    }
-
     private function authorizeDocumentAccess(Coach $coach, CoachPromotion $promotion): void
     {
         Gate::authorize('view', $coach);
         abort_unless($promotion->coach_id === $coach->id, 404);
-        abort_if($promotion->document_path === null, 404);
-        abort_unless(Storage::disk('local')->exists($promotion->document_path), 404);
     }
 
     /**
-     * Set the rank from the recorded promotions, or back to the joining rank when none is left.
+     * Set the rank and promotion date from the recorded promotions, or back to the joining rank when none is left.
      * Only call this after a change to a rank promotion, so that a reward never resets a rank.
      */
     private function syncCoachPromotionState(Coach $coach): void
@@ -186,7 +160,9 @@ class CoachPromotionController extends Controller
             ->first();
 
         $member = $coach->member ?? ($coach->member_id ? Member::find($coach->member_id) : null);
-        $rankCode = $latestPromotion?->to_rank ?? $member?->initial_rank;
+        $rankCode = $latestPromotion?->to_rank ?? $coach->initial_rank ?? $member?->initial_rank;
+
+        $coach->update(['promotion_date' => $latestPromotion?->promotion_date]);
 
         if ($rankCode === null) {
             return;
@@ -203,7 +179,7 @@ class CoachPromotionController extends Controller
             if ($coach->member_id !== null) {
                 Member::query()
                     ->where('id', $coach->member_id)
-                    ->update(['rank' => $rank->code]);
+                    ->update(['rank' => $rank->code, 'promotion_date' => $latestPromotion?->promotion_date]);
             }
         }
     }

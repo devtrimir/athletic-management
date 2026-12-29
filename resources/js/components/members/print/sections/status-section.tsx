@@ -4,13 +4,13 @@ import type { StatusEntry } from '@/components/shared/status-history-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
-import { printValue } from '@/lib/print-values';
+import { statusLabel } from '@/lib/service-status';
 import { DeferredPrintSection } from '../print-section';
 
 export function StatusSection({ entries }: { entries: StatusEntry[] }) {
     const { t } = useTranslation();
     const columns: PrintColumn<StatusEntry>[] = [
-        { label: 'Status', value: (row) => printValue(row.status, t) },
+        { label: 'Status', value: (row) => statusLabel(row.status, t) },
         { label: 'Effective on', value: (row) => formatDate(row.effective_on) },
         { label: 'Reason', value: (row) => row.reason, hideWhenEmpty: true },
         {

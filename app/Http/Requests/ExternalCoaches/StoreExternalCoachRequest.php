@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\ExternalCoaches;
 
-use App\Models\ExternalCoachDocument;
-use Closure;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
 
 class StoreExternalCoachRequest extends FormRequest
@@ -53,7 +50,7 @@ class StoreExternalCoachRequest extends FormRequest
     }
 
     /**
-     * Rules for the photo, sports, venues and documents shared by store and update.
+     * Rules for the photo, sports and venues shared by store and update.
      *
      * @return array<string, mixed>
      */
@@ -68,20 +65,6 @@ class StoreExternalCoachRequest extends FormRequest
             'sport_ids.*' => ['integer', Rule::exists('sports', 'id')->where('organization_id', $orgId)],
             'training_venue_ids' => ['nullable', 'array'],
             'training_venue_ids.*' => ['integer', Rule::exists('training_venues', 'id')->where('organization_id', $orgId)],
-            'documents' => ['nullable', 'array', 'max:10'],
-            'documents.*.type' => ['required', Rule::in(ExternalCoachDocument::TYPES)],
-            'documents.*.file' => [
-                // 17 MB, because the photo and all documents share the 20 MB the server takes for one form.
-                'required', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:17408',
-                // A "combined" document is every proof merged into one PDF.
-                function (string $attribute, mixed $value, Closure $fail): void {
-                    $type = request()->input(str_replace('.file', '.type', $attribute));
-
-                    if ($type === 'combined' && $value instanceof UploadedFile && $value->getMimeType() !== 'application/pdf') {
-                        $fail(__('A combined document must be a PDF.'));
-                    }
-                },
-            ],
         ];
     }
 

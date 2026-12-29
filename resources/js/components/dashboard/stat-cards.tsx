@@ -133,7 +133,7 @@ function CardIcon({
             )}
             style={{ backgroundColor: `${color}18` }}
         >
-            <Icon className="h-5 w-5" style={{ color }} />
+            <Icon className="h-5 w-5 fill-current/20" style={{ color }} />
         </div>
     );
 }

@@ -145,7 +145,6 @@ class ExternalCoachController extends Controller
             'statusHistory' => fn ($query) => $query->with('recordedBy:id,name')->latest('recorded_at')->latest('id'),
             'sports:id,name',
             'trainingVenues:id,name',
-            'documents:id,external_coach_id,type,original_name,mime_type,size_bytes',
         ])->loadCount([
             'externalCoachingAssignments as active_assignments_count' => fn ($query) => $query
                 ->currentlyActive()
@@ -155,6 +154,23 @@ class ExternalCoachController extends Controller
         return Inertia::render('external-coaches/show', [
             'externalCoach' => $externalCoach,
         ]);
+    }
+
+    public function documents(ExternalCoach $externalCoach): Response
+    {
+        Gate::authorize('view', $externalCoach);
+
+        return Inertia::render('external-coaches/documents', [
+            'externalCoach' => $this->profileHeader($externalCoach),
+            'documents' => $externalCoach->documents()->oldest('id')
+                ->get(['id', 'type', 'original_name', 'mime_type', 'size_bytes', 'created_at']),
+        ]);
+    }
+
+    /** @return array<string, mixed> What the header shows on every tab of a coach. */
+    private function profileHeader(ExternalCoach $externalCoach): array
+    {
+        return $externalCoach->only(['id', 'name', 'email', 'phone', 'photo_path', 'status']);
     }
 
     public function assignments(Request $request, ExternalCoach $externalCoach, RankLabels $ranks): Response
@@ -207,7 +223,7 @@ class ExternalCoachController extends Controller
         $assignments = (clone $assignmentsQuery)->paginate($perPage)->withQueryString()->through($forPage);
 
         return Inertia::render('external-coaches/assignments', [
-            'externalCoach' => $externalCoach->only(['id', 'name', 'email', 'phone', 'photo_path', 'status']),
+            'externalCoach' => $this->profileHeader($externalCoach),
             'assignments' => $assignments,
             // Loaded only for the print and the CSV file, which contain all pages.
             'allAssignments' => Inertia::optional(fn () => $assignmentsQuery->get()->map($forPage)),
@@ -319,8 +335,6 @@ class ExternalCoachController extends Controller
     public function edit(ExternalCoach $externalCoach): Response
     {
         Gate::authorize('update', $externalCoach);
-
-        $externalCoach->load('documents:id,external_coach_id,type,original_name,mime_type,size_bytes');
 
         return Inertia::render('external-coaches/edit', [
             'externalCoach' => [

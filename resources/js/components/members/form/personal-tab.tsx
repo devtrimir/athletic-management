@@ -112,6 +112,20 @@ export function PersonalTab({ memberForm }: { memberForm: MemberForm }) {
                     />
                 </FormField>
                 <FormField
+                    label={t('Email')}
+                    htmlFor="email"
+                    wide
+                    error={errors.email}
+                >
+                    <Input
+                        id="email"
+                        type="email"
+                        value={data.email}
+                        onChange={(e) => setData('email', e.target.value)}
+                        maxLength={255}
+                    />
+                </FormField>
+                <FormField
                     label={t('Caste')}
                     htmlFor="caste"
                     wide

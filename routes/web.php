@@ -7,6 +7,7 @@ use App\Http\Controllers\CoachAliasController;
 use App\Http\Controllers\CoachCertificationController;
 use App\Http\Controllers\CoachController;
 use App\Http\Controllers\CoachExportController;
+use App\Http\Controllers\CoachMediaController;
 use App\Http\Controllers\CoachPhotoController;
 use App\Http\Controllers\CoachPlayingAchievementController;
 use App\Http\Controllers\CoachProfileTabController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\CoachStatusController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventParticipantController;
+use App\Http\Controllers\EventRecordController;
 use App\Http\Controllers\ExternalCoach\AthleteController as ExternalCoachAthleteController;
 use App\Http\Controllers\ExternalCoach\Auth\ExternalCoachLoginController;
 use App\Http\Controllers\ExternalCoach\DashboardController as ExternalCoachDashboardController;
@@ -30,9 +32,12 @@ use App\Http\Controllers\ExternalCoachPhotoController;
 use App\Http\Controllers\ExternalTrainingAttendanceController as AdminExternalTrainingAttendanceController;
 use App\Http\Controllers\InchargeAchievementController;
 use App\Http\Controllers\InchargeController;
+use App\Http\Controllers\InchargeMediaController;
 use App\Http\Controllers\InchargePhotoController;
 use App\Http\Controllers\InchargeProfileTabController;
+use App\Http\Controllers\InchargePromotionController;
 use App\Http\Controllers\InchargeSpecialAchievementController;
+use App\Http\Controllers\InchargeStatusController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MedalsExportController;
 use App\Http\Controllers\MedalsReportExportController;
@@ -107,6 +112,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
     Route::get('external-coaches/{externalCoach}/assignments', [ExternalCoachController::class, 'assignments'])->name('external-coaches.assignments');
     Route::get('external-coaches/{externalCoach}/members/{member}/assignments', [ExternalCoachController::class, 'playerAssignments'])->name('external-coaches.player-assignments');
+    Route::get('external-coaches/{externalCoach}/documents', [ExternalCoachController::class, 'documents'])->name('external-coaches.documents');
+    Route::post('external-coaches/{externalCoach}/documents', [ExternalCoachDocumentController::class, 'store'])->name('external-coaches.documents.store');
     Route::get('external-coaches/{externalCoach}/documents/{document}', [ExternalCoachDocumentController::class, 'show'])->name('external-coaches.documents.show');
     Route::delete('external-coaches/{externalCoach}/documents/{document}', [ExternalCoachDocumentController::class, 'destroy'])->name('external-coaches.documents.destroy');
     Route::post('external-coaches/{externalCoach}/photo', [ExternalCoachPhotoController::class, 'store'])->name('external-coaches.photo.store');
@@ -171,6 +178,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('coaches/{coach}/playing-achievements/{playingAchievement}', [CoachPlayingAchievementController::class, 'destroy'])->name('coaches.playing-achievements.destroy');
     Route::get('coaches/{coach}/promotions', [CoachProfileTabController::class, 'promotions'])->name('coaches.promotions');
     Route::get('coaches/{coach}/media', [CoachProfileTabController::class, 'media'])->name('coaches.media');
+    Route::post('coaches/{coach}/media', [CoachMediaController::class, 'store'])->name('coaches.media.store');
+    Route::get('coaches/{coach}/media/download', [CoachMediaController::class, 'download'])->name('coaches.media.download');
     Route::get('coaches/{coach}/aliases', [CoachProfileTabController::class, 'aliases'])->name('coaches.aliases');
     Route::get('coaches/{coach}/changelog', [CoachProfileTabController::class, 'changelog'])->name('coaches.changelog');
     Route::get('coaches/{coach}/status', [CoachProfileTabController::class, 'status'])->name('coaches.status');
@@ -206,6 +215,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('incharges/{incharge}/special-achievements/{specialAchievement}', [InchargeSpecialAchievementController::class, 'destroy'])->name('incharges.special-achievements.destroy');
     Route::get('incharges/{incharge}/special-achievements/{specialAchievement}/order-document', [InchargeSpecialAchievementController::class, 'orderDocument'])->name('incharges.special-achievements.order-document');
     Route::get('incharges/{incharge}/special-achievements/{specialAchievement}/order-document/preview', [InchargeSpecialAchievementController::class, 'previewOrderDocument'])->name('incharges.special-achievements.order-document.preview');
+    Route::get('incharges/{incharge}/promotions', [InchargeProfileTabController::class, 'promotions'])->name('incharges.promotions');
+    Route::scopeBindings()->controller(InchargePromotionController::class)->group(function (): void {
+        Route::post('incharges/{incharge}/promotions', 'store')->name('incharges.promotions.store');
+        Route::patch('incharges/{incharge}/promotions/{promotion}', 'update')->name('incharges.promotions.update');
+        Route::delete('incharges/{incharge}/promotions/{promotion}', 'destroy')->name('incharges.promotions.destroy');
+        Route::get('incharges/{incharge}/promotions/{promotion}/document', 'document')->name('incharges.promotions.document');
+        Route::get('incharges/{incharge}/promotions/{promotion}/document/preview', 'previewDocument')->name('incharges.promotions.document.preview');
+    });
+    Route::get('incharges/{incharge}/status', [InchargeProfileTabController::class, 'status'])->name('incharges.status');
+    Route::post('incharges/{incharge}/status', [InchargeStatusController::class, 'store'])->name('incharges.status.store');
+    Route::get('incharges/{incharge}/media', [InchargeProfileTabController::class, 'media'])->name('incharges.media');
+    Route::post('incharges/{incharge}/media', [InchargeMediaController::class, 'store'])->name('incharges.media.store');
+    Route::get('incharges/{incharge}/media/download', [InchargeMediaController::class, 'download'])->name('incharges.media.download');
     Route::get('incharges/{incharge}/teams', [InchargeProfileTabController::class, 'teams'])->name('incharges.teams');
     Route::get('incharges/{incharge}/changelog', [InchargeProfileTabController::class, 'changelog'])->name('incharges.changelog');
     Route::post('incharges/{incharge}/photo', [InchargePhotoController::class, 'store'])->name('incharges.photo.store');
@@ -261,6 +283,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('tournaments.events.participants.update')->scopeBindings();
     Route::delete('tournaments/{tournament}/events/{event}/participants/{participation}', [EventParticipantController::class, 'destroy'])
         ->name('tournaments.events.participants.destroy')->scopeBindings();
+    Route::put('tournaments/{tournament}/events/{event}/participants/{participation}/record', [EventRecordController::class, 'save'])
+        ->name('tournaments.events.participants.record.save')->scopeBindings();
+    Route::delete('tournaments/{tournament}/events/{event}/participants/{participation}/record', [EventRecordController::class, 'destroy'])
+        ->name('tournaments.events.participants.record.destroy')->scopeBindings();
     Route::get('teams/{team}/members/available', [TeamMemberController::class, 'available'])->name('teams.members.available');
     Route::post('teams/{team}/members/backfill/preview', [TeamMemberController::class, 'previewBackfill'])->name('teams.members.backfill.preview');
     Route::post('teams/{team}/members/backfill', [TeamMemberController::class, 'backfill'])->name('teams.members.backfill');

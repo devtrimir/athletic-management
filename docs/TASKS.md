@@ -266,6 +266,7 @@ See [phases/P02-members.md](phases/P02-members.md) for the full breakdown.
 ### Member media library `feat/member-media-library`
 - [~] **P5M-T06** Upload photos straight to a member with a required tag; private storage for all member photos; select and download several photos as a ZIP; uploads, downloads and deletions in the member change log; gallery modal. After deploying, run `php artisan media:move-to-private` once (try `--dry-run` first) to move older photos off the public disk
 - [~] **P5M-T07** Small WebP thumbnails (640 px) for grids and lists, made on upload or on first view
+- [x] **P5M-T08** The same Media tab for coaches and team prabharis: upload with a tag, view, download as ZIP, delete, and the change log. Files are in `coaches/{id}` and `incharges/{id}`. Photos follow the permissions of the person: `coaches.*` and `incharges.*`, or `media.upload` and `media.delete` together with the view permission
 
 ---
 
@@ -430,6 +431,7 @@ See [phases/P07R-reports-suite.md](phases/P07R-reports-suite.md) for the details
 - [x] **P7R-T16** Reports page with groups and descriptions
 - [x] **P7R-T17** Graphs for the Strength Report, Medal Tally and External Attendance Summary
 - [x] **P7R-T18** Final check of all reports
+- [x] **P7R-T19** Status Report: athletes, coaches and team prabharis by status
 
 ### External coaching of one athlete
 
@@ -438,6 +440,43 @@ The tab "External coaching" on the page of an athlete, for athletes with years o
 - [x] **Data:** index on athlete and date, day counting shared with the report (`AttendanceDays`), `MemberExternalCoaching` with the days per month and in total. Attendance and performance need their own permissions. The print loads only the assignments.
 - [x] **Layout:** the totals, filters by training and year, and three views with counts (attendance, performance, assignments) that load only their own rows. Attendance has a table of months and below it the days of the chosen month; performance updates come in pages of 25. No limit of 50 records any more.
 - [x] **Links:** "Open in attendance list" with the athlete shown as a filter, and a link from each day to its review, whose "Back" returns to the athlete.
+
+### Same details for athletes, coaches and team prabharis
+
+The client wants the three records to match. All three get the same personal and service details, with the same names and in the same order. Details that belong to one role stay there: category, level and playable sports for athletes; NIS info, tier and certifications for coaches. Caste stays with athletes. Nothing is copied between the records of one person; that is P6-T41.
+
+- [x] **Team prabhari details:** English name, father's name, gender, date of birth, blood group, address, home district, posting, joining date, initial rank and promotion date in the form, the profile, the list columns, the print and the change log. All optional.
+- [x] **Coach and athlete details:** English name, father's name, home district, joining date, initial rank and promotion date for coaches; email for athletes. In the form, the profile, the list columns, the quick view, the print and the change log. All optional. The coach form has the same two parts as the form of a team prabhari. A recorded promotion also sets the promotion date of the coach. The athlete import template has no email column.
+- [x] **Team prabhari tabs:** "Promotions & rewards" with a private document, and "Status history" with the eight statuses of a coach, each change with date and reason. Both are also in the print and the change log. The status replaces the active switch of the form and can be filtered in the list; only active prabharis can be assigned to a team. A recorded promotion sets the rank and promotion date. Records of a prabhari need no tournament events as evidence, as a prabhari has none.
+- [x] **List columns:** "English name" and "Status" can be added in all three lists. Both are hidden at first.
+- [x] **Team prabhari list:** the profile photo comes first, then name, PNO and rank. Name and PNO open the profile. Without a photo, users who may edit can upload one from the list.
+- [x] **Statuses as master data:** the statuses of athletes, coaches and team prabharis are managed in Settings › Reference Data › Statuses (`service_statuses`) instead of fixed lists in the code. Each status has a name in both languages, the modules it is offered in, whether the person has left the service (this decides who is in the Joining and Exit Log), and an order. The code of a status never changes. A status in use can only be switched off; Active and Inactive can only be renamed and moved, because the app uses them. `php artisan statuses:sync` adds statuses that people have but the list does not, and shows how many people have each; `deploy.sh` runs it. External coaches keep their own fixed statuses, which control their invitation and login.
+- [x] **Tabs of the profile pages:** the admin chooses in Settings › Reference Data › Profile tabs which tabs are shown on the pages of athletes, coaches, team prabharis, external coaches and teams. All are shown until one is hidden. The hidden ones are kept by route name, such as `incharges.media`, in `organizations.hidden_profile_tabs`. The address of a hidden tab opens the overview (`RedirectHiddenProfileTab`), so old links and saved forms still work. Hiding deletes nothing and is not a permission: prints, exports and reports still show the records. Always shown are the overview and the players of a team, whose print page has the same address. A new tab must be added to `App\Support\ProfileTabs`. Tournaments have one tab beside the overview, so there is nothing to choose.
+
+### Documents of external coaches
+
+- [x] **Own tab:** the documents are in the tab "Documents" after the overview (`external-coaches.documents`), no longer in the form or the overview. They are boxes in a grid: the first one is for uploading, chosen files are added as new boxes where their type is set. Several can be uploaded together, up to 17 MB. Everyone who may see the coach can open them; adding and removing needs `external-coaches.update`.
+
+### File uploads
+
+- [x] **One upload for all files:** everything in `resources/js/components/shared/file-upload/`. `FileUpload` is the field for one file of a form: choose or drop it, see its name, size and picture, replace or remove it, and follow the percentage while it is sent. `DropArea` with `FileRow` is for several files, such as photos, `PhotoTile` for profile photos. The `row` fits between form inputs, the `area` is for places where the upload is the main thing; both follow the width of their place, not of the screen. Allowed types and sizes are in `FILE_RULES`, which must match the form request on the server. A wrong or too large file is refused before it is sent. The attendance photo still comes from the camera only.
+
+### Records
+
+A record is kept apart from the medal: an athlete can win gold and break a record with the same result.
+
+- [x] **Records on the event page:** a result with a medal can have a record, with the old record, its holder (an athlete of the system or a typed name) and the new record. An empty old record means a first record. One row in `event_records` is one record; `participations.event_record_id` links everyone who set it, so a team event has one record for all who took part, not for the squad. The medal cannot be removed while the record exists. The migration also adds the missing indexes on `participations.member_id`, `achievements.participation_id` and `events.tournament_id`.
+- [x] **Records on the athlete profile:** the achievements tab shows the record beside the medal. Adding or changing it needs `tournaments.update`, as on the event page. A team in a team event has one result: "Add achievement" and "Add participant" both save it with `SaveTeamResult`, which gives the medal, position and record to everyone who took part. On the event page, the medal and the record are added and changed in their own columns; the row actions are only about the player. A record needs a medal, so a result without one shows only "Add medal". The pages call it "Merit record", the client's word for it; it is not the "Merit" medal type.
+- [x] **Merit Records report** (`MeritRecordsReport`): one row per record with the names of everyone who set it, the medal, the old and the new record and the old holder. The filters choose the records, so a search for one player still shows the whole team.
+- [ ] **Remove "Merit" from the medal types** for new entries, and correct the medal counts. Old merit medals on the live server need a decision first.
+
+### Icons
+
+- [x] **Coloured icons:** menus, headings, tiles, tabs, empty lists and uploads show their icons in colour. The colour of each icon is set once in `resources/js/lib/icon-tones.ts`; an icon that is not listed there is grey, so add new menu icons to the list. Use `ColorIcon` for a plain icon and `IconTile` for one in a coloured square (`components/shared/color-icon.tsx`). View, edit, delete, download and print buttons get their icon colour from one rule in `resources/css/app.css`, only in `outline` and `ghost` buttons.
+
+### Toast messages
+
+- [x] **Own toast:** at the bottom center of the page, just above the save bar. A round icon pops up, moves to the left while it opens into the message, and closes the same way backwards after 4 seconds (8 with a button such as "Undo"). It waits while the mouse is on it or another browser tab is open. Use `toast` from `@/lib/toast`; the server sends `Inertia::flash('toast', …)` as before. Replaces `sonner`, which removes a toast too early for the closing animation; the package is removed.
 
 ---
 

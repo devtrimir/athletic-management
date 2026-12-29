@@ -4,6 +4,7 @@ use App\Console\Commands\ExternalCoaching\MarkMissingAttendanceCommand;
 use App\Http\Middleware\EnsureExternalCoachIsActive;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RedirectHiddenProfileTab;
 use App\Http\Middleware\RequirePermission;
 use App\Http\Middleware\RequireRole;
 use App\Http\Middleware\SetLocale;
@@ -53,6 +54,8 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleAppearance::class,
             SetLocale::class,
             HandleInertiaRequests::class,
+            // After Inertia, which keeps the message of a saved form through the redirect.
+            RedirectHiddenProfileTab::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 

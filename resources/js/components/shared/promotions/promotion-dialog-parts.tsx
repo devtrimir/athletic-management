@@ -76,7 +76,8 @@ export function PromotionDialogFooter({
 }: {
     isReward: boolean;
     isEditing: boolean;
-    selectedCount: number;
+    /** Number of chosen events; left out for records that need no evidence. */
+    selectedCount?: number;
     /** Problems that no field of the form shows. */
     errors: string[];
     isSubmitting: boolean;
@@ -95,16 +96,8 @@ export function PromotionDialogFooter({
                 {errors.map((error) => (
                     <InputError key={error} message={error} />
                 ))}
-                {selectedCount > 0 ? (
-                    <span className="flex items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-400">
-                        <CheckCircle2 className="size-3.5" />
-                        {selectedCount}{' '}
-                        {t('achievement(s) attached as evidence')}
-                    </span>
-                ) : (
-                    <span className="text-muted-foreground">
-                        {t('Select evidence to continue')}
-                    </span>
+                {selectedCount !== undefined && (
+                    <EvidenceCount count={selectedCount} />
                 )}
             </div>
             <div className="flex items-center gap-2">
@@ -128,5 +121,24 @@ export function PromotionDialogFooter({
                 </Button>
             </div>
         </DialogFooter>
+    );
+}
+
+function EvidenceCount({ count }: { count: number }) {
+    const { t } = useTranslation();
+
+    if (count === 0) {
+        return (
+            <span className="text-muted-foreground">
+                {t('Select evidence to continue')}
+            </span>
+        );
+    }
+
+    return (
+        <span className="flex items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-400">
+            <CheckCircle2 className="size-3.5" />
+            {count} {t('achievement(s) attached as evidence')}
+        </span>
     );
 }

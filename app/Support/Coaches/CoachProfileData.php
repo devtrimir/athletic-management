@@ -18,14 +18,17 @@ use App\Models\Rank;
 use App\Models\Sport;
 use App\Models\TournamentTier;
 use App\Services\AuditLogBuilder;
+use App\Support\MediaLibrary;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 
 class CoachProfileData
 {
     public function __construct(
         private readonly AuditLogBuilder $auditLogBuilder,
         private readonly CoachedAchievements $coachedAchievements,
+        private readonly MediaLibrary $mediaLibrary,
     ) {}
 
     /** @return array<string, mixed> */
@@ -36,6 +39,7 @@ class CoachProfileData
         return [
             ...$this->shell($coach),
             'activeTab' => 'overview',
+            'ranks' => Rank::active()->ordered()->get(['code', 'name', 'short_name', 'rank_order']),
         ];
     }
 
@@ -167,6 +171,11 @@ class CoachProfileData
         return [
             ...$this->shell($coach),
             'activeTab' => 'media',
+            'media' => $this->mediaLibrary->forPerson($coach),
+            'mediaPermissions' => [
+                'upload' => Gate::allows('uploadMedia', $coach),
+                'delete' => Gate::allows('deleteMedia', $coach),
+            ],
         ];
     }
 
@@ -251,6 +260,7 @@ class CoachProfileData
     private function shell(Coach $coach): array
     {
         $coach->loadMissing([
+            'homeDistrict:id,name',
             'district:id,name',
             'unit:id,name,district_id',
             'nisMaster:id,kind,code,name,short_name',

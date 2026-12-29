@@ -2,7 +2,8 @@ import { DetailsTable } from '@/components/print/profile/details-table';
 import { PrintIdentity } from '@/components/print/profile/print-identity';
 import { PrintSection } from '@/components/print/profile/print-section';
 import { genderLabel } from '@/lib/gender';
-import { formatDate, humanize, rankLabel } from '../helpers';
+import { statusLabel } from '@/lib/service-status';
+import { formatDate, rankLabel } from '../helpers';
 import type { Coach } from '../types';
 
 export function CoachProfileSection({
@@ -19,14 +20,26 @@ export function CoachProfileSection({
                     bordered
                     rows={[
                         {
+                            label: 'English name',
+                            value: coach.full_name_en,
+                        },
+                        {
                             label: 'PNO',
                             value: coach.pno ? (
                                 <span className="font-mono">{coach.pno}</span>
                             ) : null,
                         },
                         {
+                            label: 'Status',
+                            value: statusLabel(coach.coach_status, t),
+                        },
+                        {
                             label: 'Rank',
                             value: rankLabel(coach),
+                        },
+                        {
+                            label: "Father's name",
+                            value: coach.father_name,
                         },
                         {
                             label: 'Gender',
@@ -39,10 +52,6 @@ export function CoachProfileSection({
                         {
                             label: 'Blood group',
                             value: coach.blood_group,
-                        },
-                        {
-                            label: 'Status',
-                            value: humanize(coach.coach_status),
                         },
                     ]}
                 />

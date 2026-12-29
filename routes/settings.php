@@ -8,9 +8,11 @@ use App\Http\Controllers\Settings\NisMasterController;
 use App\Http\Controllers\Settings\OrganizationController;
 use App\Http\Controllers\Settings\PointSchemeController;
 use App\Http\Controllers\Settings\ProfileController;
+use App\Http\Controllers\Settings\ProfileTabsController;
 use App\Http\Controllers\Settings\RankController;
 use App\Http\Controllers\Settings\RoleController;
 use App\Http\Controllers\Settings\SecurityController;
+use App\Http\Controllers\Settings\ServiceStatusController;
 use App\Http\Controllers\Settings\SportController;
 use App\Http\Controllers\Settings\SportSessionController;
 use App\Http\Controllers\Settings\TournamentTierController;
@@ -59,6 +61,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('settings/unit-types', UnitTypeController::class)
         ->except(['show'])
         ->names('unit-types');
+
+    Route::resource('settings/service-statuses', ServiceStatusController::class)
+        ->except(['show'])
+        ->names('service-statuses');
+
+    Route::get('settings/profile-tabs', [ProfileTabsController::class, 'edit'])->name('profile-tabs.edit');
+    Route::patch('settings/profile-tabs', [ProfileTabsController::class, 'update'])->name('profile-tabs.update');
 
     Route::resource('settings/districts', DistrictController::class)
         ->except(['show'])

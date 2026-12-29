@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Heading from '@/components/heading';
 import { useTranslation } from '@/hooks/use-translation';
+import { statusLabel } from '@/lib/service-status';
 
 /** Page title, with a card that follows the name, PNO and status as they are typed. */
 export function CoachFormHeader({
@@ -41,7 +42,7 @@ export function CoachFormHeader({
                 </div>
                 <div className="flex flex-wrap gap-2 text-xs">
                     <span className="rounded-full border bg-background px-3 py-1 font-medium">
-                        {status ? t(status) : t('Status pending')}
+                        {status ? statusLabel(status, t) : t('Status pending')}
                     </span>
                 </div>
             </div>

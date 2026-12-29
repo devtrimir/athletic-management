@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Concerns\Auditable;
+use App\Concerns\HasHomeDistrict;
 use App\Concerns\HasMedia;
 use App\Concerns\Tenanted;
 use App\Observers\AuditObserver;
@@ -39,6 +40,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $dob
  * @property Carbon|null $joining_date
  * @property string|null $mobile
+ * @property string|null $email
  * @property int|null $home_district_id
  * @property string|null $other_home_district
  * @property int|null $posting_district_id
@@ -91,6 +93,7 @@ use Illuminate\Support\Carbon;
     'dob',
     'joining_date',
     'mobile',
+    'email',
     'home_district_id',
     'other_home_district',
     'posting_district_id',
@@ -104,18 +107,7 @@ use Illuminate\Support\Carbon;
 class Member extends Model
 {
     /** @use HasFactory<MemberFactory> */
-    use Auditable, HasFactory, HasMedia, SoftDeletes, Tenanted;
-
-    /** @var list<string> */
-    public const STATUSES = [
-        'ACTIVE',
-        'INACTIVE',
-        'RESIGNED',
-        'DISMISSED',
-        'DECEASED',
-        'RETIRED',
-        'DOPING_DISQUALIFIED',
-    ];
+    use Auditable, HasFactory, HasHomeDistrict, HasMedia, SoftDeletes, Tenanted;
 
     /**
      * @return array<string, string>
@@ -141,14 +133,6 @@ class Member extends Model
         );
     }
 
-    /** @return Attribute<string|null, never> */
-    protected function resolvedHomeDistrict(): Attribute
-    {
-        return Attribute::make(
-            get: fn (): ?string => $this->homeDistrict?->name ?? $this->other_home_district,
-        );
-    }
-
     /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {
@@ -167,12 +151,6 @@ class Member extends Model
     public function sport(): BelongsTo
     {
         return $this->belongsTo(Sport::class);
-    }
-
-    /** @return BelongsTo<District, $this> */
-    public function homeDistrict(): BelongsTo
-    {
-        return $this->belongsTo(District::class, 'home_district_id');
     }
 
     /** @return BelongsTo<District, $this> */

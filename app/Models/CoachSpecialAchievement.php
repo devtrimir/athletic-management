@@ -44,7 +44,7 @@ use Illuminate\Support\Carbon;
     'achievement_type',
     'title',
     'awarded_on',
-    'issuingAuthority',
+    'issuing_authority',
     'order_reference',
     'order_document_path',
     'order_document_original_name',

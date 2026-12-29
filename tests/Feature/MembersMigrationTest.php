@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Models\Member;
-use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -30,9 +29,10 @@ test('members table has all required columns', function () {
     }
 });
 
-test('members current_status rejects invalid values', function () {
+test('members current_status holds any status that is added in Settings', function () {
     $member = Member::factory()->create();
 
-    expect(fn () => DB::table('members')->where('id', $member->id)->update(['current_status' => 'INVALID']))
-        ->toThrow(QueryException::class);
+    DB::table('members')->where('id', $member->id)->update(['current_status' => 'ON_LEAVE']);
+
+    expect($member->refresh()->current_status)->toBe('ON_LEAVE');
 });

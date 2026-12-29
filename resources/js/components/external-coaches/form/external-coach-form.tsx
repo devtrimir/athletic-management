@@ -2,7 +2,6 @@ import { Dumbbell, IdCard } from 'lucide-react';
 import { FormCard } from '@/components/shared/form-card';
 import { FormGrid } from '@/components/shared/form-grid';
 import { useTranslation } from '@/hooks/use-translation';
-import { DocumentsCard } from './documents-card';
 import { ContactFields, IdentityFields } from './personal-fields';
 import { PhotoField } from './photo-field';
 import { ServiceFields } from './service-fields';
@@ -63,8 +62,6 @@ export function ExternalCoachForm({
                     <TrainingFields form={form} options={options} />
                 </FormGrid>
             </FormCard>
-
-            <DocumentsCard form={form} coach={coach} />
         </form>
     );
 }

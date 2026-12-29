@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { toast } from 'sonner';
-import { store } from '@/actions/App/Http/Controllers/MemberMediaController';
+import { DropArea } from '@/components/shared/file-upload/drop-area';
+import { FILE_RULES } from '@/components/shared/file-upload/file-rules';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -13,27 +13,28 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useTranslation } from '@/hooks/use-translation';
-import { PhotoDropzone } from './photo-dropzone';
+import { toast } from '@/lib/toast';
 import { UploadQueue } from './upload-queue';
 import { usePhotoUploads } from './use-photo-uploads';
 
 /** Uploads photos that belong to no tournament. One tag describes the whole batch. */
 export function UploadPhotosDialog({
-    memberId,
+    uploadUrl,
+    hasTournamentPhotos,
     knownTags,
     onClose,
     onUploaded,
 }: {
-    memberId: number;
+    uploadUrl: string;
+    hasTournamentPhotos: boolean;
     knownTags: string[];
     onClose: () => void;
     onUploaded: () => void;
 }) {
     const { t } = useTranslation();
     const [tag, setTag] = useState('');
-    const { items, addFiles, removeItem, uploadItems } = usePhotoUploads(
-        store.url(memberId),
-    );
+    const { items, addFiles, removeItem, uploadItems } =
+        usePhotoUploads(uploadUrl);
     const uploading = items.some((item) => item.status === 'uploading');
     const toUpload = items.filter(
         (item) => item.status === 'waiting' || item.status === 'error',
@@ -59,9 +60,11 @@ export function UploadPhotosDialog({
                 <DialogHeader>
                     <DialogTitle>{t('Upload photos')}</DialogTitle>
                     <DialogDescription>
-                        {t(
-                            'For photos that are not from a tournament. The tag tells others what they show.',
-                        )}
+                        {hasTournamentPhotos
+                            ? t(
+                                  'For photos that are not from a tournament. The tag tells others what they show.',
+                              )
+                            : t('The tag tells others what the photos show.')}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -83,7 +86,14 @@ export function UploadPhotosDialog({
                     </datalist>
                 </div>
 
-                <PhotoDropzone onFiles={addFiles} />
+                <DropArea
+                    title={t('Choose photos or drop them here')}
+                    rule={FILE_RULES.photo}
+                    variant="area"
+                    multiple
+                    disabled={uploading}
+                    onFiles={addFiles}
+                />
                 <UploadQueue items={items} onRemove={removeItem} />
 
                 <DialogFooter className="items-center">

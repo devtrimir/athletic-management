@@ -5,6 +5,7 @@ import {
     CalendarCheck,
     CalendarClock,
     CalendarRange,
+    CircleDot,
     ClipboardList,
     FileWarning,
     IndianRupee,
@@ -13,6 +14,7 @@ import {
     Shuffle,
     Star,
     TrendingUp,
+    Trophy,
     UserCog,
     Users,
 } from 'lucide-react';
@@ -49,6 +51,13 @@ export const REPORT_GROUPS: ReportGroup[] = [
                 description:
                     'Who joined and who left the service, with the date and the reason.',
                 icon: ArrowLeftRight,
+            },
+            {
+                key: 'service-status',
+                name: 'Status Report',
+                description:
+                    'Athletes, coaches and team prabharis by status, such as retired or dope positive.',
+                icon: CircleDot,
             },
             {
                 key: 'age-service',
@@ -121,6 +130,13 @@ export const REPORT_GROUPS: ReportGroup[] = [
                 description:
                     'Every achievement, by date or as the full record of each athlete.',
                 icon: Star,
+            },
+            {
+                key: 'merit-records',
+                name: 'Merit Records',
+                description:
+                    'Records set with a medal: the old and the new record, and who held the old one.',
+                icon: Trophy,
             },
             {
                 key: 'participation',

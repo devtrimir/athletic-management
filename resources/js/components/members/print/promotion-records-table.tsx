@@ -19,7 +19,8 @@ type DetailItem = {
 const NUMBER_COLUMN: PrintColumn<PrintPromotion> = {
     label: 'S.No.',
     value: (_row, index) => index + 1,
-    headClassName: 'w-10 p-2 align-top',
+    // A share of the width; with a fixed width the browser gives this column all that is left over.
+    headClassName: 'w-[1%] p-2 align-top whitespace-nowrap',
     cellClassName:
         'p-3 text-center text-xs font-medium text-muted-foreground print:p-2',
 };
@@ -59,7 +60,8 @@ function RecordDetailsRow({
 }) {
     const { t } = useTranslation();
     const visibleItems = items.filter((item) => hasPrintableValue(item.value));
-    const hasEvidence = record.evidences.length > 0;
+    const evidences = record.evidences ?? [];
+    const hasEvidence = evidences.length > 0;
 
     if (visibleItems.length === 0 && !hasEvidence) {
         return null;
@@ -79,7 +81,7 @@ function RecordDetailsRow({
                         <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase print:text-[9px]">
                             {t('Evidence')}
                         </p>
-                        <EvidenceTable evidences={record.evidences} />
+                        <EvidenceTable evidences={evidences} />
                     </div>
                 )}
             </td>

@@ -24,12 +24,18 @@ export const MEMBER_COLUMNS = {
         group: SERVICE,
         hiddenByDefault: true,
     },
+    full_name_normalized: {
+        label: 'English name',
+        group: PERSONAL,
+        hiddenByDefault: true,
+    },
     father_name: {
         label: "Father's name",
         group: PERSONAL,
         hiddenByDefault: true,
     },
     mobile: { label: 'Mobile', group: PERSONAL, hiddenByDefault: true },
+    email: { label: 'Email', group: PERSONAL, hiddenByDefault: true },
     dob: { label: 'Date of birth', group: PERSONAL, hiddenByDefault: true },
     blood_group: { label: 'Blood group', group: PERSONAL },
     gender: { label: 'Gender', group: PERSONAL },

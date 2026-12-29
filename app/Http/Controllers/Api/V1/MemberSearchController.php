@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\MemberSearchResource;
 use App\Models\Member;
+use App\Models\ServiceStatus;
 use App\Models\Team;
 use App\Models\TeamMember;
 use App\Services\MemberSearchService;
@@ -26,7 +27,7 @@ class MemberSearchController extends Controller
             'q' => ['required', 'string', 'min:1', 'max:100'],
             'player_category' => ['nullable', 'string', 'in:GD,SPORTS_QUOTA'],
             'player_level' => ['nullable', 'string', 'in:ZONAL,NATIONAL,INTERNATIONAL,AIPSC'],
-            'current_status' => ['nullable', 'string', Rule::in(Member::STATUSES)],
+            'current_status' => ['nullable', 'string', Rule::in(ServiceStatus::codes('members'))],
             'sport_id' => ['nullable', 'integer', Rule::exists('sports', 'id')->where('organization_id', (int) $request->user()->organization_id)],
             'available_for_team_id' => ['nullable', 'integer', Rule::exists('teams', 'id')->where('organization_id', (int) $request->user()->organization_id)],
             'available_for_session_id' => ['nullable', 'integer', Rule::exists('sport_sessions', 'id')->where('organization_id', (int) $request->user()->organization_id)],

@@ -7,6 +7,7 @@ import {
     MISSING_DETAILS,
     PARTICIPATION,
     PROMOTIONS_REWARDS,
+    SERVICE_STATUS,
     SPORTS_CALENDAR,
     STRENGTH,
 } from './types';
@@ -31,6 +32,18 @@ const REPORT_FILTERS: Record<string, string[]> = {
         'posting',
         'member_name',
         'event_name',
+    ],
+    'merit-records': [
+        'session_id',
+        'tournament_id',
+        'sport_id',
+        'team_id',
+        'tier_id',
+        'status',
+        'member_name',
+        'event_name',
+        'from_date',
+        'to_date',
     ],
     [PARTICIPATION]: [
         'group_by',
@@ -111,6 +124,15 @@ const REPORT_FILTERS: Record<string, string[]> = {
         'member_name',
     ],
     [MISSING_DETAILS]: ['group_by', 'player_status', 'detail', 'member_name'],
+    [SERVICE_STATUS]: [
+        'group_by',
+        'status',
+        'sport_id',
+        'posting',
+        'member_name',
+        'from_date',
+        'to_date',
+    ],
     [JOINING_EXIT_LOG]: [
         'group_by',
         'status',

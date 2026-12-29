@@ -983,7 +983,6 @@ test('show does not expose member achievement or promotion props on coach profil
             ->missing('auditLog')
             ->missing('statusHistory')
             ->missing('aliases')
-            ->missing('ranks')
             ->missing('sessions')
         );
 });
@@ -2489,4 +2488,92 @@ test('destroy soft-deletes coach and redirects to index', function () {
         ->assertRedirect(route('coaches.index'));
 
     $this->assertSoftDeleted('coaches', ['id' => $coach->id]);
+});
+
+test('saves and shows the personal and service details of a coach', function () {
+    $user = coachUser('coaches.view', 'coaches.create', 'coaches.update');
+    coachRank('CONSTABLE', 1);
+    $home = District::factory()->create();
+    $details = [
+        'full_name' => 'आशा सिंह',
+        'full_name_en' => 'Asha Singh',
+        'father_name' => 'राम सिंह',
+        'pno' => 'PNO-200',
+        'home_district_id' => $home->id,
+        'other_home_district' => null,
+        'joining_date' => '2006-07-01',
+        'initial_rank' => 'CONSTABLE',
+        'promotion_date' => '2018-01-15',
+    ];
+
+    $this->actingAs($user)
+        ->post(route('coaches.store'), $details)
+        ->assertSessionHasNoErrors()
+        ->assertRedirect();
+
+    $coach = Coach::query()->where('pno', 'PNO-200')->firstOrFail();
+
+    foreach (['coaches.show', 'coaches.edit', 'coaches.preview'] as $page) {
+        $this->actingAs($user)
+            ->get(route($page, $coach))
+            ->assertOk()
+            ->assertInertia(function ($inertia) use ($details, $home) {
+                foreach ($details as $field => $value) {
+                    $inertia->where("coach.{$field}", $value);
+                }
+
+                $inertia->where('coach.home_district', ['id' => $home->id, 'name' => $home->name, 'is_other' => false])
+                    ->where('ranks.0.code', 'CONSTABLE');
+            });
+    }
+
+    $this->actingAs($user)
+        ->get(route('coaches.index', ['filter' => ['status_scope' => 'inactive']]))
+        ->assertInertia(fn ($page) => $page
+            ->where('coaches.data.0.father_name', 'राम सिंह')
+            ->where('coaches.data.0.joining_date', '2006-07-01')
+            ->where('coaches.data.0.promotion_date', '2018-01-15')
+            ->where('coaches.data.0.resolved_home_district', $home->name));
+
+    $this->actingAs($user)
+        ->getJson(route('v1.coaches.preview', $coach))
+        ->assertOk()
+        ->assertJsonPath('father_name', 'राम सिंह')
+        ->assertJsonPath('home_district.name', $home->name)
+        ->assertJsonPath('joining_date', '2006-07-01')
+        ->assertJsonPath('initial_rank', 'Constable');
+
+    $this->actingAs($user)
+        ->patch(route('coaches.update', $coach), [
+            ...$details,
+            'home_district_id' => '',
+            'other_home_district' => 'Rohtak, Haryana',
+        ])
+        ->assertSessionHasNoErrors();
+
+    $this->actingAs($user)
+        ->get(route('coaches.show', $coach))
+        ->assertInertia(fn ($page) => $page
+            ->where('coach.home_district', ['id' => null, 'name' => 'Rohtak, Haryana', 'is_other' => true]));
+
+    $changes = collect(app(AuditLogBuilder::class)->forCoach($coach))->flatMap(fn (array $entry): array => $entry['changes']);
+
+    expect($changes->where('field', 'Home district')->pluck('old'))->toContain($home->name);
+});
+
+test('refuses two home districts for a coach', function () {
+    $user = coachUser('coaches.create', 'coaches.update');
+    $coach = Coach::factory()->create(['organization_id' => $user->organization_id]);
+    $both = [
+        'full_name' => 'Asha Singh',
+        'home_district_id' => District::factory()->create()->id,
+        'other_home_district' => 'Rohtak',
+    ];
+
+    $this->actingAs($user)
+        ->post(route('coaches.store'), $both)
+        ->assertSessionHasErrors(['home_district_id', 'other_home_district']);
+    $this->actingAs($user)
+        ->patch(route('coaches.update', $coach), $both)
+        ->assertSessionHasErrors(['home_district_id', 'other_home_district']);
 });

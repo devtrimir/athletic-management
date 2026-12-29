@@ -24,14 +24,14 @@ class InchargeFactory extends Factory
             'rank' => fake()->randomElement(['Constable', 'Head Constable', 'SI', 'Inspector']),
             'mobile' => fake()->optional()->numerify('##########'),
             'email' => fake()->optional()->safeEmail(),
-            'is_active' => true,
+            'status' => 'ACTIVE',
             'remarks' => fake()->optional()->sentence(),
         ];
     }
 
     public function inactive(): static
     {
-        return $this->state(fn (): array => ['is_active' => false]);
+        return $this->state(fn (): array => ['status' => 'INACTIVE']);
     }
 
     public function forOrganization(Organization $organization): static

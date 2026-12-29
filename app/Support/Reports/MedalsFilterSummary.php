@@ -6,6 +6,7 @@ namespace App\Support\Reports;
 
 use App\Models\District;
 use App\Models\Event;
+use App\Models\ServiceStatus;
 use App\Models\Sport;
 use App\Models\SportSession;
 use App\Models\Tournament;
@@ -25,6 +26,7 @@ class MedalsFilterSummary
      */
     public function lines(int $orgId, array $filters): array
     {
+        $statusNames = ServiceStatus::labels();
         $codes = fn (string $key): ?string => $this->join($filters[$key] ?? [], ReportColumn::codeName(...));
         $texts = fn (string $key): ?string => $this->join($filters[$key] ?? []);
         $inOrganisation = fn (string $model, string $key): ?string => $this->join(
@@ -52,7 +54,7 @@ class MedalsFilterSummary
             'Rank' => $this->join($filters['rank_codes'] ?? [], $this->ranks->label(...)),
             'Player category' => $codes('player_categories'),
             'Player level' => $codes('player_levels'),
-            'Status' => $codes('statuses'),
+            'Status' => $this->join($filters['statuses'] ?? [], fn (string $code): string => $statusNames[$code] ?? $code),
             'Tournament name' => $filters['tournament_name'] ?? null,
             'Venue' => $filters['venue'] ?? null,
             'Date' => ReportColumn::dateRangeText($filters['date_from'] ?? null, $filters['date_to'] ?? null),

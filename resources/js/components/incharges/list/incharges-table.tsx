@@ -6,7 +6,6 @@ import { ListingTable } from '@/components/data-table/listing-table';
 import { TableBody, TableHeader, TableRow } from '@/components/ui/table';
 import { useTranslation } from '@/hooks/use-translation';
 import type { RankOption } from '@/lib/ranks';
-import { rankLabel } from '@/lib/ranks';
 import { InchargeRows } from './incharge-rows';
 import type { PaginatedIncharges } from './types';
 
@@ -35,7 +34,7 @@ export function InchargesTable({
                         key={incharge.id}
                         incharge={incharge}
                         serialNumber={(incharges.from ?? 1) + index}
-                        rank={rankLabel(incharge.rank, ranks)}
+                        ranks={ranks}
                     />
                 ))}
             </TableBody>

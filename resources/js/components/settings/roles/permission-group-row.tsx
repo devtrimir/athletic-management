@@ -1,32 +1,8 @@
 import { usePage } from '@inertiajs/react';
+import { SwitchTile } from '@/components/shared/switch-tile';
 import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
 import { useTranslation } from '@/hooks/use-translation';
-import { cn } from '@/lib/utils';
 import type { PermissionGroup } from './permission-groups';
-
-/** The whole tile can be clicked, not only its switch. */
-function PermissionTile({
-    label,
-    isChosen,
-    onChange,
-}: {
-    label: string;
-    isChosen: boolean;
-    onChange: (isChosen: boolean) => void;
-}) {
-    return (
-        <label
-            className={cn(
-                'flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm leading-snug transition-colors not-in-disabled:cursor-pointer not-in-disabled:hover:bg-muted/50',
-                !isChosen && 'text-muted-foreground',
-            )}
-        >
-            {label}
-            <Switch checked={isChosen} onCheckedChange={onChange} />
-        </label>
-    );
-}
 
 /** One group: its name, how many are chosen, and a switch for each permission. */
 export function PermissionGroupRow({
@@ -83,14 +59,14 @@ export function PermissionGroupRow({
             </div>
             <div className="grid content-start gap-2 @lg:grid-cols-2 @4xl:grid-cols-3">
                 {group.permissions.map((permission) => (
-                    <PermissionTile
+                    <SwitchTile
                         key={permission.id}
                         label={
                             locale === 'hi'
                                 ? permission.name_hi
                                 : permission.name_en
                         }
-                        isChosen={selectedIds.includes(permission.id)}
+                        isOn={selectedIds.includes(permission.id)}
                         onChange={(isChosen) =>
                             setChosen([permission.id], isChosen)
                         }

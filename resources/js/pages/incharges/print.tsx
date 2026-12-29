@@ -9,6 +9,8 @@ import {
 import { SpecialAchievementsSection } from '@/components/incharges/print/special-achievements-section';
 import { TeamsSection } from '@/components/incharges/print/teams-section';
 import type { InchargePrintProps } from '@/components/incharges/print/types';
+import { PromotionsSection } from '@/components/members/print/sections/promotions-section';
+import { StatusSection } from '@/components/members/print/sections/status-section';
 import {
     PrintOptions,
     PrintSectionChoices,
@@ -22,6 +24,8 @@ export default function InchargePrintPreview({
     assignments,
     achievements,
     specialAchievements,
+    promotions,
+    statusHistory,
     ranks,
 }: InchargePrintProps) {
     const { t } = useTranslation();
@@ -61,6 +65,12 @@ export default function InchargePrintPreview({
                     <SpecialAchievementsSection
                         records={specialAchievements.records}
                     />
+                )}
+                {isSelected('promotions') && (
+                    <PromotionsSection promotions={promotions} ranks={ranks} />
+                )}
+                {isSelected('status') && (
+                    <StatusSection entries={statusHistory} />
                 )}
             </ProfilePrintSheet>
         </>

@@ -32,6 +32,7 @@ class MemberExportController extends Controller
         'dob' => 'Date of Birth',
         'rank' => 'Rank',
         'mobile' => 'Mobile',
+        'email' => 'Email',
         'current_status' => 'Status',
         'player_category' => 'Category',
         'player_level' => 'Level',

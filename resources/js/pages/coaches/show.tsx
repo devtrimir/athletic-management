@@ -1,5 +1,9 @@
 import { Deferred, Head, setLayoutProps } from '@inertiajs/react';
+import CoachMediaListController from '@/actions/App/Http/Controllers/Api/V1/CoachMediaController';
 import { index as coachesIndex } from '@/actions/App/Http/Controllers/CoachController';
+import CoachMediaController from '@/actions/App/Http/Controllers/CoachMediaController';
+import CoachPromotionController from '@/actions/App/Http/Controllers/CoachPromotionController';
+import { store as storeCoachStatus } from '@/actions/App/Http/Controllers/CoachStatusController';
 import { CoachAchievementsTab } from '@/components/coaches/show/achievements/achievements-tab';
 import { CoachAssignmentsTab } from '@/components/coaches/show/assignments-tab';
 import { CoachCertificationsTab } from '@/components/coaches/show/certifications/certifications-tab';
@@ -8,12 +12,13 @@ import { CoachProfileHeader } from '@/components/coaches/show/coach-profile-head
 import { CoachTabList } from '@/components/coaches/show/coach-tab-list';
 import { CoachOverviewTab } from '@/components/coaches/show/overview-tab';
 import type { CoachShowProps } from '@/components/coaches/show/page-props';
-import { CoachPromotionsTab } from '@/components/coaches/show/promotions/promotions-tab';
+import { PromotionsTab } from '@/components/coaches/show/promotions/promotions-tab';
 import { CoachSportsTab } from '@/components/coaches/show/sports/sports-tab';
-import { CoachStatusHistoryTab } from '@/components/coaches/show/status-history-tab';
 import { COACH_SHOW_TABS } from '@/components/coaches/show/tab-links';
 import { CoachSpecialAchievementsTab } from '@/components/coaches/special-achievements-tab';
+import { MediaTab } from '@/components/members/media/media-tab';
 import { ChangeLog } from '@/components/shared/change-log/change-log';
+import { ServiceStatusTab } from '@/components/shared/service-status/service-status-tab';
 import { TabSkeleton } from '@/components/shared/tab-skeleton';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { useTranslation } from '@/hooks/use-translation';
@@ -32,6 +37,8 @@ export default function CoachesShow({
     rewardEvidenceOptions = [],
     specialAchievements,
     playingAchievements,
+    media,
+    mediaPermissions,
 }: CoachShowProps) {
     const { t } = useTranslation();
     const activeTab = COACH_SHOW_TABS.includes(activeTabProp)
@@ -57,7 +64,7 @@ export default function CoachesShow({
                     <CoachTabList coachId={coach.id} />
 
                     <TabsContent value="overview">
-                        <CoachOverviewTab coach={coach} />
+                        <CoachOverviewTab coach={coach} ranks={ranks} />
                     </TabsContent>
                     <TabsContent value="assignments">
                         <CoachAssignmentsTab assignments={coachTeams} />
@@ -97,22 +104,59 @@ export default function CoachesShow({
                         </Deferred>
                     </TabsContent>
                     <TabsContent value="promotions">
-                        <CoachPromotionsTab
-                            coach={coach}
+                        <PromotionsTab
+                            person={{
+                                full_name: coach.full_name,
+                                rank:
+                                    coach.rank_master?.code ??
+                                    coach.rank_master?.name ??
+                                    null,
+                                promotionDescription: t(
+                                    'Promote coach to a higher rank based on verified tournament achievements.',
+                                ),
+                                urls: {
+                                    store: CoachPromotionController.store.url(
+                                        coach.id,
+                                    ),
+                                    update: (promotion) =>
+                                        CoachPromotionController.update.url({
+                                            coach: coach.id,
+                                            promotion,
+                                        }),
+                                    destroy: (promotion) =>
+                                        CoachPromotionController.destroy.url({
+                                            coach: coach.id,
+                                            promotion,
+                                        }),
+                                },
+                            }}
                             ranks={ranks}
                             promotions={coach.promotions ?? []}
                             evidenceSessions={rewardEvidenceOptions}
                         />
                     </TabsContent>
                     <TabsContent value="media">
-                        <div className="rounded-xl border bg-card p-6">
-                            <h3 className="text-sm font-medium">
-                                {t('Media')}
-                            </h3>
-                            <p className="mt-2 text-sm text-muted-foreground">
-                                {t('No media files recorded yet.')}
-                            </p>
-                        </div>
+                        {media && (
+                            <MediaTab
+                                key={coach.id}
+                                urls={{
+                                    list: CoachMediaListController.url(
+                                        coach.id,
+                                    ),
+                                    upload: CoachMediaController.store.url(
+                                        coach.id,
+                                    ),
+                                    download: (ids) =>
+                                        CoachMediaController.download.url(
+                                            coach.id,
+                                            { query: { ids } },
+                                        ),
+                                }}
+                                canUpload={mediaPermissions?.upload ?? false}
+                                canDelete={mediaPermissions?.delete ?? false}
+                                initialMedia={media}
+                            />
+                        )}
                     </TabsContent>
                     <TabsContent value="changelog">
                         <Deferred
@@ -129,8 +173,10 @@ export default function CoachesShow({
                         </Deferred>
                     </TabsContent>
                     <TabsContent value="status">
-                        <CoachStatusHistoryTab
-                            coach={coach}
+                        <ServiceStatusTab
+                            module="coaches"
+                            currentStatus={coach.coach_status ?? 'ACTIVE'}
+                            saveUrl={storeCoachStatus.url(coach)}
                             statusHistory={statusHistory}
                         />
                     </TabsContent>

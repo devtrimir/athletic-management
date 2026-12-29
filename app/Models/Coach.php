@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Concerns\Auditable;
+use App\Concerns\HasHomeDistrict;
+use App\Concerns\HasMedia;
 use App\Concerns\Tenanted;
 use App\Models\Scopes\BelongsToOrganization;
 use App\Observers\AuditObserver;
@@ -26,12 +28,15 @@ use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
  * @property int $organization_id
  * @property int|null $member_id
  * @property string $full_name
+ * @property string|null $full_name_en
+ * @property string|null $father_name
  * @property string|null $pno
  * @property string|null $mobile
  * @property string|null $blood_group
@@ -43,16 +48,23 @@ use Illuminate\Support\Facades\DB;
  * @property string|null $bio
  * @property string|null $address
  * @property string|null $photo_path
+ * @property int|null $home_district_id
+ * @property string|null $other_home_district
  * @property int|null $district_id
  * @property int|null $unit_id
  * @property int|null $nis_master_id
  * @property int|null $tier_master_id
  * @property int|null $rank_master_id
+ * @property string|null $initial_rank The code of the rank at hiring, or its text when it is not in the list.
+ * @property Carbon|null $joining_date
+ * @property Carbon|null $promotion_date
  * @property Carbon|null $deleted_at
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property-read Organization $organization
  * @property-read Member|null $member
+ * @property-read District|null $homeDistrict
+ * @property-read string|null $resolved_home_district
  * @property-read Collection<int, CoachAlias> $aliases
  * @property-read Collection<int, CoachStatusHistory> $statusHistory
  * @property-read Collection<int, CoachCertification> $certifications
@@ -67,14 +79,20 @@ use Illuminate\Support\Facades\DB;
     'member_id',
     'full_name',
     'full_name_en',
+    'father_name',
     'pno',
     'mobile',
     'blood_group',
+    'home_district_id',
+    'other_home_district',
     'district_id',
     'unit_id',
     'nis_master_id',
     'tier_master_id',
     'rank_master_id',
+    'initial_rank',
+    'joining_date',
+    'promotion_date',
     'display_name',
     'display_name_en',
     'email',
@@ -89,7 +107,7 @@ use Illuminate\Support\Facades\DB;
 class Coach extends Model
 {
     /** @use HasFactory<CoachFactory> */
-    use Auditable, HasFactory, SoftDeletes, Tenanted;
+    use Auditable, HasFactory, HasHomeDistrict, HasMedia, SoftDeletes, Tenanted;
 
     /**
      * @return array<string, string>
@@ -98,6 +116,8 @@ class Coach extends Model
     {
         return [
             'date_of_birth' => 'date:Y-m-d',
+            'joining_date' => 'date:Y-m-d',
+            'promotion_date' => 'date:Y-m-d',
             'deleted_at' => 'datetime',
         ];
     }
@@ -217,19 +237,10 @@ class Coach extends Model
         return ($this->attributes['display_name'] ?? null) ?: $this->full_name;
     }
 
+    /** English words for the API, such as "Transferred". */
     public function getProfileStatusBadgeAttribute(): string
     {
-        return match ($this->coach_status) {
-            'ACTIVE' => 'Active',
-            'INACTIVE' => 'Inactive',
-            'RETIRED' => 'Retired',
-            'TRANSFERRED' => 'Transferred',
-            'RESIGNED' => 'Resigned',
-            'DISMISSED' => 'Dismissed',
-            'DECEASED' => 'Deceased',
-            'SUSPENDED' => 'Suspended',
-            default => 'Unknown',
-        };
+        return $this->coach_status ? Str::headline(Str::lower($this->coach_status)) : 'Unknown';
     }
 
     public function getActiveAssignmentAttribute(): ?CoachAssignment
@@ -321,19 +332,29 @@ class Coach extends Model
         $generator = app(MemberCodeGenerator::class);
         $memberCode = $generator->next((int) $this->organization_id);
         $rankCode = $this->rankMaster?->code;
+        // Without a home district the posting stands in, as before coaches had one.
+        $homeDistrictId = $this->other_home_district ? null : ($this->home_district_id ?? $this->district_id);
 
         $newMember = Member::create([
             'organization_id' => $this->organization_id,
             'member_code' => $memberCode,
             'pno' => $this->pno,
             'full_name' => $this->full_name,
+            'full_name_normalized' => $this->full_name_en,
+            'father_name' => $this->father_name,
             'rank' => $rankCode,
-            'initial_rank' => $rankCode,
+            'initial_rank' => $this->initial_rank ?? $rankCode,
+            'joining_date' => $this->joining_date,
+            'promotion_date' => $this->promotion_date,
             'gender' => $this->gender ?? 'M',
             'dob' => $this->date_of_birth,
             'mobile' => $this->mobile,
+            'email' => $this->email,
+            'home_address' => $this->address,
             'blood_group' => $this->blood_group,
-            'home_district_id' => $this->district_id,
+            'home_district_id' => $homeDistrictId,
+            'other_home_district' => $this->other_home_district,
+            'posting_district_id' => $this->unit_id ? null : $this->district_id,
             'current_unit_id' => $this->unit_id,
             'photo_path' => $this->photo_path,
             'current_status' => 'ACTIVE',

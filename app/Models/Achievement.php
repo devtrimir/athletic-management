@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 
 /**
  * @property int $id
@@ -47,6 +48,19 @@ class Achievement extends Model
         $rescore = fn (Achievement $achievement) => app(ScoreParticipation::class)($achievement->participation);
         static::saved($rescore);
         static::deleted($rescore);
+        static::deleting(fn (Achievement $achievement) => $achievement->refuseWhileRecordExists());
+    }
+
+    /** A record belongs to a medal, so it has to be removed first. */
+    private function refuseWhileRecordExists(): void
+    {
+        if ($this->participation->event_record_id === null) {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            'medal_type' => __('Remove the record of this result first.'),
+        ]);
     }
 
     /** @return BelongsTo<Participation, $this> */

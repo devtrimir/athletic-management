@@ -26,6 +26,7 @@ use App\Models\TournamentTier;
 use App\Models\Unit;
 use App\Services\AuditLogBuilder;
 use App\Services\Performance\MemberPerformanceService;
+use App\Support\MediaLibrary;
 use App\Support\Points\GameLevelOptions;
 use Illuminate\Support\Collection;
 
@@ -34,7 +35,7 @@ class MemberProfileData
     public function __construct(
         private readonly AuditLogBuilder $auditLogBuilder,
         private readonly MemberPerformanceService $memberPerformance,
-        private readonly MemberMediaLibrary $mediaLibrary,
+        private readonly MediaLibrary $mediaLibrary,
         private readonly MemberExternalCoaching $externalCoaching,
     ) {}
 
@@ -133,7 +134,7 @@ class MemberProfileData
         return [
             ...$this->shell($member),
             'activeTab' => 'media',
-            'media' => $this->mediaLibrary->forMember($member),
+            'media' => $this->mediaLibrary->forPerson($member),
         ];
     }
 
@@ -331,6 +332,7 @@ class MemberProfileData
                 'participation.event:id,tournament_id,name,event_type,gender_class',
                 'participation.event.tournament:id,name,tier_id,date_from,date_to,venue',
                 'participation.event.tournament.tier:id,code,weight,label_en,label_hi',
+                'participation.eventRecord',
                 'benefits',
             ])
             ->orderByDesc('id')
@@ -375,6 +377,7 @@ class MemberProfileData
                         'gender_class' => $achievement->participation->event->gender_class,
                     ],
                     'benefits' => $this->achievementBenefitsPayload($achievement->benefits),
+                    'event_record' => $achievement->participation->eventRecord?->details(),
                 ])
                 ->all(),
         ];
@@ -433,6 +436,7 @@ class MemberProfileData
                 'event.tournament.tier:id,code,weight',
                 'achievement:id,participation_id,medal_type,position,remarks',
                 'achievement.benefits',
+                'eventRecord',
             ])
             ->withCount('media')
             ->orderByDesc('session_id')
@@ -486,6 +490,7 @@ class MemberProfileData
                             'remarks' => $participation->achievement->remarks,
                             'benefits' => $this->achievementBenefitsPayload($participation->achievement->benefits),
                         ] : null,
+                        'event_record' => $participation->eventRecord?->details(),
                     ])
                     ->values()
                     ->all(),

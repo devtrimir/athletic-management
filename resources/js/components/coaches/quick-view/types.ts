@@ -1,3 +1,5 @@
+import type { HomeDistrictDetails } from '@/components/shared/home-district';
+
 type CertificationItem = {
     id: number;
     name: string;
@@ -84,6 +86,12 @@ export type CoachPreview = {
     team_activity_status: 'active' | 'inactive';
     bio: string | null;
     address: string | null;
+    father_name: string | null;
+    home_district: HomeDistrictDetails | null;
+    joining_date: string | null;
+    /** The name of the rank. */
+    initial_rank: string | null;
+    promotion_date: string | null;
     certifications: CertificationItem[];
     sports: SportItem[];
     special_achievements: SpecialAchievementItem[];

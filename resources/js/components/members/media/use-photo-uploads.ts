@@ -1,10 +1,11 @@
 import { useState } from 'react';
+import {
+    FILE_RULES,
+    fileProblem,
+} from '@/components/shared/file-upload/file-rules';
 import { useTranslation } from '@/hooks/use-translation';
 import { getCsrfToken } from '@/lib/utils';
 import type { MediaFile, UploadItem } from './types';
-
-export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 
 /** crypto.randomUUID is missing on pages not served over HTTPS. */
 function newLocalId(): string {
@@ -38,20 +39,10 @@ export function usePhotoUploads(url: string) {
     function newItem(file: File): UploadItem {
         const item = { localId: newLocalId(), file, progress: 0 };
 
-        if (!PHOTO_TYPES.includes(file.type)) {
-            return {
-                ...item,
-                status: 'rejected',
-                error: t('Only JPEG, PNG and WebP photos are allowed.'),
-            };
-        }
+        const problem = fileProblem(file, FILE_RULES.photo, t);
 
-        if (file.size > MAX_PHOTO_BYTES) {
-            return {
-                ...item,
-                status: 'rejected',
-                error: t('The photo is larger than 10 MB.'),
-            };
+        if (problem) {
+            return { ...item, status: 'rejected', error: problem };
         }
 
         return { ...item, status: 'waiting' };
@@ -85,12 +76,9 @@ export function usePhotoUploads(url: string) {
 
             request.upload.onprogress = (event) => {
                 if (event.lengthComputable) {
-                    const percent = Math.round(
-                        (event.loaded / event.total) * 100,
-                    );
-
-                    // 100 is kept for when the server has saved the photo.
-                    updateItem(localId, { progress: Math.min(99, percent) });
+                    updateItem(localId, {
+                        progress: (event.loaded / event.total) * 100,
+                    });
                 }
             };
             request.onload = () => {

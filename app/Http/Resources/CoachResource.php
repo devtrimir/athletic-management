@@ -22,6 +22,8 @@ class CoachResource extends JsonResource
         return [
             'id' => $this->id,
             'full_name' => $this->full_name,
+            'full_name_en' => $this->full_name_en,
+            'father_name' => $this->father_name,
             'display_name' => $this->display_name,
             'blood_group' => $this->blood_group,
             'email' => $this->email,
@@ -41,6 +43,12 @@ class CoachResource extends JsonResource
                 'pno' => $this->member->pno,
                 'current_status' => $this->member->current_status,
             ] : null),
+            'home_district_id' => $this->home_district_id,
+            'other_home_district' => $this->other_home_district,
+            'home_district' => $this->homeDistrictDetails(),
+            'joining_date' => $this->joining_date?->toDateString(),
+            'initial_rank' => $this->initial_rank,
+            'promotion_date' => $this->promotion_date?->toDateString(),
             'district_id' => $this->district_id,
             'unit_id' => $this->unit_id,
             'district' => $this->whenLoaded('district', fn () => [

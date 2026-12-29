@@ -31,11 +31,7 @@ function eventTypeLabel(row: InchargeAchievement, t: Translate): string | null {
 }
 
 function resultLabel(row: InchargeAchievement, t: Translate): string {
-    return joinFilled([
-        eventTypeLabel(row, t),
-        printValue(row.medal_type, t),
-        row.position && `${t('Position')}: ${row.position}`,
-    ]);
+    return joinFilled([eventTypeLabel(row, t), printValue(row.medal_type, t)]);
 }
 
 function achievementColumns(t: Translate): PrintColumn<InchargeAchievement>[] {

@@ -19,6 +19,13 @@ declare module '@inertiajs/core' {
             sidebarState: SidebarState;
             isSectionMenuRail: boolean;
             tableColumns: string | null;
+            /** Route names, such as "incharges.media". */
+            hiddenProfileTabs: string[];
+            serviceStatuses: {
+                code: string;
+                modules: string[];
+                is_active: boolean;
+            }[];
             organisation: { name: string };
             [key: string]: unknown;
         };

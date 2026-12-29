@@ -2,7 +2,7 @@ import { Download, Trash2 } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
-import { formatBytes } from './helpers';
+import { fileSizeLabel } from '@/lib/utils';
 import { MediaImage } from './media-image';
 import type { MediaItemProps } from './types';
 
@@ -16,7 +16,7 @@ export function MediaListItem({
 }: MediaItemProps) {
     const { t } = useTranslation();
     const details = [
-        formatBytes(file.size_bytes),
+        fileSizeLabel(file.size_bytes),
         formatDate(file.created_at),
         file.uploaded_by?.name,
     ];

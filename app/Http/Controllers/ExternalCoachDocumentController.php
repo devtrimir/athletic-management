@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\ExternalCoaches\SaveExternalCoachDocuments;
+use App\Http\Requests\ExternalCoaches\StoreExternalCoachDocumentsRequest;
 use App\Models\ExternalCoach;
 use App\Models\ExternalCoachDocument;
 use App\Services\AuditLogger;
@@ -16,6 +18,17 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ExternalCoachDocumentController extends Controller
 {
+    public function store(StoreExternalCoachDocumentsRequest $request, ExternalCoach $externalCoach, SaveExternalCoachDocuments $saveDocuments): RedirectResponse
+    {
+        Gate::authorize('update', $externalCoach);
+
+        $saveDocuments($externalCoach, $request->validated('documents'), $request->user());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Documents uploaded.')]);
+
+        return to_route('external-coaches.documents', $externalCoach);
+    }
+
     public function show(Request $request, ExternalCoach $externalCoach, ExternalCoachDocument $document, AuditLogger $audit): StreamedResponse
     {
         Gate::authorize('view', $externalCoach);

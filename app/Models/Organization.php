@@ -18,15 +18,23 @@ use Illuminate\Support\Carbon;
  * @property string|null $display_name_en
  * @property string|null $display_name_hi
  * @property string $code
+ * @property list<string>|null $hidden_profile_tabs Route names, such as "incharges.media"
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
-#[Fillable(['name', 'code', 'display_name_en', 'display_name_hi'])]
+#[Fillable(['name', 'code', 'display_name_en', 'display_name_hi', 'hidden_profile_tabs'])]
 #[ObservedBy([AuditObserver::class])]
 class Organization extends Model
 {
     /** @use HasFactory<OrganizationFactory> */
     use Auditable, HasFactory;
+
+    protected function casts(): array
+    {
+        return [
+            'hidden_profile_tabs' => 'array',
+        ];
+    }
 
     /** @return HasMany<Incharge, $this> */
     public function incharges(): HasMany

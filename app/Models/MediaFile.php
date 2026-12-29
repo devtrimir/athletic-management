@@ -27,11 +27,11 @@ use Illuminate\Support\Carbon;
  * @property string $mime_type
  * @property int $size_bytes
  * @property string|null $caption
- * @property string|null $tag Set on photos uploaded straight to a member
+ * @property string|null $tag Set on photos uploaded straight to a member, coach or team prabhari
  * @property int $uploaded_by
  * @property Carbon $created_at
  * @property Carbon $updated_at
- * @property-read Participation|Achievement|Member $mediable
+ * @property-read Participation|Achievement|Member|Coach|Incharge|null $mediable
  * @property-read User|null $uploader
  */
 #[Fillable([
@@ -71,7 +71,7 @@ class MediaFile extends Model
         return route('media.show', $this);
     }
 
-    /** The participation the photo was uploaded from, or null when it belongs to the member directly. */
+    /** The participation the photo was uploaded from, or null when it belongs to a person directly. */
     public function participation(): ?Participation
     {
         return $this->mediable instanceof Participation ? $this->mediable : null;
