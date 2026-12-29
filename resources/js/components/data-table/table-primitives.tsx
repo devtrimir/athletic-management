@@ -19,11 +19,12 @@ export const listingTableClass =
     'mx-auto w-max border-separate border-spacing-0 text-xs';
 
 /**
- * Centers the headings and cells of a table. Cells across several columns are
- * left out: they hold messages and opened details, which set their own alignment.
+ * Centers the headings and cells of a table, except in columns with `align: 'left'`.
+ * Cells across several columns are left out too: they hold messages and opened
+ * details, which set their own alignment.
  */
 export const centeredCellsClass =
-    '[&>thead>tr>th]:text-center [&>tbody>tr>td:not([colspan])]:text-center [&>tbody>tr>td:not([colspan])_.flex]:justify-center [&>tbody>tr>td>[data-slot=avatar]]:mx-auto';
+    '[&>thead>tr>th:not([data-align=left])]:text-center [&>tbody>tr>td:not([colspan],[data-align=left])]:text-center [&>tbody>tr>td:not([colspan],[data-align=left])_.flex]:justify-center [&>tbody>tr>td>[data-slot=avatar]]:mx-auto';
 
 export const listingHeadCellClass =
     'h-9 max-w-80 overflow-hidden border-r border-b border-table-border bg-card px-3.5 text-[11px] text-ellipsis whitespace-nowrap last:border-r-0 [&:has([role=checkbox])]:pr-3.5';
@@ -92,7 +93,7 @@ export function ListingHead({
     style,
     ...props
 }: ComponentProps<typeof TableHead> & ColumnProps) {
-    const { isShown, phase, pinned, pinStyle } = useTableColumn(column);
+    const { isShown, phase, pinned, align, pinStyle } = useTableColumn(column);
 
     if (!isShown) {
         return null;
@@ -101,6 +102,7 @@ export function ListingHead({
     return (
         <TableHead
             ref={phase === 'entering' ? scrollToNewColumn : undefined}
+            data-align={align}
             style={{ ...pinStyle, ...style }}
             className={cn(
                 listingHeadCellClass,
@@ -122,7 +124,7 @@ export function ListingCell({
     style,
     ...props
 }: ComponentProps<typeof TableCell> & ColumnProps) {
-    const { isShown, phase, pinned, pinStyle } = useTableColumn(column);
+    const { isShown, phase, pinned, align, pinStyle } = useTableColumn(column);
 
     if (!isShown) {
         return null;
@@ -131,6 +133,7 @@ export function ListingCell({
     return (
         <TableCell
             ref={phase === 'entering' ? delayCellAnimation : undefined}
+            data-align={align}
             style={{ ...pinStyle, ...style }}
             className={cn(
                 listingCellClass,

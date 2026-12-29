@@ -36,28 +36,31 @@ export function CoachIdentity({
     return (
         <div className="flex min-w-0 items-center gap-1.5">
             <CoachAvatar photoPath={photoPath} name={name} />
-            <div className="flex min-w-0 flex-wrap items-center gap-1">
-                {rank && (
-                    <span className="inline-flex shrink-0 items-center rounded-md bg-sky-500/10 px-1 py-0.5 text-[10px] leading-none font-medium text-sky-700 dark:text-sky-300">
-                        {rank}
-                    </span>
-                )}
+            <div className="min-w-0">
                 <Link
                     href={CoachController.show.url(id)}
-                    className="min-w-0 font-medium break-words text-primary hover:underline"
+                    className="block font-medium break-words text-primary hover:underline"
                     target="_blank"
                     rel="noopener noreferrer"
                 >
                     {name}
                 </Link>
-                {memberId && (
-                    <PlayerCoachBadge
-                        memberId={memberId}
-                        memberName={member?.full_name}
-                        pno={member?.pno}
-                        variant="compact"
-                    />
-                )}
+                {/* Ranks differ in length, so in front of the names they would move each name to another place. */}
+                <div className="flex flex-wrap items-center gap-1">
+                    {rank && (
+                        <span className="inline-flex shrink-0 items-center rounded-md bg-sky-500/10 px-1 py-0.5 text-[10px] leading-none font-medium text-sky-700 dark:text-sky-300">
+                            {rank}
+                        </span>
+                    )}
+                    {memberId && (
+                        <PlayerCoachBadge
+                            memberId={memberId}
+                            memberName={member?.full_name}
+                            pno={member?.pno}
+                            variant="compact"
+                        />
+                    )}
+                </div>
             </div>
         </div>
     );
