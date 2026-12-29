@@ -28,6 +28,10 @@ export function OverviewSection({
                 <DetailsTable
                     rows={[
                         {
+                            label: 'English name',
+                            value: incharge.full_name_en,
+                        },
+                        {
                             label: 'PNO',
                             value: incharge.pno && (
                                 <span className="font-mono">

@@ -44,6 +44,8 @@ export type Coach = {
         name: string | null;
         short_name: string | null;
     } | null;
+    tier_master?: { id: number; label: string | null } | null;
+    nis_master?: { id: number; name: string | null } | null;
     sports?: CoachSport[];
     certifications?: CoachCertification[];
     promotions?: CoachPromotion[];
