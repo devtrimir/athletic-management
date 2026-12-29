@@ -302,3 +302,36 @@ The refactor only splits files and shares code, so the older problems it uncover
 - [x] Ten more test files failed, mostly because they described older behaviour. Repaired. Two had a real cause: users were no longer linked to their organisation in the database, and the English district names were missing in the seed file.
 - [ ] Sports calendars: the list, filters and report download have no tests.
 - [x] External coach form: each document may be up to 20 MB, but the server takes 20 MB for the whole form (`post_max_size`), so two large documents together are refused with "The file is too large to upload". Raise the server limit or lower the limit per document. Fixed: all new documents together may have 17 MB, which leaves room for the photo, and the form says so before anything is sent. The limit expects that the live server takes at least 20 MB (`post_max_size`), as the local one does.
+
+## Found while filling complete test profiles
+
+Fixed:
+
+- [x] Coach special achievements: the issuing authority was never saved, because of a wrong name in the fillable fields of `CoachSpecialAchievement`. Fixed. Authorities typed since 5 September 2026 were lost and have to be entered again.
+- [x] Choosers with a search box inside a dialog did not accept typing, and Escape closed the whole dialog. Two versions of the Radix focus and layer packages were installed, which did not know of each other. Fixed: all Radix packages are from one release.
+- [x] Change logs and the printed timeline of an athlete showed the old date one day early. Fixed: `AuditObserver` logs the stored value, and `AuditLogBuilder` reads the older entries in the app timezone.
+- [x] An athlete could leave a team before joining it: by a status change, "Remove member" or "Mark session inactive". Fixed: `LeavingDateCheck` refuses such a date and names the joining date.
+
+Prints:
+
+- [ ] Athlete print: the merit record is missing.
+- [ ] Coach print: tier / level and NIS info are missing.
+- [ ] Athlete and coach print: the English name is missing.
+- [ ] Rewards tables in all three prints: the S.No. column is far too wide, and amounts have no separators (₹50000.00).
+- [ ] Athlete print, timeline: shows internal file paths and changes the capitals of free text.
+- [ ] Prabhari print: "Current" is printed under "Reason", and the position is printed twice.
+- [ ] Hindi athlete print, sports table: "Captain" is not translated.
+- [ ] Achievements: the level is "AIP" in the English print and "AIPSC" on the profile.
+
+Forms and pages:
+
+- [ ] Adding an athlete again to the same team and session overwrites the earlier period.
+- [ ] Saving a cash reward shows "Promotion recorded".
+- [ ] Coach page: one player with two medals is counted as two players.
+- [ ] Coach portal, attendance: the send button stays grey without saying that the location is needed.
+- [ ] Athlete status dialog: a reason is needed for an inactive status, but the field is not marked as required.
+- [ ] Coach form, "Add sport": the date fields cut off the year.
+- [ ] After saving a team assignment or a playing career entry, the coach page goes back to its first tab.
+- [ ] Choosers are narrower than their field, because `w-[--radix-popover-trigger-width]` in `components/combobox.tsx` is the notation of Tailwind 3.
+- [ ] Archiving an athlete whose joining date is in the future sets a leaving date before it (`MemberDeletionService`).
+- [ ] Audit logs page: entries from before the date fix show old dates as UTC times (`components/audit/diff-view.tsx`).

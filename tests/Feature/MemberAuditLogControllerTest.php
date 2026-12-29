@@ -164,3 +164,26 @@ test('member audit log endpoint includes special achievement changes', function 
 
     expect($deleteEntries->contains(fn (array $entry) => $entry['subject'] === 'Special achievement' && $entry['action'] === 'deleted'))->toBeTrue();
 });
+
+test('dates that older entries hold as UTC times show the right day', function (): void {
+    $user = malUser();
+    $member = Member::factory()->create(['organization_id' => $user->organization_id]);
+
+    AuditLog::create([
+        'user_id' => $user->id,
+        'organization_id' => $user->organization_id,
+        'entity' => 'Member',
+        'entity_id' => $member->id,
+        'action' => 'updated',
+        'diff' => [
+            'old' => ['date_of_birth' => '1998-03-31T18:30:00.000000Z'],
+            'new' => ['date_of_birth' => '1998-04-02'],
+        ],
+    ]);
+
+    $this->actingAs($user)
+        ->getJson(route('members.audit-log.index', $member))
+        ->assertOk()
+        ->assertSee('01 Apr 1998')
+        ->assertSee('02 Apr 1998');
+});

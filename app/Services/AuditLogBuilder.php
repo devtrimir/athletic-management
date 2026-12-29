@@ -974,10 +974,6 @@ class AuditLogBuilder
         return 'Promotion';
     }
 
-    /**
-     * Format a raw audit value for display. Date/datetime strings are returned
-     * as "d M Y" so the changelog never shows ISO / timezone strings.
-     */
     private function isServiceStatus(string $entity, string $field): bool
     {
         return in_array("{$entity}.{$field}", [
@@ -995,6 +991,11 @@ class AuditLogBuilder
         return $this->serviceStatusNames[$code] ?? $code;
     }
 
+    /**
+     * Format a raw audit value for display. Date/datetime strings are returned
+     * as "d M Y" so the changelog never shows ISO / timezone strings.
+     * Older entries hold dates as UTC times, so the day is read in the app timezone.
+     */
     private function formatAuditValue(mixed $value): ?string
     {
         if ($value === null) {
@@ -1005,7 +1006,7 @@ class AuditLogBuilder
 
         if (preg_match('/^\d{4}-\d{2}-\d{2}/', $string)) {
             try {
-                return Carbon::parse($string)->format('d M Y');
+                return Carbon::parse($string)->setTimezone(config('app.timezone'))->format('d M Y');
             } catch (\Throwable) {
                 // fall through to raw string
             }
