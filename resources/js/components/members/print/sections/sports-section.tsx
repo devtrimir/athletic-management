@@ -2,6 +2,7 @@ import type { Member } from '@/components/members/show/types';
 import { DetailsTable } from '@/components/print/profile/details-table';
 import { PrintTable } from '@/components/print/profile/print-table';
 import type { PrintColumn } from '@/components/print/profile/print-table';
+import { humanizeValue } from '@/components/shared/change-log/humanize';
 import { useTranslation } from '@/hooks/use-translation';
 import { printValue } from '@/lib/print-values';
 import { PrintSection } from '../print-section';
@@ -12,7 +13,7 @@ export function SportsSection({ member }: { member: Member }) {
         { label: 'Sport', value: (sport) => sport.name },
         {
             label: 'Role / position',
-            value: (sport) => printValue(sport.role, t),
+            value: (sport) => sport.role && humanizeValue(sport.role, t),
             hideWhenEmpty: true,
         },
         {
