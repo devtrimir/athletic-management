@@ -37,7 +37,8 @@ class AuditObserver
             return;
         }
 
-        $old = array_intersect_key($model->getOriginal(), array_flip($relevant));
+        // Raw values, because a cast date becomes a UTC time in the log: the day before in India.
+        $old = array_intersect_key($model->getRawOriginal(), array_flip($relevant));
         $new = array_intersect_key($model->getAttributes(), array_flip($relevant));
 
         app(AuditLogger::class)->log('updated', $model, ['old' => $old, 'new' => $new]);
@@ -48,7 +49,7 @@ class AuditObserver
         app(AuditLogger::class)->log(
             method_exists($model, 'isForceDeleting') && $model->isForceDeleting() ? 'force_deleted' : 'deleted',
             $model,
-            $this->filterAttributes($model->getOriginal()),
+            $this->filterAttributes($model->getRawOriginal()),
         );
     }
 

@@ -320,3 +320,31 @@ test('activating a session without restore ids marks session active only', funct
         'status' => TeamSessionStatus::STATUS_ACTIVE,
     ]);
 });
+
+test('a session cannot be closed before one of its players joined', function (): void {
+    $user = sessionClosureUser('teams.update');
+    $org = Organization::findOrFail($user->organization_id);
+    $team = sessionClosureTeam($org);
+    $member = Member::factory()->create(['organization_id' => $org->id, 'current_status' => 'ACTIVE']);
+    $row = TeamMember::factory()->create([
+        'team_id' => $team->id,
+        'member_id' => $member->id,
+        'session_id' => $team->session_id,
+        'joined_on' => '2026-06-24',
+        'left_on' => null,
+    ]);
+
+    $this->actingAs($user)
+        ->patch(route('teams.session-status.close', $team), [
+            'session_id' => $team->session_id,
+            'closed_on' => '2026-06-23',
+            'reason' => 'Session ended',
+            'remove_coaches' => false,
+            'preserve_members' => false,
+        ])
+        ->assertSessionHasErrors('closed_on');
+
+    expect($row->fresh()->left_on)->toBeNull()
+        ->and($member->fresh()->current_status)->toBe('ACTIVE');
+    $this->assertDatabaseMissing('team_session_statuses', ['team_id' => $team->id, 'status' => 'inactive']);
+});

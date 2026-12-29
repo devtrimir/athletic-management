@@ -8,6 +8,7 @@ use App\Models\Member;
 use App\Models\MemberStatusHistory;
 use App\Models\TeamMember;
 use App\Models\TeamMemberMovement;
+use App\Support\Teams\LeavingDateCheck;
 use App\Support\Teams\TeamSessionStatusManager;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -60,10 +61,12 @@ class ChangeMemberStatus
     ): int {
         /** @var Collection<int, TeamMember> $rows */
         $rows = TeamMember::query()
-            ->with('team:id,organization_id')
+            ->with('team:id,name,organization_id')
             ->where('member_id', $member->id)
             ->whereNull('left_on')
             ->get();
+
+        LeavingDateCheck::ensureNotBeforeJoining($rows, $effectiveOn, 'effective_on');
 
         foreach ($rows as $row) {
             $row->update(['left_on' => $effectiveOn]);
