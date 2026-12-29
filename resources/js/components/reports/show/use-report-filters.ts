@@ -26,9 +26,6 @@ const STRENGTH_FILTERS = [
     'member_name',
 ];
 
-/** What the report is about: its tab, and the number whose names are listed. It cannot be cleared. */
-const SUBJECT_KEYS = ['group_by', 'group', 'count'];
-
 /** The filters each report applies. Any other filter would do nothing. */
 const REPORT_FILTERS: Record<string, string[]> = {
     'medals-by-member': [
@@ -134,7 +131,7 @@ const REPORT_FILTERS: Record<string, string[]> = {
         'member_name',
     ],
     [STRENGTH]: STRENGTH_FILTERS,
-    [STRENGTH_ATHLETES]: [...STRENGTH_FILTERS, 'group', 'count'],
+    [STRENGTH_ATHLETES]: [...STRENGTH_FILTERS, 'group'],
     [MISSING_DETAILS]: ['group_by', 'player_status', 'detail', 'member_name'],
     [SERVICE_STATUS]: [
         'group_by',
@@ -178,7 +175,8 @@ export function useReportFilters(
     const keys = REPORT_FILTERS[reportKey] ?? [];
     const values = filledFilters(keys, filters);
 
-    const subject = filledFilters(SUBJECT_KEYS, values);
+    // The grouping is always set, so it is not a filter that can be cleared.
+    const grouping = filledFilters(['group_by'], values);
 
     function pageUrl(changes: Record<string, string | undefined>): string {
         return ReportController.show.url(reportKey, {
@@ -197,13 +195,11 @@ export function useReportFilters(
     return {
         values,
         hasFilter: (key: string) => keys.includes(key),
-        hasFilters: Object.keys(values).some(
-            (key) => !SUBJECT_KEYS.includes(key),
-        ),
+        hasFilters: Object.keys(values).some((key) => key !== 'group_by'),
         apply: (changes: Record<string, string | undefined>) =>
             visit(pageUrl(changes)),
         clearAll: () =>
-            visit(ReportController.show.url(reportKey, { query: subject })),
+            visit(ReportController.show.url(reportKey, { query: grouping })),
         pageUrl,
         printUrl: (columns: string[]) =>
             ReportController.print.url(reportKey, {

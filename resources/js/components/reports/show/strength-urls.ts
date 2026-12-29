@@ -3,7 +3,10 @@ import { STRENGTH, STRENGTH_ATHLETES } from './types';
 
 type Filters = Record<string, string>;
 
-/** The names behind one number, with the filters of the Strength Report. A number of the total row has no group. */
+/**
+ * The names behind one number, with the filters of the Strength Report. The
+ * server turns the number into filters. A number of the total row has no group.
+ */
 export function strengthAthletesUrl(
     filters: Filters,
     count: string,
@@ -14,9 +17,9 @@ export function strengthAthletesUrl(
     });
 }
 
-/** Back from the names to the numbers, with the same filters. */
-export function strengthReportUrl(filters: Filters): string {
+/** The numbers without filters, in the given tab. */
+export function strengthReportUrl(groupBy: string): string {
     return ReportController.show.url(STRENGTH, {
-        query: { ...filters, count: undefined, group: undefined },
+        query: { group_by: groupBy },
     });
 }

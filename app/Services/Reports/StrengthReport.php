@@ -40,6 +40,14 @@ class StrengthReport implements Report
         'age_group' => 'Age group',
     ];
 
+    /** The filter that keeps the athletes of one group. The other groups have none. */
+    public const GROUP_FILTERS = [
+        self::BY_LEVEL => 'player_level',
+        'posting' => 'posting',
+        'sport' => 'sport_id',
+        'rank' => 'rank',
+    ];
+
     /** Group of the athletes without a posting, sport, team and so on. */
     public const NO_GROUP = 'none';
 
@@ -118,40 +126,54 @@ class StrengthReport implements Report
     }
 
     /**
-     * The athletes behind one number of the report, by name.
+     * The athletes of the filters, by name.
      *
-     * @param  array<string, mixed>  $filters  With `group_by`.
-     * @param  string|null  $group  Null for the total.
-     * @param  string  $countColumn  One of `countColumnKeys()`.
+     * @param  array<string, mixed>  $filters  With `group_by`, and `group` for the athletes of one group.
      * @return Collection<int, stdClass>
      */
-    public function athletes(int $orgId, array $filters, ?string $group, string $countColumn): Collection
+    public function athletes(int $orgId, array $filters): Collection
     {
-        $conditions = self::countColumns()[$countColumn]['where'];
+        $group = $filters['group'] ?? null;
 
         return $this->entries($orgId, $filters)
             ->when($group !== null, fn (Collection $entries): Collection => $entries->where('group', $group))
-            ->filter(fn (stdClass $athlete): bool => $this->matches($athlete, $conditions))
             ->unique('id')
             ->sortBy('name')
             ->values();
     }
 
     /**
-     * Names one number of the report, such as "Judo · International". The filters
-     * are left out, because the name stays the same when they hide every athlete.
+     * One number of the report as filters, so the list of its names shows them
+     * and they can be changed. Only a group without a filter stays a `group`.
+     *
+     * @param  string|null  $group  Null for the total.
+     * @param  string  $countColumn  One of `countColumnKeys()`.
+     * @return array<string, string|int|null>
      */
-    public function countName(int $orgId, string $groupBy, ?string $group, string $countColumn): string
+    public static function filtersOfNumber(string $groupBy, ?string $group, string $countColumn): array
     {
-        $label = self::countColumns()[$countColumn]['label'];
+        $filters = self::countColumns()[$countColumn]['where'];
+        $groupFilter = self::GROUP_FILTERS[$groupBy] ?? null;
 
-        if ($group === null) {
-            return $label;
+        if ($group === null || $group === self::NO_GROUP || $groupFilter === null) {
+            return [...$filters, 'group' => $group];
         }
 
-        $groupName = $this->entries($orgId, ['group_by' => $groupBy])->firstWhere('group', $group)->group_name ?? __('Not set');
+        return [...$filters, $groupFilter => $groupFilter === 'sport_id' ? (int) $group : $group, 'group' => null];
+    }
 
-        return "{$groupName} · {$label}";
+    /** @return list<array{value: string, label: string}> The groups of a tab, in the order of the table. */
+    public function groupOptions(int $orgId, string $groupBy): array
+    {
+        return $this->entries($orgId, ['group_by' => $groupBy])
+            ->groupBy('group')
+            ->sort($this->compareGroups(...))
+            ->map(fn (Collection $athletes): array => [
+                'value' => $athletes->first()->group,
+                'label' => $athletes->first()->group_name ?? __('Not set'),
+            ])
+            ->values()
+            ->all();
     }
 
     /** @return list<string> */

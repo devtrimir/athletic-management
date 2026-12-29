@@ -11,6 +11,7 @@ use App\Support\Members\PlayerCategory;
 use App\Support\RankLabels;
 use App\Support\Reports\ReportColumn;
 use App\Support\Reports\TeamPlayers;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -36,12 +37,38 @@ class StrengthAthletesReport implements Report
     }
 
     /**
-     * @param  array<string, mixed>  $filters  With `group_by`, `group` and `count`.
+     * Replaces the number that was opened by the filters it stands for.
+     *
+     * @param  array<string, mixed>  $filters  With `group_by`.
+     * @return array<string, mixed>
+     */
+    public static function withNumberAsFilters(array $filters): array
+    {
+        $number = StrengthReport::filtersOfNumber($filters['group_by'], $filters['group'] ?? null, $filters['count'] ?? StrengthReport::TOTAL);
+
+        return Arr::except([...$filters, ...$number], 'count');
+    }
+
+    /**
+     * The groups to filter by, when no other filter covers them.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return list<array{value: string, label: string}>
+     */
+    public function groupOptions(int $orgId, array $filters): array
+    {
+        $isCovered = isset(StrengthReport::GROUP_FILTERS[$filters['group_by']]) && $filters['group'] === null;
+
+        return $isCovered ? [] : $this->strength->groupOptions($orgId, $filters['group_by']);
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters  Those of `withNumberAsFilters()`.
      * @return Collection<int, array<string, mixed>>
      */
     public function run(int $orgId, array $filters): Collection
     {
-        $athletes = $this->strength->athletes($orgId, $filters, $filters['group'] ?? null, $filters['count']);
+        $athletes = $this->strength->athletes($orgId, $filters);
         $ids = $athletes->pluck('id')->all();
         $details = $this->details($ids);
         $sports = $this->sports($ids);

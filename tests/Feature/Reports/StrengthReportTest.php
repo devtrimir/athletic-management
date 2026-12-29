@@ -196,16 +196,62 @@ test('the names behind a number can be opened', function (): void {
         ->and($names(['count' => 'women', 'posting' => "district:{$district->id}"]))->toBe(['Woman in Agra']);
 });
 
-test('the names say which number they belong to, also when a filter hides all of them', function (): void {
+test('the number that was opened is set as filters', function (string $groupBy, ?string $group, string $count, array $filters): void {
+    expect(StrengthReport::filtersOfNumber($groupBy, $group, $count))->toEqualCanonicalizing($filters)
+        ->toMatchArray($filters);
+})->with([
+    'a total' => ['posting', null, 'level_international', ['player_level' => 'INTERNATIONAL', 'group' => null]],
+    'a level' => ['level', 'STATE', 'women', ['gender' => 'F', 'player_level' => 'STATE', 'group' => null]],
+    'a sport' => ['sport', '7', 'gd_men', ['player_category' => 'GD', 'gender' => 'M', 'sport_id' => 7, 'group' => null]],
+    'a posting' => ['posting', 'district:3', 'total', ['posting' => 'district:3', 'group' => null]],
+    'a rank' => ['rank', 'CONSTABLE', 'total', ['rank' => 'CONSTABLE', 'group' => null]],
+    'a group without a filter' => ['team', '4', 'men', ['gender' => 'M', 'group' => '4']],
+    'athletes without a sport' => ['sport', StrengthReport::NO_GROUP, 'total', ['group' => StrengthReport::NO_GROUP]],
+]);
+
+test('every number has as many names as it says', function (string $groupBy): void {
     [$user, $org] = strengthUser();
     $judo = Sport::factory()->create(['organization_id' => $org->id, 'name' => 'Judo']);
-    strengthMember($org, ['player_level' => 'INTERNATIONAL'])->playableSports()->attach($judo);
+    $karate = Sport::factory()->create(['organization_id' => $org->id, 'name' => 'Karate']);
+    $district = District::factory()->create(['name' => 'Agra']);
+    $team = Team::factory()->create(['organization_id' => $org->id, 'name' => 'Judo A', 'is_active' => true]);
+    $woman = strengthMember($org, ['gender' => 'F', 'player_level' => 'INTERNATIONAL', 'posting_district_id' => $district->id, 'home_district_id' => $district->id, 'dob' => '1990-01-01']);
+    $woman->playableSports()->attach([$judo->id, $karate->id]);
+    TeamMember::factory()->create(['team_id' => $team->id, 'member_id' => $woman->id]);
+    strengthMember($org, ['player_category' => 'GD', 'rank' => 'CONSTABLE', 'dob' => '2004-01-01'])->playableSports()->attach($judo);
+    strengthMember($org, ['other_home_district' => 'Patna']);
 
-    $this->actingAs($user)
-        ->get(route('reports.show', [
-            'key' => 'strength-athletes', 'group_by' => 'sport', 'group' => $judo->id, 'count' => 'level_international', 'member_name' => 'nobody',
-        ]))
-        ->assertInertia(fn ($page) => $page->where('report.name', 'Athletes: Judo · International')->has('table.rows', 0));
+    $columns = array_column(app(StrengthReport::class)->columns(['group_by' => $groupBy]), 'key');
+
+    foreach (strengthRows($org, $groupBy) as $row) {
+        foreach (array_intersect(['total', 'women', 'gd', 'level_international'], $columns) as $count) {
+            $this->actingAs($user)
+                ->get(route('reports.show', array_filter(['key' => 'strength-athletes', 'group_by' => $groupBy, 'group' => $row['group'] ?? null, 'count' => $count])))
+                ->assertInertia(fn ($page) => $page->has('table.rows', $row[$count]));
+        }
+    }
+})->with(array_keys(StrengthReport::GROUPS));
+
+test('the filter bar shows the number, and a group without a filter gets one', function (): void {
+    [$user, $org] = strengthUser();
+    $team = Team::factory()->create(['organization_id' => $org->id, 'name' => 'Judo A', 'is_active' => true]);
+    TeamMember::factory()->create(['team_id' => $team->id, 'member_id' => strengthMember($org)->id]);
+    $url = fn (string $route, array $query): string => route($route, ['key' => 'strength-athletes', 'count' => 'men', ...$query]);
+
+    $this->actingAs($user)->get($url('reports.show', ['group_by' => 'level', 'group' => 'NATIONAL']))
+        ->assertInertia(fn ($page) => $page
+            ->where('filters.player_level', 'NATIONAL')
+            ->where('filters.gender', 'M')
+            ->where('groups', [])
+            ->missing('filters.count'));
+
+    $this->get($url('reports.show', ['group_by' => 'team', 'group' => $team->id]))
+        ->assertInertia(fn ($page) => $page
+            ->where('filters.group', (string) $team->id)
+            ->where('groups', [['value' => (string) $team->id, 'label' => 'Judo A']]));
+
+    $this->get($url('reports.print', ['group_by' => 'team', 'group' => $team->id]))
+        ->assertInertia(fn ($page) => $page->where('filterLines', ['Team: Judo A', 'Gender: Male']));
 });
 
 test('the names have the sports and teams of each athlete', function (): void {
@@ -219,7 +265,7 @@ test('the names have the sports and teams of each athlete', function (): void {
     $team = Team::factory()->create(['organization_id' => $org->id, 'name' => 'Judo A', 'is_active' => true]);
     TeamMember::factory()->create(['team_id' => $team->id, 'member_id' => $member->id]);
 
-    $athletes = app(StrengthAthletesReport::class)->run($org->id, ['group_by' => 'sport', 'count' => 'total']);
+    $athletes = app(StrengthAthletesReport::class)->run($org->id, ['group_by' => 'sport']);
 
     expect($athletes)->toHaveCount(1)
         ->and($athletes->first())->toMatchArray(['sports' => $sports, 'teams' => ['Judo A']]);
@@ -233,7 +279,7 @@ test('the names are printed with the chosen columns', function (): void {
         ->get(route('reports.print', ['key' => 'strength-athletes', 'count' => 'men', 'gender' => 'M', 'columns' => ['home_district', 'age']]))
         ->assertInertia(fn ($page) => $page
             ->component('reports/print')
-            ->where('title', 'Athletes: Men')
+            ->where('title', 'Athletes')
             ->where('chosenColumns', ['member', 'age', 'home_district'])
             ->where('filterLines', ['Gender: Male'])
             ->has('table.rows', 1));
@@ -249,7 +295,7 @@ test('the names can be downloaded with the chosen columns', function (): void {
         ->baseResponse->getFile();
     $cells = collect(IOFactory::load($file->getPathname())->getActiveSheet()->toArray())->flatten()->filter();
 
-    expect($cells)->toContain('Athletes: Men', 'Asha', 'Age')->not->toContain('Posting');
+    expect($cells)->toContain('Athletes', 'Asha', 'Age')->not->toContain('Posting');
 });
 
 test('personal details of the names need members.view', function (): void {

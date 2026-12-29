@@ -80,6 +80,8 @@ export type ReportFilterLists = {
     playerStatuses: string[];
     /** The levels of an athlete, highest first. */
     levels: string[];
+    /** The groups of the tab whose names are listed, such as teams, when no other filter covers them. */
+    groups: FilterOption[];
 };
 
 export const STRENGTH = 'strength';

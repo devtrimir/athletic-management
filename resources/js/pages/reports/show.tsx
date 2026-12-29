@@ -1,5 +1,4 @@
-import { Head, Link, router, setLayoutProps } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
+import { Head, router, setLayoutProps } from '@inertiajs/react';
 import * as ReportController from '@/actions/App/Http/Controllers/ReportController';
 import { ListingLayout } from '@/components/data-table/listing-layout';
 import { ListingPagination } from '@/components/listing-pagination';
@@ -13,6 +12,7 @@ import { ReportFilterPills } from '@/components/reports/show/report-filter-pills
 import { REPORT_GROUPINGS } from '@/components/reports/show/report-groupings';
 import { ReportTable } from '@/components/reports/show/report-table';
 import { ReportTabs } from '@/components/reports/show/report-tabs';
+import { StrengthBackButton } from '@/components/reports/show/strength-back-button';
 import {
     strengthAthletesUrl,
     strengthReportUrl,
@@ -23,9 +23,9 @@ import type {
     ReportMeta,
     ReportTableData,
 } from '@/components/reports/show/types';
+import { useRememberStrengthUrl } from '@/components/reports/show/use-remember-strength-url';
 import { useReportFilters } from '@/components/reports/show/use-report-filters';
 import { useReportSearch } from '@/components/reports/use-report-search';
-import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 
 /** Page of every report that has no page of its own. */
@@ -44,6 +44,8 @@ export default function ReportShow({
     const groupings = REPORT_GROUPINGS[report.key];
     const chart = REPORT_CHARTS[report.key];
     const columnChoice = reportColumnChoice(report.key, table.columns);
+
+    useRememberStrengthUrl(report.key);
 
     const search = useReportSearch(filterState.values.member_name, (text) =>
         filterState.apply({ member_name: text }),
@@ -67,12 +69,7 @@ export default function ReportShow({
     // The names of one number have no tabs, but a way back to the numbers.
     const tabs =
         report.key === STRENGTH_ATHLETES ? (
-            <Button variant="secondary" size="sm" asChild>
-                <Link href={strengthReportUrl(filterState.values)}>
-                    <ArrowLeft className="size-4" />
-                    {t('Back to Strength Report')}
-                </Link>
-            </Button>
+            <StrengthBackButton groupBy={filterState.values.group_by} />
         ) : (
             groupings && (
                 <ReportTabs groupings={groupings} state={filterState} />
@@ -86,7 +83,7 @@ export default function ReportShow({
                 ? [
                       {
                           title: t('Strength Report'),
-                          href: strengthReportUrl(filterState.values),
+                          href: strengthReportUrl(filterState.values.group_by),
                       },
                   ]
                 : []),

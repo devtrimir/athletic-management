@@ -16,6 +16,7 @@ use App\Models\TournamentTier;
 use App\Models\TrainingVenue;
 use App\Models\Unit;
 use App\Services\Reports\MissingDetailsReport;
+use App\Services\Reports\StrengthReport;
 use App\Support\GenderLabel;
 use App\Support\Members\Age;
 use App\Support\Members\PlayerCategory;
@@ -74,7 +75,25 @@ class FilterSummary
             'Top' => isset($filters['limit']) ? (string) $filters['limit'] : null,
         ];
 
-        return self::named($values);
+        return self::named([...$values, ...self::group($orgId, $filters)]);
+    }
+
+    /**
+     * The group of the Strength Report whose names are listed, such as "Team: Judo A".
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<string, string|null>
+     */
+    private static function group(int $orgId, array $filters): array
+    {
+        if (! isset($filters['group'])) {
+            return [];
+        }
+
+        $groups = app(StrengthReport::class)->groupOptions($orgId, $filters['group_by']);
+        $names = array_column($groups, 'label', 'value');
+
+        return [StrengthReport::GROUPS[$filters['group_by']] => $names[$filters['group']] ?? null];
     }
 
     /** When the report was printed, in the time of India. */
