@@ -19,7 +19,8 @@ type DetailItem = {
 const NUMBER_COLUMN: PrintColumn<PrintPromotion> = {
     label: 'S.No.',
     value: (_row, index) => index + 1,
-    headClassName: 'w-10 p-2 align-top',
+    // A share of the width; with a fixed width the browser gives this column all that is left over.
+    headClassName: 'w-[1%] p-2 align-top whitespace-nowrap',
     cellClassName:
         'p-3 text-center text-xs font-medium text-muted-foreground print:p-2',
 };

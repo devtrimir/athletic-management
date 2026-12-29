@@ -1,3 +1,4 @@
+import type { EventRecord } from '@/components/events/show/types';
 import type { MemberTeamRow } from '@/components/members/member-teams-tab';
 import type {
     AchievementsData,
@@ -18,6 +19,7 @@ export type TierLabels = {
 
 export type PrintAchievement = AchievementsData['achievements'][number] & {
     participation_position?: string | number | null;
+    event_record: EventRecord | null;
     tournament: TierLabels;
 };
 

@@ -31,11 +31,12 @@ export function TeamsSection({
             hideWhenEmpty: true,
         },
         {
+            label: 'Status',
+            value: (row) => (row.is_current ? t('Current') : t('Past')),
+        },
+        {
             label: 'Reason',
-            value: (row) =>
-                row.is_current
-                    ? t('Current')
-                    : (row.removal_reason ?? row.assignment_reason),
+            value: (row) => row.removal_reason ?? row.assignment_reason,
             hideWhenEmpty: true,
         },
     ];

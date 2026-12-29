@@ -1,3 +1,4 @@
+import type { EventRecord } from '@/components/events/show/types';
 import type { PrintColumn } from '@/components/print/profile/print-table';
 import { formatDateRange } from '@/lib/dates';
 import { hasPrintableValue, printValue } from '@/lib/print-values';
@@ -19,6 +20,31 @@ function resultLabel(row: PrintAchievement, t: Translate) {
     const position = row.position ?? row.participation_position;
 
     return position ? `${t('Position')}: ${position}` : null;
+}
+
+function MeritRecord({ record, t }: { record: EventRecord; t: Translate }) {
+    const isFirst = record.previous_record === null;
+
+    return (
+        <>
+            <div className="font-semibold">
+                {isFirst ? t('First record') : t('Record broken')}
+            </div>
+            <div>
+                {!isFirst && (
+                    <span className="whitespace-nowrap">
+                        {record.previous_record} →{' '}
+                    </span>
+                )}
+                <span className="whitespace-nowrap">{record.new_record}</span>
+            </div>
+            {record.previous_holder_name && (
+                <div className="text-muted-foreground">
+                    {t('Old')}: {record.previous_holder_name}
+                </div>
+            )}
+        </>
+    );
 }
 
 function CompetitionCell({
@@ -58,19 +84,19 @@ export function achievementColumns(
             value: (row) => (
                 <CompetitionCell row={row} remarksLabel={t('Remarks')} />
             ),
-            headClassName: 'p-2 align-top',
+            headClassName: 'w-[20%] p-2 align-top',
             cellClassName: 'p-3 align-top print:p-2',
         },
         {
             label: 'Session',
             value: (row) => row.session.name,
-            headClassName: 'w-[10%] p-2 align-top',
-            cellClassName: WRAPPING_CELL,
+            headClassName: 'w-[7%] p-2 align-top',
+            cellClassName: SINGLE_LINE_CELL,
         },
         {
             label: 'Event',
             value: (row) => row.event.name,
-            headClassName: 'p-2 align-top',
+            headClassName: 'w-[9%] p-2 align-top',
             cellClassName: WRAPPING_CELL,
         },
         {
@@ -96,7 +122,7 @@ export function achievementColumns(
         {
             label: 'Venue',
             value: (row) => row.tournament.venue ?? '—',
-            headClassName: 'w-[14%] p-2 align-top',
+            headClassName: 'w-[12%] p-2 align-top',
             cellClassName: WRAPPING_CELL,
         },
         {
@@ -112,8 +138,18 @@ export function achievementColumns(
                     )
                 );
             },
-            headClassName: 'w-[10%] p-2 align-top',
+            headClassName: 'w-[7%] p-2 align-top',
             cellClassName: 'p-3 align-top print:p-2',
+        },
+        {
+            label: 'Merit record',
+            value: (row) =>
+                row.event_record && (
+                    <MeritRecord record={row.event_record} t={t} />
+                ),
+            hideWhenEmpty: true,
+            headClassName: 'w-[13%] p-2 align-top',
+            cellClassName: WRAPPING_CELL,
         },
     ];
 }

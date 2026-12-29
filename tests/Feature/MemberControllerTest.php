@@ -7,10 +7,12 @@ use App\Models\AuditLog;
 use App\Models\Coach;
 use App\Models\District;
 use App\Models\Event;
+use App\Models\EventRecord;
 use App\Models\ExternalCoachingAssignment;
 use App\Models\ExternalCoachPerformanceUpdate;
 use App\Models\ExternalTrainingAttendance;
 use App\Models\Member;
+use App\Models\MemberPromotion;
 use App\Models\MemberSpecialAchievement;
 use App\Models\Organization;
 use App\Models\Participation;
@@ -657,8 +659,16 @@ test('preview includes achievement data for the member record', function () {
     $event = Event::factory()->forTournament($tournament)->create([
         'name' => '100 मीटर दौड़',
     ]);
+    $record = EventRecord::factory()->create([
+        'organization_id' => $organization->id,
+        'event_id' => $event->id,
+        'previous_record' => '10.62 s',
+        'previous_holder_name' => 'Old Holder',
+        'new_record' => '10.48 s',
+    ]);
     $participation = Participation::factory()->forEvent($event)->create([
         'member_id' => $member->id,
+        'event_record_id' => $record->id,
     ]);
     Achievement::factory()->forParticipation($participation)->create([
         'medal_type' => 'GOLD',
@@ -675,7 +685,34 @@ test('preview includes achievement data for the member record', function () {
             ->where('achievements.0.participation_position', null)
             ->where('achievements.0.tournament.name', 'राष्ट्रीय खेल')
             ->where('achievements.0.event.name', '100 मीटर दौड़')
+            ->where('achievements.0.event_record.new_record', '10.48 s')
+            ->where('achievements.0.event_record.previous_record', '10.62 s')
+            ->where('achievements.0.event_record.previous_holder_name', 'Old Holder')
         );
+});
+
+test('preview timeline names the document of a promotion without its file path', function () {
+    $user = memberUser('members.view');
+    $member = Member::factory()->create(['organization_id' => $user->organization_id]);
+    $promotion = MemberPromotion::create([
+        'organization_id' => $user->organization_id,
+        'member_id' => $member->id,
+        'to_rank' => 'HEAD_CONSTABLE_CP',
+        'document_path' => 'member-promotions/1/first.pdf',
+        'document_original_name' => 'order.pdf',
+    ]);
+    $promotion->update(['document_path' => 'member-promotions/1/second.pdf']);
+
+    $this->actingAs($user)
+        ->get(route('members.preview', $member))
+        ->assertOk()
+        ->assertInertia(function ($page) {
+            $changes = collect($page->toArray()['props']['auditLog'])->flatMap(fn (array $entry) => $entry['changes']);
+
+            expect($changes)->toContain(['field' => 'Document name', 'old' => null, 'new' => 'order.pdf'])
+                ->toContain(['field' => 'Document', 'old' => 'Attached', 'new' => 'Attached'])
+                ->and($changes->toJson(JSON_UNESCAPED_SLASHES))->not->toContain('member-promotions/');
+        });
 });
 
 test('preview includes special achievement and external coaching tab data', function () {

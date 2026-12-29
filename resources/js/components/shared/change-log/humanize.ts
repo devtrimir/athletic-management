@@ -78,12 +78,19 @@ export function humanizeValue(
         return t('No');
     }
 
+    // Codes such as "SPORTS_QUOTA" have a text of their own.
+    const translated = t(trimmed);
+
+    if (translated !== trimmed) {
+        return translated;
+    }
+
     if (/^\d{4}-\d{2}-\d{2}(T|$)/.test(trimmed)) {
         return formatDate(trimmed) || '—';
     }
 
     if (!isCode(trimmed)) {
-        return t(trimmed);
+        return trimmed;
     }
 
     return t(

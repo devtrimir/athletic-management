@@ -6,6 +6,7 @@ import {
     PrintCells,
     PrintEmptyText,
     PrintTableFrame,
+    visibleColumns,
 } from '@/components/print/profile/print-table';
 import { useTranslation } from '@/hooks/use-translation';
 import { printValue } from '@/lib/print-values';
@@ -48,7 +49,7 @@ function AchievementsTable({
 }) {
     const { t } = useTranslation();
     const { locale } = usePage().props;
-    const columns = achievementColumns(t);
+    const columns = visibleColumns(achievementColumns(t), achievements);
 
     return (
         <PrintTableFrame

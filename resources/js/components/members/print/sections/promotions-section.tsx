@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { PrintEmptyText } from '@/components/print/profile/print-table';
 import type { PrintColumn } from '@/components/print/profile/print-table';
+import { formatRupees } from '@/components/shared/promotions/format-rupees';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/dates';
 import { hasPrintableValue } from '@/lib/print-values';
@@ -19,7 +20,7 @@ const REWARD_COLUMNS: PrintColumn<PrintPromotion>[] = [
     {
         label: 'Cash reward amount',
         value: (row) =>
-            row.cash_reward_amount ? `₹${row.cash_reward_amount}` : '',
+            row.cash_reward_amount && formatRupees(row.cash_reward_amount),
         hideWhenEmpty: true,
         headClassName: 'w-[35%] p-2 align-top',
         cellClassName: 'p-3 align-top font-medium text-foreground print:p-2',

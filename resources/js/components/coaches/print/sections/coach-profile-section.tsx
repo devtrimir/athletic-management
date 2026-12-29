@@ -20,6 +20,10 @@ export function CoachProfileSection({
                     bordered
                     rows={[
                         {
+                            label: 'English name',
+                            value: coach.full_name_en,
+                        },
+                        {
                             label: 'PNO',
                             value: coach.pno ? (
                                 <span className="font-mono">{coach.pno}</span>

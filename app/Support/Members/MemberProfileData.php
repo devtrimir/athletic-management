@@ -332,6 +332,7 @@ class MemberProfileData
                 'participation.event:id,tournament_id,name,event_type,gender_class',
                 'participation.event.tournament:id,name,tier_id,date_from,date_to,venue',
                 'participation.event.tournament.tier:id,code,weight,label_en,label_hi',
+                'participation.eventRecord',
                 'benefits',
             ])
             ->orderByDesc('id')
@@ -376,6 +377,7 @@ class MemberProfileData
                         'gender_class' => $achievement->participation->event->gender_class,
                     ],
                     'benefits' => $this->achievementBenefitsPayload($achievement->benefits),
+                    'event_record' => $achievement->participation->eventRecord?->details(),
                 ])
                 ->all(),
         ];

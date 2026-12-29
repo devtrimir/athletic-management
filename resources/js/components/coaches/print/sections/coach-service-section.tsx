@@ -56,6 +56,14 @@ export function CoachServiceSection({
                         value: formatDate(coach.promotion_date),
                     },
                     {
+                        label: 'Tier / level',
+                        value: coach.tier_master?.label,
+                    },
+                    {
+                        label: 'NIS info',
+                        value: coach.nis_master?.name,
+                    },
+                    {
                         label: 'Bio',
                         value: coach.bio,
                     },

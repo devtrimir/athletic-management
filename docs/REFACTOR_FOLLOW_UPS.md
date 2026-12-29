@@ -314,14 +314,14 @@ Fixed:
 
 Prints:
 
-- [ ] Athlete print: the merit record is missing.
-- [ ] Coach print: tier / level and NIS info are missing.
-- [ ] Athlete and coach print: the English name is missing.
-- [ ] Rewards tables in all three prints: the S.No. column is far too wide, and amounts have no separators (₹50000.00).
-- [ ] Athlete print, timeline: shows internal file paths and changes the capitals of free text.
-- [ ] Prabhari print: "Current" is printed under "Reason", and the position is printed twice.
-- [ ] Hindi athlete print, sports table: "Captain" is not translated.
-- [ ] Achievements: the level is "AIP" in the English print and "AIPSC" on the profile.
+- [x] Athlete print: the merit record is missing. Fixed: the achievements have a "Merit record" column.
+- [x] Coach print: tier / level and NIS info are missing. Fixed.
+- [x] Athlete and coach print: the English name is missing. Fixed, also in the prabhari print.
+- [x] Rewards tables in all three prints: the S.No. column is far too wide, and amounts have no separators (₹50000.00). Fixed.
+- [x] Athlete print, timeline: shows internal file paths and changes the capitals of free text. Fixed: it shows the document name, and uses `humanizeValue` like the change log pages.
+- [x] Prabhari print: "Current" is printed under "Reason", and the position is printed twice. Fixed: the status has its own column.
+- [x] Hindi athlete print, sports table: "Captain" is not translated. Fixed.
+- [ ] Achievements: the level is "AIP" in the English print and "AIPSC" on the profile. The prints use the English name from Settings, Tournament tiers; changing it there to "AIPSC" makes both the same.
 
 Forms and pages:
 

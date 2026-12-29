@@ -32,6 +32,10 @@ export function IdentitySection({
                 <DetailsTable
                     rows={[
                         {
+                            label: 'English name',
+                            value: member.full_name_normalized,
+                        },
+                        {
                             label: 'PNO',
                             value: member.pno && (
                                 <span className="font-mono">{member.pno}</span>
