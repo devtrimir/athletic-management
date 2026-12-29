@@ -138,7 +138,8 @@ function CardIcon({
     );
 }
 
-function MetricValue({ metric }: { metric: Metric }) {
+/** One number in a small box, which can open its list. */
+export function MetricValue({ metric }: { metric: Metric }) {
     const box = (
         <div className="min-w-0 rounded-md border bg-background px-3 py-2">
             <p className="truncate text-xs text-muted-foreground">

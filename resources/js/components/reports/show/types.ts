@@ -78,9 +78,13 @@ export type ReportFilterLists = {
     statuses: string[];
     /** Active and inactive, for a report about athletes that can show either. */
     playerStatuses: string[];
+    /** The levels of an athlete, highest first. */
+    levels: string[];
 };
 
 export const STRENGTH = 'strength';
+/** The names behind a number of the Strength Report. */
+export const STRENGTH_ATHLETES = 'strength-athletes';
 export const ACHIEVEMENT_HISTORY = 'achievement-history';
 export const JOINING_EXIT_LOG = 'joining-exit-log';
 export const SERVICE_STATUS = 'service-status';

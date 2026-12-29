@@ -263,7 +263,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // The Joining and Exit Log replaced these two.
     Route::redirect('reports/new-joiners', '/reports/joining-exit-log?group_by=joined');
     Route::redirect('reports/resignation-dismissal-log', '/reports/joining-exit-log?group_by=left');
-    Route::get('reports/strength/athletes', [ReportController::class, 'strengthAthletes'])->name('reports.strength.athletes');
     Route::get('reports/{key}/members/{member}/performance', [ReportController::class, 'memberPerformanceDetail'])->name('reports.member-performance-detail');
     Route::get('reports/{key}/drilldown', [ReportController::class, 'playerPerformanceDrilldown'])->name('reports.player-performance-drilldown');
     Route::get('reports/{key}/print', [ReportController::class, 'print'])->name('reports.print');

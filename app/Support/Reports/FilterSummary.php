@@ -16,7 +16,9 @@ use App\Models\TournamentTier;
 use App\Models\TrainingVenue;
 use App\Models\Unit;
 use App\Services\Reports\MissingDetailsReport;
+use App\Support\GenderLabel;
 use App\Support\Members\Age;
+use App\Support\Members\PlayerCategory;
 use App\Support\RankLabels;
 use Illuminate\Support\Collection;
 
@@ -54,6 +56,9 @@ class FilterSummary
             'District' => self::join(District::query()->findMany(self::ids($filters, 'district_id'))->pluck('name')),
             'Unit' => self::namesInOrganisation(Unit::class, $orgId, $filters, 'unit_id'),
             'Age group' => isset($filters['age_group']) ? Age::groups()[$filters['age_group']] : null,
+            'Level' => isset($filters['player_level']) ? __($filters['player_level']) : null,
+            'Category' => PlayerCategory::label($filters['player_category'] ?? null),
+            'Gender' => GenderLabel::for($filters['gender'] ?? null),
             'Posting' => isset($filters['posting']) ? Posting::name($orgId, $filters['posting']) : null,
             'Role' => isset($filters['role']) ? __(Awards::ROLES[$filters['role']]) : null,
             'Rank' => isset($filters['rank']) ? app(RankLabels::class)->label($filters['rank']) : null,
