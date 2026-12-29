@@ -24,6 +24,7 @@
 - Columns with personal details (mobile, date of birth, father's name, address, caste) need `members.view`, not only `reports.view`.
 - Rows that belong together, such as the players of a team with a medal, can share cells in the print and the PDF: give the column `sharedBy`. An Excel file has no shared cells, so it can be sorted and filtered.
 - A report with a row per athlete or event comes in pages of 25 rows: add its key to `ReportController::PAGED_REPORTS`. The print and the Excel file always have all rows.
+- The names behind a number are a report too, so they have the Columns button, print and Excel: add it to `ReportController::SUBREPORTS`, which keeps it out of the menu.
 - PDF is "Save as PDF" in the print window. The medals report keeps its background PDF.
 - Test the numbers against records created in the test, including an empty report.
 
@@ -37,7 +38,7 @@ One task is one branch and one PR into `staging`.
 
 - **P7R-T01 — Shared columns, print and Excel, and the Strength Report**
   - Base: `Report`, `ReportColumn`, `ReportTable`; the Columns button, print page and Excel file for every report on the shared page.
-  - Strength Report by posting, sport, team, rank or home district: women/men, Ground Duty/Sports Quota, levels and a total row. Every number opens the names behind it.
+  - Strength Report by level, posting, sport, team, rank or home district: women/men, Ground Duty/Sports Quota, levels and a total row. The number of athletes of each level is also above the table. Filters for level, category, gender and rank. Every number opens the names behind it, with columns of their own.
   - Replaces Unit Headcount and Player Level Summary (and the sheets `SANKHYATMAK` and `PLAYERS LEVEL`).
 
 ### Phase R2 — Athletes and teams
@@ -69,6 +70,8 @@ One task is one branch and one PR into `staging`.
 - **P7R-T17 — Charts:** a graph for the Strength Report, Medal Tally and External Attendance Summary, using Recharts as the dashboard does. The table and the graph are in two tabs, "Data" and "Graph", and the graph shows every row of the table that has a number. It is on the page only, not in the print or the Excel file.
 - **P7R-T18 — Final check:** all reports in both languages, with no data and with 5,000 athletes; docs updated.
 - **P7R-T19 — Status Report:** a tab each for athletes, coaches and team prabharis, with their status, since when and why, newest change first. The statuses in the filter are those of Settings › Reference Data › Statuses, so a new status needs no change here. The Joining and Exit Log lists only those who joined or left; this report has everyone.
+- **P7R-T20 — Strength Report by level:** a tab with a row per level, the number of each level above the table, and filters for level, category, gender and rank. The names behind a number are a report of their own, with a button back to the numbers. The number becomes filters there (`StrengthReport::filtersOfNumber()`); a team, home district or age group has no filter and stays a `group`.
+- **P7R-T21 — Medals in the Strength Report:** how many athletes won a medal, gold, silver, bronze or none, as numbers, columns and a filter. An athlete counts once per medal type. The medals come from the Medals by Member report, of all sessions; the old "Merit" medal is not counted.
 - **Merit Records:** the records set with a medal, one row each, also when a whole team set it. See "Records" in `docs/TASKS.md`.
 
 ---
@@ -92,4 +95,4 @@ One task is one branch and one PR into `staging`.
 | `GET /reports/medals/print` | `ReportsMedalsController@print` → `reports/medals/print` |
 | `GET /reports/medals/export` | `MedalsExportController` → Excel file of the open tab |
 | `POST /reports/medals/exports` | `MedalsReportExportController@store` → PDF or Excel in the background, for long reports |
-| `GET /reports/strength/athletes` | `ReportController@strengthAthletes` → JSON, the names behind a number |
+| `GET /reports/strength-athletes` | The names behind a number of the Strength Report, a report like the others, with the number (`group` and `count`) in the address, which becomes filters |

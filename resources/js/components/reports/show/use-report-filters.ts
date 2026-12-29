@@ -10,7 +10,22 @@ import {
     SERVICE_STATUS,
     SPORTS_CALENDAR,
     STRENGTH,
+    STRENGTH_ATHLETES,
 } from './types';
+
+/** The numbers and the names behind them have the same filters. */
+const STRENGTH_FILTERS = [
+    'group_by',
+    'player_level',
+    'player_category',
+    'gender',
+    'medal',
+    'rank',
+    'player_status',
+    'sport_id',
+    'posting',
+    'member_name',
+];
 
 /** The filters each report applies. Any other filter would do nothing. */
 const REPORT_FILTERS: Record<string, string[]> = {
@@ -116,13 +131,8 @@ const REPORT_FILTERS: Record<string, string[]> = {
         'age_group',
         'member_name',
     ],
-    [STRENGTH]: [
-        'group_by',
-        'player_status',
-        'sport_id',
-        'posting',
-        'member_name',
-    ],
+    [STRENGTH]: STRENGTH_FILTERS,
+    [STRENGTH_ATHLETES]: [...STRENGTH_FILTERS, 'group'],
     [MISSING_DETAILS]: ['group_by', 'player_status', 'detail', 'member_name'],
     [SERVICE_STATUS]: [
         'group_by',

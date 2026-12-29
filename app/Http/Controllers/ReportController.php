@@ -29,6 +29,7 @@ use App\Services\Reports\PromotionsRewardsReport;
 use App\Services\Reports\Report;
 use App\Services\Reports\ServiceStatusReport;
 use App\Services\Reports\SportsCalendarReport;
+use App\Services\Reports\StrengthAthletesReport;
 use App\Services\Reports\StrengthReport;
 use App\Services\Reports\TeamMovementsReport;
 use App\Services\Reports\TeamPlayersReport;
@@ -73,12 +74,22 @@ class ReportController extends Controller
         'sports-calendar' => ['name_hi' => 'खेल कैलेंडर स्थिति', 'name_en' => 'Sports Calendar Status', 'class' => SportsCalendarReport::class],
     ];
 
+    /** Reports that open from a number of another report, so they are not in the menu. */
+    private const SUBREPORTS = [
+        'strength-athletes' => ['name_hi' => 'खिलाड़ी', 'name_en' => 'Athletes', 'class' => StrengthAthletesReport::class],
+    ];
+
+    private const ALL_REPORTS = self::REPORTS + self::SUBREPORTS;
+
+    /** The numbers and the names behind them have the same filters. */
+    private const STRENGTH_REPORTS = ['strength', 'strength-athletes'];
+
     /**
      * The lists with a row per athlete or event, which are thousands of rows and
      * too much for one page. The others have a row per group, and their charts need all of them.
      */
     private const PAGED_REPORTS = [
-        'medals-by-member', 'missing-details', 'team-roster', 'team-movements', 'joining-exit-log', 'service-status', 'age-service',
+        'strength-athletes', 'medals-by-member', 'missing-details', 'team-roster', 'team-movements', 'joining-exit-log', 'service-status', 'age-service',
         'achievement-history', 'merit-records', 'participation', 'promotions-rewards',
     ];
 
@@ -97,7 +108,7 @@ class ReportController extends Controller
     public function show(Request $request, string $key): Response
     {
         abort_unless($request->user()->can('reports.view'), 403);
-        abort_unless(array_key_exists($key, self::REPORTS), 404);
+        abort_unless(array_key_exists($key, self::ALL_REPORTS), 404);
 
         $orgId = (int) $request->user()->organization_id;
         $filters = $this->buildFilters($request, $key);
@@ -116,7 +127,7 @@ class ReportController extends Controller
             'report' => $this->reportMeta($key),
             'table' => $this->reportTable($key, $orgId, $filters)->forPage(in_array($key, self::PAGED_REPORTS, true) ? $this->perPage($request) : null),
             'filters' => $filters,
-            'postings' => in_array($key, ['strength', 'team-roster', 'team-staffing', 'team-movements', 'joining-exit-log', 'service-status', 'age-service', 'medals-by-member', 'achievement-history', 'participation', 'promotions-rewards', 'external-attendance', 'external-performance'], true) ? Posting::options($orgId) : [],
+            'postings' => in_array($key, [...self::STRENGTH_REPORTS, 'team-roster', 'team-staffing', 'team-movements', 'joining-exit-log', 'service-status', 'age-service', 'medals-by-member', 'achievement-history', 'participation', 'promotions-rewards', 'external-attendance', 'external-performance'], true) ? Posting::options($orgId) : [],
             'teams' => in_array($key, ['team-roster', 'team-movements', 'medals-by-member', 'achievement-history', 'merit-records', 'participation'], true) ? TeamPlayersReport::teamOptions($orgId) : [],
             'tournaments' => in_array($key, ['achievement-history', 'merit-records', 'participation'], true) ? AchievementHistoryReport::tournamentOptions($orgId) : [],
             'statuses' => match (true) {
@@ -131,6 +142,9 @@ class ReportController extends Controller
                 default => [],
             },
             'playerStatuses' => $this->hasPlayerStatus($key, $filters) ? PlayerStatus::STATUSES : [],
+            'levels' => in_array($key, self::STRENGTH_REPORTS, true) ? StrengthReport::LEVELS : [],
+            'medalWinners' => in_array($key, self::STRENGTH_REPORTS, true) ? StrengthReport::medalOptions() : [],
+            'groups' => $key === 'strength-athletes' ? app(StrengthAthletesReport::class)->groupOptions($orgId, $filters) : [],
             'externalCoaches' => in_array($key, ['external-attendance', 'external-performance'], true) ? ExternalAttendanceReport::coachOptions($orgId) : [],
             'trainingVenues' => $key === 'external-attendance' ? ExternalAttendanceReport::venueOptions($orgId) : [],
             'years' => $key === 'sports-calendar' ? SportsCalendarReport::yearOptions($orgId) : [],
@@ -144,7 +158,7 @@ class ReportController extends Controller
     public function print(Request $request, string $key): Response
     {
         abort_unless($request->user()->can('reports.view'), 403);
-        abort_unless(array_key_exists($key, self::REPORTS), 404);
+        abort_unless(array_key_exists($key, self::ALL_REPORTS), 404);
 
         $orgId = (int) $request->user()->organization_id;
         $filters = $this->buildFilters($request, $key);
@@ -162,14 +176,14 @@ class ReportController extends Controller
     public function export(Request $request, string $key): BinaryFileResponse
     {
         abort_unless($request->user()->can('reports.view'), 403);
-        abort_unless(array_key_exists($key, self::REPORTS), 404);
+        abort_unless(array_key_exists($key, self::ALL_REPORTS), 404);
 
         $request->validate(['format' => ['required', 'string', 'in:xlsx']]);
 
         $orgId = (int) $request->user()->organization_id;
         $filters = $this->buildFilters($request, $key);
         $table = $this->reportTable($key, $orgId, $filters);
-        $filename = Str::slug(self::REPORTS[$key]['name_en']).'-'.now()->format('Y-m-d').'.xlsx';
+        $filename = Str::slug(self::ALL_REPORTS[$key]['name_en']).'-'.now()->format('Y-m-d').'.xlsx';
 
         // ponytail: built in the request, about 170 MB for 20,000 rows; queue it like the medals report if reports outgrow that.
         return Excel::download(ReportSheet::make(
@@ -178,28 +192,6 @@ class ReportController extends Controller
             $this->reportMeta($key)['name'],
             [...FilterSummary::lines($orgId, $filters), __('Printed').': '.FilterSummary::printedAt()],
         ), $filename);
-    }
-
-    /** The names behind one number of the Strength Report. */
-    public function strengthAthletes(Request $request, StrengthReport $report): JsonResponse
-    {
-        abort_unless($request->user()->can('reports.view'), 403);
-
-        $filters = $this->buildFilters($request, 'strength');
-        $validated = $request->validate([
-            // Left out for a number of the total row.
-            'group' => ['nullable', 'string', 'max:255'],
-            'count' => ['required', 'string', Rule::in($report->countColumnKeys())],
-        ]);
-
-        return response()->json([
-            'athletes' => $report->athletes(
-                (int) $request->user()->organization_id,
-                $filters,
-                $validated['group'] ?? null,
-                $validated['count'],
-            ),
-        ]);
     }
 
     public function memberPerformanceDetail(Request $request, string $key, Member $member): JsonResponse
@@ -308,15 +300,6 @@ class ReportController extends Controller
             $filters['limit'] = isset($extra['limit']) ? (int) $extra['limit'] : null;
         }
 
-        if ($key === 'strength') {
-            $extra = $request->validate([
-                'group_by' => ['nullable', 'string', Rule::in(array_keys(StrengthReport::GROUPS))],
-                'posting' => ['nullable', 'string', Posting::RULE],
-            ]);
-            $filters['group_by'] = $extra['group_by'] ?? 'posting';
-            $filters['posting'] = $extra['posting'] ?? null;
-        }
-
         if ($key === 'team-roster') {
             $filters['posting'] = $request->validate([
                 'posting' => ['nullable', 'string', Posting::RULE],
@@ -324,6 +307,8 @@ class ReportController extends Controller
         }
 
         $filters = [...$filters, ...$request->validate(match ($key) {
+            'strength' => StrengthReport::filterRules(),
+            'strength-athletes' => StrengthAthletesReport::filterRules(),
             'team-staffing' => TeamStaffingReport::filterRules(),
             'team-movements' => TeamMovementsReport::filterRules(),
             'service-status' => ServiceStatusReport::filterRules(),
@@ -370,6 +355,14 @@ class ReportController extends Controller
             $filters['pno'] = $extra['pno'] ?? null;
         }
 
+        if (in_array($key, self::STRENGTH_REPORTS, true)) {
+            $filters['group_by'] ??= 'posting';
+        }
+
+        if ($key === 'strength-athletes') {
+            $filters = StrengthAthletesReport::withNumberAsFilters($filters);
+        }
+
         if ($key === 'service-status') {
             $filters = ServiceStatusReport::withDefaults($filters);
         }
@@ -412,14 +405,14 @@ class ReportController extends Controller
      */
     private function hasPlayerStatus(string $key, array $filters): bool
     {
-        return in_array($key, ['strength', 'team-roster', 'age-service'], true)
+        return in_array($key, [...self::STRENGTH_REPORTS, 'team-roster', 'age-service'], true)
             || ($key === 'missing-details' && $filters['group_by'] === 'athletes');
     }
 
     /** @param  array<string, mixed>  $filters */
     private function reportTable(string $key, int $orgId, array $filters): ReportTable
     {
-        return ReportTable::build(app(self::REPORTS[$key]['class']), $orgId, $filters);
+        return ReportTable::build(app(self::ALL_REPORTS[$key]['class']), $orgId, $filters);
     }
 
     /** @return list<string> */
@@ -436,9 +429,9 @@ class ReportController extends Controller
     {
         return [
             'key' => $key,
-            'name' => self::REPORTS[$key][app()->getLocale() === 'hi' ? 'name_hi' : 'name_en'],
-            'name_hi' => self::REPORTS[$key]['name_hi'],
-            'name_en' => self::REPORTS[$key]['name_en'],
+            'name' => self::ALL_REPORTS[$key][app()->getLocale() === 'hi' ? 'name_hi' : 'name_en'],
+            'name_hi' => self::ALL_REPORTS[$key]['name_hi'],
+            'name_en' => self::ALL_REPORTS[$key]['name_en'],
         ];
     }
 

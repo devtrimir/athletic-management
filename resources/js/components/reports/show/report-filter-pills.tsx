@@ -3,9 +3,15 @@ import { dateRangePresets } from '@/components/data-table/filter-pill/date-range
 import { namedOptions } from '@/components/data-table/filter-pill/filter-options';
 import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
 import { TextFilterPill } from '@/components/data-table/filter-pill/text-filter-pill';
+import {
+    genderItems,
+    playerCategoryItems,
+} from '@/components/members/form/options';
 import { useTranslation } from '@/hooks/use-translation';
 import { statusLabel } from '@/lib/service-status';
 import { tierOptions } from '../filter-options';
+import { REPORT_GROUPINGS } from './report-groupings';
+import { STRENGTH } from './types';
 import type { ReportFilterLists } from './types';
 import type { ReportFilterState } from './use-report-filters';
 
@@ -18,7 +24,15 @@ export function ReportFilterPills({
 }) {
     const { t } = useTranslation();
 
+    const groupings = REPORT_GROUPINGS[STRENGTH];
+
     const choices = [
+        {
+            key: 'group',
+            label: t(groupings?.[values.group_by] ?? 'Group'),
+            searchPlaceholder: t('Search…'),
+            options: lists.groups,
+        },
         {
             key: 'player_status',
             label: t('Athletes'),
@@ -26,6 +40,29 @@ export function ReportFilterPills({
                 value: status,
                 label: t(status),
             })),
+        },
+        {
+            key: 'player_level',
+            label: t('Level'),
+            options: lists.levels.map((level) => ({
+                value: level,
+                label: t(level),
+            })),
+        },
+        {
+            key: 'player_category',
+            label: t('Category'),
+            options: playerCategoryItems(t),
+        },
+        {
+            key: 'gender',
+            label: t('Gender'),
+            options: genderItems(t),
+        },
+        {
+            key: 'medal',
+            label: t('Medal'),
+            options: lists.medalWinners,
         },
         {
             key: 'year',
