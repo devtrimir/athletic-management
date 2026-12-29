@@ -9,6 +9,7 @@
     ":count roster rows backfilled.": "रोस्टर में :count पुरानी प्रविष्टियां जोड़ी गईं।",
     ":n results": ":n परिणाम",
     ":name added to team.": ":name टीम में जोड़ा गया।",
+    ":name joined :team on :date and cannot leave before that day.": ":name :date को :team में शामिल हुए थे, इसलिए उससे पहले की तिथि पर टीम नहीं छोड़ सकते।",
     ":name removed from team.": ":name टीम से हटाया गया।",
     "Active session": "सक्रिय सत्र",
     "Active team": "सक्रिय टीम",

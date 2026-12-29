@@ -8,6 +8,7 @@ use App\Models\Member;
 use App\Models\Team;
 use App\Models\TeamMember;
 use App\Models\TeamMemberMovement;
+use App\Support\Teams\LeavingDateCheck;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -256,6 +257,8 @@ class TeamRosterService
                 ->whereNull('left_on')
                 ->whereIn('member_id', array_map('intval', $memberIds))
                 ->get();
+
+            LeavingDateCheck::ensureNotBeforeJoining($rows, $leftOn, 'left_on');
 
             foreach ($rows as $row) {
                 $row->update(['left_on' => $leftOn]);

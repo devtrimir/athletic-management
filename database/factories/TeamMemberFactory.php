@@ -25,7 +25,8 @@ class TeamMemberFactory extends Factory
             'member_id' => Member::factory(),
             'session_id' => SportSession::factory(),
             'role' => fake()->randomElement(['PLAYER', 'CAPTAIN', 'RESERVE']),
-            'joined_on' => fake()->optional(0.6)->date(),
+            // Well in the past, so tests can choose any later leaving date.
+            'joined_on' => fake()->optional(0.6)->date(max: '2020-12-31'),
             'left_on' => null,
         ];
     }

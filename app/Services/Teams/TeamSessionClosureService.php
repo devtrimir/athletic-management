@@ -11,6 +11,7 @@ use App\Models\Team;
 use App\Models\TeamMember;
 use App\Models\TeamMemberMovement;
 use App\Models\TeamSessionStatus;
+use App\Support\Teams\LeavingDateCheck;
 use App\Support\Teams\TeamSessionStatusManager;
 use Illuminate\Support\Facades\DB;
 
@@ -27,6 +28,7 @@ class TeamSessionClosureService
 
     /**
      * @param  list<int>  $exceptTeamMemberIds
+     * @param  string  $dateField  The form field that shows a wrong closing date.
      * @return array{members_closed: int, members_marked_inactive: int, coaches_removed: int}
      */
     public function closeSession(
@@ -40,8 +42,9 @@ class TeamSessionClosureService
         bool $markSessionInactive = true,
         array $exceptTeamMemberIds = [],
         bool $removeMembers = true,
+        string $dateField = 'closed_on',
     ): array {
-        return DB::transaction(function () use ($team, $sessionId, $closedOn, $reason, $userId, $removeCoaches, $source, $markSessionInactive, $exceptTeamMemberIds, $removeMembers): array {
+        return DB::transaction(function () use ($team, $sessionId, $closedOn, $reason, $userId, $removeCoaches, $source, $markSessionInactive, $exceptTeamMemberIds, $removeMembers, $dateField): array {
             if ($markSessionInactive) {
                 $this->teamSessionStatusManager->ensureInactive($team, $sessionId, $reason);
             } else {
@@ -59,6 +62,8 @@ class TeamSessionClosureService
                     ->whereNull('left_on')
                     ->when($exceptTeamMemberIds !== [], fn ($query) => $query->whereNotIn('id', $exceptTeamMemberIds))
                     ->get();
+
+                LeavingDateCheck::ensureNotBeforeJoining($rows, $closedOn, $dateField);
 
                 foreach ($rows as $row) {
                     /** @var TeamMember $row */

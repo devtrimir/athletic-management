@@ -345,6 +345,42 @@ test('removing a member keeps the team session active when another active member
     ]);
 });
 
+test('members cannot leave a team before they joined it', function (): void {
+    $user = rcUser('teams.update');
+    $org = Organization::find($user->organization_id);
+    $team = teamWithOrg($org);
+    $members = [playableMember($org, $team), playableMember($org, $team)];
+    $joiningDates = ['2026-01-10', '2026-04-01'];
+
+    foreach ($members as $index => $member) {
+        TeamMember::factory()->create([
+            'team_id' => $team->id,
+            'member_id' => $member->id,
+            'session_id' => $team->session_id,
+            'joined_on' => $joiningDates[$index],
+            'left_on' => null,
+        ]);
+    }
+
+    $payload = ['session_id' => $team->session_id, 'left_on' => '2026-02-01', 'reason' => 'Moved'];
+
+    $this->actingAs($user)
+        ->delete(route('teams.members.bulkDestroy', $team), [
+            ...$payload,
+            'member_ids' => [$members[0]->id, $members[1]->id],
+        ])
+        ->assertSessionHasErrors('left_on');
+    $this->actingAs($user)
+        ->delete(route('teams.members.destroy', [$team, $members[1]]), $payload)
+        ->assertSessionHasErrors('left_on');
+    expect(TeamMember::where('team_id', $team->id)->whereNull('left_on')->count())->toBe(2);
+
+    // The later joining date of the other player does not matter for this one.
+    $this->actingAs($user)
+        ->delete(route('teams.members.destroy', [$team, $members[0]]), $payload)
+        ->assertSessionHasNoErrors();
+});
+
 test('remove member requires audited date and reason', function (): void {
     $user = rcUser('teams.update');
     $org = Organization::find($user->organization_id);
