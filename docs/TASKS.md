@@ -432,6 +432,7 @@ See [phases/P07R-reports-suite.md](phases/P07R-reports-suite.md) for the details
 - [x] **P7R-T17** Graphs for the Strength Report, Medal Tally and External Attendance Summary
 - [x] **P7R-T18** Final check of all reports
 - [x] **P7R-T19** Status Report: athletes, coaches and team prabharis by status
+- [x] **P7R-T20** Strength Report by level, with filters for level, category, gender and rank; the names behind a number are a report with their own columns, print and Excel
 
 ### External coaching of one athlete
 

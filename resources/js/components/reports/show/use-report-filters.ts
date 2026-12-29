@@ -10,7 +10,24 @@ import {
     SERVICE_STATUS,
     SPORTS_CALENDAR,
     STRENGTH,
+    STRENGTH_ATHLETES,
 } from './types';
+
+/** The numbers and the names behind them have the same filters. */
+const STRENGTH_FILTERS = [
+    'group_by',
+    'player_level',
+    'player_category',
+    'gender',
+    'rank',
+    'player_status',
+    'sport_id',
+    'posting',
+    'member_name',
+];
+
+/** What the report is about: its tab, and the number whose names are listed. It cannot be cleared. */
+const SUBJECT_KEYS = ['group_by', 'group', 'count'];
 
 /** The filters each report applies. Any other filter would do nothing. */
 const REPORT_FILTERS: Record<string, string[]> = {
@@ -116,13 +133,8 @@ const REPORT_FILTERS: Record<string, string[]> = {
         'age_group',
         'member_name',
     ],
-    [STRENGTH]: [
-        'group_by',
-        'player_status',
-        'sport_id',
-        'posting',
-        'member_name',
-    ],
+    [STRENGTH]: STRENGTH_FILTERS,
+    [STRENGTH_ATHLETES]: [...STRENGTH_FILTERS, 'group', 'count'],
     [MISSING_DETAILS]: ['group_by', 'player_status', 'detail', 'member_name'],
     [SERVICE_STATUS]: [
         'group_by',
@@ -166,8 +178,7 @@ export function useReportFilters(
     const keys = REPORT_FILTERS[reportKey] ?? [];
     const values = filledFilters(keys, filters);
 
-    // The grouping is always set, so it is not a filter that can be cleared.
-    const grouping = filledFilters(['group_by'], values);
+    const subject = filledFilters(SUBJECT_KEYS, values);
 
     function pageUrl(changes: Record<string, string | undefined>): string {
         return ReportController.show.url(reportKey, {
@@ -186,11 +197,13 @@ export function useReportFilters(
     return {
         values,
         hasFilter: (key: string) => keys.includes(key),
-        hasFilters: Object.keys(values).some((key) => key !== 'group_by'),
+        hasFilters: Object.keys(values).some(
+            (key) => !SUBJECT_KEYS.includes(key),
+        ),
         apply: (changes: Record<string, string | undefined>) =>
             visit(pageUrl(changes)),
         clearAll: () =>
-            visit(ReportController.show.url(reportKey, { query: grouping })),
+            visit(ReportController.show.url(reportKey, { query: subject })),
         pageUrl,
         printUrl: (columns: string[]) =>
             ReportController.print.url(reportKey, {

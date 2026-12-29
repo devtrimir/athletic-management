@@ -335,3 +335,7 @@ Forms and pages:
 - [ ] Choosers are narrower than their field, because `w-[--radix-popover-trigger-width]` in `components/combobox.tsx` is the notation of Tailwind 3.
 - [ ] Archiving an athlete whose joining date is in the future sets a leaving date before it (`MemberDeletionService`).
 - [ ] Audit logs page: entries from before the date fix show old dates as UTC times (`components/audit/diff-view.tsx`).
+
+## Found while adding the levels to the Strength Report
+
+- [ ] Medals report: the filter for the player level has no "State" and "Other", and the server refuses them (`PLAYER_LEVELS` in `components/members/form/options.ts`, `MedalsFilters::rules()`). The athlete form cannot choose them either, but accepts them on the server.

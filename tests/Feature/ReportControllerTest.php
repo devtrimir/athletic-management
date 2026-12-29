@@ -116,6 +116,7 @@ test('each valid report key returns 200', function (string $key): void {
     'joining-exit-log',
     'service-status',
     'strength',
+    'strength-athletes',
     'missing-details',
     'player-performance-ranking',
     'achievement-history',

@@ -16,6 +16,7 @@ export const REPORT_GROUPINGS: Record<
     Record<string, string> | undefined
 > = {
     [STRENGTH]: {
+        level: 'Level',
         posting: 'Posting',
         sport: 'Sport',
         team: 'Team',

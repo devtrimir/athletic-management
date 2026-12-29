@@ -3,6 +3,10 @@ import { dateRangePresets } from '@/components/data-table/filter-pill/date-range
 import { namedOptions } from '@/components/data-table/filter-pill/filter-options';
 import { OptionFilterPill } from '@/components/data-table/filter-pill/option-filter-pill';
 import { TextFilterPill } from '@/components/data-table/filter-pill/text-filter-pill';
+import {
+    genderItems,
+    playerCategoryItems,
+} from '@/components/members/form/options';
 import { useTranslation } from '@/hooks/use-translation';
 import { statusLabel } from '@/lib/service-status';
 import { tierOptions } from '../filter-options';
@@ -26,6 +30,24 @@ export function ReportFilterPills({
                 value: status,
                 label: t(status),
             })),
+        },
+        {
+            key: 'player_level',
+            label: t('Level'),
+            options: lists.levels.map((level) => ({
+                value: level,
+                label: t(level),
+            })),
+        },
+        {
+            key: 'player_category',
+            label: t('Category'),
+            options: playerCategoryItems(t),
+        },
+        {
+            key: 'gender',
+            label: t('Gender'),
+            options: genderItems(t),
         },
         {
             key: 'year',
