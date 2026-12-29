@@ -1,5 +1,6 @@
+import { humanizeValue } from '@/components/shared/change-log/humanize';
+import { formatRupees } from '@/components/shared/promotions/format-rupees';
 import { formatDate, parseDateValue } from '@/lib/dates';
-import { printValue } from '@/lib/print-values';
 
 const DATE_FIELDS = new Set([
     'Date of birth',
@@ -46,9 +47,9 @@ export function timelineValue(
         return formatDate(value);
     }
 
-    if (field.toLowerCase().includes('amount') && !value.includes('₹')) {
-        return `₹${value}`;
+    if (field === 'Cash reward amount') {
+        return formatRupees(value);
     }
 
-    return String(printValue(value, t) ?? value);
+    return humanizeValue(value, t);
 }
