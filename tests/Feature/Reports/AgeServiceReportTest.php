@@ -187,5 +187,5 @@ test('the strength report counts the athletes per age group, the youngest first'
 
     expect($rows->pluck('total', 'name')->all())->toBe(['Under 20' => 1, '25–29' => 2, '55 and over' => 1, 'Total' => 4])
         ->and($rows[1])->toMatchArray(['women' => 1, 'men' => 1])
-        ->and($report->athletes($org->id, $filters, '0', 'total')->pluck('name')->all())->toBe(['Teenager']);
+        ->and($report->athletes($org->id, [...$filters, 'group' => '0'])->pluck('name')->all())->toBe(['Teenager']);
 });

@@ -11,6 +11,7 @@ use App\Support\Members\PlayerCategory;
 use App\Support\RankLabels;
 use App\Support\Reports\ReportColumn;
 use App\Support\Reports\TeamPlayers;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -36,12 +37,38 @@ class StrengthAthletesReport implements Report
     }
 
     /**
-     * @param  array<string, mixed>  $filters  With `group_by`, `group` and `count`.
+     * Replaces the number that was opened by the filters it stands for.
+     *
+     * @param  array<string, mixed>  $filters  With `group_by`.
+     * @return array<string, mixed>
+     */
+    public static function withNumberAsFilters(array $filters): array
+    {
+        $number = StrengthReport::filtersOfNumber($filters['group_by'], $filters['group'] ?? null, $filters['count'] ?? StrengthReport::TOTAL);
+
+        return Arr::except([...$filters, ...$number], 'count');
+    }
+
+    /**
+     * The groups to filter by, when no other filter covers them.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return list<array{value: string, label: string}>
+     */
+    public function groupOptions(int $orgId, array $filters): array
+    {
+        $isCovered = isset(StrengthReport::GROUP_FILTERS[$filters['group_by']]) && $filters['group'] === null;
+
+        return $isCovered ? [] : $this->strength->groupOptions($orgId, $filters['group_by']);
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters  Those of `withNumberAsFilters()`.
      * @return Collection<int, array<string, mixed>>
      */
     public function run(int $orgId, array $filters): Collection
     {
-        $athletes = $this->strength->athletes($orgId, $filters, $filters['group'] ?? null, $filters['count']);
+        $athletes = $this->strength->athletes($orgId, $filters);
         $ids = $athletes->pluck('id')->all();
         $details = $this->details($ids);
         $sports = $this->sports($ids);
@@ -67,6 +94,7 @@ class StrengthAthletesReport implements Report
             ...(array) $details,
             'age' => Age::years($athlete->dob),
             'service' => JoiningDate::yearsOfService($details->joining_date, today()->toDateString()),
+            'medal_total' => array_sum($athlete->medal_counts) ?: null,
             'sports' => $sports,
             'teams' => $teams,
             // The group chose the athletes; the names are one plain list.
@@ -80,6 +108,7 @@ class StrengthAthletesReport implements Report
         $service = __('Service');
         $sport = __('Sport');
         $person = __('Personal details');
+        $medals = __('Medals');
 
         return [
             new ReportColumn('photo', __('Photo'), 'photo_path', hiddenByDefault: true, type: ReportColumn::PHOTO),
@@ -96,6 +125,10 @@ class StrengthAthletesReport implements Report
             new ReportColumn('team', __('Team'), 'teams', group: $sport),
             new ReportColumn('player_level', __('Level'), group: $sport, format: ReportColumn::codeName(...)),
             new ReportColumn('player_category', __('Category'), group: $sport, format: PlayerCategory::label(...)),
+            new ReportColumn('gold', __('GOLD'), 'medal_counts.GOLD', group: $medals),
+            new ReportColumn('silver', __('SILVER'), 'medal_counts.SILVER', group: $medals),
+            new ReportColumn('bronze', __('BRONZE'), 'medal_counts.BRONZE', group: $medals),
+            new ReportColumn('medal_total', __('Total medals'), group: $medals, hiddenByDefault: true),
             new ReportColumn('gender', __('Gender'), group: $person, format: GenderLabel::for(...)),
             new ReportColumn('age', __('Age'), group: $person, hiddenByDefault: true),
             new ReportColumn('dob', __('Date of birth'), group: $person, hiddenByDefault: true, permission: 'members.view', format: ReportColumn::dateText(...)),

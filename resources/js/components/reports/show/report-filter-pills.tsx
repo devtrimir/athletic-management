@@ -10,6 +10,8 @@ import {
 import { useTranslation } from '@/hooks/use-translation';
 import { statusLabel } from '@/lib/service-status';
 import { tierOptions } from '../filter-options';
+import { REPORT_GROUPINGS } from './report-groupings';
+import { STRENGTH } from './types';
 import type { ReportFilterLists } from './types';
 import type { ReportFilterState } from './use-report-filters';
 
@@ -22,7 +24,15 @@ export function ReportFilterPills({
 }) {
     const { t } = useTranslation();
 
+    const groupings = REPORT_GROUPINGS[STRENGTH];
+
     const choices = [
+        {
+            key: 'group',
+            label: t(groupings?.[values.group_by] ?? 'Group'),
+            searchPlaceholder: t('Search…'),
+            options: lists.groups,
+        },
         {
             key: 'player_status',
             label: t('Athletes'),
@@ -48,6 +58,11 @@ export function ReportFilterPills({
             key: 'gender',
             label: t('Gender'),
             options: genderItems(t),
+        },
+        {
+            key: 'medal',
+            label: t('Medal'),
+            options: lists.medalWinners,
         },
         {
             key: 'year',

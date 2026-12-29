@@ -124,7 +124,7 @@ class ReportController extends Controller
         }
 
         return Inertia::render('reports/show', [
-            'report' => [...$this->reportMeta($key), 'name' => $this->reportTitle($key, $orgId, $filters)],
+            'report' => $this->reportMeta($key),
             'table' => $this->reportTable($key, $orgId, $filters)->forPage(in_array($key, self::PAGED_REPORTS, true) ? $this->perPage($request) : null),
             'filters' => $filters,
             'postings' => in_array($key, [...self::STRENGTH_REPORTS, 'team-roster', 'team-staffing', 'team-movements', 'joining-exit-log', 'service-status', 'age-service', 'medals-by-member', 'achievement-history', 'participation', 'promotions-rewards', 'external-attendance', 'external-performance'], true) ? Posting::options($orgId) : [],
@@ -143,6 +143,8 @@ class ReportController extends Controller
             },
             'playerStatuses' => $this->hasPlayerStatus($key, $filters) ? PlayerStatus::STATUSES : [],
             'levels' => in_array($key, self::STRENGTH_REPORTS, true) ? StrengthReport::LEVELS : [],
+            'medalWinners' => in_array($key, self::STRENGTH_REPORTS, true) ? StrengthReport::medalOptions() : [],
+            'groups' => $key === 'strength-athletes' ? app(StrengthAthletesReport::class)->groupOptions($orgId, $filters) : [],
             'externalCoaches' => in_array($key, ['external-attendance', 'external-performance'], true) ? ExternalAttendanceReport::coachOptions($orgId) : [],
             'trainingVenues' => $key === 'external-attendance' ? ExternalAttendanceReport::venueOptions($orgId) : [],
             'years' => $key === 'sports-calendar' ? SportsCalendarReport::yearOptions($orgId) : [],
@@ -163,7 +165,7 @@ class ReportController extends Controller
         $table = $this->reportTable($key, $orgId, $filters);
 
         return Inertia::render('reports/print', [
-            'title' => $this->reportTitle($key, $orgId, $filters),
+            'title' => $this->reportMeta($key)['name'],
             'table' => $table->forPage(),
             'chosenColumns' => array_column($table->chosenColumns($this->chosenColumnKeys($request)), 'key'),
             'filterLines' => FilterSummary::lines($orgId, $filters),
@@ -187,7 +189,7 @@ class ReportController extends Controller
         return Excel::download(ReportSheet::make(
             $table,
             $table->chosenColumns($this->chosenColumnKeys($request)),
-            $this->reportTitle($key, $orgId, $filters),
+            $this->reportMeta($key)['name'],
             [...FilterSummary::lines($orgId, $filters), __('Printed').': '.FilterSummary::printedAt()],
         ), $filename);
     }
@@ -358,7 +360,7 @@ class ReportController extends Controller
         }
 
         if ($key === 'strength-athletes') {
-            $filters['count'] ??= StrengthReport::TOTAL;
+            $filters = StrengthAthletesReport::withNumberAsFilters($filters);
         }
 
         if ($key === 'service-status') {
@@ -431,22 +433,6 @@ class ReportController extends Controller
             'name_hi' => self::ALL_REPORTS[$key]['name_hi'],
             'name_en' => self::ALL_REPORTS[$key]['name_en'],
         ];
-    }
-
-    /**
-     * The heading of the page, the print and the Excel file. A list of names says which number it belongs to.
-     *
-     * @param  array<string, mixed>  $filters
-     */
-    private function reportTitle(string $key, int $orgId, array $filters): string
-    {
-        $name = $this->reportMeta($key)['name'];
-
-        if ($key !== 'strength-athletes') {
-            return $name;
-        }
-
-        return $name.': '.app(StrengthReport::class)->countName($orgId, $filters['group_by'], $filters['group'] ?? null, $filters['count']);
     }
 
     /**

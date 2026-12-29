@@ -40,6 +40,14 @@ class StrengthReport implements Report
         'age_group' => 'Age group',
     ];
 
+    /** The filter that keeps the athletes of one group. The other groups have none. */
+    public const GROUP_FILTERS = [
+        self::BY_LEVEL => 'player_level',
+        'posting' => 'posting',
+        'sport' => 'sport_id',
+        'rank' => 'rank',
+    ];
+
     /** Group of the athletes without a posting, sport, team and so on. */
     public const NO_GROUP = 'none';
 
@@ -48,10 +56,40 @@ class StrengthReport implements Report
 
     private const LEVELS_SHOWN_FIRST = ['INTERNATIONAL', 'NATIONAL'];
 
+    private const MEDALS = ['GOLD', 'SILVER', 'BRONZE'];
+
+    private const ANY_MEDAL = 'ANY';
+
+    private const NO_MEDAL = 'NONE';
+
+    /** Who is counted by medals, with the untranslated name. An athlete with gold and silver is in both. */
+    public const MEDAL_WINNERS = [
+        self::ANY_MEDAL => 'Medal winners',
+        'GOLD' => 'Gold winners',
+        'SILVER' => 'Silver winners',
+        'BRONZE' => 'Bronze winners',
+        self::NO_MEDAL => 'No medal',
+    ];
+
     /** The number that counts every athlete of a group. */
     public const TOTAL = 'total';
 
-    public function __construct(private readonly RankLabels $ranks) {}
+    public function __construct(
+        private readonly RankLabels $ranks,
+        private readonly MedalsByMemberReport $medals,
+    ) {}
+
+    /** @return list<array{value: string, label: string}> */
+    public static function medalOptions(): array
+    {
+        $options = [];
+
+        foreach (self::MEDAL_WINNERS as $value => $label) {
+            $options[] = ['value' => $value, 'label' => __($label)];
+        }
+
+        return $options;
+    }
 
     /** @return array<string, list<mixed>> The filters of this report, besides the sport, the name and the player status. */
     public static function filterRules(): array
@@ -63,6 +101,7 @@ class StrengthReport implements Report
             'player_category' => ['nullable', 'string', Rule::in([PlayerCategory::SPORTS_QUOTA, PlayerCategory::GD])],
             'gender' => ['nullable', 'string', Rule::in(['M', 'F', 'O'])],
             'rank' => ['nullable', 'string', 'max:100'],
+            'medal' => ['nullable', 'string', Rule::in(array_keys(self::MEDAL_WINNERS))],
         ];
     }
 
@@ -118,40 +157,54 @@ class StrengthReport implements Report
     }
 
     /**
-     * The athletes behind one number of the report, by name.
+     * The athletes of the filters, by name.
      *
-     * @param  array<string, mixed>  $filters  With `group_by`.
-     * @param  string|null  $group  Null for the total.
-     * @param  string  $countColumn  One of `countColumnKeys()`.
+     * @param  array<string, mixed>  $filters  With `group_by`, and `group` for the athletes of one group.
      * @return Collection<int, stdClass>
      */
-    public function athletes(int $orgId, array $filters, ?string $group, string $countColumn): Collection
+    public function athletes(int $orgId, array $filters): Collection
     {
-        $conditions = self::countColumns()[$countColumn]['where'];
+        $group = $filters['group'] ?? null;
 
         return $this->entries($orgId, $filters)
             ->when($group !== null, fn (Collection $entries): Collection => $entries->where('group', $group))
-            ->filter(fn (stdClass $athlete): bool => $this->matches($athlete, $conditions))
             ->unique('id')
             ->sortBy('name')
             ->values();
     }
 
     /**
-     * Names one number of the report, such as "Judo · International". The filters
-     * are left out, because the name stays the same when they hide every athlete.
+     * One number of the report as filters, so the list of its names shows them
+     * and they can be changed. Only a group without a filter stays a `group`.
+     *
+     * @param  string|null  $group  Null for the total.
+     * @param  string  $countColumn  One of `countColumnKeys()`.
+     * @return array<string, string|int|null>
      */
-    public function countName(int $orgId, string $groupBy, ?string $group, string $countColumn): string
+    public static function filtersOfNumber(string $groupBy, ?string $group, string $countColumn): array
     {
-        $label = self::countColumns()[$countColumn]['label'];
+        $filters = self::countColumns()[$countColumn]['where'];
+        $groupFilter = self::GROUP_FILTERS[$groupBy] ?? null;
 
-        if ($group === null) {
-            return $label;
+        if ($group === null || $group === self::NO_GROUP || $groupFilter === null) {
+            return [...$filters, 'group' => $group];
         }
 
-        $groupName = $this->entries($orgId, ['group_by' => $groupBy])->firstWhere('group', $group)->group_name ?? __('Not set');
+        return [...$filters, $groupFilter => $groupFilter === 'sport_id' ? (int) $group : $group, 'group' => null];
+    }
 
-        return "{$groupName} · {$label}";
+    /** @return list<array{value: string, label: string}> The groups of a tab, in the order of the table. */
+    public function groupOptions(int $orgId, string $groupBy): array
+    {
+        return $this->athletesByGroup($orgId, ['group_by' => $groupBy])
+            ->groupBy('group')
+            ->sort($this->compareGroups(...))
+            ->map(fn (Collection $athletes): array => [
+                'value' => $athletes->first()->group,
+                'label' => $athletes->first()->group_name ?? __('Not set'),
+            ])
+            ->values()
+            ->all();
     }
 
     /** @return list<string> */
@@ -196,6 +249,15 @@ class StrengthReport implements Report
             $columns[$key] = ['label' => $name, 'group' => $group, 'where' => $where, 'hidden' => ! in_array($level, self::LEVELS_SHOWN_FIRST, true)];
         }
 
+        foreach (self::MEDAL_WINNERS as $medal => $label) {
+            $columns['medal_'.strtolower($medal)] = [
+                'label' => __($label),
+                'group' => __('Medals'),
+                'where' => ['medal' => $medal],
+                'hidden' => $medal !== self::ANY_MEDAL,
+            ];
+        }
+
         $columns[self::TOTAL] = ['label' => __('Total'), 'group' => __('Total'), 'where' => []];
 
         return $columns;
@@ -236,7 +298,8 @@ class StrengthReport implements Report
     private function matches(stdClass $athlete, array $conditions): bool
     {
         foreach ($conditions as $field => $value) {
-            if ($athlete->{$field} !== $value) {
+            // An athlete has one gender and one level, but can have several medals.
+            if (! in_array($value, (array) $athlete->{$field}, true)) {
                 return false;
             }
         }
@@ -245,12 +308,36 @@ class StrengthReport implements Report
     }
 
     /**
-     * One entry per athlete and group.
+     * One entry per athlete and group, with the medals of the athlete.
      *
      * @param  array<string, mixed>  $filters  With `group_by`.
      * @return Collection<int, stdClass>
      */
     private function entries(int $orgId, array $filters): Collection
+    {
+        $medalsByAthlete = $this->medals->run($orgId, [])->keyBy('member.id');
+
+        return $this->athletesByGroup($orgId, $filters)
+            ->each(fn (stdClass $athlete) => $this->addMedals($athlete, $medalsByAthlete[$athlete->id] ?? []))
+            ->filter(fn (stdClass $athlete): bool => $this->passesFilters($athlete, $filters));
+    }
+
+    /** @param  array<string, mixed>  $counts  A row of the Medals by Member report; empty without a medal. */
+    private function addMedals(stdClass $athlete, array $counts): void
+    {
+        $athlete->medal_counts = array_filter(Arr::only($counts, self::MEDALS));
+        $athlete->medal = $athlete->medal_counts === []
+            ? [self::NO_MEDAL]
+            : [self::ANY_MEDAL, ...array_keys($athlete->medal_counts)];
+    }
+
+    /**
+     * Those of the filters that every list of athletes has.
+     *
+     * @param  array<string, mixed>  $filters  With `group_by`.
+     * @return Collection<int, stdClass>
+     */
+    private function athletesByGroup(int $orgId, array $filters): Collection
     {
         $groupBy = $filters['group_by'];
         $sportId = $filters['sport_id'] ?? null;
@@ -267,7 +354,7 @@ class StrengthReport implements Report
             $athlete->group = (string) ($group ?? self::NO_GROUP);
             $athlete->group_name = $name;
             $athlete->group_order = $order;
-        })->filter(fn (stdClass $athlete): bool => $this->passesFilters($athlete, $filters));
+        });
     }
 
     /**
@@ -277,7 +364,7 @@ class StrengthReport implements Report
      */
     private function passesFilters(stdClass $athlete, array $filters): bool
     {
-        $conditions = array_filter(Arr::only($filters, ['player_level', 'player_category', 'gender']));
+        $conditions = array_filter(Arr::only($filters, ['player_level', 'player_category', 'gender', 'medal']));
         $rank = $filters['rank'] ?? null;
 
         return $this->matches($athlete, $conditions)

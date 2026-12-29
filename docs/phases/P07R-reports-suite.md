@@ -70,7 +70,8 @@ One task is one branch and one PR into `staging`.
 - **P7R-T17 — Charts:** a graph for the Strength Report, Medal Tally and External Attendance Summary, using Recharts as the dashboard does. The table and the graph are in two tabs, "Data" and "Graph", and the graph shows every row of the table that has a number. It is on the page only, not in the print or the Excel file.
 - **P7R-T18 — Final check:** all reports in both languages, with no data and with 5,000 athletes; docs updated.
 - **P7R-T19 — Status Report:** a tab each for athletes, coaches and team prabharis, with their status, since when and why, newest change first. The statuses in the filter are those of Settings › Reference Data › Statuses, so a new status needs no change here. The Joining and Exit Log lists only those who joined or left; this report has everyone.
-- **P7R-T20 — Strength Report by level:** a tab with a row per level, the number of each level above the table, and filters for level, category, gender and rank. The names behind a number are a report of their own, with a button back to the numbers.
+- **P7R-T20 — Strength Report by level:** a tab with a row per level, the number of each level above the table, and filters for level, category, gender and rank. The names behind a number are a report of their own, with a button back to the numbers. The number becomes filters there (`StrengthReport::filtersOfNumber()`); a team, home district or age group has no filter and stays a `group`.
+- **P7R-T21 — Medals in the Strength Report:** how many athletes won a medal, gold, silver, bronze or none, as numbers, columns and a filter. An athlete counts once per medal type. The medals come from the Medals by Member report, of all sessions; the old "Merit" medal is not counted.
 - **Merit Records:** the records set with a medal, one row each, also when a whole team set it. See "Records" in `docs/TASKS.md`.
 
 ---
@@ -94,4 +95,4 @@ One task is one branch and one PR into `staging`.
 | `GET /reports/medals/print` | `ReportsMedalsController@print` → `reports/medals/print` |
 | `GET /reports/medals/export` | `MedalsExportController` → Excel file of the open tab |
 | `POST /reports/medals/exports` | `MedalsReportExportController@store` → PDF or Excel in the background, for long reports |
-| `GET /reports/strength-athletes` | The names behind a number of the Strength Report, a report like the others, with `group` and `count` in the address |
+| `GET /reports/strength-athletes` | The names behind a number of the Strength Report, a report like the others, with the number (`group` and `count`) in the address, which becomes filters |
